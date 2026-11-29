@@ -99,6 +99,22 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
 .mb:hover .ring{transform:translateY(-3px) scale(1.04)}
 .mb.play .ring{width:clamp(92px,13vw,140px);height:clamp(92px,13vw,140px);background:radial-gradient(circle at 40% 30%,#ffd08a,#ff8a2a 70%,#e2611a);border-color:#fff2cc;box-shadow:0 6px 0 #9a3e0a,0 12px 22px rgba(0,0,0,.35)}
 .mb.play svg{width:62%;height:62%}
+.mb{position:relative}
+.mside{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px}
+.mb.sm .ring{width:clamp(56px,6.5vw,78px);height:clamp(56px,6.5vw,78px)}.mb.sm svg{width:64%;height:64%}.mb.sm b{font-size:clamp(12px,1.3vw,16px)}
+.dot{position:absolute;top:0;right:2px;width:18px;height:18px;border-radius:50%;background:#ff4a4a;border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.modh{font-family:var(--display);font-size:18px;margin:12px 0 6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.modh small{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:700}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.mod{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:6px 9px;text-align:left;display:flex;flex-direction:column;gap:1px}
+.mod b{font-size:13px}.mod span{font-size:12px;color:var(--muted)}.mod.on{border-color:var(--bad);background:#3a2422}.mod.easy.on{border-color:var(--good);background:#1f3a24}
+.daily{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap}.daily img{width:min(320px,100%);border-radius:12px;border:2px solid var(--line)}
+.daily>div{flex:1;min-width:200px;display:flex;flex-direction:column;gap:5px}.daily>div>b{font-family:var(--display);font-size:22px}
+.rule{font-size:13px}.rule b{color:var(--fish)}
+.trophy svg{width:52px;height:52px;flex:none}.trophy:not(.ok){opacity:.72}
+.tbar{height:7px;border-radius:4px;background:#0e1a13;overflow:hidden;margin:5px 0 2px}.tbar i{display:block;height:100%;background:linear-gradient(90deg,#ffcf3a,#ffa94d)}
+.pc small{color:var(--muted);font-size:11px;font-weight:700}
+.cat.lock{opacity:.3}
+.rules{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px}
 .panel{position:absolute;inset:0;background:rgba(10,20,14,.6);display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:auto}
 .pcard{background:var(--panel);border:2px solid #f2b84b;border-radius:18px;width:min(860px,100%);max-height:100%;overflow:auto;padding:16px 18px;position:relative}
 .pcard h2{font-family:var(--display);font-size:26px;margin:0 0 4px}.pcard>p{margin:0 0 12px;color:var(--muted)}
@@ -164,6 +180,10 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
         <div class="mright"><div class="mchip">Best round <b id="mBest">0</b></div><button class="rbtn" id="mSound" aria-label="Toggle sound">🔊</button></div>
       </div>
       <div class="mtitle"><h1>Whisker Defense</h1><p>The dogs want the fish. The cats said no.</p></div>
+      <div class="mside">
+        <button class="mb sm" data-p="daily"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="44" rx="7" fill="#fff" stroke="#a8541c" stroke-width="4"/><rect x="8" y="12" width="48" height="13" rx="6" fill="#ff7a3a"/><rect x="17" y="6" width="5" height="12" rx="2" fill="#a8541c"/><rect x="42" y="6" width="5" height="12" rx="2" fill="#a8541c"/><g fill="#ff8a2a"><ellipse cx="32" cy="45" rx="7" ry="6"/><ellipse cx="23" cy="36" rx="3" ry="3.8"/><ellipse cx="29" cy="31" rx="3" ry="3.8"/><ellipse cx="35" cy="31" rx="3" ry="3.8"/><ellipse cx="41" cy="36" rx="3" ry="3.8"/></g></svg></span><b>Daily</b><i class="dot" id="dailyDot"></i></button>
+        <button class="mb sm" data-p="trophies"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 14H9c0 9 5 13 10 13M46 14h9c0 9-5 13-10 13" fill="none" stroke="#e8a82a" stroke-width="4"/><path d="M18 8h28v14c0 9-6 16-14 16s-14-7-14-16z" fill="#ffcf3a" stroke="#a8741c" stroke-width="3"/><rect x="28" y="38" width="8" height="10" fill="#e8a82a"/><rect x="19" y="48" width="26" height="8" rx="2" fill="#a8741c"/></svg></span><b>Trophies</b></button>
+      </div>
       <div class="mbottom">
         <button class="mb" data-p="cats"><span class="ring"><img id="mbCats" alt=""></span><b>Cats</b></button>
         <button class="mb" data-p="dogs"><span class="ring"><img id="mbDogs" alt=""></span><b>Dogs</b></button>
@@ -321,6 +341,12 @@ const TOWERS={
   up:[{n:'Royal Decree',c:500,d:'Rules a wider area',f:s=>{s.range=155}},
       {n:'Royal Feast',c:900,d:'Nearby cats attack 35% faster',f:s=>{s.boost=.35}},
       {n:'Golden Age',c:2600,d:'45% faster, and nearby cats can see Sneaky Shibas',f:s=>{s.boost=.45;s.see=true}}]},
+ vacuum:{name:'Vacuum Cat',col:'#3a3d48',cost:800,desc:'Rides a robot vacuum. Sucks dogs into its bag and grinds them down. The Big Bad Wolf is too big to fit.',
+  base:{range:85,cd:1.6,cap:3,grind:1,multi:1},
+  up:[{n:'Turbo Suction',c:400,d:'Sucks up dogs twice as often',f:s=>{s.cd=.8}},
+      {n:'Big Bag',c:550,d:'Holds 8 dogs, more reach',f:s=>{s.cap=8;s.range=100}},
+      {n:'Shredder Brush',c:1200,d:'Grinds 4 times faster',f:s=>{s.grind=4}},
+      {n:'Mega Vac',c:4500,d:'Holds 25, sucks 3 at once, drags the Big Bad Wolf backwards',f:s=>{s.cap=25;s.multi=3;s.grind=8;s.bossPull=true}}]},
  fisher:{name:'Fisher Cat',col:'#3cc0a0',cost:850,desc:'Catches fish for you while dogs attack.',
   base:{every:4,val:18},
   up:[{n:'Longer Rod',c:550,d:'Bigger catches',f:s=>{s.val=28}},
@@ -355,6 +381,7 @@ const CS={
  ninja:{fur:'#2d3550',belly:'#3d4870',head:'#d9a066',muzzle:'#f3dcc0',paw:'#d9a066',tailc:'#d9a066',eye:'#ffd23a',pupil:'slit',nose:'#ff8aa0',whisk:'#ffffff',tip:'#a8743a'},
  wizard:{fur:'#c9c3b8',belly:'#efeae0',eye:'#b48cff',pupil:'round',nose:'#ff8aa0',whisk:'#8a8478',tip:'#9a9488'},
  royal:{fur:'#f5c26b',belly:'#fff4dc',stripe:'#d99a3a',eye:'#4fb2ff',pupil:'slit',nose:'#ff8aa0',whisk:'#ffffff',tip:'#d99a3a'},
+ vacuum:{fur:'#9a6a40',belly:'#f2e2c8',stripe:'#5a3a20',eye:'#6fd25a',pupil:'round',nose:'#ff8aa0',whisk:'#ffffff',tip:'#5a3a20'},
  fisher:{fur:'#f7f0e3',belly:'#ffffff',eye:'#59a8ff',pupil:'round',nose:'#ff8aa0',whisk:'#8a7a60',tip:'#2a2420',p1:'#e88a3a',p2:'#2a2420'},
 };
 function catGeo(type){
@@ -407,6 +434,10 @@ function catGeo(type){
     sph('#e8263a',[7.6,38.6,0],1.1);sph('#3a7bff',[5.2,38.6,4.2],.8);sph('#3a7bff',[5.2,38.6,-4.2],.8);
     add(BOX,'#c0283a',[-9.6,14.5,0],[1.6,24,19],[0,0,.12]);add(BOX,'#ffffff',[-8.2,26.4,0],[2.6,2.4,19.4],[0,0,.12]);for(const z of[-6,0,6])sph('#202020',[-8,26.4,z],.6);
     add(CYL,'#ffcc33',[9,14,-6.5],[.6,18,.6]);sph('#e8263a',[9,23.5,-6.5],1.7);}
+  if(type==='vacuum'){add(TOR,'#202228',[0,3,0],[18.6,18.6,22],[Math.PI/2,0,0]);add(CYL,'#55596a',[0,4.4,0],[15,.6,15]);sph('#5fff8a',[15.5,4.6,0],1.3);sph('#ff5a5a',[14.8,4.6,4],.8);
+    for(const s of[-1,1]){add(CYL,'#c8ccd4',[12,1,s*12],[3.4,.6,3.4]);for(let i=0;i<3;i++)add(BOX,'#e8e8f0',[12+Math.cos(i*2.1)*4,1,s*12+Math.sin(i*2.1)*4],[6,.3,.6],[0,-i*2.1,0])}
+    add(CYL,'#5a5e68',[21,6,0],[2.2,9,2.2],[0,0,Math.PI/2]);add(CONE,'#2a2d38',[27.5,6,0],[5.4,5,5.4],[0,0,Math.PI/2]);
+    add(TOR,'#6a4a2a',[2,34.6,0],[8.1,8.8,9],[Math.PI/2,0,0]);for(const s of[-1,1]){add(TOR,'#8a6a40',[9.3,34.6,s*3.4],[2.2,2.2,6],[0,Math.PI/2,0]);sph('#9ad8ff',[9.5,34.6,s*3.4],[.6,1.9,1.9])}}
   if(type==='fisher'){sph(C.p1,[1.2,34.5,-5],[4.4,3.6,3]);sph(C.p2,[1.5,33.5,5.2],[3.6,3.2,2.6]);sph(C.p1,[-8,16,4],[3,5,4]);sph(C.p2,[-7,20,-5],[3,4,3]);
     add(CYL,'#6b7b3a',[2,37.6,0],[10.5,.8,10.5]);add(CYL,'#6b7b3a',[2,40,0],[6.8,5,6.8]);add(CYL,'#4a5a28',[2,38.6,0],[6.9,1,6.9]);
     add(CYL,'#7a5230',[19.8,19.3,-5],[.55,30,.55],[0,0,-.9]);sph('#7a5230',[8,10,-5],[1.2,1.2,1.2]);
@@ -495,12 +526,14 @@ const FISHGEO=fishGeo();
 const collarMats=LEVEL_COL.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.5}));
 const goldMat=new THREE.MeshStandardMaterial({color:'#ffcc33',roughness:.3,metalness:.4});
 const COLLAR=new THREE.TorusGeometry(6.7,1.1,8,28);
+const bagMat=new THREE.MeshStandardMaterial({color:'#d8c49a',roughness:.95});
 function makeCat(type,ghost){const g=new THREE.Group();const m=ghost?GHOST:MAT;
   const body=new THREE.Mesh(CATGEO[type].body,m),tail=new THREE.Mesh(CATGEO[type].tail,m);tail.position.set(-7,6,0);
   body.castShadow=tail.castShadow=!ghost;g.add(body,tail);
   const collar=new THREE.Mesh(COLLAR,collarMats[0]);collar.position.set(.5,23.2,0);collar.rotation.x=Math.PI/2;collar.visible=false;
   const bell=new THREE.Mesh(SPH,goldMat);bell.scale.setScalar(1.6);bell.position.set(7.6,21.8,0);bell.visible=false;g.add(collar,bell);
-  g.userData={tail,collar,bell};return g}
+  let bag=null;if(type==='vacuum'){bag=new THREE.Mesh(SPH,bagMat);bag.position.set(-6,11,-13);bag.scale.set(4,5,4);bag.castShadow=!ghost;g.add(bag)}
+  g.userData={tail,collar,bell,bag};return g}
 function makeDog(type){const g=new THREE.Group(),D=DS[type],m=DOGS[type].sneaky?SNEAK:MAT;const body=new THREE.Mesh(DOGGEO[type].body,m),tail=new THREE.Mesh(DOGGEO[type].tail,m);
   tail.position.set(D.fluffy?-12:-((D.len||12)-1),(D.legH||10)+7,0);tail.rotation.z=TAIL_TILT[DS[type].tail];body.castShadow=tail.castShadow=true;g.add(body,tail);g.scale.setScalar(DOGS[type].r/15*1.12);g.userData={tail};return g}
 
@@ -670,9 +703,72 @@ function clearScene(){if(!G)return;for(const o of[...G.dogs,...G.towers,...G.pro
 const DIFFS={kitten:{name:'Kitten',fish:850,lives:200,hp:.85,spd:.9,pic:'nap',d:'Relaxed. More fish, more lives, slower dogs.'},
   alley:{name:'Alley Cat',fish:650,lives:100,hp:1,spd:1,pic:'scratch',d:'The normal game.'},
   lion:{name:'Lion Heart',fish:500,lives:40,hp:1.3,spd:1.12,pic:'royal',d:'Tougher, faster dogs and only 40 lives.'}};
+/* ---- modifiers ---- */
+const RULES={
+ fast:{name:'Zoomies',d:'Dogs run 25% faster',hard:1},
+ tough:{name:'Thick Fur',d:'Dogs have 35% more HP',hard:1},
+ pricey:{name:'Inflation',d:'Cats and upgrades cost 25% more',hard:1},
+ nosell:{name:'No Take-Backs',d:"You can't sell cats",hard:1},
+ squad:{name:'Small Squad',d:'Only 4 random kinds of cat',hard:1},
+ bosses:{name:'Wolf Pack',d:'Big Bad Wolves from round 10',hard:1},
+ fragile:{name:'Glass Whiskers',d:'Only 25 lives',hard:1},
+ sneaky:{name:'Sneak Attack',d:'Sneaky Shibas from round 4',hard:1},
+ frenzy:{name:'Fish Frenzy',d:'Dogs drop double fish',hard:0},
+ rich:{name:'Fat Cat',d:'Start with 1,500 extra fish',hard:0},
+};
+const R_=k=>!!(G&&G.rules&&G.rules.includes(k));
+const costOf=c=>R_('pricey')?Math.round(c*1.25/5)*5:c;
+const fishFor=T=>T.fish*(R_('frenzy')?2:1);
+function ruleXp(rs){let m=1;for(const k of rs||[])m+=RULES[k].hard?.15:-.25;return Math.max(.5,m)}
+function squadPick(r=Math.random){const pick=(arr,out)=>{let k;do k=arr[Math.floor(r()*arr.length)];while(out.includes(k));out.push(k)};const out=[];
+  pick(['ninja','laser'],out);pick(['yarn','scratch','hairball','laser','ninja','wizard','vacuum'],out);pick(['yarn','scratch','hairball','laser','ninja','wizard','vacuum'],out);pick(Object.keys(TOWERS),out);return out}
+let selRules=new Set();try{selRules=new Set(JSON.parse(localStorage.getItem('whisker-mods')||'[]').filter(k=>RULES[k]))}catch(e){}
+/* ---- banners queue so messages don't overlap ---- */
+let nextBanner=0;function banner(text,t=2.2,fish=0){const now=performance.now(),at=Math.max(now,nextBanner),sp=(G&&G.speed)||1;nextBanner=at+t*1000/sp;const fire=()=>{if(G)fx({k:'banner',t,s:text,nofish:!fish})};at>now?setTimeout(fire,at-now):fire()}
+/* ---- stats + trophies ---- */
+let STATS={};try{STATS=JSON.parse(localStorage.getItem('whisker-stats')||'{}')}catch(e){}
+const st=(k,n=1)=>{STATS[k]=(STATS[k]||0)+n};
+function medalCount(){let n=0;const r=recs();for(const id in r)n+=Object.values(r[id].won||{}).filter(Boolean).length;return n}
+const TROPHIES=[
+ {id:'d100',name:'First Pounce',d:'Stop 100 dogs',goal:100,v:()=>STATS.dogs,xp:100},
+ {id:'d1k',name:'Dog Catcher',d:'Stop 1,000 dogs',goal:1000,v:()=>STATS.dogs,xp:300},
+ {id:'d10k',name:'Kennel Closed',d:'Stop 10,000 dogs',goal:10000,v:()=>STATS.dogs,xp:1000},
+ {id:'w1',name:'Wolf Hunter',d:'Stop the Big Bad Wolf',goal:1,v:()=>STATS.wolves,xp:300},
+ {id:'w25',name:'Pack Breaker',d:'Stop 25 Big Bad Wolves',goal:25,v:()=>STATS.wolves,xp:800},
+ {id:'p100',name:'Cat Army',d:'Place 100 cats',goal:100,v:()=>STATS.placed,xp:200},
+ {id:'max',name:'Top Cat',d:'Fully upgrade a cat',goal:1,v:()=>STATS.maxed,xp:200},
+ {id:'all',name:'Full House',d:'Place every kind of cat in one game',goal:1,v:()=>STATS.allTypes,xp:300},
+ {id:'vac',name:'Clean Sweep',d:'Vacuum up 500 dogs',goal:500,v:()=>STATS.vacuumed,xp:400},
+ {id:'we',name:'Yard Keeper',d:'Win an Easy map',goal:1,v:()=>STATS.win_easy,xp:300},
+ {id:'wm',name:'Park Ranger',d:'Win a Medium map',goal:1,v:()=>STATS.win_medium,xp:500},
+ {id:'wh',name:'Alley Legend',d:'Win a Hard map',goal:1,v:()=>STATS.win_hard,xp:800},
+ {id:'lion',name:'Lion Heart',d:'Win on Lion Heart difficulty',goal:1,v:()=>STATS.win_lion,xp:800},
+ {id:'nosell',name:'No Take-Backs',d:'Win without selling a cat',goal:1,v:()=>STATS.win_nosell,xp:400},
+ {id:'mods',name:'Rule Breaker',d:'Win with 2 or more hard modifiers',goal:1,v:()=>STATS.win_mods,xp:600},
+ {id:'r60',name:'Marathon',d:'Reach round 60',goal:60,v:()=>STATS.bestRound,xp:600},
+ {id:'daily',name:'Daily Cat',d:'Finish a daily challenge',goal:1,v:()=>STATS.dailies,xp:300},
+ {id:'streak',name:'Habit Forming',d:'Finish daily challenges 3 days in a row',goal:3,v:()=>STATS.bestStreak,xp:700},
+ {id:'paws',name:'Paw Collector',d:'Earn 9 paw medals',goal:9,v:()=>medalCount(),xp:1000},
+];
+function gotTrophies(){try{return JSON.parse(localStorage.getItem('whisker-trophies')||'[]')}catch(e){return[]}}
+function saveStats(){try{localStorage.setItem('whisker-stats',JSON.stringify(STATS))}catch(e){}
+  const got=gotTrophies();let changed=false;for(const T of TROPHIES){if(got.includes(T.id)||(T.v()||0)<T.goal)continue;got.push(T.id);changed=true;addXp(T.xp);banner('Trophy unlocked: '+T.name+'  +'+T.xp+' XP',2.6);sfx('up')}
+  if(changed)try{localStorage.setItem('whisker-trophies',JSON.stringify(got))}catch(e){}}
+function winStats(){st('win_'+MAPS[G.map].tier);if(G.diff==='lion')st('win_lion');if(!G.sold)st('win_nosell');if(G.rules.filter(k=>RULES[k].hard).length>=2)st('win_mods')}
+/* ---- daily challenge ---- */
+const dayKey=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+function dailyInfo(){const key=dayKey(new Date());let a=Math.imul(key,2654435761)>>>0;const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const maps=Object.keys(MAPS),map=maps[Math.floor(r()*maps.length)],diff=['kitten','alley','alley','lion'][Math.floor(r()*4)];
+  const pool=Object.keys(RULES).filter(k=>RULES[k].hard),rules=[];while(rules.length<2){const k=pool[Math.floor(r()*pool.length)];if(!rules.includes(k))rules.push(k)}
+  return{key,map,diff,rules,goal:25,allowed:rules.includes('squad')?squadPick(r):null}}
+function dailyRec(){try{return JSON.parse(localStorage.getItem('whisker-daily')||'{}')}catch(e){return{}}}
+function streakNow(){const r=dailyRec(),y=new Date();y.setDate(y.getDate()-1);return r.last===dayKey(new Date())||r.last===dayKey(y)?(r.streak||0):0}
+function dailyDone(){const r=dailyRec();if(r.last===G.daily)return;const y=new Date();y.setDate(y.getDate()-1);r.streak=r.last===dayKey(y)?(r.streak||0)+1:1;r.last=G.daily;
+  try{localStorage.setItem('whisker-daily',JSON.stringify(r))}catch(e){}st('dailies');STATS.bestStreak=Math.max(STATS.bestStreak||0,r.streak);addXp(500);banner('Daily challenge complete!  +500 XP',3)}
 function recs(){try{return JSON.parse(localStorage.getItem('whisker-maps')||'{}')}catch(e){return{}}}
 function rec(id,f){const r=recs();r[id]=r[id]||{best:0,won:{}};f(r[id]);try{localStorage.setItem('whisker-maps',JSON.stringify(r))}catch(e){}}
-function newGame(diff,map){clearScene();diff=diff||(G&&G.diff)||'alley';map=map||(G&&G.map)||'meadow';if(!MAP||MAP.id!==map)loadMap(map);const D=DIFFS[diff];G={diff,map,fish:D.fish,lives:D.lives,round:0,inWave:false,dogs:[],towers:[],proj:[],fx:[],queue:[],qt:0,speed:G?G.speed:1,auto:G?G.auto:false,over:false,won:false,placing:null,ghost:null,sel:null,time:0};renderShop();renderInfo()}
+function newGame(diff,map,opts){clearScene();diff=diff||(G&&G.diff)||'alley';map=map||(G&&G.map)||'meadow';if(!MAP||MAP.id!==map)loadMap(map);const D=DIFFS[diff];const o=opts||(G&&G.opts)||{},rules=o.rules||[];
+  G={diff,map,opts:o,rules,daily:o.daily||0,dailyGoal:o.goal||0,allowed:o.allowed||null,sold:false,types:new Set(),fish:D.fish+(rules.includes('rich')?1500:0),lives:rules.includes('fragile')?25:D.lives,round:0,inWave:false,dogs:[],towers:[],proj:[],fx:[],queue:[],qt:0,speed:G?G.speed:1,auto:G?G.auto:false,over:false,won:false,placing:null,ghost:null,sel:null,time:0};renderShop();renderInfo()}
 let best=0;try{best=+localStorage.getItem('whisker-best')||0}catch(e){}
 
 function makeWave(n){
@@ -683,6 +779,8 @@ function makeWave(n){
   if(n>=7)add('dachshund',(n-6)*1.5,.55);
   if(n>=9)add('husky',(n-8)*1.8,.6);
   if(n>=11)add('shiba',(n-10)*1.3,.7);
+  if(R_('sneaky')&&n>=4&&n<11)add('shiba',(n-3)*1.2,.8);
+  if(R_('bosses')&&n>=10&&n<20&&n%5===0)add('wolf',1,3);
   if(n>=16)add('bulldog',(n-15),1.3);
   if(n>=14)add('guard',(n-13)*1.4,.8);
   if(n>=20&&n%5===0)add('wolf',Math.floor((n-15)/5),3.5);
@@ -690,17 +788,17 @@ function makeWave(n){
   const q=[];g.forEach((gr,i)=>{for(let k=0;k<gr.c;k++)q.push({t:gr.t,at:i*2.2+k*gr.gap})});
   return q.sort((a,b)=>a.at-b.at);
 }
-const hpMul=()=>(G.round>25?1+(G.round-25)*.12:1)*DIFFS[G.diff].hp;
+const hpMul=()=>(G.round>25?1+(G.round-25)*.12:1)*DIFFS[G.diff].hp*(R_('tough')?1.35:1);
 function spawnDog(t,d=0){const T=DOGS[t];const hp=Math.max(1,Math.round(T.hp*hpMul()));const p=posAt(d);
   const dog={t,T,d,hp,max:hp,slowT:0,slowF:0,bob:Math.random()*6,yaw:-Math.atan2(p.dy,p.dx),obj:makeDog(t)};scene.add(dog.obj);G.dogs.push(dog);return dog}
 function startWave(){if(G.inWave||G.over)return;G.round++;G.inWave=true;G.queue=makeWave(G.round);G.qt=0;G.towers.forEach(t=>t.fishT=0);hud();sfx('wave');
-  if(G.round===11)fx({k:'banner',t:4,s:'Sneaky Shibas! Only Ninja and Laser Cats can see them',nofish:1})}
+  if(G.round===11||(R_('sneaky')&&G.round===4))banner('Sneaky Shibas! Only Ninja and Laser Cats can see them',4)}
 
 /* ================= Combat ================= */
 function hit(dog,dmg,ap){if(dog.dead)return;let d=dmg;
   if(dog.T.armor&&!ap){d-=1;if(d<=0){const p=posAt(dog.d);fx({k:'clink',x:p.x,y:p.y,t:.3});return}}
   dog.hp-=d;dog.flash=.08;if(dog.hp<=0)kill(dog)}
-function kill(dog){dog.dead=true;G.fish+=dog.T.fish;const p=posAt(dog.d);
+function kill(dog){dog.dead=true;G.fish+=fishFor(dog.T);st('dogs');if(dog.T.boss)st('wolves');const p=posAt(dog.d);
   burst(p.x,p.y,dog.T.r*1.1,DS[dog.t].fur,DOGS[dog.t].col);
   if(dog.T.boss)fx({k:'text',x:p.x,y:p.y,h:70,t:1.2,s:'+'+dog.T.fish,fish:1});
   dog.T.kids.forEach((k,i)=>spawnDog(k,Math.max(0,dog.d-i*12)));sfx('pop')}
@@ -713,7 +811,7 @@ function pickTarget(t){const s=t.s;let best=null,bv=-Infinity;
   for(const d of G.dogs){if(d.dead)continue;if(d.T.sneaky&&!s.see&&!t.see)continue;const p=posAt(d.d);const dist=Math.hypot(p.x-t.x,p.y-t.y);if(dist>s.range+d.T.r)continue;
     let v;switch(t.mode){case'first':v=d.d;break;case'last':v=-d.d;break;case'strong':v=d.hp*1000+d.d;break;default:v=-dist}
     if(v>bv){bv=v;best=d}}return best}
-const effSpd=d=>d.T.spd*DIFFS[G.diff].spd*(d.slowT>0?1-d.slowF:1);
+const effSpd=d=>d.T.spd*DIFFS[G.diff].spd*(R_('fast')?1.25:1)*(d.slowT>0?1-d.slowF:1);
 function lead(t,dog,speed){let p=posAt(dog.d);for(let i=0;i<2;i++){const tt=Math.hypot(p.x-t.x,p.y-t.y)/speed;p=posAt(dog.d+effSpd(dog)*tt)}return p}
 
 function ringFx(x,y,r,col,t=.6){const e=meshFx('ring',new THREE.RingGeometry(.85,1,48),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide}),x,y,2,t,{r});e.obj.rotation.x=-Math.PI/2;e.own=true}
@@ -722,6 +820,21 @@ function beamFx(a,b,col,w,t){const len=a.distanceTo(b);const e=meshFx('beam',BEA
 const dogPt=(d,h=14)=>{const p=posAt(d.d);return new THREE.Vector3(X3(p.x),h*d.T.r/15,Z3(p.y))};
 function updateTower(t,dt){const s=t.s;t.cd-=dt;t.anim=Math.max(0,t.anim-dt);const B=t.buff||1;
   if(t.type==='royal'){if(t.cd<=0){t.cd=2.2;ringFx(t.x,t.y,s.range,'#ffd34a',.9);t.anim=.2}return}
+  if(t.type==='vacuum'){t.held=t.held||[];t.grindT=(t.grindT||0)+dt;
+    if(t.grindT>=.5){t.grindT-=.5;const keep=[],spill=[];
+      for(const h of t.held){h.hp-=s.grind;if(h.hp>0){keep.push(h);continue}
+        G.fish+=fishFor(h.T);st('dogs');st('vacuumed');t.anim=.15;sfx('pop');burst(t.x,t.y,16,'#d8c49a',DOGS[h.t].col);
+        for(const k of h.T.kids){const T2=DOGS[k];spill.push({t:k,T:T2,hp:Math.max(1,Math.round(T2.hp*hpMul())),d:h.d})}}
+      for(const k of spill){if(keep.length<s.cap)keep.push(k);else spawnDog(k.t,k.d)}t.held=keep}
+    t.pullT=(t.pullT||0)-dt;
+    if(s.bossPull&&t.pullT<=0)for(const d of G.dogs){if(d.dead||!d.T.boss)continue;const p=posAt(d.d);if(Math.hypot(p.x-t.x,p.y-t.y)<=s.range+d.T.r){d.d=Math.max(0,d.d-45);ringFx(p.x,p.y,45,'#c8ccd4',.4);t.pullT=1.2}}
+    if(t.cd>0||t.held.length>=s.cap)return;let got=0;
+    for(let i=0;i<s.multi&&t.held.length<s.cap;i++){let best=null,bv=-Infinity;
+      for(const d of G.dogs){if(d.dead||d.T.boss)continue;if(d.T.sneaky&&!s.see&&!t.see)continue;const p=posAt(d.d),dist=Math.hypot(p.x-t.x,p.y-t.y);if(dist>s.range+d.T.r)continue;
+        const v=t.mode==='last'?-d.d:t.mode==='strong'?d.hp*1000+d.d:t.mode==='close'?-dist:d.d;if(v>bv){bv=v;best=d}}
+      if(!best)break;best.dead=true;best.captured=true;t.held.push({t:best.t,T:best.T,hp:best.hp,d:best.d});const p=posAt(best.d);t.ang=Math.atan2(p.y-t.y,p.x-t.x);
+      fx({k:'suck',obj:best.obj,x0:p.x,y0:p.y,x1:t.x,y1:t.y,s0:best.obj.scale.x,t:.35});got++}
+    if(got){t.cd=s.cd*B;t.anim=.2;sfx('suck')}return}
   if(t.type==='fisher'){if(!G.inWave)return;t.fishT+=dt;if(t.fishT>=s.every){t.fishT-=s.every;G.fish+=s.val;fx({k:'text',x:t.x,y:t.y,h:50,t:1,s:'+'+s.val,fish:1});t.anim=.3;sfx('fish')}return}
   if(t.type==='nap'){if(t.cd>0)return;let any=false;
     for(const d of G.dogs){if(d.dead)continue;const p=posAt(d.d);if(Math.hypot(p.x-t.x,p.y-t.y)<=s.range+d.T.r){any=true;d.slowT=1.3;d.slowF=Math.max(d.T.boss?s.slow*.5:s.slow,d.slowT>0?d.slowF:0);if(s.dmg)hit(d,s.dmg,s.ap)}}
@@ -764,14 +877,15 @@ function step(dt){
   for(const r of G.towers)if(r.type==='royal')for(const t of G.towers)if(t!==r&&Math.hypot(t.x-r.x,t.y-r.y)<=r.s.range){t.buff=Math.min(t.buff,1-r.s.boost);if(r.s.see)t.see=true}
   for(const t of G.towers)updateTower(t,dt);
   for(const p of G.proj)updateProj(p,dt);
-  G.dogs=G.dogs.filter(d=>{if(d.dead)scene.remove(d.obj);return!d.dead});G.proj=G.proj.filter(p=>{if(p.done)scene.remove(p.obj);return!p.done});
-  if(G.inWave&&!G.queue.length&&!G.dogs.length){G.inWave=false;const bonus=100+G.round;G.fish+=bonus;fx({k:'banner',t:1.8,s:'Round '+G.round+' cleared  +'+bonus});
-    addXp(Math.round((10+G.round*5)*TIERS[MAPS[G.map].tier].xp));rec(G.map,r=>r.best=Math.max(r.best,G.round));
+  G.dogs=G.dogs.filter(d=>{if(d.dead&&!d.captured)scene.remove(d.obj);return!d.dead});G.proj=G.proj.filter(p=>{if(p.done)scene.remove(p.obj);return!p.done});
+  if(G.inWave&&!G.queue.length&&!G.dogs.length&&!G.towers.some(t=>t.held&&t.held.length)){G.inWave=false;const bonus=100+G.round;G.fish+=bonus;banner('Round '+G.round+' cleared  +'+bonus,1.8,1);
+    addXp(Math.round((10+G.round*5)*TIERS[MAPS[G.map].tier].xp*ruleXp(G.rules)));rec(G.map,r=>r.best=Math.max(r.best,G.round));
+    STATS.bestRound=Math.max(STATS.bestRound||0,G.round);if(G.daily&&G.round===G.dailyGoal)dailyDone();saveStats();
     if(G.round>best){best=G.round;try{localStorage.setItem('whisker-best',best)}catch(e){}}
-    if(G.round===40&&!G.won){G.won=true;rec(G.map,r=>r.won[G.diff]=true);showOverlay('You held the yard!','All 40 rounds of dogs stopped, and the fish are safe. Keep going in free play to see how far your cats can last.','Keep playing');return}
+    if(G.round===40&&!G.won){G.won=true;winStats();if(!G.rules.length&&!G.daily)rec(G.map,r=>r.won[G.diff]=true);saveStats();showOverlay('You held the yard!','All 40 rounds of dogs stopped, and the fish are safe. Keep going in free play to see how far your cats can last.','Keep playing');return}
     if(G.auto)setTimeout(()=>{if(!G.inWave&&!G.over&&G.auto)startWave()},700)}
 }
-function gameOver(){G.over=true;G.inWave=false;if(G.round-1>best){best=G.round-1;try{localStorage.setItem('whisker-best',best)}catch(e){}}
+function gameOver(){G.over=true;G.inWave=false;saveStats();if(G.round-1>best){best=G.round-1;try{localStorage.setItem('whisker-best',best)}catch(e){}}
   showOverlay('The dogs got the fish','Your cats made it to round '+G.round+'. Hairball Cats handle the armored Guard Dogs, and a Laser Cat helps a lot against the Big Bad Wolf.','Play again');sfx('lose')}
 
 /* ================= Render sync ================= */
@@ -783,11 +897,13 @@ function sync(rdt){const T=G.time;
   for(const t of G.towers){const o=t.obj;if(t.ang!==undefined&&t.type!=='nap'&&t.type!=='fisher')t.yaw=lerpA(t.yaw,-t.ang,rdt*12);o.rotation.y=t.yaw;
     const a=t.anim>0?t.anim/.18:0,bs=1.25+t.lvl*.05;let br=t.type==='nap'?Math.sin(T*2+t.x)*.03:Math.sin(T*3+t.x)*.012;
     o.scale.set(bs*(1+a*.08),bs*(1-a*.12+br),bs*(1+a*.08));o.userData.tail.rotation.y=Math.sin(T*2.4+t.y)*.35;
+    if(o.userData.bag){const f=(t.held?t.held.length:0)/t.s.cap,w=Math.sin(T*10)*.15*f;o.userData.bag.scale.set(4+f*5+w,5+f*6-w,4+f*5+w)}
     if(t.type==='nap'&&Math.random()<rdt*.5)fx({k:'zz',x:t.x+6,y:t.y,h:52,t:1.4})}
   for(const f of G.fx){const k=1-f.life/f.t;
     if(f.k==='ring')f.obj.scale.setScalar(Math.max(.01,f.r*k)),f.obj.material.opacity=.7*(1-k);
     if(f.k==='boom'){f.obj.scale.setScalar(f.r*(.35+.65*k));f.obj.material.opacity=.6*(1-k)}
-    if(f.k==='beam')f.obj.material.opacity=1-k}
+    if(f.k==='beam')f.obj.material.opacity=1-k;
+    if(f.k==='suck'){const e=k*k;f.obj.position.set(X3(f.x0+(f.x1-f.x0)*e),6+Math.sin(k*Math.PI)*28,Z3(f.y0+(f.y1-f.y0)*e));f.obj.scale.setScalar(f.s0*Math.max(.05,1-k*.95));f.obj.rotation.y+=rdt*14}}
   // placement ghost / range
   rangeGroup.visible=false;selRing.visible=false;
   for(const k in ghosts)ghosts[k].visible=false;
@@ -805,6 +921,8 @@ function drawOverlay(){const c=octx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(
   for(const d of G.dogs){const hgt=40*d.T.r/15;
     if(d.max>1&&d.hp<d.max){const[x,y]=proj(posAt(d.d).x,posAt(d.d).y,hgt);const w=Math.max(18,d.T.r*2.2*s);c.fillStyle='rgba(0,0,0,.55)';c.fillRect(x-w/2-1,y-1,w+2,6);c.fillStyle=d.hp/d.max>.4?'#7fd77a':'#ff6b5e';c.fillRect(x-w/2,y,w*d.hp/d.max,4)}
     if(d.slowT>0){const[x,y]=proj(posAt(d.d).x,posAt(d.d).y,hgt+8);c.font=`800 ${Math.max(10,13*s)}px Nunito,sans-serif`;c.fillStyle='#bcd8ff';c.fillText('z',x+8*s+Math.sin(d.bob)*2,y)}}
+  for(const t of G.towers)if(t.type==='vacuum'&&t.held&&t.held.length){const[x,y]=proj(t.x,t.y,64);const txt=t.held.length+'/'+t.s.cap;c.font=`800 ${Math.max(10,12*s)}px Nunito,sans-serif`;
+    const w=c.measureText(txt).width+12;c.fillStyle=t.held.length>=t.s.cap?'rgba(200,60,50,.9)':'rgba(20,30,20,.8)';c.beginPath();c.roundRect?c.roundRect(x-w/2,y-9,w,18,9):c.rect(x-w/2,y-9,w,18);c.fill();c.fillStyle='#fff';c.fillText(txt,x,y+.5)}
   for(const f of G.fx){const k=1-f.life/f.t;
     if(f.k==='clink'){const[x,y]=proj(f.x,f.y,36+k*16);c.font=`800 ${Math.max(10,13*s)}px Nunito,sans-serif`;c.fillStyle=`rgba(235,240,245,${1-k})`;c.fillText('tink',x,y)}
     if(f.k==='zz'){const[x,y]=proj(f.x+k*10,f.y,f.h+k*30);c.font=`800 ${Math.max(11,(14+k*8)*s)}px Fredoka,sans-serif`;c.fillStyle=`rgba(200,220,255,${1-k})`;c.fillText('Z',x,y)}
@@ -823,8 +941,9 @@ function canPlace(x,y){if(x<22||y<36||x>W-22||y>H-22)return false;if(distToPath(
   if(BLOCKS.some(([bx,by,r])=>Math.hypot(x-bx,y-by)<r))return false;
   if((MAP.water||[]).some(w=>w.r?Math.hypot(x-w.x,y-w.y)<w.r+16:(x>w.x-16&&x<w.x+w.w+16&&y>w.y-16&&y<w.y+w.h+16)))return false;return!G.towers.some(t=>Math.hypot(t.x-x,t.y-y)<44)}
 const YARNS=['#ff6fa3','#6fc3ff','#ffd04d','#b48cff','#7fe07a'];
-function place(x,y){const T=TOWERS[G.placing];if(G.fish<T.cost||!canPlace(x,y))return false;G.fish-=T.cost;
-  const t={type:G.placing,T,x,y,lvl:0,s:{...T.base},cd:0,anim:.3,mode:T.mode||'first',spent:T.cost,fishT:0,yaw:Math.PI/2*0+.6,yarnCol:YARNS[G.towers.length%5],obj:makeCat(G.placing)};
+function place(x,y){const T=TOWERS[G.placing],cost=costOf(T.cost);if(G.fish<cost||!canPlace(x,y))return false;G.fish-=cost;
+  st('placed');G.types.add(G.placing);if(G.types.size===Object.keys(TOWERS).length)STATS.allTypes=1;
+  const t={type:G.placing,T,x,y,lvl:0,s:{...T.base},cd:0,anim:.3,mode:T.mode||'first',spent:cost,fishT:0,yaw:Math.PI/2*0+.6,yarnCol:YARNS[G.towers.length%5],obj:makeCat(G.placing)};
   t.obj.position.set(X3(x),0,Z3(y));scene.add(t.obj);
   G.towers.push(t);G.sel=t;G.placing=null;G.ghost=null;sfx('place');renderShop();renderInfo();hint();return true}
 function setLevelLook(t){const u=t.obj.userData;u.collar.visible=u.bell.visible=t.lvl>0;u.collar.material=collarMats[t.lvl]}
@@ -837,7 +956,8 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')G.ghost=null})
 
 /* ================= UI ================= */
 const pic=(k,cls='pic')=>IMG[k]?`<img class="${cls}" src="${IMG[k]}" alt="">`:'';
-function renderShop(){$('shop').innerHTML=Object.entries(TOWERS).map(([k,T])=>`<button class="cat${G.placing===k?' sel':''}" data-k="${k}" ${G.fish<T.cost?'disabled':''}>${pic(k)}<span class="n">${T.name}</span><span class="c">${T.cost}${F()}</span></button>`).join('')}
+function renderShop(){$('shop').innerHTML=Object.entries(TOWERS).map(([k,T])=>{const lock=!!(G.allowed&&!G.allowed.includes(k));
+  return`<button class="cat${G.placing===k?' sel':''}${lock?' lock':''}" data-k="${k}" ${lock||G.fish<costOf(T.cost)?'disabled':''}>${pic(k)}<span class="n">${T.name}</span><span class="c">${lock?'Not in squad':costOf(T.cost)+F()}</span></button>`}).join('')}
 $('shop').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;unlockAudio();const k=b.dataset.k;if(G.placing===k){G.placing=null;G.ghost=null;hint()}else{G.placing=k;G.sel=null;G.ghost=null;hint('Tap an open spot to place '+TOWERS[k].name)}renderShop();renderInfo()});
 function statLine(t){const s=t.s;switch(t.type){
   case'yarn':return`Damage ${s.dmg} · Hits ${s.pierce} dogs · ${s.count} ball${s.count>1?'s':''} · ${(1/s.cd).toFixed(1)}/sec`;
@@ -848,25 +968,27 @@ function statLine(t){const s=t.s;switch(t.type){
   case'ninja':return`Damage ${s.dmg} · Hits ${s.pierce} dogs · ${s.count} star${s.count>1?'s':''} · ${(1/s.cd).toFixed(1)}/sec · sees sneaky`;
   case'wizard':return`Damage ${s.dmg} · Jumps to ${s.chain} dogs · ${(1/s.cd).toFixed(1)}/sec · cuts armor`;
   case'royal':return`Cats in range attack ${Math.round(s.boost*100)}% faster · Range ${s.range}${s.see?' · they see sneaky dogs':''}`;
+  case'vacuum':return`Holds ${s.cap} dogs · grinds ${s.grind*2} HP/sec each · ${(1/s.cd).toFixed(1)} sucks/sec${s.multi>1?' · '+s.multi+' at once':''}${s.bossPull?' · drags wolves back':''}`;
   case'fisher':return`+${s.val} fish every ${s.every}s during waves`}}
 function renderInfo(){const el=$('info');
-  if(G.placing){const T=TOWERS[G.placing];el.innerHTML=`<div class="head">${pic(G.placing,'')}<div><b>${T.name}</b><span class="stats" style="display:flex;align-items:center">${T.cost}${F()}</span></div></div><div class="muted">${T.desc}</div><button class="btn" id="cancelBtn">Cancel</button>`;$('cancelBtn').onclick=()=>{G.placing=null;G.ghost=null;hint();renderShop();renderInfo()};return}
-  const t=G.sel;if(!t){el.innerHTML=`<h2>Know your dogs</h2><div class="muted">Dogs run from the kennel to the cats' fish pile. Each one that gets through costs lives. Bigger dogs drop smaller dogs when stopped.</div>
+  if(G.placing){const T=TOWERS[G.placing];el.innerHTML=`<div class="head">${pic(G.placing,'')}<div><b>${T.name}</b><span class="stats" style="display:flex;align-items:center">${costOf(T.cost)}${F()}</span></div></div><div class="muted">${T.desc}</div><button class="btn" id="cancelBtn">Cancel</button>`;$('cancelBtn').onclick=()=>{G.placing=null;G.ghost=null;hint();renderShop();renderInfo()};return}
+  const t=G.sel;const rl=G.rules.length||G.daily?`<div class="rules">${G.daily?`<b style="color:var(--fish)">Daily challenge: clear round ${G.dailyGoal}</b>`:''}${G.rules.map(k=>`<span class="tag">${RULES[k].name}</span>`).join('')}</div>`:'';
+  if(!t){el.innerHTML=`${rl}<h2>Know your dogs</h2><div class="muted">Dogs run from the kennel to the cats' fish pile. Each one that gets through costs lives. Bigger dogs drop smaller dogs when stopped.</div>
     <div class="dogs">${Object.entries(DOGS).map(([k,D])=>`<div>${pic('dog_'+k,'')}${D.name}</div>`).join('')}</div>
     <div class="muted"><b style="color:var(--fg)">Guard Dogs</b> wear armor, so weak hits bounce off. Bring Hairball or Laser Cats. <b style="color:var(--fg)">Sneaky Shibas</b> are see-through, so only Ninja and Laser Cats can aim at them. The <b style="color:var(--fg)">Big Bad Wolf</b> shows up on round 20.</div>`;return}
   const T=t.T,nx=T.up[t.lvl];
   el.innerHTML=`<div class="head">${pic(t.type,'')}<div><b>${T.name}</b><div class="pips">${T.up.map((_,i)=>`<i class="${i<t.lvl?'f':''}"></i>`).join('')}</div></div></div>
   <div class="stats">${statLine(t)}</div>
-  ${nx?`<button class="btn go up" id="upBtn" ${G.fish<nx.c?'disabled':''}><span>Upgrade: ${nx.n} · ${nx.c}${F()}</span><small>${nx.d}</small></button>`:`<div class="muted">Fully upgraded.</div>`}
-  <div class="row">${t.type==='nap'||t.type==='fisher'||t.type==='royal'?'':`<button class="btn" id="modeBtn">Target: ${MODE_NAME[t.mode]}</button>`}<button class="btn" id="sellBtn">Sell +${Math.floor(t.spent*.7)}${F()}</button></div>`;
-  if(nx)$('upBtn').onclick=()=>{if(G.fish<nx.c)return;G.fish-=nx.c;t.spent+=nx.c;nx.f(t.s);t.lvl++;t.anim=.4;setLevelLook(t);burst(t.x,t.y,30,'#ffcc33',LEVEL_COL[t.lvl]);sfx('up');renderInfo();renderShop()};
+  ${nx?`<button class="btn go up" id="upBtn" ${G.fish<costOf(nx.c)?'disabled':''}><span>Upgrade: ${nx.n} · ${costOf(nx.c)}${F()}</span><small>${nx.d}</small></button>`:`<div class="muted">Fully upgraded.</div>`}
+  <div class="row">${t.type==='nap'||t.type==='fisher'||t.type==='royal'?'':`<button class="btn" id="modeBtn">Target: ${MODE_NAME[t.mode]}</button>`}${R_('nosell')?'':`<button class="btn" id="sellBtn">Sell +${Math.floor(t.spent*.7)}${F()}</button>`}</div>`;
+  if(nx)$('upBtn').onclick=()=>{const c=costOf(nx.c);if(G.fish<c)return;G.fish-=c;t.spent+=c;nx.f(t.s);t.lvl++;if(t.lvl===T.up.length)st('maxed');t.anim=.4;setLevelLook(t);burst(t.x,t.y,30,'#ffcc33',LEVEL_COL[t.lvl]);sfx('up');renderInfo();renderShop()};
   const mb=$('modeBtn');if(mb)mb.onclick=()=>{t.mode=MODES[(MODES.indexOf(t.mode)+1)%4];renderInfo()};
-  $('sellBtn').onclick=()=>{G.fish+=Math.floor(t.spent*.7);scene.remove(t.obj);G.towers=G.towers.filter(x=>x!==t);G.sel=null;sfx('sell');renderInfo();renderShop()}}
+  const sbn=$('sellBtn');if(sbn)sbn.onclick=()=>{G.sold=true;if(t.held)for(const h of t.held)spawnDog(h.t,h.d);G.fish+=Math.floor(t.spent*.7);scene.remove(t.obj);G.towers=G.towers.filter(x=>x!==t);G.sel=null;sfx('sell');renderInfo();renderShop()}}
 let hintTimer;function hint(s){const h=$('hint');clearTimeout(hintTimer);if(!s){h.hidden=true;return}h.textContent=s;h.hidden=false;if(!G.placing||/can't|Not enough/.test(s))hintTimer=setTimeout(()=>{if(G.placing)h.textContent='Tap an open spot to place '+TOWERS[G.placing].name;else h.hidden=true},1600)}
 let last={};function hud(){const v={fish:G.fish,lives:G.lives,round:G.round};for(const k in v)if(last[k]!==v[k]){$(k).textContent=v[k];last[k]=v[k]}
   const sb=$('startBtn');const dis=G.inWave||G.over;if(sb.disabled!==dis){sb.disabled=dis;sb.textContent=G.inWave?'Dogs incoming…':'▶ Send dogs'}
   const bt=MAPS[G.map].name;if(last.best!==bt){$('best').textContent=bt;last.best=bt}
-  if(last.shopFish!==G.fish){last.shopFish=G.fish;document.querySelectorAll('.cat').forEach(b=>b.disabled=G.fish<TOWERS[b.dataset.k].cost);const ub=$('upBtn');if(ub&&G.sel){const nx=G.sel.T.up[G.sel.lvl];if(nx)ub.disabled=G.fish<nx.c}}}
+  if(last.shopFish!==G.fish){last.shopFish=G.fish;document.querySelectorAll('.cat').forEach(b=>b.disabled=b.classList.contains('lock')||G.fish<costOf(TOWERS[b.dataset.k].cost));const ub=$('upBtn');if(ub&&G.sel){const nx=G.sel.T.up[G.sel.lvl];if(nx)ub.disabled=G.fish<costOf(nx.c)}}}
 $('startBtn').onclick=()=>{unlockAudio();startWave()};
 $('fsBtn').onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen);r&&Promise.resolve(r.call(el)).catch(()=>hint('Full screen isn\'t available here'))}}catch(e){hint('Full screen isn\'t available here')}};
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('fsBtn').hidden=true;
@@ -889,11 +1011,11 @@ function sfx(k){if(!ac||muted)return;const now=performance.now();
   case'zap':tone(1400,.12,'sawtooth',.03,-900);break;case'boom':tone(140,.22,'sawtooth',.06,-90);break;case'cough':tone(220,.1,'square',.03,-60);break;
   case'place':tone(520,.08);setTimeout(()=>tone(780,.1),70);break;case'up':[520,660,880].forEach((f,i)=>setTimeout(()=>tone(f,.1),i*60));break;
   case'sell':tone(700,.1,'triangle',.06,-300);break;case'fish':tone(1100,.08,'sine',.04,200);break;
-  case'leak':tone(180,.25,'square',.05,-80);break;case'wave':tone(330,.15,'triangle',.06,110);break;case'lose':[400,300,200].forEach((f,i)=>setTimeout(()=>tone(f,.25,'square',.05),i*180));break}}
+  case'leak':tone(180,.25,'square',.05,-80);break;case'wave':tone(330,.15,'triangle',.06,110);break;case'suck':tone(260,.28,'sawtooth',.025,520);break;case'lose':[400,300,200].forEach((f,i)=>setTimeout(()=>tone(f,.25,'square',.05),i*180));break}}
 
 /* ================= Main menu: a little 3D cat village ================= */
 const menuScene=new THREE.Scene();menuScene.background=new THREE.Color('#ffd6a0');menuScene.fog=new THREE.Fog('#ffd6a0',650,1500);
-const menuCam=new THREE.PerspectiveCamera(40,1,5,4000);const menuCats=[];let menuPup,menuFish;
+const menuCam=new THREE.PerspectiveCamera(40,1,5,4000);const menuCats=[];let menuPup,menuFish,menuVac;
 (function(){const S=menuScene;S.add(new THREE.HemisphereLight('#fff1dc','#6a8a4a',.95));
   const sl=new THREE.DirectionalLight('#ffe2b8',.9);sl.position.set(-220,420,260);sl.castShadow=true;Object.assign(sl.shadow.camera,{left:-450,right:450,top:450,bottom:-450,near:50,far:1600});sl.shadow.mapSize.set(2048,2048);sl.shadow.bias=-.0008;S.add(sl);
   const put=(build,x,z,ry=0,sc=1,y=0)=>{const k=kit();build(k);const m=new THREE.Mesh(merge(k.parts),MAT);m.position.set(x,y,z);m.rotation.y=ry;m.scale.setScalar(sc);m.castShadow=m.receiveShadow=true;S.add(m);return m};
@@ -929,20 +1051,22 @@ const menuCam=new THREE.PerspectiveCamera(40,1,5,4000);const menuCats=[];let men
   for(const[t,x,z,ry,y]of[['yarn',-120,60,.35,0],['wizard',115,50,-.4,0],['royal',-30,95,.1,0],['scratch',60,120,-.2,0],['laser',-205,150,.6,0],['nap',-240,-40,.9,0],['fisher',230,230,-1.2,0],['hairball',190,110,-.6,0],['ninja',160,40,-.3,85]]){
     const g=makeCat(t);g.position.set(x,y,z);g.rotation.y=facing+ry;g.scale.setScalar(1.5);S.add(g);menuCats.push(g)}
   menuPup=makeDog('pup');menuPup.scale.setScalar(1.4);S.add(menuPup);
+  menuVac=makeCat('vacuum');menuVac.scale.setScalar(1.5);S.add(menuVac);
 })();
 function menuFrame(T){const asp=cssW/cssH,tall=asp<1;
   menuCam.aspect=asp;menuCam.fov=tall?64:42;menuCam.updateProjectionMatrix();
   menuCam.position.set(Math.sin(T*.12)*30,tall?330:200,tall?470:500);menuCam.lookAt(0,tall?-10:25,tall?-60:10);
   menuCats.forEach((g,i)=>{g.userData.tail.rotation.y=Math.sin(T*2.2+i)*.4;const b=1.5*(1+Math.sin(T*2+i*1.7)*.012);g.scale.set(1.5,b,1.5)});
   menuFish.rotation.y=T*.5;
+  const va=-T*.4;menuVac.position.set(Math.cos(va)*84,0,-40+Math.sin(va)*84);menuVac.rotation.y=-Math.atan2(-Math.cos(va),Math.sin(va));menuVac.userData.tail.rotation.y=Math.sin(T*2.5)*.4;
   const a=T*.35;menuPup.position.set(Math.sin(a)*360,Math.abs(Math.sin(T*9))*3,-Math.cos(a)*120-260);const vx=Math.cos(a)*360,vz=Math.sin(a)*120;menuPup.rotation.y=-Math.atan2(vz,vx);menuPup.userData.tail.rotation.x=Math.sin(T*16)*.6;
   renderer.render(menuScene,menuCam);octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height)}
 
 /* ---- menu UI ---- */
 let mode='menu';
 function xpInfo(){let xp=0;try{xp=+localStorage.getItem('whisker-xp')||0}catch(e){}let lvl=1,need=100,left=xp;while(left>=need){left-=need;lvl++;need=100+(lvl-1)*60}return{xp,lvl,left,need}}
-function addXp(n){const before=xpInfo().lvl;try{localStorage.setItem('whisker-xp',xpInfo().xp+n)}catch(e){}const now=xpInfo().lvl;if(now>before)setTimeout(()=>fx({k:'banner',t:2.2,s:'Level up! Cat Captain level '+now,nofish:1}),1900)}
-function updateBadge(){const x=xpInfo();$('mLvl').textContent=x.lvl;$('mXp').style.width=Math.round(x.left/x.need*100)+'%';$('mXpText').textContent=x.left+' / '+x.need+' XP';$('mBest').textContent=best}
+function addXp(n){const before=xpInfo().lvl;try{localStorage.setItem('whisker-xp',xpInfo().xp+n)}catch(e){}const now=xpInfo().lvl;if(now>before)banner('Level up! Cat Captain level '+now,2.2)}
+function updateBadge(){$('dailyDot').hidden=dailyRec().last===dailyInfo().key;const x=xpInfo();$('mLvl').textContent=x.lvl;$('mXp').style.width=Math.round(x.left/x.need*100)+'%';$('mXpText').textContent=x.left+' / '+x.need+' XP';$('mBest').textContent=best}
 let mapTier='easy';
 const PAWSVG=c=>`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${c?c:'rgba(0,0,0,.28)'}" stroke="${c?'#fff':'rgba(255,255,255,.5)'}" stroke-width="3"/><g fill="${c?'#fff':'rgba(255,255,255,.45)'}"><ellipse cx="32" cy="40" rx="10" ry="8.5"/><ellipse cx="19" cy="29" rx="4.2" ry="5.4"/><ellipse cx="27" cy="21" rx="4.2" ry="5.6"/><ellipse cx="37" cy="21" rx="4.2" ry="5.6"/><ellipse cx="45" cy="29" rx="4.2" ry="5.4"/></g></svg>`;
 const MEDAL={kitten:'#cd7f32',alley:'#b8c2cc',lion:'#ffc21a'};
@@ -955,21 +1079,38 @@ function renderMaps(){const R=recs(),cont=G.round>0&&!G.over;const c=$('msCont')
   $('msTabs').querySelectorAll('.mb').forEach(b=>b.onclick=()=>{mapTier=b.dataset.t;sfx('toss');renderMaps()})}
 $('msBack').onclick=()=>{$('mapScreen').hidden=true};
 $('msCont').onclick=()=>{unlockAudio();enterGame()};
-function showMenu(){mode='menu';$('app').classList.add("inmenu");$('menu').hidden=false;$('mapScreen').hidden=true;$('overlay').hidden=true;G.placing=null;G.ghost=null;hint();updateBadge();closePanel()}
+function showMenu(){saveStats();mode='menu';$('app').classList.add("inmenu");$('menu').hidden=false;$('mapScreen').hidden=true;$('overlay').hidden=true;G.placing=null;G.ghost=null;hint();updateBadge();closePanel()}
 function enterGame(){$('mapScreen').hidden=true;mode='game';$('app').classList.remove("inmenu");$('menu').hidden=true;closePanel();renderShop();renderInfo()}
 function closePanel(){$('mPanel').hidden=true}
 function openPanel(kind,mapId){const b=$('mBody');let h='';
   if(kind==='diff'){const m=MAPS[mapId];
-    h=`<h2>${m.name}</h2><p>${TIERS[m.tier].name} map. Pick how tough the dogs are. Clear all 40 rounds to earn this difficulty's paw medal.</p>
+    const sr=[...selRules];
+    h=`<h2>${m.name}</h2><p>${TIERS[m.tier].name} map. Clear all 40 rounds to earn a paw medal for that difficulty.</p>
+      <h3 class="modh">Modifiers <small>${sr.length?`Optional · XP ×${ruleXp(sr).toFixed(2)} · no paw medals with modifiers on`:'Optional · tap to switch on'}</small></h3>
+      <div class="mods">${Object.entries(RULES).map(([k,Rr])=>`<button class="mod${selRules.has(k)?' on':''}${Rr.hard?'':' easy'}" data-r="${k}"><b>${Rr.name}</b><span>${Rr.d}</span></button>`).join('')}</div>
+      <h3 class="modh">Pick a difficulty to start</h3>
       <div class="diffs">${Object.entries(DIFFS).map(([k,D])=>`<button class="diff" data-d="${k}">${pic(D.pic,'')}<b>${D.name}</b><span>${D.d}</span><span>${D.lives} lives · ${D.fish} fish to start</span></button>`).join('')}</div>`}
-  if(kind==='cats')h=`<h2>Cats</h2><p>Nine cats, each with their own upgrades. Buy them with fish during a game.</p><div class="pgrid">${Object.entries(TOWERS).map(([k,T])=>`<div class="pc">${pic(k,'')}<div><b>${T.name}</b><div class="muted">${T.desc}</div><span class="tag">${T.cost} fish</span><ol>${T.up.map(u=>`<li>${u.n}: ${u.d}</li>`).join('')}</ol></div></div>`).join('')}</div>`;
+  if(kind==='cats')h=`<h2>Cats</h2><p>Ten cats, each with their own upgrades. Buy them with fish during a game.</p><div class="pgrid">${Object.entries(TOWERS).map(([k,T])=>`<div class="pc">${pic(k,'')}<div><b>${T.name}</b><div class="muted">${T.desc}</div><span class="tag">${T.cost} fish</span><ol>${T.up.map(u=>`<li>${u.n}: ${u.d}</li>`).join('')}</ol></div></div>`).join('')}</div>`;
   if(kind==='dogs'){const sp=v=>v>=130?'Very fast':v>=95?'Fast':v>=70?'Steady':'Slow';
     h=`<h2>Dogs</h2><p>Bigger dogs drop smaller dogs when your cats stop them.</p><div class="pgrid">${Object.entries(DOGS).map(([k,D])=>`<div class="pc">${pic('dog_'+k,'')}<div><b>${D.name}</b><span class="tag">${D.hp} HP</span><span class="tag">${sp(D.spd)}</span>${D.armor?'<span class="tag">Armored</span>':''}${D.sneaky?'<span class="tag">Sneaky</span>':''}${D.boss?'<span class="tag">Boss</span>':''}
       <div class="muted" style="margin-top:4px">${D.kids.length?'Drops: '+D.kids.map(c=>DOGS[c].name).join(', '):'Drops nothing'}</div></div></div>`).join('')}</div>`}
-  if(kind==='tips')h=`<h2>Tips</h2><ul class="tips"><li>Put cats where the path bends. They get more time to hit each dog.</li><li><b>Guard Dogs</b> are armored. Hairball, Laser and Wizard Cats hurt them; weak hits bounce off.</li><li><b>Sneaky Shibas</b> (round 11+) can only be targeted by Ninja and Laser Cats, or cats near a fully upgraded King Cat.</li><li>A <b>Nap Cat</b> next to your strongest cat slows dogs so they take more hits.</li><li>A <b>King Cat</b> makes every cat in its circle attack faster. Surround it.</li><li><b>Fisher Cats</b> pay for themselves after a few waves. Buy them early.</li><li>The <b>Big Bad Wolf</b> arrives on round 20. Have a Laser Cat ready.</li><li>Tap a cat and change <b>Target</b> to pick who it shoots first.</li></ul>`;
+  if(kind==='daily'){const D=dailyInfo(),done=dailyRec().last===D.key,m=MAPS[D.map],sk=streakNow();
+    h=`<h2>Daily Challenge</h2><p>A new map, difficulty and set of rules every day. Clear round ${D.goal} to finish it.</p>
+      <div class="daily"><img src="${thumb(D.map)}" alt=""><div><b>${m.name}</b><div><span class="tag">${TIERS[m.tier].name} map</span><span class="tag">${DIFFS[D.diff].name}</span><span class="tag">Goal: round ${D.goal}</span></div>
+      ${D.rules.map(k=>`<div class="rule"><b>${RULES[k].name}</b> · ${RULES[k].d}</div>`).join('')}${D.allowed?`<div class="rule">Your squad: ${D.allowed.map(k=>TOWERS[k].name).join(', ')}</div>`:''}
+      <div class="muted">Reward: 500 XP · Streak: ${sk} day${sk===1?'':'s'}</div></div></div>
+      <button class="btn go" id="dailyGo" style="width:100%">${done?'Done for today ✓ · Play it again for fun':'Start today\'s challenge'}</button>`}
+  if(kind==='trophies'){const got=gotTrophies();
+    h=`<h2>Trophies</h2><p>${got.length} of ${TROPHIES.length} unlocked. Each one gives XP.</p><div class="pgrid">${TROPHIES.map(T=>{const v=Math.min(T.goal,T.v()||0),ok=got.includes(T.id);
+      return`<div class="pc trophy${ok?' ok':''}">${TROPHY_SVG(ok)}<div style="flex:1;min-width:0"><b>${T.name}</b><div class="muted">${T.d}</div><div class="tbar"><i style="width:${v/T.goal*100}%"></i></div><small>${ok?'Unlocked':v.toLocaleString()+' / '+T.goal.toLocaleString()} · ${T.xp} XP</small></div></div>`}).join('')}</div>`}
+  if(kind==='tips')h=`<h2>Tips</h2><ul class="tips"><li>The <b>Vacuum Cat</b> sucks up dogs and grinds them in its bag. Put it near the end of the path to catch whatever gets through.</li><li>Try the <b>Daily Challenge</b> every day to build a streak, and switch on <b>Modifiers</b> for bonus XP.</li><li>Put cats where the path bends. They get more time to hit each dog.</li><li><b>Guard Dogs</b> are armored. Hairball, Laser and Wizard Cats hurt them; weak hits bounce off.</li><li><b>Sneaky Shibas</b> (round 11+) can only be targeted by Ninja and Laser Cats, or cats near a fully upgraded King Cat.</li><li>A <b>Nap Cat</b> next to your strongest cat slows dogs so they take more hits.</li><li>A <b>King Cat</b> makes every cat in its circle attack faster. Surround it.</li><li><b>Fisher Cats</b> pay for themselves after a few waves. Buy them early.</li><li>The <b>Big Bad Wolf</b> arrives on round 20. Have a Laser Cat ready.</li><li>Tap a cat and change <b>Target</b> to pick who it shoots first.</li></ul>`;
   b.innerHTML=h;$('mPanel').hidden=false;
-  b.querySelectorAll('.diff').forEach(x=>x.onclick=()=>{unlockAudio();newGame(x.dataset.d,mapId);enterGame();sfx('wave')});
+  b.querySelectorAll('.diff').forEach(x=>x.onclick=()=>{unlockAudio();const rs=[...selRules];newGame(x.dataset.d,mapId,{rules:rs,allowed:rs.includes('squad')?squadPick():null});enterGame();sfx('wave')});
+  b.querySelectorAll('.mod').forEach(x=>x.onclick=()=>{const k=x.dataset.r;selRules.has(k)?selRules.delete(k):selRules.add(k);try{localStorage.setItem('whisker-mods',JSON.stringify([...selRules]))}catch(e){}sfx('toss');const sc=$('mBody').parentElement.scrollTop;openPanel('diff',mapId);$('mBody').parentElement.scrollTop=sc});
+  const dg=$('dailyGo');if(dg)dg.onclick=()=>{unlockAudio();const D=dailyInfo();newGame(D.diff,D.map,{rules:D.rules,daily:D.key,goal:D.goal,allowed:D.allowed});enterGame();sfx('wave')};
   const c=$('mCont');if(c)c.onclick=()=>{unlockAudio();enterGame()}}
+const TROPHY_SVG=ok=>`<svg viewBox="0 0 64 64"><path d="M18 14H9c0 9 5 13 10 13M46 14h9c0 9-5 13-10 13" fill="none" stroke="${ok?'#ffcf3a':'#55705e'}" stroke-width="4"/><path d="M18 8h28v14c0 9-6 16-14 16s-14-7-14-16z" fill="${ok?'#ffcf3a':'#3a4a40'}" stroke="${ok?'#a8741c':'#55705e'}" stroke-width="3"/><rect x="28" y="38" width="8" height="10" fill="${ok?'#e8a82a':'#3a4a40'}"/><rect x="19" y="48" width="26" height="8" rx="2" fill="${ok?'#a8741c':'#3a4a40'}"/>${ok?'<ellipse cx="27" cy="18" rx="3" ry="5" fill="#fff" opacity=".55"/>':''}</svg>`;
+document.querySelectorAll('.mside .mb').forEach(x=>x.onclick=()=>{unlockAudio();sfx('place');openPanel(x.dataset.p)});
 document.querySelectorAll('.mbottom .mb').forEach(x=>x.onclick=()=>{unlockAudio();sfx('place');if(x.dataset.p==='play')openMaps();else openPanel(x.dataset.p)});
 $('mClose').onclick=closePanel;$('mPanel').addEventListener('click',e=>{if(e.target.id==='mPanel')closePanel()});
 $('homeBtn').onclick=()=>showMenu();
