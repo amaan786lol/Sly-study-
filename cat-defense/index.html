@@ -41,7 +41,7 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
 .btn.go{background:var(--fish);color:#2a1606;border-color:transparent}
 .btn.on{background:var(--good);color:#0f2a10;border-color:transparent}
 .btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
-.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .controls #startBtn{grid-column:1/-1;font-size:16px;padding:11px}
 .sec h2{font-family:var(--display);font-size:14px;margin:0 0 6px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
 .shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -67,6 +67,54 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
 .dogs img{width:48px;height:48px}
 .foot{color:var(--muted);font-size:12px;line-height:1.4}
 .err{color:var(--bad);font-weight:800}
+/* ---- main menu ---- */
+.app.inmenu{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}.app.inmenu .side{display:none}
+.menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.menu>*{pointer-events:auto}
+.mtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}.mtop>*{pointer-events:auto}
+.badge{display:flex;align-items:center;gap:10px;background:rgba(27,47,35,.82);border:2px solid #f2b84b;border-radius:999px;padding:5px 16px 5px 5px;position:relative}
+.badge .av{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff4d8,#f2b84b);border:3px solid #fff2cc;overflow:hidden;flex:none}
+.badge .av img{width:100%;height:100%;object-fit:cover;transform:scale(1.35) translateY(8%)}
+.badge .star{position:absolute;left:40px;top:-6px;width:34px;height:34px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:15px;color:#3a2206;
+  background:#ffcf3a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.badge b{font-family:var(--display);font-size:17px;display:block}
+.xpbar{width:150px;height:9px;border-radius:5px;background:#0e1a13;overflow:hidden;margin:3px 0 2px}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#7fd77a,#c7f27a);width:0}
+.badge small{color:var(--muted);font-weight:700;font-size:11px;font-variant-numeric:tabular-nums}
+.mright{display:flex;gap:8px;align-items:center}
+.mchip{white-space:nowrap;background:rgba(27,47,35,.82);border:2px solid #f2b84b;border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.mchip b{color:var(--fish)}
+.rbtn{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff4d8,#f2c56b);border:3px solid #fff2cc;box-shadow:0 3px 0 #a8741c;font-size:20px;display:grid;place-items:center}
+.mtitle{align-self:center;text-align:center;pointer-events:none;margin-top:-4vh}
+.mtitle h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,6vw,72px);margin:0;color:#fff;letter-spacing:1px;
+  text-shadow:0 4px 0 #a8541c,0 0 2px #a8541c,3px 3px 0 #a8541c,-3px 3px 0 #a8541c,0 10px 18px rgba(0,0,0,.35)}
+.mtitle p{margin:4px 0 0;font-weight:800;font-size:clamp(14px,1.6vw,18px);color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+.mbottom{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,3vw,34px)}
+.mb{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;padding:0}
+.mb .ring{width:clamp(66px,9vw,100px);height:clamp(66px,9vw,100px);border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffaf0,#ffe2a8 60%,#f6c56a);
+  border:5px solid #f2b84b;box-shadow:0 5px 0 #a8741c,0 10px 18px rgba(0,0,0,.3);display:grid;place-items:center;overflow:hidden;transition:transform .12s}
+.mb .ring img{width:118%;height:118%;object-fit:cover;transform:translateY(6%)}
+.mb b{font-family:var(--display);font-weight:700;font-size:clamp(14px,1.7vw,20px);text-transform:uppercase;letter-spacing:.6px;color:#fff;
+  text-shadow:0 2px 0 #6a3a10,2px 0 0 #6a3a10,-2px 0 0 #6a3a10,0 -2px 0 #6a3a10}
+.mb:hover .ring{transform:translateY(-3px) scale(1.04)}
+.mb.play .ring{width:clamp(92px,13vw,140px);height:clamp(92px,13vw,140px);background:radial-gradient(circle at 40% 30%,#ffd08a,#ff8a2a 70%,#e2611a);border-color:#fff2cc;box-shadow:0 6px 0 #9a3e0a,0 12px 22px rgba(0,0,0,.35)}
+.mb.play svg{width:62%;height:62%}
+.panel{position:absolute;inset:0;background:rgba(10,20,14,.6);display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:auto}
+.pcard{background:var(--panel);border:2px solid #f2b84b;border-radius:18px;width:min(860px,100%);max-height:100%;overflow:auto;padding:16px 18px;position:relative}
+.pcard h2{font-family:var(--display);font-size:26px;margin:0 0 4px}.pcard>p{margin:0 0 12px;color:var(--muted)}
+.pclose{position:absolute;right:10px;top:10px;width:38px;height:38px;font-size:18px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pc{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:flex-start}
+.pc img{width:72px;height:72px;flex:none}.pc b{font-family:var(--display);font-size:17px;display:block}.pc .muted{color:var(--muted);font-size:13px;line-height:1.35}
+.pc ol{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:12px}
+.tag{display:inline-block;background:var(--panel2);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800;margin:3px 3px 0 0;color:var(--fg)}
+.diffs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.diff{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.diff:hover{border-color:var(--fish)}.diff img{width:84px;height:84px}.diff b{font-family:var(--display);font-size:20px}.diff span{color:var(--muted);font-size:13px}
+.tips{margin:0;padding-left:20px;line-height:1.6;color:var(--fg)}
+.ovrow{display:flex;gap:8px}
+@media (max-height:520px){.badge .av{width:44px;height:44px}.badge .star{left:28px;width:28px;height:28px;font-size:13px}.xpbar{width:110px}.mtitle{margin-top:0}}
+@media (max-aspect-ratio:1/1){.xpbar{width:100px}.badge b{font-size:14px}.mchip{padding:5px 10px;font-size:13px}.mbottom{gap:8px}}
 /* short landscape screens (phones on their side) */
 @media (max-height:520px){
   .app{grid-template-columns:minmax(0,1fr) 250px}
@@ -78,24 +126,38 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
 @media (max-aspect-ratio:1/1){
   .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   .side{border-left:none;border-top:1px solid var(--line);max-height:40vh;gap:7px;padding:10px max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
-  .shop{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+  .shop{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
   .cat .pic{width:100%;max-width:48px;height:auto;aspect-ratio:1}.cat .n{font-size:10px;line-height:1.1}.cat .c{font-size:11px}.cat{padding:4px 2px 5px}
-  .foot,.logo{display:none}.controls{grid-template-columns:repeat(6,minmax(0,1fr))}.controls #startBtn{grid-column:auto/span 2;padding:8px;font-size:14px}.btn{padding:7px 6px}.chip{padding:4px}.sec h2{display:none}
+  .foot,.logo{display:none}.controls{grid-template-columns:repeat(7,minmax(0,1fr))}.controls #startBtn{grid-column:auto/span 2;padding:8px;font-size:14px}.btn{padding:7px 6px}.chip{padding:4px}.sec h2{display:none}
   .card h1{font-size:24px}.lineup img{width:46px;height:46px}.card p{font-size:13px}
 }
 </style>
 
-<div class="app">
+<div class="app inmenu" id="app">
   <main class="board" id="board">
     <canvas id="cv"></canvas>
     <canvas id="ov"></canvas>
     <div id="hint" hidden></div>
-    <div class="overlay" id="overlay">
+    <div class="menu" id="menu">
+      <div class="mtop">
+        <div class="badge"><div class="av"><img id="mAvatar" alt=""></div><div class="star" id="mLvl">1</div><div><b>Cat Captain</b><div class="xpbar"><i id="mXp"></i></div><small id="mXpText">0 / 100 XP</small></div></div>
+        <div class="mright"><div class="mchip">Best round <b id="mBest">0</b></div><button class="rbtn" id="mSound" aria-label="Toggle sound">🔊</button></div>
+      </div>
+      <div class="mtitle"><h1>Whisker Defense</h1><p>The dogs want the fish. The cats said no.</p></div>
+      <div class="mbottom">
+        <button class="mb" data-p="cats"><span class="ring"><img id="mbCats" alt=""></span><b>Cats</b></button>
+        <button class="mb" data-p="dogs"><span class="ring"><img id="mbDogs" alt=""></span><b>Dogs</b></button>
+        <button class="mb play" data-p="play"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#fff"><ellipse cx="32" cy="42" rx="14" ry="12"/><ellipse cx="14" cy="27" rx="6" ry="7.5"/><ellipse cx="25" cy="16" rx="6" ry="8"/><ellipse cx="39" cy="16" rx="6" ry="8"/><ellipse cx="50" cy="27" rx="6" ry="7.5"/></g></svg></span><b>Play</b></button>
+        <button class="mb" data-p="tips"><span class="ring"><img id="mbTips" alt=""></span><b>Tips</b></button>
+      </div>
+      <div class="panel" id="mPanel" hidden><div class="pcard"><button class="btn pclose" id="mClose" aria-label="Close">✕</button><div id="mBody"></div></div></div>
+    </div>
+    <div class="overlay" id="overlay" hidden>
       <div class="card">
         <div class="lineup" id="lineup"></div>
         <h1 id="ovTitle">Whisker Defense</h1>
         <p id="ovText">The neighborhood dogs are after the cats' fish. Put cats along the dirt path to stop them. Every dog you stop pays out fish, and fish buys more cats.</p>
-        <button class="btn go" id="ovBtn">Start game</button>
+        <div class="ovrow"><button class="btn go" id="ovBtn">Start game</button><button class="btn" id="ovMenu">Main menu</button></div>
       </div>
     </div>
   </main>
@@ -112,6 +174,7 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
       <button class="btn" id="autoBtn">Auto</button>
       <button class="btn" id="muteBtn" aria-label="Toggle sound">🔊</button>
       <button class="btn" id="fsBtn" aria-label="Full screen">⛶</button>
+      <button class="btn" id="homeBtn" aria-label="Main menu">🏠</button>
     </div>
     <section class="sec"><h2>Cats</h2><div class="shop" id="shop"></div></section>
     <section class="info" id="info"></section>
@@ -144,6 +207,9 @@ const DOGS={
   poodle:{name:'Poodle',hp:3,spd:150,r:15,col:'#ff7ac8',fish:2,kids:['pup']},
   husky:{name:'Husky',hp:6,spd:96,r:18,col:'#4aa8ff',fish:2,kids:['beagle','beagle']},
   guard:{name:'Guard Dog',hp:8,spd:62,r:19,col:'#9aa4ad',fish:3,armor:true,kids:['husky']},
+  dachshund:{name:'Wiener Dog',hp:4,spd:115,r:16,col:'#8a4a22',fish:2,kids:['pup','pup']},
+  shiba:{name:'Sneaky Shiba',hp:3,spd:100,r:15,col:'#2a2a35',fish:2,sneaky:true,kids:['pup']},
+  bulldog:{name:'Bulldog',hp:24,spd:42,r:21,col:'#c0283a',fish:5,kids:['beagle','beagle','beagle']},
   wolf:{name:'Big Bad Wolf',hp:260,spd:34,r:28,col:'#5b4a7a',fish:60,kids:['guard','guard','guard'],boss:true},
 };
 for(const k in DOGS){const f=t=>DOGS[t].hp+DOGS[t].kids.reduce((a,c)=>a+f(c),0);DOGS[k].leak=f(k)}
@@ -168,7 +234,7 @@ const TOWERS={
       {n:'Mega Hairball',c:950,d:'3 damage, huge blast',f:s=>{s.dmg=3;s.radius=76;s.range=150}},
       {n:'Fur Volcano',c:3200,d:'Rapid 6 damage blasts',f:s=>{s.dmg=6;s.cd=.45}}]},
  laser:{name:'Laser Cat',col:'#e8463c',cost:400,desc:'Zaps the toughest dog anywhere on the map.',
-  base:{range:9999,cd:1.7,dmg:2,ap:true},mode:'strong',
+  base:{range:9999,cd:1.7,dmg:2,ap:true,see:true},mode:'strong',
   up:[{n:'Bright Dot',c:350,d:'4 damage',f:s=>{s.dmg=4}},
       {n:'Twitchy Tail',c:520,d:'Zaps faster',f:s=>{s.cd=.95}},
       {n:'Red Ray',c:1300,d:'10 damage',f:s=>{s.dmg=10}},
@@ -179,6 +245,23 @@ const TOWERS={
       {n:'Big Yawn',c:320,d:'Wider yawn',f:s=>{s.range=125}},
       {n:'Snore Wave',c:750,d:'Yawns also deal 1 damage',f:s=>{s.dmg=1}},
       {n:'Hibernate',c:2200,d:'Near-freeze, 3 damage, cuts armor',f:s=>{s.slow=.72;s.dmg=3;s.ap=true}}]},
+ ninja:{name:'Ninja Cat',col:'#4a5578',cost:350,desc:'Throws fast shuriken. Can see Sneaky Shibas.',
+  base:{range:125,cd:.55,dmg:1,pierce:2,count:1,speed:680,see:true},
+  up:[{n:'Sharp Stars',c:250,d:'Shuriken hit 4 dogs',f:s=>{s.pierce=4}},
+      {n:'Double Throw',c:450,d:'Throws 2 at once',f:s=>{s.count=2}},
+      {n:'Shadow Strike',c:950,d:'3 damage stars that cut armor',f:s=>{s.dmg=3;s.ap=true;s.range=145}},
+      {n:'Grand Master',c:2800,d:'3 stars, blinding speed',f:s=>{s.count=3;s.cd=.2}}]},
+ wizard:{name:'Wizard Cat',col:'#7a5ad0',cost:550,desc:'Magic lightning jumps between dogs and cuts armor.',
+  base:{range:140,cd:1.2,dmg:2,chain:3,ap:true},
+  up:[{n:'Bigger Bolts',c:400,d:'3 damage',f:s=>{s.dmg=3}},
+      {n:'Chain Spell',c:600,d:'Jumps to 6 dogs',f:s=>{s.chain=6}},
+      {n:'Quick Cast',c:900,d:'Casts twice as fast',f:s=>{s.cd=.6}},
+      {n:'Storm Wizard',c:3500,d:'8 damage, jumps to 10 dogs',f:s=>{s.dmg=8;s.chain=10}}]},
+ royal:{name:'King Cat',col:'#d4a017',cost:700,desc:'Doesn\'t attack. Cats nearby attack 25% faster.',
+  base:{range:115,boost:.25},
+  up:[{n:'Royal Decree',c:500,d:'Rules a wider area',f:s=>{s.range=155}},
+      {n:'Royal Feast',c:900,d:'Nearby cats attack 35% faster',f:s=>{s.boost=.35}},
+      {n:'Golden Age',c:2600,d:'45% faster, and nearby cats can see Sneaky Shibas',f:s=>{s.boost=.45;s.see=true}}]},
  fisher:{name:'Fisher Cat',col:'#3cc0a0',cost:850,desc:'Catches fish for you while dogs attack.',
   base:{every:4,val:18},
   up:[{n:'Longer Rod',c:550,d:'Bigger catches',f:s=>{s.val=28}},
@@ -210,6 +293,9 @@ const CS={
  hairball:{fur:'#efd8b0',belly:'#fffaf0',eye:'#ffae3a',pupil:'round',nose:'#ff8aa0',whisk:'#8a6a40',tip:'#d8b888'},
  laser:{fur:'#2b2b35',belly:'#3d3d4c',eye:'#b8ff3a',pupil:'slit',nose:'#6a4a58',whisk:'#cfcfd8',tip:'#2b2b35'},
  nap:{fur:'#f3f3f6',belly:'#ffffff',pupil:'closed',nose:'#ff9fb5',whisk:'#b0b0c4',tip:'#d4d4e2'},
+ ninja:{fur:'#2d3550',belly:'#3d4870',head:'#d9a066',muzzle:'#f3dcc0',paw:'#d9a066',tailc:'#d9a066',eye:'#ffd23a',pupil:'slit',nose:'#ff8aa0',whisk:'#ffffff',tip:'#a8743a'},
+ wizard:{fur:'#c9c3b8',belly:'#efeae0',eye:'#b48cff',pupil:'round',nose:'#ff8aa0',whisk:'#8a8478',tip:'#9a9488'},
+ royal:{fur:'#f5c26b',belly:'#fff4dc',stripe:'#d99a3a',eye:'#4fb2ff',pupil:'slit',nose:'#ff8aa0',whisk:'#ffffff',tip:'#d99a3a'},
  fisher:{fur:'#f7f0e3',belly:'#ffffff',eye:'#59a8ff',pupil:'round',nose:'#ff8aa0',whisk:'#8a7a60',tip:'#2a2420',p1:'#e88a3a',p2:'#2a2420'},
 };
 function catGeo(type){
@@ -221,12 +307,12 @@ function catGeo(type){
   for(const s of[-1,1]){
     sph(C.fur,[-2.5,8.5,s*5.6],[6.5,5.5,4.2]);
     add(CYL,C.fur,[5,9.5,s*3.4],[2.1,11,2.1]);
-    sph(C.belly,[6.6,4.7,s*3.4],[2.7,1.8,2.4]);
-    sph(C.belly,[-1,4.6,s*8.6],[3.4,1.8,2.2]);
+    sph(C.paw||C.belly,[6.6,4.7,s*3.4],[2.7,1.8,2.4]);
+    sph(C.paw||C.belly,[-1,4.6,s*8.6],[3.4,1.8,2.2]);
   }
-  sph(C.fur,[2,30,0],[8.6,7.9,9.2]);
+  sph(C.head||C.fur,[2,30,0],[8.6,7.9,9.2]);
   for(const s of[-1,1]){
-    add(CONE3,C.fur,[.5,37.4,s*5],[3.9,7.5,3.4],[s*.32,Math.PI/6,0]);
+    add(CONE3,C.head||C.fur,[.5,37.4,s*5],[3.9,7.5,3.4],[s*.32,Math.PI/6,0]);
     add(CONE3,'#ffb0c0',[1.6,36.8,s*4.85],[2.2,5,1.7],[s*.32,Math.PI/6,0]);
     if(C.pupil==='closed'){sph('#3a2a2a',[9.7,31,s*3.3],[.55,.42,2.1],[0,0,0]);sph('#ff9fb5',[8.7,28.3,s*5.3],[1.5,1,1.3])}
     else{
@@ -236,11 +322,11 @@ function catGeo(type){
       else sph('#101010',[10.15+(big-1)*2,31.2,s*3.4],[1.05,1.5*big,1.25*big]);
       sph('#ffffff',[10.6+(big-1)*2,32.3,s*2.8],.6);
     }
-    sph(C.belly,[9.3,27.3,s*1.7],[2.2,1.9,2.3]);
+    sph(C.muzzle||C.belly,[9.3,27.3,s*1.7],[2.2,1.9,2.3]);
     for(const q of[-1,1])add(CYL,C.whisk,[10.6,27.6+q*.8,s*6.6],[.16,8.5,.16],[Math.PI/2+s*q*.14,0,0]);
   }
   sph(C.nose,[11.2,28.9,0],[1.1,.8,1.3]);
-  if(type!=='hairball')sph('#3a1f1f',[10.9,25.9,0],[.5,.45,.9]);
+  if(type!=='hairball'&&type!=='wizard')sph('#3a1f1f',[10.9,25.9,0],[.5,.45,.9]);
   if(C.stripe){for(const z of[-1.8,0,1.8])sph(C.stripe,[8.1,35,z],[.9,2.2,.6]);for(const y of[12,17,22])sph(C.stripe,[-9.4,y,0],[.8,1,5.8]);}
   // type accessories
   if(type==='yarn'){sph('#ff6fa3',[11,5.5,8],5);for(const r of[[0,0,0],[1.1,.4,0],[.3,1.2,.8],[.9,0,1.4]])add(TOR,'#ffb3cf',[11,5.5,8],[5.05,5.05,5.05],r);add(CYL,'#ff6fa3',[13,1,13],[.4,8,.4],[Math.PI/2,0,.4])}
@@ -252,6 +338,16 @@ function catGeo(type){
     for(const s of[-1,1])add(BOX,'#c22a2a',[0,22.4,s*0],[1,1,1],[0,0,0]);add(TOR,'#e8463c',[0,23,0],[6.4,6.4,9],[Math.PI/2,0,0]);}
   if(type==='nap'){add(CONE,'#4a68c8',[-.6,40.5,0],[6.4,11,6.4],[0,0,.5]);sph('#ffffff',[-3.3,45.3,0],2.3);add(TOR,'#ffffff',[.4,36,0],[7.4,7.4,10],[Math.PI/2,0,.5]);
     add(CYL,'#7fa6e6',[-12,4.4,0],[6,.6,4]);}
+  if(type==='ninja'){add(TOR,'#d42a2a',[2,34.2,0],[7.9,8.6,9],[Math.PI/2,0,0]);for(const q of[-1,1])add(BOX,'#d42a2a',[-8.5,32.5+q,q*1.2],[6,1,1.3],[0,q*.35,-.5+q*.15]);
+    sph(C.paw,[8,12,-6],[2.6,2.4,2.4]);for(const r of[0,Math.PI/4])add(BOX,'#c4ccd6',[10.5,12,-6],[6,.5,1.2],[Math.PI/2,0,r]);sph('#6a7280',[10.5,12,-6],.9);
+    add(BOX,'#1a2036',[4.5,17,0],[2,1.4,10.5]);}
+  if(type==='wizard'){add(CYL,'#5a3aa8',[2,37.3,0],[12,.8,12]);add(CONE,'#5a3aa8',[0,45,0],[7.6,15,7.6],[0,0,.25]);
+    for(const[x,y,z]of[[3,41,6.2],[5.6,44,2],[-1,47,-3.5],[1.5,40.5,-6.4]])sph('#ffe14a',[x,y,z],1);
+    add(CONE,'#ffffff',[9.6,22,0],[3.4,8,3],[0,0,Math.PI-.15]);add(CYL,'#7a5230',[8,22,-8.5],[.75,40,.75]);sph('#6fe8ff',[8,43,-8.5],2.8);sph('#ffffff',[8.8,43.8,-7.6],.8);}
+  if(type==='royal'){add(CYL,'#ffcc33',[2,38.6,0],[5.6,3,5.6]);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;add(CONE,'#ffcc33',[2+Math.cos(a)*4.8,41.6,Math.sin(a)*4.8],[1.2,3.2,1.2]);}
+    sph('#e8263a',[7.6,38.6,0],1.1);sph('#3a7bff',[5.2,38.6,4.2],.8);sph('#3a7bff',[5.2,38.6,-4.2],.8);
+    add(BOX,'#c0283a',[-9.6,14.5,0],[1.6,24,19],[0,0,.12]);add(BOX,'#ffffff',[-8.2,26.4,0],[2.6,2.4,19.4],[0,0,.12]);for(const z of[-6,0,6])sph('#202020',[-8,26.4,z],.6);
+    add(CYL,'#ffcc33',[9,14,-6.5],[.6,18,.6]);sph('#e8263a',[9,23.5,-6.5],1.7);}
   if(type==='fisher'){sph(C.p1,[1.2,34.5,-5],[4.4,3.6,3]);sph(C.p2,[1.5,33.5,5.2],[3.6,3.2,2.6]);sph(C.p1,[-8,16,4],[3,5,4]);sph(C.p2,[-7,20,-5],[3,4,3]);
     add(CYL,'#6b7b3a',[2,37.6,0],[10.5,.8,10.5]);add(CYL,'#6b7b3a',[2,40,0],[6.8,5,6.8]);add(CYL,'#4a5a28',[2,38.6,0],[6.9,1,6.9]);
     add(CYL,'#7a5230',[19.8,19.3,-5],[.55,30,.55],[0,0,-.9]);sph('#7a5230',[8,10,-5],[1.2,1.2,1.2]);
@@ -260,7 +356,7 @@ function catGeo(type){
 }
 function catTailGeo(type){const C=CS[type],k=kit();
   const curve=new THREE.CatmullRomCurve3([[0,0,0],[-5,1,2],[-9,6,3],[-9,13,1],[-6,17,-1]].map(a=>new THREE.Vector3(...a)));
-  k.add(new THREE.TubeGeometry(curve,24,1.8,8),C.fur,[0,0,0],[1,1,1]);k.sph(C.tip,[-6,17,-1],1.9);
+  k.add(new THREE.TubeGeometry(curve,24,1.8,8),C.tailc||C.fur,[0,0,0],[1,1,1]);k.sph(C.tip,[-6,17,-1],1.9);
   if(type==='fisher')k.sph(C.p2,[-9,8,3],2.2);
   return merge(k.parts)}
 
@@ -271,19 +367,23 @@ const DS={
  poodle:{fur:'#f7b6d2',belly:'#ffd6e8',ear:'#f7b6d2',muzzle:'#ffd6e8',ears:'pom',head:1,tail:'pom',fluffy:1,bow:1},
  husky:{fur:'#6f7f90',belly:'#eef2f5',ear:'#6f7f90',muzzle:'#eef2f5',ears:'point',iris:'#4fb2ff',head:1,tail:'curl',mask:1},
  guard:{fur:'#b67b3d',belly:'#d9a56a',ear:'#2b2420',muzzle:'#2b2420',saddle:'#2b2420',ears:'point',head:1,tail:'std',vest:1,brows:1},
+ dachshund:{fur:'#8a4a22',belly:'#b5713a',ear:'#5a2e14',muzzle:'#a35a2a',ears:'long',head:.95,tail:'std',len:18,legH:5,bw:6.2,bh:6.4,hc:[21,15,0]},
+ shiba:{fur:'#e8954a',belly:'#fff3e0',ear:'#e8954a',muzzle:'#fff3e0',ears:'point',head:1,tail:'curl',bandit:1,dots:1},
+ bulldog:{fur:'#e2d3b8',belly:'#f6efe2',ear:'#9a6a3e',muzzle:'#f6efe2',saddle:'#a8743e',ears:'rose',head:1.28,tail:'nub',len:11,legH:7,bw:9.6,bh:8.6,hc:[12,19,0],underbite:1,brows:1},
  wolf:{fur:'#55586a',belly:'#a9acb8',ear:'#3b3d4a',muzzle:'#a9acb8',ears:'point',iris:'#ffd23a',slit:1,head:1,tail:'bush',brows:1,fangs:1,ruff:1},
 };
 function dogGeo(type){
-  const D=DS[type],k=kit(),{add,sph}=k;const hc=[13,22,0],K=D.head;
+  const D=DS[type],k=kit(),{add,sph}=k;const hc=D.hc||[13,22,0],K=D.head;
+  const L=D.len||12,LH=D.legH||10,BY=LH+4,BW=D.bw||7.5,BH=D.bh||8,LX=L*.58,LZ=BW*.56;
   const H=(c,o,s,r)=>sph(c,[hc[0]+o[0]*K,hc[1]+o[1]*K,hc[2]+o[2]*K],(typeof s==='number'?[s,s,s]:s).map(v=>v*K),r);
   const HA=(g,c,o,s,r)=>add(g,c,[hc[0]+o[0]*K,hc[1]+o[1]*K,hc[2]+o[2]*K],s.map(v=>v*K),r);
   if(D.fluffy){for(const x of[-7,0,7])sph(D.fur,[x,14.5,0],[6.4,6.6,6.6]);sph(D.belly,[7,16,0],[6,7,6.8]);sph(D.belly,[-8,15,0],[6.5,7,6.8])}
-  else{sph(D.fur,[0,14,0],[12,8,7.5]);sph(D.belly,[1,10.8,0],[9.5,5,6.2]);if(D.saddle)sph(D.saddle,[-1.5,18,0],[9.5,4.6,7.1])}
-  for(const lx of[7,-7])for(const s of[-1,1]){
+  else{sph(D.fur,[0,BY,0],[L,BH,BW]);sph(D.belly,[1,BY-3.2,0],[L*.8,BH*.62,BW*.83]);if(D.saddle)sph(D.saddle,[-1.5,BY+4,0],[L*.8,BH*.57,BW*.95])}
+  for(const lx of[LX,-LX])for(const s of[-1,1]){
     if(D.fluffy){add(CYL,D.fur,[lx,6,s*4.2],[1.3,10,1.3]);sph(D.belly,[lx,2.6,s*4.2],2.6)}
-    else{add(CYL,D.fur,[lx,5.5,s*4.2],[2.1,10,2.1]);sph(D.belly,[lx+1,1.3,s*4.2],[2.7,1.6,2.4])}}
+    else{add(CYL,D.fur,[lx,LH/2+.5,s*LZ],[2.1,LH,2.1]);sph(D.belly,[lx+1,1.3,s*LZ],[2.7,1.6,2.4])}}
   // collar in the dog's color
-  add(TOR,DOGS[type].col,[8.4,18.6,0],[5.2,5.2,7],[0,Math.PI/2,-.5]);sph('#ffcc33',[11.6,15.8,0],1.2);
+  add(TOR,DOGS[type].col,[hc[0]-4.6,hc[1]-3.4,0],[5.2*K,5.2*K,7],[0,Math.PI/2,-.5]);sph('#ffcc33',[hc[0]-1.4,hc[1]-6.2,0],1.2);
   if(D.ruff){for(const s of[-1,0,1])sph(D.belly,[8,17,s*3.5],[4,5,4])}
   H(D.fur,[0,0,0],[7,6.6,6.6]);
   if(D.mask)H('#ffffff',[3.2,-1.2,0],[4.4,4.2,5.4]);
@@ -291,6 +391,9 @@ function dogGeo(type){
   H(D.muzzle,[6,-2,0],[4.6,3.2,3.6]);
   H('#1c1414',[10.4,-.7,0],[1.7,1.3,1.9]);
   H('#3a1f1f',[8.7,-4.1,0],[.5,.4,2.2]);
+  if(D.underbite){H(D.muzzle,[6.4,-4.4,0],[3.8,1.7,4]);for(const s of[-1,1])HA(CONE,'#ffffff',[8.6,-2.9,s*1.8],[.55,1.5,.55]);for(const s of[-1,1])H(D.muzzle,[6.8,-1.8,s*2.6],[3,2.6,2.2])}
+  if(D.bandit)H('#2a2a35',[3.4,2.4,0],[2.4,1.7,6.9]);
+  if(D.dots)for(const s of[-1,1])H('#fff3e0',[5.2,5,s*2.6],.9);
   if(D.tongue)H('#ff7a90',[8.4,-4.9,.8],[1.4,.5,1.3]);
   if(D.fangs)for(const s of[-1,1])HA(CONE,'#ffffff',[9,-4.6,s*1.4],[.55,1.7,.55],[0,0,Math.PI]);
   const E=D.eye||1;
@@ -302,6 +405,7 @@ function dogGeo(type){
     if(D.brows)HA(BOX,'#1c1414',[5,4.9,s*3.2],[1,.8,3.4],[-s*.45,0,0]);
     if(D.ears==='flop')H(D.ear,[-1.4,-.6,s*6.6],[2.6,4.6,1.3],[s*.3,0,0]);
     if(D.ears==='long')H(D.ear,[-1,-3,s*6.9],[2.8,6.6,1.3],[s*.12,0,0]);
+    if(D.ears==='rose')H(D.ear,[-1.5,5.4,s*5],[2.4,1.6,2.8],[s*.6,0,0]);
     if(D.ears==='pom')H(D.ear,[-1,-2,s*6.4],[3.2,4.2,3]);
     if(D.ears==='point'){HA(CONE3,D.ear,[-1.5,6.8,s*3.7],[2.9,7,2.5],[s*.28,Math.PI/6,0]);HA(CONE3,'#ffb0c0',[-.6,6.4,s*3.6],[1.6,4.6,1.2],[s*.28,Math.PI/6,0])}
   }
@@ -315,9 +419,11 @@ function dogTailGeo(type){const D=DS[type],k=kit(),{add,sph}=k;
   if(D.tail==='std'){add(CYL,D.fur,[0,5,0],[1.3,10,1.3]);sph(D.tip||D.fur,[0,10,0],1.4)}
   if(D.tail==='pom'){add(CYL,D.fur,[0,4,0],[.8,8,.8]);sph(D.belly,[0,9,0],3.4)}
   if(D.tail==='curl'){const c=new THREE.CatmullRomCurve3([[0,0,0],[-2,6,0],[1,10.5,0],[4.5,9,0]].map(a=>new THREE.Vector3(...a)));add(new THREE.TubeGeometry(c,16,1.9,8),D.fur,[0,0,0],[1,1,1]);sph('#ffffff',[4.5,9,0],2)}
+  if(D.tail==='nub')sph(D.fur,[0,2,0],[2,3,2]);
   if(D.tail==='bush'){sph(D.fur,[0,8,0],[3.2,9,3.2]);sph(D.ear,[0,15.5,0],[2.2,3,2.2])}
   return merge(k.parts)}
-const TAIL_TILT={std:.9,pom:.8,curl:.15,bush:1.15};
+const TAIL_TILT={std:.9,pom:.8,curl:.15,bush:1.15,nub:.6};
+const SNEAK=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,transparent:true,opacity:.45});
 
 function fishGeo(){const k=kit(),{add,sph}=k;sph('#ff9a3c',[0,0,0],[6,3.4,2]);sph('#ffd08a',[1,-1.2,0],[4.4,1.8,1.7]);add(CONE,'#ff7a1c',[-7.6,0,0],[2.8,4.6,.8],[0,0,Math.PI/2]);add(CONE,'#ff7a1c',[0,3.4,0],[1.6,2.4,.5]);
   for(const s of[-1,1]){sph('#ffffff',[3.6,.9,s*1.4],.95);sph('#101010',[4.1,.9,s*1.75],.5)}return merge(k.parts)}
@@ -336,8 +442,8 @@ function makeCat(type,ghost){const g=new THREE.Group();const m=ghost?GHOST:MAT;
   const collar=new THREE.Mesh(COLLAR,collarMats[0]);collar.position.set(.5,23.2,0);collar.rotation.x=Math.PI/2;collar.visible=false;
   const bell=new THREE.Mesh(SPH,goldMat);bell.scale.setScalar(1.6);bell.position.set(7.6,21.8,0);bell.visible=false;g.add(collar,bell);
   g.userData={tail,collar,bell};return g}
-function makeDog(type){const g=new THREE.Group();const body=new THREE.Mesh(DOGGEO[type].body,MAT),tail=new THREE.Mesh(DOGGEO[type].tail,MAT);
-  tail.position.set(DS[type].fluffy?-12:-11,17,0);tail.rotation.z=TAIL_TILT[DS[type].tail];body.castShadow=tail.castShadow=true;g.add(body,tail);g.scale.setScalar(DOGS[type].r/15*1.12);g.userData={tail};return g}
+function makeDog(type){const g=new THREE.Group(),D=DS[type],m=DOGS[type].sneaky?SNEAK:MAT;const body=new THREE.Mesh(DOGGEO[type].body,m),tail=new THREE.Mesh(DOGGEO[type].tail,m);
+  tail.position.set(D.fluffy?-12:-((D.len||12)-1),(D.legH||10)+7,0);tail.rotation.z=TAIL_TILT[DS[type].tail];body.castShadow=tail.castShadow=true;g.add(body,tail);g.scale.setScalar(DOGS[type].r/15*1.12);g.userData={tail};return g}
 
 /* ================= Scene ================= */
 const cv=$('cv'),ov=$('ov'),octx=ov.getContext('2d');
@@ -400,6 +506,7 @@ const ghosts={};
 const yarnGeos={};function yarnGeo(c){if(!yarnGeos[c]){const k=kit();k.sph(c,[0,0,0],6);for(const r of[[0,0,0],[1.1,.4,0],[.3,1.2,.8]])k.add(TOR,'#ffffff',[0,0,0],[6.05,6.05,6.05],r);yarnGeos[c]=merge(k.parts)}return yarnGeos[c]}
 const CLAWGEO=(()=>{const k=kit();for(const q of[-1,0,1])k.add(CONE,'#ffffff',[0,0,q*3.6],[1,9,1],[0,0,-Math.PI/2]);return merge(k.parts)})();
 const HAIRGEO=(()=>{const k=kit();k.add(ICO,'#8a6436',[0,0,0],[7,7,7]);for(let i=0;i<8;i++)k.add(CONE,'#6a4a28',[0,0,0],[1.4,18,1.4],[i*.8,i*1.3,i*.5]);return merge(k.parts)})();
+const STARGEO=(()=>{const k=kit();for(let i=0;i<4;i++)k.add(CONE3,'#c4ccd6',[Math.cos(i*Math.PI/2)*4,0,Math.sin(i*Math.PI/2)*4],[2.4,8,.6],[Math.PI/2,0,-i*Math.PI/2-Math.PI/2]);k.add(CYL,'#6a7280',[0,0,0],[2.6,1.2,2.6]);return merge(k.parts)})();
 const partMats={};const pm=c=>partMats[c]||(partMats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.6}));
 const BEAM=new THREE.CylinderGeometry(1,1,1,8);
 
@@ -435,12 +542,15 @@ const IMG={};
 const fishImg=new Image();fishImg.src=IMG.fish||'';
 const F=(cls='sm')=>IMG.fish?`<img class="fi ${cls}" src="${IMG.fish}" alt="fish">`:'🐟';
 document.querySelectorAll('.fishicon').forEach(i=>{if(IMG.fish)i.src=IMG.fish;else i.replaceWith('🐟')});
-$('lineup').innerHTML=['yarn','laser','dog_pup','dog_husky','dog_wolf'].map(k=>IMG[k]?`<img src="${IMG[k]}" alt="">`:'').join('');
+$('lineup').innerHTML=['ninja','wizard','royal','dog_shiba','dog_bulldog','dog_wolf'].map(k=>IMG[k]?`<img src="${IMG[k]}" alt="">`:'').join('');
 
 /* ================= Game state ================= */
 let G;
 function clearScene(){if(!G)return;for(const o of[...G.dogs,...G.towers,...G.proj,...G.fx])if(o.obj)scene.remove(o.obj)}
-function newGame(){clearScene();G={fish:650,lives:100,round:0,inWave:false,dogs:[],towers:[],proj:[],fx:[],queue:[],qt:0,speed:G?G.speed:1,auto:G?G.auto:false,over:false,won:false,placing:null,ghost:null,sel:null,time:0};renderShop();renderInfo()}
+const DIFFS={kitten:{name:'Kitten',fish:850,lives:200,hp:.85,spd:.9,pic:'nap',d:'Relaxed. More fish, more lives, slower dogs.'},
+  alley:{name:'Alley Cat',fish:650,lives:100,hp:1,spd:1,pic:'scratch',d:'The normal game.'},
+  lion:{name:'Lion Heart',fish:500,lives:40,hp:1.3,spd:1.12,pic:'royal',d:'Tougher, faster dogs and only 40 lives.'}};
+function newGame(diff){clearScene();diff=diff||(G&&G.diff)||'alley';const D=DIFFS[diff];G={diff,fish:D.fish,lives:D.lives,round:0,inWave:false,dogs:[],towers:[],proj:[],fx:[],queue:[],qt:0,speed:G?G.speed:1,auto:G?G.auto:false,over:false,won:false,placing:null,ghost:null,sel:null,time:0};renderShop();renderInfo()}
 let best=0;try{best=+localStorage.getItem('whisker-best')||0}catch(e){}
 
 function makeWave(n){
@@ -448,17 +558,21 @@ function makeWave(n){
   add('pup',n<=12?8+n*3:Math.max(0,30-n),Math.max(.22,.85-n*.03));
   if(n>=3)add('beagle',(n-2)*2.6,Math.max(.2,.8-n*.02));
   if(n>=6)add('poodle',(n-5)*1.8,.5);
+  if(n>=7)add('dachshund',(n-6)*1.5,.55);
   if(n>=9)add('husky',(n-8)*1.8,.6);
+  if(n>=11)add('shiba',(n-10)*1.3,.7);
+  if(n>=16)add('bulldog',(n-15),1.3);
   if(n>=14)add('guard',(n-13)*1.4,.8);
   if(n>=20&&n%5===0)add('wolf',Math.floor((n-15)/5),3.5);
   if(n>40)add('wolf',Math.floor((n-38)/3),2.5);
   const q=[];g.forEach((gr,i)=>{for(let k=0;k<gr.c;k++)q.push({t:gr.t,at:i*2.2+k*gr.gap})});
   return q.sort((a,b)=>a.at-b.at);
 }
-const hpMul=()=>G.round>25?1+(G.round-25)*.12:1;
+const hpMul=()=>(G.round>25?1+(G.round-25)*.12:1)*DIFFS[G.diff].hp;
 function spawnDog(t,d=0){const T=DOGS[t];const hp=Math.max(1,Math.round(T.hp*hpMul()));const p=posAt(d);
   const dog={t,T,d,hp,max:hp,slowT:0,slowF:0,bob:Math.random()*6,yaw:-Math.atan2(p.dy,p.dx),obj:makeDog(t)};scene.add(dog.obj);G.dogs.push(dog);return dog}
-function startWave(){if(G.inWave||G.over)return;G.round++;G.inWave=true;G.queue=makeWave(G.round);G.qt=0;G.towers.forEach(t=>t.fishT=0);hud();sfx('wave')}
+function startWave(){if(G.inWave||G.over)return;G.round++;G.inWave=true;G.queue=makeWave(G.round);G.qt=0;G.towers.forEach(t=>t.fishT=0);hud();sfx('wave');
+  if(G.round===11)fx({k:'banner',t:4,s:'Sneaky Shibas! Only Ninja and Laser Cats can see them',nofish:1})}
 
 /* ================= Combat ================= */
 function hit(dog,dmg,ap){if(dog.dead)return;let d=dmg;
@@ -474,34 +588,43 @@ function burst(x,y,h,c1,c2){if(G.fx.length>500)return;for(let i=0;i<7;i++){const
 function meshFx(k,geo,mat,x,y,h,t,extra){const m=new THREE.Mesh(geo,mat);m.position.set(X3(x),h,Z3(y));scene.add(m);return fx(Object.assign({k,obj:m,t},extra))}
 
 function pickTarget(t){const s=t.s;let best=null,bv=-Infinity;
-  for(const d of G.dogs){if(d.dead)continue;const p=posAt(d.d);const dist=Math.hypot(p.x-t.x,p.y-t.y);if(dist>s.range+d.T.r)continue;
+  for(const d of G.dogs){if(d.dead)continue;if(d.T.sneaky&&!s.see&&!t.see)continue;const p=posAt(d.d);const dist=Math.hypot(p.x-t.x,p.y-t.y);if(dist>s.range+d.T.r)continue;
     let v;switch(t.mode){case'first':v=d.d;break;case'last':v=-d.d;break;case'strong':v=d.hp*1000+d.d;break;default:v=-dist}
     if(v>bv){bv=v;best=d}}return best}
-const effSpd=d=>d.T.spd*(d.slowT>0?1-d.slowF:1);
+const effSpd=d=>d.T.spd*DIFFS[G.diff].spd*(d.slowT>0?1-d.slowF:1);
 function lead(t,dog,speed){let p=posAt(dog.d);for(let i=0;i<2;i++){const tt=Math.hypot(p.x-t.x,p.y-t.y)/speed;p=posAt(dog.d+effSpd(dog)*tt)}return p}
 
-function updateTower(t,dt){const s=t.s;t.cd-=dt;t.anim=Math.max(0,t.anim-dt);
+function ringFx(x,y,r,col,t=.6){const e=meshFx('ring',new THREE.RingGeometry(.85,1,48),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide}),x,y,2,t,{r});e.obj.rotation.x=-Math.PI/2;e.own=true}
+function beamFx(a,b,col,w,t){const len=a.distanceTo(b);const e=meshFx('beam',BEAM,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:1}),0,0,0,t);e.own=true;e.obj.position.copy(a).add(b).multiplyScalar(.5);e.obj.scale.set(w,len,w);
+  e.obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize())}
+const dogPt=(d,h=14)=>{const p=posAt(d.d);return new THREE.Vector3(X3(p.x),h*d.T.r/15,Z3(p.y))};
+function updateTower(t,dt){const s=t.s;t.cd-=dt;t.anim=Math.max(0,t.anim-dt);const B=t.buff||1;
+  if(t.type==='royal'){if(t.cd<=0){t.cd=2.2;ringFx(t.x,t.y,s.range,'#ffd34a',.9);t.anim=.2}return}
   if(t.type==='fisher'){if(!G.inWave)return;t.fishT+=dt;if(t.fishT>=s.every){t.fishT-=s.every;G.fish+=s.val;fx({k:'text',x:t.x,y:t.y,h:50,t:1,s:'+'+s.val,fish:1});t.anim=.3;sfx('fish')}return}
   if(t.type==='nap'){if(t.cd>0)return;let any=false;
     for(const d of G.dogs){if(d.dead)continue;const p=posAt(d.d);if(Math.hypot(p.x-t.x,p.y-t.y)<=s.range+d.T.r){any=true;d.slowT=1.3;d.slowF=Math.max(d.T.boss?s.slow*.5:s.slow,d.slowT>0?d.slowF:0);if(s.dmg)hit(d,s.dmg,s.ap)}}
-    if(any){t.cd=s.cd;t.anim=.3;const r=meshFx('ring',new THREE.RingGeometry(.85,1,48),new THREE.MeshBasicMaterial({color:'#8cc0ff',transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide}),t.x,t.y,2,.6,{r:s.range});r.obj.rotation.x=-Math.PI/2;r.own=true;
+    if(any){t.cd=s.cd*B;t.anim=.3;const r=meshFx('ring',new THREE.RingGeometry(.85,1,48),new THREE.MeshBasicMaterial({color:'#8cc0ff',transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide}),t.x,t.y,2,.6,{r:s.range});r.obj.rotation.x=-Math.PI/2;r.own=true;
       fx({k:'zz',x:t.x+8,y:t.y,h:48,t:1.1})}return}
   if(t.cd>0)return;const target=pickTarget(t);if(!target)return;
-  t.cd=s.cd;t.anim=.18;const tp=posAt(target.d);t.ang=Math.atan2(tp.y-t.y,tp.x-t.x);
+  t.cd=s.cd*B;t.anim=.18;const tp=posAt(target.d);t.ang=Math.atan2(tp.y-t.y,tp.x-t.x);
+  if(t.type==='wizard'){let cur=target,from=new THREE.Vector3(X3(t.x)+Math.cos(t.ang)*10,50,Z3(t.y)+Math.sin(t.ang)*10);const done=new Set();
+    for(let i=0;i<s.chain&&cur;i++){done.add(cur);const to=dogPt(cur);beamFx(from,to,i%2?'#d6b4ff':'#9a6bff',2.2,.2);hit(cur,s.dmg,true);from=to;
+      const cp=posAt(cur.d);let nx=null,nd=80;for(const d of G.dogs){if(d.dead||done.has(d))continue;const q=posAt(d.d);const dd=Math.hypot(q.x-cp.x,q.y-cp.y);if(dd<nd){nd=dd;nx=d}}cur=nx}
+    sfx('zap');return}
   if(t.type==='laser'){hit(target,s.dmg,true);const a=new THREE.Vector3(X3(t.x)+Math.cos(t.ang)*15,12,Z3(t.y)+Math.sin(t.ang)*15),b=new THREE.Vector3(X3(tp.x),12*DOGS[target.t].r/15,Z3(tp.y));
     const len=a.distanceTo(b);const e=meshFx('beam',BEAM,new THREE.MeshBasicMaterial({color:'#ff2a2a',transparent:true,opacity:1}),0,0,0,.16);e.own=true;e.obj.position.copy(a).add(b).multiplyScalar(.5);e.obj.scale.set(1.6,len,1.6);
     e.obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());sfx('zap');return}
   if(t.type==='scratch'){for(let i=0;i<s.count;i++){const a=t.ang+i/s.count*Math.PI*2;addProj({k:'claw',geo:CLAWGEO,x:t.x,y:t.y,vx:Math.cos(a)*s.speed,vy:Math.sin(a)*s.speed,life:s.range/s.speed,dmg:s.dmg,pierce:s.pierce,ap:s.ap,r:6,a})}sfx('toss');return}
   const p=lead(t,target,s.speed);const base=Math.atan2(p.y-t.y,p.x-t.x);
   if(t.type==='hairball'){addProj({k:'hair',geo:HAIRGEO,x:t.x,y:t.y,vx:Math.cos(base)*s.speed,vy:Math.sin(base)*s.speed,life:Math.hypot(p.x-t.x,p.y-t.y)/s.speed+.05,dmg:s.dmg,splash:s.radius,ap:true,r:8,pierce:1,dur:Math.hypot(p.x-t.x,p.y-t.y)/s.speed+.05});sfx('cough');return}
-  for(let i=0;i<s.count;i++){const a=base+(i-(s.count-1)/2)*.22;addProj({k:'yarn',geo:yarnGeo(t.yarnCol),x:t.x,y:t.y,vx:Math.cos(a)*s.speed,vy:Math.sin(a)*s.speed,life:(s.range+60)/s.speed,dmg:s.dmg,pierce:s.pierce,r:7})}
+  for(let i=0;i<s.count;i++){const a=base+(i-(s.count-1)/2)*.22;addProj({k:t.type==='ninja'?'star':'yarn',geo:t.type==='ninja'?STARGEO:yarnGeo(t.yarnCol),x:t.x,y:t.y,vx:Math.cos(a)*s.speed,vy:Math.sin(a)*s.speed,life:(s.range+60)/s.speed,dmg:s.dmg,pierce:s.pierce,ap:s.ap,r:7})}
   sfx('toss')}
 function addProj(p){p.hit=new Set();p.obj=new THREE.Mesh(p.geo,MAT);p.obj.castShadow=true;p.h=22;p.obj.position.set(X3(p.x),p.h,Z3(p.y));if(p.k==='claw')p.obj.rotation.y=-p.a;scene.add(p.obj);G.proj.push(p)}
 function explode(p){for(const d of G.dogs){if(d.dead)continue;const q=posAt(d.d);if(Math.hypot(q.x-p.x,q.y-p.y)<=p.splash+d.T.r*.5)hit(d,p.dmg,true)}
   const e=meshFx('boom',SPH,new THREE.MeshStandardMaterial({color:'#b98a52',transparent:true,opacity:.6,roughness:1,depthWrite:false}),p.x,p.y,6,.38,{r:p.splash});e.own=true;sfx('boom')}
 function updateProj(p,dt){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
   if(p.k==='hair'){const k=1-p.life/p.dur;p.h=22+Math.sin(Math.min(1,k)*Math.PI)*40-k*14}
-  p.obj.position.set(X3(p.x),p.h,Z3(p.y));if(p.k!=='claw'){p.obj.rotation.x+=dt*10;p.obj.rotation.z+=dt*7}
+  p.obj.position.set(X3(p.x),p.h,Z3(p.y));if(p.k==='star')p.obj.rotation.y+=dt*28;else if(p.k!=='claw'){p.obj.rotation.x+=dt*10;p.obj.rotation.z+=dt*7}
   if(p.life<=0){if(p.splash)explode(p);p.done=true;return}
   for(const d of G.dogs){if(d.dead||p.hit.has(d))continue;const q=posAt(d.d);if(Math.hypot(q.x-p.x,q.y-p.y)<d.T.r+p.r){
     if(p.splash){explode(p);p.done=true;return}
@@ -515,10 +638,13 @@ function step(dt){
   if(G.inWave){G.qt+=dt;while(G.queue.length&&G.queue[0].at<=G.qt)spawnDog(G.queue.shift().t)}
   for(const d of G.dogs){if(d.dead)continue;d.slowT-=dt;d.flash=Math.max(0,(d.flash||0)-dt);const sp=effSpd(d);d.d+=sp*dt;d.bob+=dt*(4+sp*.09);
     if(d.d>=pathLen){d.dead=true;G.lives-=d.T.leak;sfx('leak');if(G.lives<=0){G.lives=0;gameOver();return}}}
+  for(const t of G.towers){t.buff=1;t.see=false}
+  for(const r of G.towers)if(r.type==='royal')for(const t of G.towers)if(t!==r&&Math.hypot(t.x-r.x,t.y-r.y)<=r.s.range){t.buff=Math.min(t.buff,1-r.s.boost);if(r.s.see)t.see=true}
   for(const t of G.towers)updateTower(t,dt);
   for(const p of G.proj)updateProj(p,dt);
   G.dogs=G.dogs.filter(d=>{if(d.dead)scene.remove(d.obj);return!d.dead});G.proj=G.proj.filter(p=>{if(p.done)scene.remove(p.obj);return!p.done});
   if(G.inWave&&!G.queue.length&&!G.dogs.length){G.inWave=false;const bonus=100+G.round;G.fish+=bonus;fx({k:'banner',t:1.8,s:'Round '+G.round+' cleared  +'+bonus});
+    addXp(10+G.round*5);
     if(G.round>best){best=G.round;try{localStorage.setItem('whisker-best',best)}catch(e){}}
     if(G.round===40&&!G.won){G.won=true;showOverlay('You held the yard!','All 40 rounds of dogs stopped, and the fish are safe. Keep going in free play to see how far your cats can last.','Keep playing');return}
     if(G.auto)setTimeout(()=>{if(!G.inWave&&!G.over&&G.auto)startWave()},700)}
@@ -562,8 +688,9 @@ function drawOverlay(){const c=octx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(
     if(f.k==='zz'){const[x,y]=proj(f.x+k*10,f.y,f.h+k*30);c.font=`800 ${Math.max(11,(14+k*8)*s)}px Fredoka,sans-serif`;c.fillStyle=`rgba(200,220,255,${1-k})`;c.fillText('Z',x,y)}
     if(f.k==='text'){const[x,y]=proj(f.x,f.y,f.h+k*40);c.globalAlpha=Math.min(1,(1-k)*2.5);const fs=Math.max(13,17*s);c.font=`800 ${fs}px Nunito,sans-serif`;c.lineWidth=4;c.strokeStyle='rgba(20,30,20,.85)';
       const tw=c.measureText(f.s).width;c.strokeText(f.s,x-fs*.55,y);c.fillStyle='#ffcf7a';c.fillText(f.s,x-fs*.55,y);if(f.fish&&fishImg.complete&&fishImg.naturalWidth)c.drawImage(fishImg,x-fs*.55+tw/2+2,y-fs*.65,fs*1.3,fs*1.3);c.globalAlpha=1}
-    if(f.k==='banner'){c.globalAlpha=Math.min(1,(1-k)*3);const fs=Math.max(18,32*s);c.font=`700 ${fs}px Fredoka,sans-serif`;c.lineWidth=6;c.strokeStyle='rgba(20,30,20,.85)';const y=cssH*.45-k*10;
-      const tw=c.measureText(f.s).width;c.strokeText(f.s,cssW/2-fs*.6,y);c.fillStyle='#fff';c.fillText(f.s,cssW/2-fs*.6,y);if(fishImg.complete&&fishImg.naturalWidth)c.drawImage(fishImg,cssW/2-fs*.6+tw/2+4,y-fs*.7,fs*1.4,fs*1.4);c.globalAlpha=1}}
+    if(f.k==='banner'){c.globalAlpha=Math.min(1,(1-k)*3);let fs=Math.max(18,32*s);c.font=`700 ${fs}px Fredoka,sans-serif`;let tw=c.measureText(f.s).width;if(tw>cssW*.86){fs*=cssW*.86/tw;c.font=`700 ${fs}px Fredoka,sans-serif`;tw=c.measureText(f.s).width}
+      c.lineWidth=6;c.strokeStyle='rgba(20,30,20,.85)';const y=cssH*.45-k*10,ox=f.nofish?0:fs*.6;
+      c.strokeText(f.s,cssW/2-ox,y);c.fillStyle='#fff';c.fillText(f.s,cssW/2-ox,y);if(!f.nofish&&fishImg.complete&&fishImg.naturalWidth)c.drawImage(fishImg,cssW/2-fs*.6+tw/2+4,y-fs*.7,fs*1.4,fs*1.4);c.globalAlpha=1}}
 }
 
 /* ================= Placing & picking ================= */
@@ -579,7 +706,7 @@ function place(x,y){const T=TOWERS[G.placing];if(G.fish<T.cost||!canPlace(x,y))r
   G.towers.push(t);G.sel=t;G.placing=null;G.ghost=null;sfx('place');renderShop();renderInfo();hint();return true}
 function setLevelLook(t){const u=t.obj.userData;u.collar.visible=u.bell.visible=t.lvl>0;u.collar.material=collarMats[t.lvl]}
 cv.addEventListener('pointermove',e=>{if(G.placing&&e.pointerType==='mouse')G.ghost=toLogical(e)});
-cv.addEventListener('pointerdown',e=>{unlockAudio();const p=toLogical(e);
+cv.addEventListener('pointerdown',e=>{unlockAudio();if(mode!=='game')return;const p=toLogical(e);
   if(G.placing){if(e.pointerType==='mouse'||(G.ghost&&Math.hypot(G.ghost.x-p.x,G.ghost.y-p.y)<30)){if(!place(p.x,p.y)){G.ghost=p;hint(canPlace(p.x,p.y)?'Not enough fish':'Cats can\'t sit there. Try open grass.')}}
     else{G.ghost=p;hint(canPlace(p.x,p.y)?'Tap again to place':'Cats can\'t sit there. Try open grass.')}return}
   let best=null,bd=30;for(const t of G.towers){const d=Math.hypot(t.x-p.x,t.y-p.y);if(d<bd){bd=d;best=t}}G.sel=best;renderInfo()});
@@ -595,17 +722,20 @@ function statLine(t){const s=t.s;switch(t.type){
   case'hairball':return`Damage ${s.dmg} · Blast ${s.radius} · ${(1/s.cd).toFixed(1)}/sec · cuts armor`;
   case'laser':return`Damage ${s.dmg} · ${(1/s.cd).toFixed(1)}/sec · whole map · cuts armor`;
   case'nap':return`Slow ${Math.round(s.slow*100)}% · Range ${s.range}${s.dmg?' · Damage '+s.dmg:''}`;
+  case'ninja':return`Damage ${s.dmg} · Hits ${s.pierce} dogs · ${s.count} star${s.count>1?'s':''} · ${(1/s.cd).toFixed(1)}/sec · sees sneaky`;
+  case'wizard':return`Damage ${s.dmg} · Jumps to ${s.chain} dogs · ${(1/s.cd).toFixed(1)}/sec · cuts armor`;
+  case'royal':return`Cats in range attack ${Math.round(s.boost*100)}% faster · Range ${s.range}${s.see?' · they see sneaky dogs':''}`;
   case'fisher':return`+${s.val} fish every ${s.every}s during waves`}}
 function renderInfo(){const el=$('info');
   if(G.placing){const T=TOWERS[G.placing];el.innerHTML=`<div class="head">${pic(G.placing,'')}<div><b>${T.name}</b><span class="stats" style="display:flex;align-items:center">${T.cost}${F()}</span></div></div><div class="muted">${T.desc}</div><button class="btn" id="cancelBtn">Cancel</button>`;$('cancelBtn').onclick=()=>{G.placing=null;G.ghost=null;hint();renderShop();renderInfo()};return}
   const t=G.sel;if(!t){el.innerHTML=`<h2>Know your dogs</h2><div class="muted">Dogs run from the kennel to the cats' fish pile. Each one that gets through costs lives. Bigger dogs drop smaller dogs when stopped.</div>
     <div class="dogs">${Object.entries(DOGS).map(([k,D])=>`<div>${pic('dog_'+k,'')}${D.name}</div>`).join('')}</div>
-    <div class="muted"><b style="color:var(--fg)">Guard Dogs</b> wear armor, so weak hits bounce off. Bring Hairball or Laser Cats. The <b style="color:var(--fg)">Big Bad Wolf</b> shows up on round 20.</div>`;return}
+    <div class="muted"><b style="color:var(--fg)">Guard Dogs</b> wear armor, so weak hits bounce off. Bring Hairball or Laser Cats. <b style="color:var(--fg)">Sneaky Shibas</b> are see-through, so only Ninja and Laser Cats can aim at them. The <b style="color:var(--fg)">Big Bad Wolf</b> shows up on round 20.</div>`;return}
   const T=t.T,nx=T.up[t.lvl];
   el.innerHTML=`<div class="head">${pic(t.type,'')}<div><b>${T.name}</b><div class="pips">${T.up.map((_,i)=>`<i class="${i<t.lvl?'f':''}"></i>`).join('')}</div></div></div>
   <div class="stats">${statLine(t)}</div>
   ${nx?`<button class="btn go up" id="upBtn" ${G.fish<nx.c?'disabled':''}><span>Upgrade: ${nx.n} · ${nx.c}${F()}</span><small>${nx.d}</small></button>`:`<div class="muted">Fully upgraded.</div>`}
-  <div class="row">${t.type==='nap'||t.type==='fisher'?'':`<button class="btn" id="modeBtn">Target: ${MODE_NAME[t.mode]}</button>`}<button class="btn" id="sellBtn">Sell +${Math.floor(t.spent*.7)}${F()}</button></div>`;
+  <div class="row">${t.type==='nap'||t.type==='fisher'||t.type==='royal'?'':`<button class="btn" id="modeBtn">Target: ${MODE_NAME[t.mode]}</button>`}<button class="btn" id="sellBtn">Sell +${Math.floor(t.spent*.7)}${F()}</button></div>`;
   if(nx)$('upBtn').onclick=()=>{if(G.fish<nx.c)return;G.fish-=nx.c;t.spent+=nx.c;nx.f(t.s);t.lvl++;t.anim=.4;setLevelLook(t);burst(t.x,t.y,30,'#ffcc33',LEVEL_COL[t.lvl]);sfx('up');renderInfo();renderShop()};
   const mb=$('modeBtn');if(mb)mb.onclick=()=>{t.mode=MODES[(MODES.indexOf(t.mode)+1)%4];renderInfo()};
   $('sellBtn').onclick=()=>{G.fish+=Math.floor(t.spent*.7);scene.remove(t.obj);G.towers=G.towers.filter(x=>x!==t);G.sel=null;sfx('sell');renderInfo();renderShop()}}
@@ -619,14 +749,16 @@ $('fsBtn').onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscree
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('fsBtn').hidden=true;
 $('speedBtn').onclick=()=>{G.speed=G.speed===1?2:G.speed===2?3:1;$('speedBtn').textContent='⏩ '+G.speed+'x'};
 $('autoBtn').onclick=()=>{G.auto=!G.auto;$('autoBtn').textContent=G.auto?'Auto ✓':'Auto';$('autoBtn').classList.toggle('on',G.auto);if(G.auto&&!G.inWave)startWave()};
-addEventListener('keydown',e=>{if(e.code==='Space'&&$('overlay').hidden){e.preventDefault();startWave()}if(e.key==='Escape'){G.placing=null;G.ghost=null;G.sel=null;hint();renderShop();renderInfo()}});
+addEventListener('keydown',e=>{if(mode!=='game'){if(e.key==='Escape')closePanel();return}if(e.code==='Space'&&$('overlay').hidden){e.preventDefault();startWave()}if(e.key==='Escape'){G.placing=null;G.ghost=null;G.sel=null;hint();renderShop();renderInfo()}});
 function showOverlay(t,p,b){$('ovTitle').textContent=t;$('ovText').textContent=p;$('ovBtn').textContent=b;$('overlay').hidden=false}
-$('ovBtn').onclick=()=>{unlockAudio();$('overlay').hidden=true;if(G.over||$('ovBtn').textContent==='Play again')newGame()};
+$('ovBtn').onclick=()=>{unlockAudio();$('overlay').hidden=true;if(G.over||$('ovBtn').textContent==='Play again')newGame(G.diff)};
+$('ovMenu').onclick=()=>{$('overlay').hidden=true;if(G.over)newGame(G.diff);showMenu()};
 
 /* ================= Sound ================= */
 let ac=null,muted=false,lastPop=0;
 function unlockAudio(){if(ac||muted)return;try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-$('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)unlockAudio()};
+function setMute(m){muted=m;$('muteBtn').textContent=$('mSound').textContent=muted?'🔇':'🔊';if(!muted)unlockAudio()}
+$('muteBtn').onclick=()=>setMute(!muted);$('mSound').onclick=()=>setMute(!muted);
 function tone(f,d,type='triangle',v=.08,slide=0){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
 function sfx(k){if(!ac||muted)return;const now=performance.now();
   switch(k){case'pop':if(now-lastPop<45)return;lastPop=now;tone(500+Math.random()*400,.08,'square',.035,-200);break;
@@ -636,11 +768,85 @@ function sfx(k){if(!ac||muted)return;const now=performance.now();
   case'sell':tone(700,.1,'triangle',.06,-300);break;case'fish':tone(1100,.08,'sine',.04,200);break;
   case'leak':tone(180,.25,'square',.05,-80);break;case'wave':tone(330,.15,'triangle',.06,110);break;case'lose':[400,300,200].forEach((f,i)=>setTimeout(()=>tone(f,.25,'square',.05),i*180));break}}
 
+/* ================= Main menu: a little 3D cat village ================= */
+const menuScene=new THREE.Scene();menuScene.background=new THREE.Color('#ffd6a0');menuScene.fog=new THREE.Fog('#ffd6a0',650,1500);
+const menuCam=new THREE.PerspectiveCamera(40,1,5,4000);const menuCats=[];let menuPup,menuFish;
+(function(){const S=menuScene;S.add(new THREE.HemisphereLight('#fff1dc','#6a8a4a',.95));
+  const sl=new THREE.DirectionalLight('#ffe2b8',.9);sl.position.set(-220,420,260);sl.castShadow=true;Object.assign(sl.shadow.camera,{left:-450,right:450,top:450,bottom:-450,near:50,far:1600});sl.shadow.mapSize.set(2048,2048);sl.shadow.bias=-.0008;S.add(sl);
+  const put=(build,x,z,ry=0,sc=1,y=0)=>{const k=kit();build(k);const m=new THREE.Mesh(merge(k.parts),MAT);m.position.set(x,y,z);m.rotation.y=ry;m.scale.setScalar(sc);m.castShadow=m.receiveShadow=true;S.add(m);return m};
+  const flat=(geo,col,x,y,z)=>{const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,roughness:1}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;S.add(m);return m};
+  flat(new THREE.CircleGeometry(2200,64),'#5d9a48',0,0,0);
+  flat(new THREE.PlaneGeometry(3000,260),'#f2d59c',0,.3,330);
+  flat(new THREE.PlaneGeometry(3000,900),'#4fc0dc',0,.6,880);
+  flat(new THREE.PlaneGeometry(3000,30),'#bfeaf5',0,.7,445);
+  // plaza + path
+  put(({add,sph})=>{add(CYL,'#d9cdb8',[0,1,0],[150,2,150]);let seed=3;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    for(let i=0;i<90;i++){const a=r()*Math.PI*2,d=20+r()*125;sph(r()<.5?'#c8bba3':'#e6dcc8',[Math.cos(a)*d,2,Math.sin(a)*d],[7+r()*4,1.4,6+r()*4])}
+    add(BOX,'#e2d6be',[0,1,215],[90,2,140])},0,-30);
+  // fountain with a giant fish statue
+  put(({add})=>{add(CYL,'#cfc2aa',[0,8,0],[48,16,48]);add(CYL,'#6fd0f0',[0,15.5,0],[43,1,43]);add(CYL,'#bfb197',[0,30,0],[10,40,10]);add(CYL,'#cfc2aa',[0,50,0],[22,6,22]);add(CYL,'#6fd0f0',[0,53.2,0],[19,1,19]);
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2;add(BOX,'#b8aa90',[Math.cos(a)*48,17,Math.sin(a)*48],[10,3,10],[0,-a,0])}},0,-40);
+  menuFish=new THREE.Mesh(FISHGEO,MAT);menuFish.scale.setScalar(3.2);menuFish.position.set(0,82,-40);menuFish.rotation.z=Math.PI/2.6;menuFish.castShadow=true;S.add(menuFish);
+  // houses
+  const house=(roof,wall)=>({add})=>{add(BOX,wall,[0,26,0],[70,52,80]);for(const s of[-1,1])add(BOX,roof,[0,62,s*21],[78,5,48],[s*.6,0,0]);add(BOX,roof,[0,72,0],[80,4,5]);
+    add(BOX,'#3a2a20',[35.6,17,0],[1.2,32,26]);add(CYL,'#3a2a20',[35.6,33,0],[13,1.2,13],[0,0,Math.PI/2]);for(const z of[-26,26])add(BOX,'#a8d4ff',[35.8,34,z],[1,13,13]);add(BOX,'#ffffff',[36,47,0],[1,5,30])};
+  put(house('#d9573a','#f6e7c8'),-250,-120,-Math.PI/2+.5);put(house('#4a6fb0','#f0e3c8'),250,-120,-Math.PI/2-.5);
+  // cat tree
+  put(({add,sph})=>{add(CYL,'#d8b887',[0,40,0],[6,80,6]);add(CYL,'#d8b887',[22,25,10],[5,50,5]);for(const[y,x,z,r]of[[30,0,0,22],[52,22,10,16],[82,0,0,20]])add(CYL,'#8a5a9e',[x,y,z],[r,5,r]);
+    add(CYL,'#8a5a9e',[0,3,0],[30,6,30]);sph('#ff6fa3',[18,57,-2],3)},160,40);
+  // fence + trees + hills
+  put(({add})=>{for(let i=-30;i<=30;i++){const a=i/30*1.1,x=Math.sin(a)*430,z=-Math.cos(a)*430+60;add(BOX,'#f1e9d6',[x,15,z],[8,30,3],[0,-a,0]);add(CONE3,'#f1e9d6',[x,32,z],[5,5,1.8],[0,Math.PI/2-a,0])}},0,0);
+  for(let i=0;i<16;i++){const a=-1.25+i/15*2.5,d=520+(i%3)*70;put(({add,sph})=>{add(CYL,'#6b4a2b',[0,24,0],[7,48,7]);sph('#2f6e30',[0,62,0],[34,30,34]);sph('#3a8038',[14,80,10],[24,20,24]);sph('#3a8038',[-14,74,-6],[22,18,22])},Math.sin(a)*d,-Math.cos(a)*d+40,0,1+(i%2)*.3)}
+  for(const[x,z,r]of[[-700,-900,420],[0,-1100,520],[750,-950,460]])put(({sph})=>sph('#4f8a44',[0,0,0],[r,r*.45,r*.7]),x,z);
+  for(const[x,z]of[[-90,150],[120,180],[-200,40]])put(({sph,add})=>{sph('#ff6fa3',[0,7,0],7);for(const r of[[0,0,0],[1.1,.4,0],[.3,1.2,.8]])add(TOR,'#ffb3cf',[0,7,0],[7.05,7.05,7.05],r)},x,z);
+  put(({add})=>{add(CYL,'#8a5a30',[0,14,0],[16,28,16]);add(TOR,'#5a3a1e',[0,6,0],[16,16,10],[Math.PI/2,0,0]);add(TOR,'#5a3a1e',[0,22,0],[16,16,10],[Math.PI/2,0,0])},-300,90);
+  for(const[x,z,r]of[[-296,86,.4],[-304,94,2]]){const f=new THREE.Mesh(FISHGEO,MAT);f.position.set(x,31,z);f.rotation.set(Math.PI/2*.9,0,r);f.scale.setScalar(1.4);S.add(f)}
+  // the cats hanging out
+  const facing=-Math.PI/2;
+  for(const[t,x,z,ry,y]of[['yarn',-120,60,.35,0],['wizard',115,50,-.4,0],['royal',-30,95,.1,0],['scratch',60,120,-.2,0],['laser',-205,150,.6,0],['nap',-240,-40,.9,0],['fisher',230,230,-1.2,0],['hairball',190,110,-.6,0],['ninja',160,40,-.3,85]]){
+    const g=makeCat(t);g.position.set(x,y,z);g.rotation.y=facing+ry;g.scale.setScalar(1.5);S.add(g);menuCats.push(g)}
+  menuPup=makeDog('pup');menuPup.scale.setScalar(1.4);S.add(menuPup);
+})();
+function menuFrame(T){const asp=cssW/cssH,tall=asp<1;
+  menuCam.aspect=asp;menuCam.fov=tall?64:42;menuCam.updateProjectionMatrix();
+  menuCam.position.set(Math.sin(T*.12)*30,tall?330:200,tall?470:500);menuCam.lookAt(0,tall?-10:25,tall?-60:10);
+  menuCats.forEach((g,i)=>{g.userData.tail.rotation.y=Math.sin(T*2.2+i)*.4;const b=1.5*(1+Math.sin(T*2+i*1.7)*.012);g.scale.set(1.5,b,1.5)});
+  menuFish.rotation.y=T*.5;
+  const a=T*.35;menuPup.position.set(Math.sin(a)*360,Math.abs(Math.sin(T*9))*3,-Math.cos(a)*120-260);const vx=Math.cos(a)*360,vz=Math.sin(a)*120;menuPup.rotation.y=-Math.atan2(vz,vx);menuPup.userData.tail.rotation.x=Math.sin(T*16)*.6;
+  renderer.render(menuScene,menuCam);octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height)}
+
+/* ---- menu UI ---- */
+let mode='menu';
+function xpInfo(){let xp=0;try{xp=+localStorage.getItem('whisker-xp')||0}catch(e){}let lvl=1,need=100,left=xp;while(left>=need){left-=need;lvl++;need=100+(lvl-1)*60}return{xp,lvl,left,need}}
+function addXp(n){const before=xpInfo().lvl;try{localStorage.setItem('whisker-xp',xpInfo().xp+n)}catch(e){}const now=xpInfo().lvl;if(now>before)setTimeout(()=>fx({k:'banner',t:2.2,s:'Level up! Cat Captain level '+now,nofish:1}),1900)}
+function updateBadge(){const x=xpInfo();$('mLvl').textContent=x.lvl;$('mXp').style.width=Math.round(x.left/x.need*100)+'%';$('mXpText').textContent=x.left+' / '+x.need+' XP';$('mBest').textContent=best}
+function showMenu(){mode='menu';$('app').classList.add("inmenu");$('menu').hidden=false;$('overlay').hidden=true;G.placing=null;G.ghost=null;hint();updateBadge();closePanel()}
+function enterGame(){mode='game';$('app').classList.remove("inmenu");$('menu').hidden=true;closePanel();renderShop();renderInfo()}
+function closePanel(){$('mPanel').hidden=true}
+function openPanel(kind){const b=$('mBody');let h='';
+  if(kind==='play'){const cont=G.round>0&&!G.over;
+    h=`<h2>Pick a difficulty</h2><p>Every round you clear earns XP for your Cat Captain badge.</p>${cont?`<button class="btn go" id="mCont" style="width:100%;margin-bottom:10px">Continue game · ${DIFFS[G.diff].name}, round ${G.round}</button>`:''}
+      <div class="diffs">${Object.entries(DIFFS).map(([k,D])=>`<button class="diff" data-d="${k}">${pic(D.pic,'')}<b>${D.name}</b><span>${D.d}</span><span>${D.lives} lives · ${D.fish} fish to start</span></button>`).join('')}</div>`}
+  if(kind==='cats')h=`<h2>Cats</h2><p>Nine cats, each with their own upgrades. Buy them with fish during a game.</p><div class="pgrid">${Object.entries(TOWERS).map(([k,T])=>`<div class="pc">${pic(k,'')}<div><b>${T.name}</b><div class="muted">${T.desc}</div><span class="tag">${T.cost} fish</span><ol>${T.up.map(u=>`<li>${u.n}: ${u.d}</li>`).join('')}</ol></div></div>`).join('')}</div>`;
+  if(kind==='dogs'){const sp=v=>v>=130?'Very fast':v>=95?'Fast':v>=70?'Steady':'Slow';
+    h=`<h2>Dogs</h2><p>Bigger dogs drop smaller dogs when your cats stop them.</p><div class="pgrid">${Object.entries(DOGS).map(([k,D])=>`<div class="pc">${pic('dog_'+k,'')}<div><b>${D.name}</b><span class="tag">${D.hp} HP</span><span class="tag">${sp(D.spd)}</span>${D.armor?'<span class="tag">Armored</span>':''}${D.sneaky?'<span class="tag">Sneaky</span>':''}${D.boss?'<span class="tag">Boss</span>':''}
+      <div class="muted" style="margin-top:4px">${D.kids.length?'Drops: '+D.kids.map(c=>DOGS[c].name).join(', '):'Drops nothing'}</div></div></div>`).join('')}</div>`}
+  if(kind==='tips')h=`<h2>Tips</h2><ul class="tips"><li>Put cats where the path bends. They get more time to hit each dog.</li><li><b>Guard Dogs</b> are armored. Hairball, Laser and Wizard Cats hurt them; weak hits bounce off.</li><li><b>Sneaky Shibas</b> (round 11+) can only be targeted by Ninja and Laser Cats, or cats near a fully upgraded King Cat.</li><li>A <b>Nap Cat</b> next to your strongest cat slows dogs so they take more hits.</li><li>A <b>King Cat</b> makes every cat in its circle attack faster. Surround it.</li><li><b>Fisher Cats</b> pay for themselves after a few waves. Buy them early.</li><li>The <b>Big Bad Wolf</b> arrives on round 20. Have a Laser Cat ready.</li><li>Tap a cat and change <b>Target</b> to pick who it shoots first.</li></ul>`;
+  b.innerHTML=h;$('mPanel').hidden=false;
+  b.querySelectorAll('.diff').forEach(x=>x.onclick=()=>{unlockAudio();newGame(x.dataset.d);enterGame();sfx('wave')});
+  const c=$('mCont');if(c)c.onclick=()=>{unlockAudio();enterGame()}}
+document.querySelectorAll('.mb').forEach(x=>x.onclick=()=>{unlockAudio();sfx('place');openPanel(x.dataset.p)});
+$('mClose').onclick=closePanel;$('mPanel').addEventListener('click',e=>{if(e.target.id==='mPanel')closePanel()});
+$('homeBtn').onclick=()=>showMenu();
+if(IMG.royal)$('mAvatar').src=IMG.royal;if(IMG.yarn)$('mbCats').src=IMG.yarn;if(IMG.dog_husky)$('mbDogs').src=IMG.dog_husky;if(IMG.wizard)$('mbTips').src=IMG.wizard;
+
 /* ================= Loop ================= */
-let prev=performance.now();
-function loop(now){const rdt=Math.min(.05,(now-prev)/1000);prev=now;let dt=rdt*(G.speed||1);
-  if($('overlay').hidden){while(dt>0){const s=Math.min(dt,1/60);step(s);dt-=s}}
-  if(cssW){sync(rdt);renderer.render(scene,camera);drawOverlay()}hud();requestAnimationFrame(loop)}
-newGame();resize();requestAnimationFrame(loop);
+let prev=performance.now(),clock=0;
+function loop(now){const rdt=Math.min(.05,(now-prev)/1000);prev=now;clock+=rdt;
+  if(mode==='menu'){if(cssW)menuFrame(clock)}
+  else{let dt=rdt*(G.speed||1);if($('overlay').hidden){while(dt>0){const s=Math.min(dt,1/60);step(s);dt-=s}}
+    if(cssW){sync(rdt);renderer.render(scene,camera);drawOverlay()}hud()}
+  requestAnimationFrame(loop)}
+newGame('alley');resize();updateBadge();requestAnimationFrame(loop);
 })();
 </script>
