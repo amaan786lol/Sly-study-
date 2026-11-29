@@ -1,64 +1,59 @@
 <title>Whisker Defense</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
-/* Layout: 3D backyard board on the left, cat shop + selected-cat panel on the right; stacks on phones. Single committed "dusk backyard" look. */
+/* Layout: full-screen 3D board with a control sidebar on the right (moves to the bottom on portrait phones). Single committed "dusk backyard" look. */
 :root{
-  --bg:#14241b; --panel:#1e3427; --panel2:#284433; --line:#36573f;
+  --bg:#14241b; --panel:#1b2f23; --panel2:#284433; --line:#36573f;
   --fg:#f4efdf; --muted:#b5c4ae; --fish:#ffa94d; --bad:#ff6b5e; --good:#7fd77a;
   --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
   --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
-html,body{height:100%}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;box-sizing:border-box;
-  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-.app{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.logo{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.3px;margin-right:auto;display:flex;align-items:center;gap:8px}
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 300px}
+.board{position:relative;overflow:hidden;background:#2f5a33;min-width:0;min-height:0}
+.board canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ov{pointer-events:none}
+#hint{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top,0px));transform:translateX(-50%);background:rgba(10,20,14,.85);padding:7px 14px;border-radius:999px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,20,14,.62);padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px;max-width:440px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.card h1{font-family:var(--display);font-size:32px;margin:0;text-wrap:balance}
+.card p{margin:0;color:var(--muted);line-height:1.45}
+.lineup{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.lineup img{width:64px;height:64px}
+.side{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-width:0;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) 12px}
+.logo{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.3px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .logo small{font-family:var(--body);font-weight:700;font-size:12px;color:var(--muted)}
-.chip{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:800;font-variant-numeric:tabular-nums;font-size:15px}
-.chip.fish b{color:var(--fish)} .chip.lives b{color:var(--bad)}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.chip{display:flex;align-items:center;justify-content:center;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 6px;font-weight:800;font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
+.chip.fish b{color:var(--fish)} .chip.lives b{color:var(--bad)} .chip span{color:var(--muted);font-size:12px}
 .fi{width:22px;height:22px;object-fit:contain;vertical-align:middle;display:inline-block}
 .fi.sm{width:17px;height:17px;margin-left:1px}
 button{font:inherit;color:inherit;cursor:pointer;border:none}
 button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
-.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:800;font-size:14px}
 .btn:hover{filter:brightness(1.15)}
 .btn.go{background:var(--fish);color:#2a1606;border-color:transparent}
 .btn.on{background:var(--good);color:#0f2a10;border-color:transparent}
 .btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:10px;align-items:start}
-@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
-.board{position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#2f5a33;aspect-ratio:960/600;max-width:100%}
-.board canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#ov{pointer-events:none}
-#hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(10,20,14,.82);padding:6px 12px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap;pointer-events:none}
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,20,14,.62);padding:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px;max-width:440px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
-.card h1{font-family:var(--display);font-size:30px;margin:0;text-wrap:balance}
-.card p{margin:0;color:var(--muted);line-height:1.45}
-.lineup{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
-.lineup img{width:64px;height:64px}
-@media (max-width:520px){.card{padding:14px}.card h1{font-size:22px}.lineup img{width:44px;height:44px}.card p{font-size:13px}}
-.side{display:flex;flex-direction:column;gap:10px;min-width:0}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
-.box h2{font-family:var(--display);font-size:16px;margin:0 0 8px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.controls #startBtn{grid-column:1/-1;font-size:16px;padding:11px}
+.sec h2{font-family:var(--display);font-size:14px;margin:0 0 6px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
 .shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media (max-width:860px){.shop{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cat{background:var(--panel2);border:2px solid transparent;border-radius:12px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
-.cat .pic{width:64px;height:64px}
+.cat .pic{width:60px;height:60px}
 .cat .n{font-weight:800;font-size:13px}
 .cat .c{font-weight:800;color:var(--fish);font-variant-numeric:tabular-nums;font-size:13px;display:flex;align-items:center}
 .cat.sel{border-color:var(--fish)}
 .cat:disabled{opacity:.4}
-.info{display:flex;flex-direction:column;gap:8px}
+.info{display:flex;flex-direction:column;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
 .info .head{display:flex;align-items:center;gap:10px}
-.info .head img{width:60px;height:60px}
+.info .head img{width:56px;height:56px}
 .info .head b{font-family:var(--display);font-size:19px;display:block}
 .info .muted{color:var(--muted);line-height:1.4}
 .pips{display:flex;gap:4px;margin-top:3px}.pips i{width:16px;height:6px;border-radius:3px;background:var(--line)}.pips i.f{background:var(--fish)}
@@ -69,42 +64,59 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
 .stats{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
 .dogs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
 .dogs div{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700;color:var(--muted);text-align:center}
-.dogs img{width:52px;height:52px}
-.foot{color:var(--muted);font-size:12px;text-align:center}
+.dogs img{width:48px;height:48px}
+.foot{color:var(--muted);font-size:12px;line-height:1.4}
 .err{color:var(--bad);font-weight:800}
+/* short landscape screens (phones on their side) */
+@media (max-height:520px){
+  .app{grid-template-columns:minmax(0,1fr) 250px}
+  .side{gap:7px}.logo{font-size:17px}.controls #startBtn{padding:8px;font-size:14px}.btn{padding:6px 8px;font-size:13px}
+  .cat .pic{width:40px;height:40px}.cat{padding:4px 4px 6px}.cat .n{font-size:12px}.foot{display:none}
+  .card{padding:12px 16px;gap:6px}.card h1{font-size:22px}.lineup img{width:44px;height:44px}.card p{font-size:13px}
+}
+/* portrait phones: board on top, controls underneath */
+@media (max-aspect-ratio:1/1){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .side{border-left:none;border-top:1px solid var(--line);max-height:40vh;gap:7px;padding:10px max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+  .shop{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+  .cat .pic{width:100%;max-width:48px;height:auto;aspect-ratio:1}.cat .n{font-size:10px;line-height:1.1}.cat .c{font-size:11px}.cat{padding:4px 2px 5px}
+  .foot,.logo{display:none}.controls{grid-template-columns:repeat(6,minmax(0,1fr))}.controls #startBtn{grid-column:auto/span 2;padding:8px;font-size:14px}.btn{padding:7px 6px}.chip{padding:4px}.sec h2{display:none}
+  .card h1{font-size:24px}.lineup img{width:46px;height:46px}.card p{font-size:13px}
+}
 </style>
 
 <div class="app">
-  <header class="bar">
-    <div class="logo">Whisker Defense <small id="best"></small></div>
-    <div class="chip fish"><img class="fi fishicon" alt="Fish"><b id="fish">0</b></div>
-    <div class="chip lives"><svg width="18" height="18" viewBox="0 0 24 24" aria-label="Lives"><path fill="#ff6b5e" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.5 1.1 4.3 2.4.8-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg><b id="lives">0</b></div>
-    <div class="chip">Round <b id="round">0</b><span style="color:var(--muted)">/40</span></div>
-    <button class="btn go" id="startBtn">▶ Send dogs</button>
-    <button class="btn" id="speedBtn">⏩ 1x</button>
-    <button class="btn" id="autoBtn">Auto: off</button>
-    <button class="btn" id="muteBtn" aria-label="Toggle sound">🔊</button>
-  </header>
-  <main class="stage">
-    <div class="board" id="board">
-      <canvas id="cv"></canvas>
-      <canvas id="ov"></canvas>
-      <div id="hint" hidden></div>
-      <div class="overlay" id="overlay">
-        <div class="card">
-          <div class="lineup" id="lineup"></div>
-          <h1 id="ovTitle">Whisker Defense</h1>
-          <p id="ovText">The neighborhood dogs are after the cats' fish. Put cats along the dirt path to stop them. Every dog you stop pays out fish, and fish buys more cats.</p>
-          <button class="btn go" id="ovBtn">Start game</button>
-        </div>
+  <main class="board" id="board">
+    <canvas id="cv"></canvas>
+    <canvas id="ov"></canvas>
+    <div id="hint" hidden></div>
+    <div class="overlay" id="overlay">
+      <div class="card">
+        <div class="lineup" id="lineup"></div>
+        <h1 id="ovTitle">Whisker Defense</h1>
+        <p id="ovText">The neighborhood dogs are after the cats' fish. Put cats along the dirt path to stop them. Every dog you stop pays out fish, and fish buys more cats.</p>
+        <button class="btn go" id="ovBtn">Start game</button>
       </div>
     </div>
-    <aside class="side">
-      <section class="box"><h2>Cats</h2><div class="shop" id="shop"></div></section>
-      <section class="box info" id="info"></section>
-    </aside>
   </main>
-  <div class="foot">Tap a cat, then tap the grass to place it. Tap a placed cat to upgrade or sell. Space = send dogs.</div>
+  <aside class="side">
+    <div class="logo">Whisker Defense <small id="best"></small></div>
+    <div class="stats3">
+      <div class="chip fish"><img class="fi fishicon" alt="Fish"><b id="fish">0</b></div>
+      <div class="chip lives"><svg width="17" height="17" viewBox="0 0 24 24" aria-label="Lives"><path fill="#ff6b5e" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.5 1.1 4.3 2.4.8-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg><b id="lives">0</b></div>
+      <div class="chip"><span>Rd</span><b id="round">0</b><span>/40</span></div>
+    </div>
+    <div class="controls">
+      <button class="btn go" id="startBtn">▶ Send dogs</button>
+      <button class="btn" id="speedBtn" aria-label="Game speed">⏩ 1x</button>
+      <button class="btn" id="autoBtn">Auto</button>
+      <button class="btn" id="muteBtn" aria-label="Toggle sound">🔊</button>
+      <button class="btn" id="fsBtn" aria-label="Full screen">⛶</button>
+    </div>
+    <section class="sec"><h2>Cats</h2><div class="shop" id="shop"></div></section>
+    <section class="info" id="info"></section>
+    <div class="foot">Tap a cat, then tap the grass to place it. Tap a placed cat to upgrade or sell. Space sends the next wave, Esc cancels.</div>
+  </aside>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
@@ -396,12 +408,14 @@ let cssW=0,cssH=0,dpr=1;
 function resize(){const r=$('board').getBoundingClientRect();cssW=r.width;cssH=r.height;if(!cssW)return;dpr=Math.min(devicePixelRatio||1,cssW<700?1.75:2);
   renderer.setPixelRatio(dpr);renderer.setSize(cssW,cssH,false);ov.width=Math.round(cssW*dpr);ov.height=Math.round(cssH*dpr);
   camera.aspect=cssW/cssH;camera.updateProjectionMatrix();
-  const dir=new THREE.Vector3(0,1,.5).normalize(),target=new THREE.Vector3(0,0,0);
-  const pts=[[-480,0,-300],[480,0,-300],[-480,0,300],[480,0,300]].map(a=>new THREE.Vector3(...a));
-  const put=d=>{camera.position.copy(target).addScaledVector(dir,d);camera.lookAt(target);camera.updateMatrixWorld()};
-  let hi=5000;for(let pass=0;pass<5;pass++){let lo=100;hi=5000;for(let i=0;i<28;i++){const mid=(lo+hi)/2;put(mid);
-      const ok=pts.every(p=>{const v=p.clone().project(camera);return Math.abs(v.x)<=1.0&&Math.abs(v.y)<=1.0});if(ok)hi=mid;else lo=mid}
-    put(hi);const top=new THREE.Vector3(0,0,-300).project(camera).y,bot=new THREE.Vector3(0,0,300).project(camera).y;target.z-=(top+bot)/2*120}
+  // portrait screens turn the board so the long path runs top to bottom
+  const tall=cssH>cssW*1.05,horiz=tall?new THREE.Vector3(1,0,0):new THREE.Vector3(0,0,1);
+  const dir=horiz.clone().multiplyScalar(tall?.45:.5).add(new THREE.Vector3(0,1,0)).normalize(),target=new THREE.Vector3(0,0,0);
+  const pts=[[-492,0,-300],[492,0,-300],[-492,0,306],[492,0,306],[0,40,-300]].map(a=>new THREE.Vector3(...a));
+  const put=d=>{camera.position.copy(target).addScaledVector(dir,d);camera.up.set(0,1,0);camera.lookAt(target);camera.updateMatrixWorld()};
+  const M=.97;let hi=5000;for(let pass=0;pass<6;pass++){let lo=50;hi=6000;for(let i=0;i<28;i++){const mid=(lo+hi)/2;put(mid);
+      const ok=pts.every(p=>{const v=p.clone().project(camera);return Math.abs(v.x)<=M&&Math.abs(v.y)<=M});if(ok)hi=mid;else lo=mid}
+    put(hi);const ys=pts.map(p=>p.clone().project(camera).y);target.addScaledVector(horiz,-(Math.max(...ys)+Math.min(...ys))/2*120)}
   put(hi);}
 new ResizeObserver(resize).observe($('board'));
 const _p=new THREE.Vector3();
@@ -601,8 +615,10 @@ let last={};function hud(){const v={fish:G.fish,lives:G.lives,round:G.round};for
   const bt=best?'Best: round '+best:'';if(last.best!==bt){$('best').textContent=bt;last.best=bt}
   if(last.shopFish!==G.fish){last.shopFish=G.fish;document.querySelectorAll('.cat').forEach(b=>b.disabled=G.fish<TOWERS[b.dataset.k].cost);const ub=$('upBtn');if(ub&&G.sel){const nx=G.sel.T.up[G.sel.lvl];if(nx)ub.disabled=G.fish<nx.c}}}
 $('startBtn').onclick=()=>{unlockAudio();startWave()};
+$('fsBtn').onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen);r&&Promise.resolve(r.call(el)).catch(()=>hint('Full screen isn\'t available here'))}}catch(e){hint('Full screen isn\'t available here')}};
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('fsBtn').hidden=true;
 $('speedBtn').onclick=()=>{G.speed=G.speed===1?2:G.speed===2?3:1;$('speedBtn').textContent='⏩ '+G.speed+'x'};
-$('autoBtn').onclick=()=>{G.auto=!G.auto;$('autoBtn').textContent='Auto: '+(G.auto?'on':'off');$('autoBtn').classList.toggle('on',G.auto);if(G.auto&&!G.inWave)startWave()};
+$('autoBtn').onclick=()=>{G.auto=!G.auto;$('autoBtn').textContent=G.auto?'Auto ✓':'Auto';$('autoBtn').classList.toggle('on',G.auto);if(G.auto&&!G.inWave)startWave()};
 addEventListener('keydown',e=>{if(e.code==='Space'&&$('overlay').hidden){e.preventDefault();startWave()}if(e.key==='Escape'){G.placing=null;G.ghost=null;G.sel=null;hint();renderShop();renderInfo()}});
 function showOverlay(t,p,b){$('ovTitle').textContent=t;$('ovText').textContent=p;$('ovBtn').textContent=b;$('overlay').hidden=false}
 $('ovBtn').onclick=()=>{unlockAudio();$('overlay').hidden=true;if(G.over||$('ovBtn').textContent==='Play again')newGame()};
