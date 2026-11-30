@@ -602,17 +602,17 @@ const TOWERS={
       {n:'Wolf Gulper',c:6500,d:'Swallows a whole Big Bad Wolf, sucks 4 at once, +10 bag space',f:s=>{s.multi=Math.max(s.multi,4);s.cap+=10;s.eatBoss=true;s.eatAt=1.01;s.bossCap=Math.max(s.bossCap||0,1);s.bossGrind=Math.max(s.bossGrind||1,15);if(s.shred)s.shred.dps*=2}},
       {n:'Event Horizon',c:22000,d:'Holds 3 wolves at once, even Dire Wolves, and the beam shreds every wolf in reach. Sucks 10 dogs at once',f:s=>{s.multi=Math.max(s.multi,10);s.cap+=40;s.eatBoss=true;s.eatAt=1.01;s.bossCap=Math.max(s.bossCap||0,3);s.eatDire=true;s.bossGrind=Math.max(s.bossGrind||1,60);s.shred={dps:(s.shred?s.shred.dps:80)*3,all:true}}}]},
     {name:'Scrap',ups:[
-      {n:'Big Bag',c:450,d:'+6 bag space',f:s=>{s.cap+=6}},
+      {n:'Sharp Brushes',c:450,d:'Grinds 3x faster',f:s=>{s.grind*=3}},
       {n:'Armor Muncher',c:900,d:'Grinds armored Guard Dogs 5x faster, and they drop triple fish',f:s=>{s.armorGrind=5;s.armorFish=3}},
-      {n:'Scrap Compactor',c:2400,d:'Ground dogs turn into scrap for abilities (bigger dogs make more), drop no smaller dogs, and it sucks 2 at once',f:s=>{s.compact=true;s.scrap=true;s.multi=Math.max(s.multi,2)}},
+      {n:'Grind Engine',c:2600,d:'Grinds 4x faster again. Ground dogs turn into scrap for abilities (bigger dogs make more) and drop no smaller dogs. Sucks 2 at once',f:s=>{s.grind*=4;s.compact=true;s.scrap=true;s.multi=Math.max(s.multi,2)}},
       {n:'Hairball Belcher',c:7000,d:'Two abilities that use all your scrap: Hairball Cube hits harder the more scrap it uses, Fish Press turns scrap into fish',f:s=>{s.scrap=true;s.compact=true;s.belch={cd:15}}},
       {n:'Magma Belly',c:24000,d:'The cube turns molten: a giant blast, burning slag on the path, and wolves under 30% health burn up. Grinds 3x faster',f:s=>{s.magma=true;s.belch={cd:10};s.grind*=3}}]},
-    {name:'Engine',ups:[
-      {n:'Long Hose',c:350,d:'+35 reach',f:s=>{s.range+=35}},
-      {n:'Sharp Brushes',c:800,d:'Grinds 3x faster',f:s=>{s.grind*=3}},
-      {n:'Grind Engine',c:2600,d:'Grinds 4x faster again, and every 2 dogs ground fire a hairball blast',f:s=>{s.grind*=4;s.cannon={every:2,dmg:25,r:60}}},
-      {n:'Fish Recycler',c:6000,d:'+6 fish per dog ground, and a blast for every dog',f:s=>{s.fishKill+=6;s.cannon={every:1,dmg:60,r:70}}},
-      {n:'The Shredinator',c:20000,d:'Grinds 10x faster, +20 fish per dog, giant dusty blasts, and slows every dog in a huge area',f:s=>{s.grind*=10;s.fishKill+=14;s.cannon={every:1,dmg:200,r:95,dust:true};s.slowAura=Math.max(s.slowAura||0,.6);s.range+=40}}]}]},
+    {name:'Rover',ups:[
+      {n:'Long Hose',c:350,d:'Sucks from much farther away',f:s=>{s.range+=35}},
+      {n:'Big Bag',c:500,d:'+8 bag space',f:s=>{s.cap+=8}},
+      {n:'Hover Vac',c:2600,d:'The cat rides a hovering vacuum that roams the track chasing dogs, slows everything around it and mows down dogs it passes',f:s=>{s.rove={spd:160,mow:8,r:42};s.slowAura=Math.max(s.slowAura||0,.4)}},
+      {n:'Turbo Hover',c:6500,d:'Roams twice as fast, mows 5x harder, grinds 5x faster and holds 10 more',f:s=>{s.rove={spd:300,mow:40,r:48};s.grind*=5;s.cap+=10}},
+      {n:'Roving Sawblade',c:24000,d:'No bag limit, and it whips the air into a giant sawblade that shreds everything it rolls over, wolves too',f:s=>{s.rove={spd:340,mow:40,r:48};s.saw={dps:900,r:72};s.cap=9999}}]}]},
  fisher:{name:'Fisher Cat',col:'#3cc0a0',cost:850,desc:'Catches fish for you while dogs attack.',
   base:{every:4,val:18},
   paths:[
@@ -1506,7 +1506,7 @@ function paragonify(s,t){const g=t.degree,m=1+g*.04;
   switch(t.type){
    case'nap':s.slow=.9;s.range=Math.max(s.range,260);break;
    case'royal':s.boost=Math.max(s.boost,.75);s.dmgBuff+=5;s.apBuff=true;s.income=s.income*3+2000;s.roar={every:5,dmg:200*m,knock:40};s.global=true;break;
-   case'vacuum':s.cap=9999;s.multi=12;s.range=Math.max(s.range,300);s.grind*=10*m;s.eatBoss=true;s.eatAt=1.01;s.eatDire=true;s.bossCap=Math.max(s.bossCap||0,8);s.bossGrind=Math.max(s.bossGrind||1,60);s.bossPull=true;s.cannon={every:1,dmg:100*m,r:90,dust:true};break;
+   case'vacuum':s.cap=9999;s.multi=12;s.range=Math.max(s.range,300);s.grind*=10*m;s.rove=null;s.saw=null;s.eatBoss=true;s.eatAt=1.01;s.eatDire=true;s.bossCap=Math.max(s.bossCap||0,8);s.bossGrind=Math.max(s.bossGrind||1,60);s.bossPull=true;s.cannon={every:1,dmg:100*m,r:90,dust:true};break;
    case'fisher':s.val*=3*m;s.every*=.5;s.lifeEvery=1;s.income*=3;break;
    case'wizard':s.pets=2;break}}
 function addRoller(o){const m=new THREE.Mesh(o.kind==='wave'?WAVEGEO:yarnGeo(o.col||'#ff6fa3'),MAT);m.castShadow=true;scene.add(m);G.rollers.push(Object.assign({obj:m,hit:new Set(),spin:0,x:0,y:0,dx:1,dy:0},o))}
@@ -1592,6 +1592,16 @@ function updateTower(t,dt){const s=t.s,B=t.buff||1;t.cd-=dt;t.anim=Math.max(0,t.
         if(s.net.r<5000)ringFx(t.x,t.y,s.net.r,'#3cc0a0',.5)}}
     return}}}
 function updateVacuum(t,dt){const s=t.s,B=t.buff||1;t.held=t.held||[];t.grindT=(t.grindT||0)+dt;
+  // Hover Vac: leaves its spot and roams the track after the dogs (the targeting button picks which dog), then flies home when the coast is clear
+  if(s.rove){if(t.hx===undefined){t.hx=t.x;t.hy=t.y;let bd=1e9;for(let d=0;d<=pathLen;d+=8){const q=posAt(d),dd=Math.hypot(q.x-t.x,q.y-t.y);if(dd<bd){bd=dd;t.homeD=d}}t.rd=t.homeD;t.rv=0}
+    let tg=null,bv=-Infinity;const see=seeOf(t);for(const d of G.dogs){if(d.dead||(d.T.sneaky&&!d.revealed&&!see))continue;const v=score(t,d,Math.abs(d.d-t.rd));if(v>bv){bv=v;tg=d}}
+    const goal=tg?tg.d:t.homeD,diff=goal-t.rd,stp=s.rove.spd*(tg?1:2)*dt/(t.buff||1);if(Math.abs(diff)>2)t.rd+=Math.sign(diff)*Math.min(Math.abs(diff),stp);
+    t.rv=Math.max(0,Math.min(1,t.rv+(tg||Math.abs(t.rd-t.homeD)>6?dt*2.5:-dt*2.5)));
+    const q=posAt(Math.max(0,Math.min(pathLen,t.rd))),nx=t.hx+(q.x-t.hx)*t.rv,ny=t.hy+(q.y-t.hy)*t.rv;if(Math.abs(nx-t.x)+Math.abs(ny-t.y)>.05)t.ang=Math.atan2(ny-t.y,nx-t.x);t.x=nx;t.y=ny;
+    // mows (or saws) every dog it passes over
+    if(t.rv>.5){const R=s.saw?s.saw.r:s.rove.r,dmg=(s.saw?s.saw.dps:s.rove.mow)*dt;for(const d of G.dogs){if(d.dead)continue;const p=P_(d);if(Math.hypot(p.x-t.x,p.y-t.y)>R+d.T.r)continue;
+      d.hp-=dmg*(d.markT>0?1+d.markF:1)*(d.T.boss?(s.bossMult||1):1);d.flash=.05;if(d.hp<=0)kill(d,t)}}}
+  else if(t.hx!==undefined){t.x=t.hx;t.y=t.hy;t.hx=undefined}
   // the suction slows every dog near it
   if(s.slowAura){const rg=rangeOf(t);for(const d of G.dogs){if(d.dead)continue;const p=P_(d);if(Math.hypot(p.x-t.x,p.y-t.y)<=rg+d.T.r)slowDog(d,d.T.boss?s.slowAura*.5:s.slowAura,.15)}}
   // grinding beam: shreds wolves from a distance (the strongest one, or every one at Event Horizon)
@@ -1617,6 +1627,7 @@ function updateVacuum(t,dt){const s=t.s,B=t.buff||1;t.held=t.held||[];t.grindT=(
     fx({k:'suck',obj:best.obj,x0:p.x,y0:p.y,x1:t.x,y1:t.y,s0:best.obj.scale.x,t:.35});got++}
   if(got){t.cd=s.cd*B;t.anim=.2;sfx('suck')}}
 /* ---- vacuum abilities: both use up all the stored scrap and share a cooldown ---- */
+const SAWGEO=(()=>{const k=kit();k.add(CYL,'#c8ccd4',[0,0,0],[1,.05,1]);k.add(CYL,'#6a6e78',[0,.02,0],[.25,.07,.25]);for(let i=0;i<18;i++){const a=i/18*Math.PI*2;k.add(BOX,'#9aa0ac',[Math.cos(a)*1.02,0,Math.sin(a)*1.02],[.16,.04,.1],[0,-a+Math.PI/4,0])}return merge(k.parts)})();
 const CUBEG={};function cubeGeo(mg){return CUBEG[mg]||(CUBEG[mg]=(()=>{const k=kit();k.add(BOX,mg?'#ff6a2a':'#8a6436',[0,0,0],[9,9,9]);k.add(BOX,mg?'#ffd23a':'#5a3e22',[0,0,0],[9.5,2.4,9.5]);k.add(BOX,mg?'#ffd23a':'#5a3e22',[0,0,0],[2.4,9.5,9.5]);return merge(k.parts)})())}
 const cubeDmg=t=>Math.round((30+14*(t.scrap||0))*(t.s.magma?3:1)),pressFish=t=>Math.round((t.scrap||0)*(10+G.round));
 function belchCube(t){const s=t.s;if(!s.belch||t.belchCd>0||(t.scrap||0)<1)return false;const ds=G.dogs.filter(d=>!d.dead);if(!ds.length)return false;
@@ -1759,6 +1770,8 @@ function sync(rdt){const T=G.time;
     let px=X3(t.x),py=0,pz=Z3(t.y);
     if(t.leap){t.leap.k+=rdt*3;const k=t.leap.k;if(k>=2)t.leap=null;else{const f=k<1?k:2-k;px=X3(t.x+(t.leap.x1-t.x)*f);pz=Z3(t.y+(t.leap.y1-t.y)*f);py=Math.sin((k%1)*Math.PI)*55}}
     if(t.hero&&t.type==='boo')py+=8+Math.sin(T*2+t.x)*4;if(o.userData.floatAll)py+=Math.sin(T*1.6+t.x)*3;if(t.dragonT>0)py+=24+Math.sin(T*3)*3;
+    if(t.rv>0)py+=t.rv*(12+Math.sin(T*7+t.y)*2.5);
+    if(t.s.saw){let sw=o.userData.saw;if(!sw){sw=new THREE.Mesh(SAWGEO,MAT);sw.castShadow=true;o.add(sw);o.userData.saw=sw}const sc=o.scale.x||1;sw.visible=t.rv>.3;sw.scale.setScalar(t.s.saw.r/sc);sw.position.y=-py/sc+3/sc;sw.rotation.y+=rdt*14}
     if(t.glitch&&Math.random()<.18){px+=(Math.random()-.5)*10;pz+=(Math.random()-.5)*10;py+=Math.random()*5}
     o.position.set(px,py,pz);
     if(o.userData.bag){const f=(t.held?t.held.length:0)/t.s.cap,w=Math.sin(T*10)*.15*f;o.userData.bag.scale.set(4+f*5+w,5+f*6-w,4+f*5+w)}
@@ -1797,7 +1810,7 @@ function drawOverlay(){const c=octx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(
   const L=[],lf=`800 ${Math.max(10,12*s)}px Nunito,sans-serif`,gf=`800 ${Math.max(10,12*s)}px monospace`,now=performance.now();c.font=lf;
   const lab=(t,h,txt,kind,pad)=>{const[x,y]=proj(t.x,t.y,h);L.push({x,y,w:c.measureText(txt).width+pad,txt,kind,t})};
   for(const t of G.towers){
-    if(t.type==='vacuum'&&t.held&&t.held.length)lab(t,64,t.held.length+'/'+t.s.cap,'vac',12);
+    if(t.type==='vacuum'&&t.held&&t.held.length)lab(t,64,t.held.length+(t.s.cap>=9999?'':'/'+t.s.cap),'vac',12);
     const call=t.callS&&now-t.callT<1500?'✦ '+t.callS:'';
     if(t.hero)lab(t,t.hpara?135:82,call||(t.hpara?'✦ Ascended':'Lv '+t.hlvl),call?'callh':'hero',14);
     if(t.para)lab(t,150,call||'✦ Degree '+t.degree,call?'call':'para',16);
@@ -1835,7 +1848,7 @@ function toLogical(e){const r=cv.getBoundingClientRect();_ndc.set((e.clientX-r.l
 function canPlace(x,y){if(x<22||y<36||x>W-22||y>H-22)return false;if(distToPath(x,y)<PW/2+16)return false;
   if(Math.hypot(x-KENNEL[0],y-KENNEL[1])<56||Math.hypot(x-HOUSE[0],y-HOUSE[1])<56||Math.hypot(x-PILE[0],y-PILE[1])<38)return false;
   if(BLOCKS.some(([bx,by,r])=>Math.hypot(x-bx,y-by)<r))return false;
-  if((MAP.water||[]).some(w=>w.r?Math.hypot(x-w.x,y-w.y)<w.r+16:(x>w.x-16&&x<w.x+w.w+16&&y>w.y-16&&y<w.y+w.h+16)))return false;return!G.towers.some(t=>Math.hypot(t.x-x,t.y-y)<44)}
+  if((MAP.water||[]).some(w=>w.r?Math.hypot(x-w.x,y-w.y)<w.r+16:(x>w.x-16&&x<w.x+w.w+16&&y>w.y-16&&y<w.y+w.h+16)))return false;return!G.towers.some(t=>Math.hypot((t.hx??t.x)-x,(t.hy??t.y)-y)<44)}
 const YARNS=['#ff6fa3','#6fc3ff','#ffd04d','#b48cff','#7fe07a'];
 const defOf=k=>TOWERS[k]||HEROES[k],isHero=k=>!!HEROES[k];
 function baseRange(k){return TOWERS[k]?TOWERS[k].base.range:heroStats(k,1).range}
@@ -1876,7 +1889,7 @@ function statLine(t){const s=t.s,a=[],rate=v=>(1/(v*(t.buff||1))).toFixed(1)+'/s
      if(s.income)a.push(`+${s.income} fish/round`);if(s.interest)a.push(`${Math.round(s.interest.p*100)}% interest`);if(s.midas)a.push('+1 fish per dog');if(s.zap)a.push(`Zaps ${s.zap.beams>1?s.zap.beams+' dogs ':''}for ${s.zap.dmg}`);if(s.roar)a.push(`Roar every ${s.roar.every}s`);break;
    case'fisher':a.push(`+${Math.round(s.val)} fish every ${s.every.toFixed(1)}s`);if(s.bigChance)a.push(`${Math.round(s.bigChance*100)}% big catches`);if(s.net)a.push(s.net.r>5000?'Nets the whole map':'Nets nearby dogs');
      if(s.income)a.push(`+${s.income} fish/round`);if(s.interest)a.push(`${Math.round(s.interest.p*100)}% interest`);if(s.feed)a.push(`+${s.feed.dmg} damage to cats nearby`);if(s.lifeEvery)a.push('Heals lives');break;
-   case'vacuum':a.push(`Holds ${s.cap}`,`grinds ${fmt(s.grind*2)} HP/sec each`,`${s.multi>1?s.multi+' at once, ':''}${rate(s.cd)}`);if(s.fishKill)a.push(`+${s.fishKill} fish per dog`);if(s.cannon)a.push('Hairball cannon');if(s.compact)a.push('No smaller dogs');if(s.bossPull)a.push('Drags wolves back');if(s.slowAura)a.push(`slows dogs ${Math.round(s.slowAura*100)}%`);if(s.shred)a.push('Shreds wolves');if(s.eatBoss)a.push(s.eatDire?'Swallows any wolf':'Swallows Big Bad Wolves');break;
+   case'vacuum':a.push(`Holds ${s.cap>=9999?'unlimited':s.cap}`,`grinds ${fmt(s.grind*2)} HP/sec each`,`${s.multi>1?s.multi+' at once, ':''}${rate(s.cd)}`);if(s.fishKill)a.push(`+${s.fishKill} fish per dog`);if(s.cannon)a.push('Hairball cannon');if(s.compact)a.push('No smaller dogs');if(s.bossPull)a.push('Drags wolves back');if(s.slowAura)a.push(`slows dogs ${Math.round(s.slowAura*100)}%`);if(s.shred)a.push('Shreds wolves');if(s.eatBoss)a.push(s.eatDire?'Swallows any wolf':'Swallows Big Bad Wolves');if(s.rove)a.push(s.saw?'Sawblade rover':'Roams the track');break;
    case'nap':a.push(`Slow ${Math.round(s.slow*100)}%`);if(s.dmg)a.push(`Damage ${dm}`);if(s.freeze)a.push(`${Math.round(s.freeze.c*100)}% freeze`);if(s.mark)a.push(`Dogs take +${Math.round(s.mark.f*100)}% damage`);if(s.knock)a.push('Pushes back');break;
    default:a.push(`Damage ${dm}`,rate(s.cd));if(s.count>1)a.push(`${s.count} at once`);if(s.beams>1)a.push(`${s.beams} beams`);if(s.chain)a.push(`Jumps to ${s.chain}`);if(s.pierce>1)a.push(`Pierce ${s.pierce}`);if(s.radius)a.push(`Blast ${Math.round(s.radius)}`)}
   if(t.hero){if(s.boost)a.push(`cats nearby ${Math.round(s.boost*100)}% faster`);if(s.income)a.push(`+${s.income} fish/round`);if(s.feed)a.push(`+${s.feed.dmg} damage to cats nearby`);if(s.half)a.push('flame cone');if(t.dragonT>0)a.push('DRAGON FORM');if(t.overT>0)a.push('OVERDRIVE')}
