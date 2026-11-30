@@ -272,6 +272,12 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
 .mtitle h1{animation:tbob 5s ease-in-out infinite}@keyframes tbob{50%{transform:translateY(-5px) rotate(-1deg)}}
 .cf{position:absolute;top:-18px;z-index:4;pointer-events:none;border-radius:2px;animation-name:cf;animation-timing-function:cubic-bezier(.35,.05,.75,.7);animation-fill-mode:forwards}
 @keyframes cf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+.belch{background:linear-gradient(135deg,#3e2c1a,#2a1f14);border:2px solid #c8843a;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.belch .bhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.belch b{color:#ffc46a}.belch .muted{font-size:12px}
+.belch .row .btn{flex-direction:column;gap:0}.belch .btn small{font-weight:700;font-size:11px;opacity:.85}
+.btn.bcube{background:linear-gradient(180deg,#ffb36a,#e8742a);color:#2a1206;border-color:#ffd2a0;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 #8a3a10}
+.btn.bfish{background:linear-gradient(180deg,#8fe6ff,#3cb4e0);color:#06202a;border-color:#c0f0ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 #1a5a7a}
+.bauto{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--muted)}
 </style>
 
 <div class="app inmenu" id="app">
@@ -586,27 +592,27 @@ const TOWERS={
      {n:'Knighthood',c:1500,d:'Cats nearby get 15% more range',f:s=>{s.rangeBuff=.15}},
      {n:'Royal Guard',c:4500,d:'Zaps hit 3 dogs for 14 and cut armor',f:s=>{s.zap={dmg:14,cd:.6,beams:3,ap:true}}},
      {n:'Lion King',c:16000,d:'Every 10s, a roar hits every dog for 100 and pushes them back',f:s=>{s.roar={every:10,dmg:100,knock:30}}}]}]},
- vacuum:{name:'Vacuum Cat',col:'#3a3d48',cost:800,desc:'Rides a robot vacuum. Sucks dogs into its bag and grinds them down. The Big Bad Wolf is too big to fit.',
-  base:{range:85,cd:1.6,cap:3,grind:1,multi:1},
-  paths:[
-   {name:'Suction',ups:[
-     {n:'Turbo Suction',c:400,d:'Sucks twice as often',f:s=>{s.cd*=.5}},
-     {n:'Wide Nozzle',c:500,d:'More reach',f:s=>{s.range+=20}},
-     {n:'Multi-Suck',c:1300,d:'Sucks 2 dogs at once',f:s=>{s.multi=Math.max(s.multi,2)}},
-     {n:'Black Hole',c:4500,d:'Sucks 4 at once, faster, +10 bag space',f:s=>{s.multi=Math.max(s.multi,4);s.cd*=.6;s.cap+=10}},
-     {n:'Event Horizon',c:16000,d:'Sucks 8 at once, +30 bag space, swallows weakened wolves',f:s=>{s.multi=Math.max(s.multi,8);s.cap+=30;s.eatBoss=true;s.bossPull=true}}]},
-   {name:'Bag',ups:[
-     {n:'Big Bag',c:550,d:'+5 bag space',f:s=>{s.cap+=5}},
-     {n:'Shredder Brush',c:1200,d:'Grinds 4 times faster',f:s=>{s.grind*=4}},
-     {n:'Turbo Grind',c:2500,d:'Grinds 3 times faster again',f:s=>{s.grind*=3}},
-     {n:'Industrial Bag',c:5000,d:'+15 bag space, grinds twice as fast',f:s=>{s.cap+=15;s.grind*=2}},
-     {n:'Mega Vac',c:18000,d:'+60 bag space, 5x grinding, drags the wolf backwards',f:s=>{s.cap+=60;s.grind*=5;s.bossPull=true}}]},
-   {name:'Recycle',ups:[
-     {n:'Fish Filter',c:300,d:'+1 fish per dog it grinds',f:s=>{s.fishKill+=1}},
-     {n:'Recycler',c:600,d:'+2 more fish per dog',f:s=>{s.fishKill+=2}},
-     {n:'Hairball Cannon',c:1500,d:'Every 3 dogs ground, fires a blast at the path',f:s=>{s.cannon={every:3,dmg:10,r:50}}},
-     {n:'Compactor',c:4000,d:'Ground dogs drop no smaller dogs',f:s=>{s.compact=true}},
-     {n:'Dust Storm',c:14000,d:'A huge blast for every dog ground, leaving a slowing dust cloud',f:s=>{s.cannon={every:1,dmg:40,r:70,dust:true}}}]}]},
+ vacuum:{name:'Vacuum Cat',col:'#3a3d48',cost:800,desc:'Rides a robot vacuum. Slows every dog near it, sucks them into its bag and grinds them down. Wolves are too big for it, until the right upgrades.',
+   base:{range:95,cd:1,cap:6,grind:2,multi:1,slowAura:.3},
+   paths:[
+    {name:'Suction',ups:[
+      {n:'Super Slurp',c:400,d:'Sucks dogs in twice as fast',f:s=>{s.cd*=.5}},
+      {n:'Wide Mouth',c:650,d:'More reach, and sucks 2 dogs at once',f:s=>{s.range+=25;s.multi=Math.max(s.multi,2)}},
+      {n:'Wolf Shredder',c:2200,d:'A grinding beam shreds wolves from a distance',f:s=>{s.shred={dps:80,all:false}}},
+      {n:'Wolf Gulper',c:6500,d:'Swallows a whole Big Bad Wolf, sucks 4 at once, +10 bag space',f:s=>{s.multi=Math.max(s.multi,4);s.cap+=10;s.eatBoss=true;s.eatAt=1.01;s.bossCap=Math.max(s.bossCap||0,1);s.bossGrind=Math.max(s.bossGrind||1,15);if(s.shred)s.shred.dps*=2}},
+      {n:'Event Horizon',c:22000,d:'Holds 3 wolves at once, even Dire Wolves, and the beam shreds every wolf in reach. Sucks 10 dogs at once',f:s=>{s.multi=Math.max(s.multi,10);s.cap+=40;s.eatBoss=true;s.eatAt=1.01;s.bossCap=Math.max(s.bossCap||0,3);s.eatDire=true;s.bossGrind=Math.max(s.bossGrind||1,60);s.shred={dps:(s.shred?s.shred.dps:80)*3,all:true}}}]},
+    {name:'Scrap',ups:[
+      {n:'Big Bag',c:450,d:'+6 bag space',f:s=>{s.cap+=6}},
+      {n:'Armor Muncher',c:900,d:'Grinds armored Guard Dogs 5x faster, and they drop triple fish',f:s=>{s.armorGrind=5;s.armorFish=3}},
+      {n:'Scrap Compactor',c:2400,d:'Ground dogs turn into scrap for abilities (bigger dogs make more), drop no smaller dogs, and it sucks 2 at once',f:s=>{s.compact=true;s.scrap=true;s.multi=Math.max(s.multi,2)}},
+      {n:'Hairball Belcher',c:7000,d:'Two abilities that use all your scrap: Hairball Cube hits harder the more scrap it uses, Fish Press turns scrap into fish',f:s=>{s.scrap=true;s.compact=true;s.belch={cd:15}}},
+      {n:'Magma Belly',c:24000,d:'The cube turns molten: a giant blast, burning slag on the path, and wolves under 30% health burn up. Grinds 3x faster',f:s=>{s.magma=true;s.belch={cd:10};s.grind*=3}}]},
+    {name:'Engine',ups:[
+      {n:'Long Hose',c:350,d:'+35 reach',f:s=>{s.range+=35}},
+      {n:'Sharp Brushes',c:800,d:'Grinds 3x faster',f:s=>{s.grind*=3}},
+      {n:'Grind Engine',c:2600,d:'Grinds 4x faster again, and every 2 dogs ground fire a hairball blast',f:s=>{s.grind*=4;s.cannon={every:2,dmg:25,r:60}}},
+      {n:'Fish Recycler',c:6000,d:'+6 fish per dog ground, and a blast for every dog',f:s=>{s.fishKill+=6;s.cannon={every:1,dmg:60,r:70}}},
+      {n:'The Shredinator',c:20000,d:'Grinds 10x faster, +20 fish per dog, giant dusty blasts, and slows every dog in a huge area',f:s=>{s.grind*=10;s.fishKill+=14;s.cannon={every:1,dmg:200,r:95,dust:true};s.slowAura=Math.max(s.slowAura||0,.6);s.range+=40}}]}]},
  fisher:{name:'Fisher Cat',col:'#3cc0a0',cost:850,desc:'Catches fish for you while dogs attack.',
   base:{every:4,val:18},
   paths:[
@@ -642,7 +648,7 @@ const PARAGONS={
  ninja:{name:'Shadow Shogun',cost:50000,d:'Three shadow clones circle the map throwing stars.'},
  wizard:{name:'Archmage Meowlin',cost:60000,d:'Two phoenixes, and a new spell every 3s: lightning storm, meteor shower or blizzard.'},
  royal:{name:'Emperor of All Cats',cost:55000,d:'Every cat on the whole map gets his blessings, and he roars every 5s.'},
- vacuum:{name:'The Singularity',cost:55000,d:'Sucks up 12 dogs at once from far away, even weakened wolves, and fires a blast for each one.'},
+ vacuum:{name:'The Singularity',cost:55000,d:'Sucks up 12 dogs at once from far away, swallows any wolf whole, belches giant magma cubes, and fires a blast for each dog.'},
  fisher:{name:'Poseidon Paws',cost:50000,d:'Every 6s, a tidal wave washes the dogs back. Every catch heals a life.'},
 };
 const HEROES={
@@ -1358,6 +1364,7 @@ function zapLaser(t,tg){const s=t.s,tp=P_(tg);t.ang=Math.atan2(tp.y-t.y,tp.x-t.x
 function explodeAt(x,y,r,dmg,src,o={}){for(const d of [...G.dogs]){if(d.dead)continue;const q=P_(d);if(Math.hypot(q.x-x,q.y-y)<=r+d.T.r*.5)hit(d,dmg,true,src,o.noFx?{noFx:true}:undefined)}
   if(G.fx.length<350){const e=meshFx('boom',SPH,new THREE.MeshStandardMaterial({color:o.col||'#b98a52',transparent:true,opacity:.6,roughness:1,depthWrite:false}),x,y,6,.38,{r});e.own=true}}
 function explode(p){explodeAt(p.x,p.y,p.splash,p.dmg,p.src,{col:p.col});
+  if(p.incin)for(const d of [...G.dogs]){if(d.dead||!d.T.boss||d.hp>=d.max*p.incin)continue;const q=P_(d);if(Math.hypot(q.x-p.x,q.y-p.y)<=p.splash+d.T.r){kill(d,p.src);ringFx(q.x,q.y,70,'#ff6a2a',.6)}}
   if(p.cluster)for(let i=0;i<p.cluster;i++){const a=i/p.cluster*Math.PI*2,rr=p.splash*.75;explodeAt(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr,p.splash*.5,Math.max(1,Math.ceil(p.dmg*.6)),p.src,{col:p.col})}
   if(p.puddle)addZone(p.x,p.y,p.splash*.8,p.puddle.t,{slow:p.puddle.slow,dps:p.puddle.dps,shred:p.puddle.shred,col:'#6a4a2a',src:p.src});
   if(p.burn)addZone(p.x,p.y,p.splash*.8,3,{dps:p.burn,col:'#ff6a2a',src:p.src});
@@ -1499,7 +1506,7 @@ function paragonify(s,t){const g=t.degree,m=1+g*.04;
   switch(t.type){
    case'nap':s.slow=.9;s.range=Math.max(s.range,260);break;
    case'royal':s.boost=Math.max(s.boost,.75);s.dmgBuff+=5;s.apBuff=true;s.income=s.income*3+2000;s.roar={every:5,dmg:200*m,knock:40};s.global=true;break;
-   case'vacuum':s.cap=9999;s.multi=12;s.range=Math.max(s.range,300);s.grind*=10*m;s.eatBoss=true;s.eatAt=.6;s.bossPull=true;s.cannon={every:1,dmg:100*m,r:90,dust:true};break;
+   case'vacuum':s.cap=9999;s.multi=12;s.range=Math.max(s.range,300);s.grind*=10*m;s.eatBoss=true;s.eatAt=1.01;s.eatDire=true;s.bossCap=Math.max(s.bossCap||0,8);s.bossGrind=Math.max(s.bossGrind||1,60);s.bossPull=true;s.cannon={every:1,dmg:100*m,r:90,dust:true};break;
    case'fisher':s.val*=3*m;s.every*=.5;s.lifeEvery=1;s.income*=3;break;
    case'wizard':s.pets=2;break}}
 function addRoller(o){const m=new THREE.Mesh(o.kind==='wave'?WAVEGEO:yarnGeo(o.col||'#ff6fa3'),MAT);m.castShadow=true;scene.add(m);G.rollers.push(Object.assign({obj:m,hit:new Set(),spin:0,x:0,y:0,dx:1,dy:0},o))}
@@ -1585,22 +1592,49 @@ function updateTower(t,dt){const s=t.s,B=t.buff||1;t.cd-=dt;t.anim=Math.max(0,t.
         if(s.net.r<5000)ringFx(t.x,t.y,s.net.r,'#3cc0a0',.5)}}
     return}}}
 function updateVacuum(t,dt){const s=t.s,B=t.buff||1;t.held=t.held||[];t.grindT=(t.grindT||0)+dt;
+  // the suction slows every dog near it
+  if(s.slowAura){const rg=rangeOf(t);for(const d of G.dogs){if(d.dead)continue;const p=P_(d);if(Math.hypot(p.x-t.x,p.y-t.y)<=rg+d.T.r)slowDog(d,d.T.boss?s.slowAura*.5:s.slowAura,.15)}}
+  // grinding beam: shreds wolves from a distance (the strongest one, or every one at Event Horizon)
+  if(s.shred){t.shT=(t.shT||0)-dt;if(t.shT<=0){const rg=rangeOf(t)*1.4;let bs=G.dogs.filter(d=>{if(d.dead||!d.T.boss)return false;const p=P_(d);return Math.hypot(p.x-t.x,p.y-t.y)<=rg+d.T.r});
+    if(bs.length){t.shT=.25;if(!s.shred.all)bs=[bs.reduce((a,b)=>b.hp>a.hp?b:a)];const q=P_(bs[0]);t.ang=Math.atan2(q.y-t.y,q.x-t.x);
+      for(const d of bs){if(bs.length<6||Math.random()<.5)beamFx(new THREE.Vector3(X3(t.x),22,Z3(t.y)),dogPt(d),'#d8dce6',3.2,.18);hit(d,s.shred.dps*.25,true,t,{noFx:true})}}}}
+  if(s.belch){t.belchCd=Math.max(0,(t.belchCd||0)-dt);if(t.autoBelch&&t.belchCd<=0&&(t.scrap||0)>=25)belchCube(t)}
   if(t.grindT>=.5){t.grindT-=.5;const keep=[],spill=[];let tx=null,nb=0;
-    for(const h of t.held){h.hp-=s.grind;if(h.hp>0){keep.push(h);continue}
-      const f=fishFor(h.T)+s.fishKill+(G.midas?1:0);G.fish+=f;st('dogs');st('vacuumed');if(h.T.boss)st('wolves');heroXp(1+h.T.fish);t.anim=.15;sfx('pop');if(nb++<2)burst(t.x,t.y,16,'#d8c49a',DOGS[h.t].col);
+    for(const h of t.held){h.hp-=s.grind*(h.T.boss?(s.bossGrind||1):1)*(h.T.armor&&s.armorGrind?s.armorGrind:1);if(h.hp>0){keep.push(h);continue}
+      if(s.scrap)t.scrap=Math.min(300,(t.scrap||0)+(h.T.boss?40:1+h.T.fish));
+      const f=fishFor(h.T)*(h.T.armor&&s.armorFish?s.armorFish:1)+s.fishKill+(G.midas?1:0);G.fish+=f;st('dogs');st('vacuumed');if(h.T.boss)st('wolves');heroXp(1+h.T.fish);t.anim=.15;sfx('pop');if(nb++<2)burst(t.x,t.y,16,'#d8c49a',DOGS[h.t].col);
       if(s.fishKill){if(!tx)tx=fx({k:'text',x:t.x,y:t.y,h:46,t:.7,s:'',fish:1,v:0});tx.v+=f;tx.s='+'+tx.v}
       if(!s.compact)for(const k of h.T.kids){const T2=DOGS[k];spill.push({t:k,T:T2,hp:Math.max(1,Math.round(T2.hp*hpMul())),d:h.d})}
       if(s.cannon){t.ground=(t.ground||0)+1;if(t.ground>=s.cannon.every){const tg=pickTarget(t)||nearestDog(t.x,t.y,rangeOf(t)*2.5,null,true);if(tg){t.ground=0;lob(t,tg,{geo:HAIRGEO,k:'hair',dmg:s.cannon.dmg,splash:s.cannon.r,dust:s.cannon.dust,col:'#c8b48a',speed:420})}}}}
     for(const k of spill){if(keep.length<s.cap)keep.push(k);else spawnDog(k.t,k.d)}t.held=keep}
   t.pullT=(t.pullT||0)-dt;
   if(s.bossPull&&t.pullT<=0)for(const d of G.dogs){if(d.dead||!d.T.boss)continue;const p=P_(d);if(Math.hypot(p.x-t.x,p.y-t.y)<=rangeOf(t)+d.T.r){d.d=Math.max(0,d.d-45);d.p=posAt(d.d);ringFx(p.x,p.y,45,'#c8ccd4',.4);t.pullT=1.2}}
-  if(t.cd>0||t.held.length>=s.cap)return;let got=0;const see=seeOf(t),rg=rangeOf(t);
+  if(t.cd>0||t.held.length>=s.cap)return;let got=0;const see=seeOf(t),rg=rangeOf(t);let bossIn=t.held.filter(h=>h.T.boss).length;
   for(let i=0;i<s.multi&&t.held.length<s.cap;i++){let best=null,bv=-Infinity;
-    for(const d of G.dogs){if(d.dead)continue;if(d.T.boss&&!(s.eatBoss&&d.hp<d.max*(s.eatAt||.25)))continue;if(d.T.sneaky&&!d.revealed&&!see)continue;const p=P_(d),dist=Math.hypot(p.x-t.x,p.y-t.y);if(dist>rg+d.T.r)continue;
+    for(const d of G.dogs){if(d.dead)continue;if(d.T.boss&&!(s.eatBoss&&d.hp<d.max*(s.eatAt||.25)&&(d.t!=='dire'||s.eatDire)&&bossIn<(s.bossCap||99)))continue;if(d.T.sneaky&&!d.revealed&&!see)continue;const p=P_(d),dist=Math.hypot(p.x-t.x,p.y-t.y);if(dist>rg+d.T.r)continue;
       const v=score(t,d,dist);if(v>bv){bv=v;best=d}}
-    if(!best)break;best.dead=true;best.captured=true;t.held.push({t:best.t,T:best.T,hp:best.hp,d:best.d});const p=P_(best);t.ang=Math.atan2(p.y-t.y,p.x-t.x);
+    if(!best)break;if(best.T.boss)bossIn++;best.dead=true;best.captured=true;t.held.push({t:best.t,T:best.T,hp:best.hp,d:best.d});const p=P_(best);t.ang=Math.atan2(p.y-t.y,p.x-t.x);
     fx({k:'suck',obj:best.obj,x0:p.x,y0:p.y,x1:t.x,y1:t.y,s0:best.obj.scale.x,t:.35});got++}
   if(got){t.cd=s.cd*B;t.anim=.2;sfx('suck')}}
+/* ---- vacuum abilities: both use up all the stored scrap and share a cooldown ---- */
+const CUBEG={};function cubeGeo(mg){return CUBEG[mg]||(CUBEG[mg]=(()=>{const k=kit();k.add(BOX,mg?'#ff6a2a':'#8a6436',[0,0,0],[9,9,9]);k.add(BOX,mg?'#ffd23a':'#5a3e22',[0,0,0],[9.5,2.4,9.5]);k.add(BOX,mg?'#ffd23a':'#5a3e22',[0,0,0],[2.4,9.5,9.5]);return merge(k.parts)})())}
+const cubeDmg=t=>Math.round((30+14*(t.scrap||0))*(t.s.magma?3:1)),pressFish=t=>Math.round((t.scrap||0)*(10+G.round));
+function belchCube(t){const s=t.s;if(!s.belch||t.belchCd>0||(t.scrap||0)<1)return false;const ds=G.dogs.filter(d=>!d.dead);if(!ds.length)return false;
+  const tg=ds.reduce((a,b)=>b.hp>a.hp?b:a),mg=!!s.magma,dmg=cubeDmg(t);
+  lob(t,tg,{geo:cubeGeo(mg),k:'cube',dmg,splash:mg?150:110,col:mg?'#ff6a2a':'#8a6436',speed:560,burn:mg?Math.round(dmg*.04):0,puddle:mg?{t:6,slow:.6,dps:Math.round(dmg*.02),shred:true}:null});
+  const pr=G.proj[G.proj.length-1];if(pr){pr.obj.scale.setScalar(2.4);pr.incin=mg?.3:0}
+  t.scrap=0;t.belchCd=s.belch.cd;t.anim=.3;sfx('boom');callout(t,mg?'Magma cube!':'Hairball cube!');return true}
+function belchFish(t){const s=t.s;if(!s.belch||t.belchCd>0||(t.scrap||0)<1)return false;const v=pressFish(t);G.fish+=v;t.scrap=0;t.belchCd=s.belch.cd;t.anim=.3;
+  fx({k:'text',x:t.x,y:t.y,h:70,t:1.6,s:'+'+fmt(v),fish:1});sfx('fish');callout(t,'Fish press!');return true}
+function belchBox(t){const s=t.s;if(!s.belch&&!s.scrap)return'';const sc=Math.floor(t.scrap||0);
+  if(!s.belch)return`<div class="belch"><b>Scrap: <span id="scrapN">${sc}</span></b><span class="muted">Hairball Belcher turns it into abilities</span></div>`;
+  return`<div class="belch"><div class="bhead"><b>Scrap: <span id="scrapN">${sc}</span></b><span id="belchCd" class="muted"></span></div>
+    <div class="row"><button class="btn bcube" id="cubeBtn">${s.magma?'Magma':'Hairball'} Cube<small id="cubeDmg"></small></button><button class="btn bfish" id="pressBtn">Fish Press<small id="pressFish"></small></button></div>
+    <label class="bauto"><input type="checkbox" id="autoCube" ${t.autoBelch?'checked':''}> Throw cubes by itself</label></div>`}
+function bindBelch(t){const c=$('cubeBtn');if(!c)return;c.onclick=()=>{unlockAudio();if(!belchCube(t)&&t.belchCd<=0&&(t.scrap||0)>=1)hint('No dogs to throw it at yet');updBelch(t,1)};$('pressBtn').onclick=()=>{unlockAudio();belchFish(t);updBelch(t,1)};$('autoCube').onchange=e=>{t.autoBelch=e.target.checked};updBelch(t,1)}
+function updBelch(t,force){const n=$('scrapN');if(!n)return;const sc=Math.floor(t.scrap||0),cd=Math.ceil(t.belchCd||0),key=sc+'|'+cd+'|'+G.round;if(!force&&t._bk===key)return;t._bk=key;n.textContent=sc;
+  const c=$('cubeBtn');if(!c)return;const ok=cd<=0&&sc>=1;c.disabled=$('pressBtn').disabled=!ok;$('belchCd').textContent=cd>0?'ready in '+cd+'s':sc<1?'grind dogs to make scrap':'ready!';
+  $('cubeDmg').textContent=sc?fmt(cubeDmg(t))+' damage':'';$('pressFish').textContent=sc?'+'+fmt(pressFish(t))+' fish':''}
 /* ---- heroes ---- */
 const xpNeed=l=>Math.round(70*Math.pow(l,1.2));
 const trainCost=l=>Math.round(200+l*l*25);
@@ -1842,7 +1876,7 @@ function statLine(t){const s=t.s,a=[],rate=v=>(1/(v*(t.buff||1))).toFixed(1)+'/s
      if(s.income)a.push(`+${s.income} fish/round`);if(s.interest)a.push(`${Math.round(s.interest.p*100)}% interest`);if(s.midas)a.push('+1 fish per dog');if(s.zap)a.push(`Zaps ${s.zap.beams>1?s.zap.beams+' dogs ':''}for ${s.zap.dmg}`);if(s.roar)a.push(`Roar every ${s.roar.every}s`);break;
    case'fisher':a.push(`+${Math.round(s.val)} fish every ${s.every.toFixed(1)}s`);if(s.bigChance)a.push(`${Math.round(s.bigChance*100)}% big catches`);if(s.net)a.push(s.net.r>5000?'Nets the whole map':'Nets nearby dogs');
      if(s.income)a.push(`+${s.income} fish/round`);if(s.interest)a.push(`${Math.round(s.interest.p*100)}% interest`);if(s.feed)a.push(`+${s.feed.dmg} damage to cats nearby`);if(s.lifeEvery)a.push('Heals lives');break;
-   case'vacuum':a.push(`Holds ${s.cap}`,`grinds ${s.grind*2} HP/sec each`,`${s.multi>1?s.multi+' at once, ':''}${rate(s.cd)}`);if(s.fishKill)a.push(`+${s.fishKill} fish per dog`);if(s.cannon)a.push('Hairball cannon');if(s.compact)a.push('No smaller dogs');if(s.bossPull)a.push('Drags wolves back');break;
+   case'vacuum':a.push(`Holds ${s.cap}`,`grinds ${fmt(s.grind*2)} HP/sec each`,`${s.multi>1?s.multi+' at once, ':''}${rate(s.cd)}`);if(s.fishKill)a.push(`+${s.fishKill} fish per dog`);if(s.cannon)a.push('Hairball cannon');if(s.compact)a.push('No smaller dogs');if(s.bossPull)a.push('Drags wolves back');if(s.slowAura)a.push(`slows dogs ${Math.round(s.slowAura*100)}%`);if(s.shred)a.push('Shreds wolves');if(s.eatBoss)a.push(s.eatDire?'Swallows any wolf':'Swallows Big Bad Wolves');break;
    case'nap':a.push(`Slow ${Math.round(s.slow*100)}%`);if(s.dmg)a.push(`Damage ${dm}`);if(s.freeze)a.push(`${Math.round(s.freeze.c*100)}% freeze`);if(s.mark)a.push(`Dogs take +${Math.round(s.mark.f*100)}% damage`);if(s.knock)a.push('Pushes back');break;
    default:a.push(`Damage ${dm}`,rate(s.cd));if(s.count>1)a.push(`${s.count} at once`);if(s.beams>1)a.push(`${s.beams} beams`);if(s.chain)a.push(`Jumps to ${s.chain}`);if(s.pierce>1)a.push(`Pierce ${s.pierce}`);if(s.radius)a.push(`Blast ${Math.round(s.radius)}`)}
   if(t.hero){if(s.boost)a.push(`cats nearby ${Math.round(s.boost*100)}% faster`);if(s.income)a.push(`+${s.income} fish/round`);if(s.feed)a.push(`+${s.feed.dmg} damage to cats nearby`);if(s.half)a.push('flame cone');if(t.dragonT>0)a.push('DRAGON FORM');if(t.overT>0)a.push('OVERDRIVE')}
@@ -1866,7 +1900,7 @@ function renderInfo(){const el=$('info'),sd=el.parentElement,hs=!!G.sel&&!G.plac
   if(t.para){renderParaInfo(t,el);return}
   const T=t.T;
   el.innerHTML=`<div class="head">${pic(t.type,'')}<div><b>${T.name}${t.glitch?' <span class="gl">GL1TCHED</span>':''}</b><span class="tcode">${t.tiers.join('-')}</span></div></div>
-    <div class="stats">${statLine(t)}</div>
+    <div class="stats">${statLine(t)}</div>${belchBox(t)}
     <div class="paths">${T.paths.map((P,p)=>pathRow(t,P,p)).join('')}</div>${paraBox(t)}
     <div class="row">${hasTarget(t)?`<button class="btn" id="modeBtn">Target: ${MODE_NAME[t.mode]}</button>`:''}${R_('nosell')?'':`<button class="btn" id="sellBtn">Sell +${fmt(t.spent*.7)}${F()}</button>`}</div>`;
   el.querySelectorAll('.pbtn').forEach(b=>b.onclick=()=>buyUp(t,+b.dataset.p));const pb=$('paraBtn');if(pb)pb.onclick=()=>makeParagon(t);bindCommon(t)}
@@ -1877,7 +1911,7 @@ function paraBox(t){const pi=paraInfo(t);if(!pi||!t.tiers.some(v=>v===5))return'
 function renderParaInfo(t,el){const P=PARAGONS[t.type],d=t.degree;
   el.innerHTML=`<div class="head">${pic(paraPic(t.type),'')}<div style="flex:1;min-width:0"><b>${P.name}${t.glitch?' <span class="gl">GL1TCHED</span>':''}</b><span class="tcode">${t.T.name} paragon · Degree ${d}${d>=100?' · MAX':''}</span>
       <div class="hxpbar"><i style="width:${d}%"></i></div></div></div>
-    <div class="stats">${statLine(t)}</div><div class="muted">${P.d}</div>
+    <div class="stats">${statLine(t)}</div><div class="muted">${P.d}</div>${belchBox(t)}
     ${d<100?`<button class="btn go up" id="degBtn" ${G.fish<paraCost(d)?'disabled':''}><span>Raise to degree ${d+1} · ${fmt(paraCost(d))}${F()}</span><small>Every degree adds damage, speed and range</small></button>`:''}
     ${G.sandbox&&d<100?'<button class="btn" id="deg100">Sandbox: set degree 100</button>':''}
     <div class="row">${hasTarget(t)?`<button class="btn" id="modeBtn">Target: ${MODE_NAME[t.mode]}</button>`:''}${R_('nosell')?'':`<button class="btn" id="sellBtn">Sell +${fmt(t.spent*.7)}${F()}</button>`}</div>`;
@@ -1916,7 +1950,7 @@ function renderHeroInfo(t,el){const H=HEROES[t.type],l=t.hlvl,nx=HERO_PERKS[t.ty
   const ab=$('ascBtn');if(ab)ab.onclick=()=>ascendHero(t);
   const tb=$('trainBtn');if(tb)tb.onclick=()=>{const c=trainCost(t.hlvl);if(G.fish<c||t.hlvl>=20)return;G.fish-=c;t.spent+=c;t.hlvl++;t.hxp=0;onHeroLevel(t);renderInfo();renderShop()};
   bindCommon(t)}
-function bindCommon(t){const mb=$('modeBtn');if(mb)mb.onclick=()=>{t.mode=MODES[(MODES.indexOf(t.mode)+1)%4];
+function bindCommon(t){bindBelch(t);const mb=$('modeBtn');if(mb)mb.onclick=()=>{t.mode=MODES[(MODES.indexOf(t.mode)+1)%4];
     // cats have nine lives...
     const now=performance.now();t.taps=(t.taps||[]).filter(x=>now-x<4000);t.taps.push(now);if(t.taps.length>=9){t.taps=[];glitch(t)}renderInfo()};
   const sb=$('sellBtn');if(sb)sb.onclick=()=>sell(t)}
@@ -1936,6 +1970,7 @@ let last={};function hud(){const fv=Math.floor(G.fish),v={fish:G.sandbox?'∞':f
     document.querySelectorAll('.cat').forEach(b=>{const k=b.dataset.k;b.disabled=b.dataset.hero?(!G.hero&&G.fish<costOf(HEROES[k].cost)):(b.classList.contains('lock')||G.fish<costOf(TOWERS[k].cost))});
     if(G.sel){document.querySelectorAll('.pbtn').forEach(b=>b.disabled=G.fish<upCost(G.sel,+b.dataset.p));const tb=$('trainBtn');if(tb&&G.sel.hero)tb.disabled=G.fish<trainCost(G.sel.hlvl);const asb=$('ascBtn');if(asb)asb.disabled=G.fish<costOf(HPARA_COST);
       const pb=$('paraBtn');if(pb){const pi=paraInfo(G.sel);pb.disabled=!pi||!pi.ok||G.fish<pi.cost}const db=$('degBtn');if(db&&G.sel.para)db.disabled=G.fish<paraCost(G.sel.degree)}}
+  if(G.sel&&G.sel.s&&G.sel.s.scrap)updBelch(G.sel);
   if(G.sel&&G.sel.hero){const xb=$('hxp');if(xb)xb.style.width=(G.sel.hlvl>=20?100:Math.round(G.sel.hxp/xpNeed(G.sel.hlvl)*100))+'%'}
   const sr=$('sbRound');if(sr&&+sr.textContent!==G.round)sr.textContent=G.round;
   if(last.pz!==!!G.paused)setPause(!!G.paused);
