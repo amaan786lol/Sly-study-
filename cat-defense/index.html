@@ -1079,7 +1079,20 @@ const CODE_LIST=[
  ['MEOW','What does the cat say?','Every cat meows'],
  ['DOGPILE','Way too many dogs at once','Sends 40 dogs right now'],
  ['HOWL','Call the biggest wolf','Summons a Dire Wolf'],
- ['PURRFECT','A perfect hero, but purrier','Your hero jumps to level 20']];
+ ['PURRFECT','A perfect hero, but purrier','Your hero jumps to level 20'],
+ ['SQUIRREL','What every dog stops to stare at','Dogs freeze for 5 seconds'],
+ ['HISS','The sound an angry cat makes','Knocks every dog back'],
+ ['BOO','What a ghost says','Dogs run backwards for 5 seconds'],
+ ['GOLDFISH','A shiny orange pet fish','Dogs drop triple fish for 30s'],
+ ['CATPARTY','A party, but only for cats','Cats faster and stronger for 30s, with party lights'],
+ ['HAIRBALL','What a cat coughs up','Every cat coughs a hairball at a dog'],
+ ['COPYCAT','Someone who copies everything','Copies the selected cat, upgrades and all'],
+ ['TOPCAT','The best cat in town','Makes the selected cat 5-5-5'],
+ ['RAINBOW','Every colour of yarn at once','Rainbow yarn (enter again to stop)'],
+ ['MIDNIGHT','12 o\'clock at night','Night time: every cat can see sneaky dogs (enter again to undo)'],
+ ['SNOWDAY','No school today!','Snowfall (enter again to stop)'],
+ ['KITTENS','Baby cats','Every cat turns into a kitten (enter again to undo)']];
+const CODE_ALIAS={GLITCH:'NINELIVES',KITTEN:'KITTENS'};
 const codesFound=()=>CODE_LIST.filter(([k])=>(STATS.codes||{})[k]).length;
 function medalCount(){let n=0;const r=recs();for(const id in r)n+=Object.values(r[id].won||{}).filter(Boolean).length;return n}
 const TROPHIES=[
@@ -1172,7 +1185,7 @@ function beamFx(a,b,col,w,t){if(G.fx.length>450)return;const len=a.distanceTo(b)
   e.obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize())}
 const P_=d=>d.p||(d.p=posAt(d.d));
 const dogPt=(d,h=14)=>{const p=P_(d);return new THREE.Vector3(X3(p.x),h*d.T.r/15,Z3(p.y))};
-const seeOf=t=>!!(t.s.see||t.see||t.glitch);
+const seeOf=t=>!!(t.s.see||t.see||t.glitch||G.night);
 const rangeOf=t=>(t.s.range||0)*(t.rangeMul||1);
 const effSpd=d=>d.T.spd*DIFFS[G.diff].spd*(R_('fast')?1.25:1)*(G.round>40?Math.min(1.5,1+(G.round-40)*.01):1)*(d.slowT>0?1-d.slowF:1)*(G.pokeT>0?.5:1);
 function lead(t,dog,speed){let p=P_(dog);if(dog.stunT>0)return p;for(let i=0;i<2;i++){const tt=Math.hypot(p.x-t.x,p.y-t.y)/speed;p=posAt(dog.d+effSpd(dog)*tt)}return p}
@@ -1216,7 +1229,7 @@ function ready(t,k,every,dt){t.tm=t.tm||{};t.tm[k]=Math.min(every,(t.tm[k]||0)+d
 function addProj(p){p.hit=new Set();p.obj=new THREE.Mesh(p.geo,MAT);p.obj.castShadow=true;p.h=p.h||22;if(p.big&&p.big!==1)p.obj.scale.setScalar(p.big);p.obj.position.set(X3(p.x),p.h,Z3(p.y));if(p.k==='claw')p.obj.rotation.y=-p.a;scene.add(p.obj);G.proj.push(p)}
 function fireProj(t,tg){const s=t.s,ninja=t.type==='ninja',p=lead(t,tg,s.speed),base=Math.atan2(p.y-t.y,p.x-t.x);t.ang=base;t.anim=.18;
   const life=(rangeOf(t)+60)/s.speed*(s.homing?1.7:1),spr=s.count>5?Math.min(s.spread,1.8/s.count):s.spread;
-  for(let i=0;i<s.count;i++){const a=base+(i-(s.count-1)/2)*spr;addProj({k:ninja?'star':'yarn',geo:ninja?STARGEO:yarnGeo(t.yarnCol),x:t.x,y:t.y,vx:Math.cos(a)*s.speed,vy:Math.sin(a)*s.speed,life,dmg:s.dmg,pierce:s.pierce,ap:s.ap,r:7*(s.big||1),src:t,homing:s.homing,bounce:s.bounce,burst:s.burst||0,big:s.big||1})}
+  for(let i=0;i<s.count;i++){const a=base+(i-(s.count-1)/2)*spr;addProj({k:ninja?'star':'yarn',geo:ninja?STARGEO:yarnGeo(G.rainbow?YARNS[(i+Math.floor(G.time*6))%5]:t.yarnCol),x:t.x,y:t.y,vx:Math.cos(a)*s.speed,vy:Math.sin(a)*s.speed,life,dmg:s.dmg,pierce:s.pierce,ap:s.ap,r:7*(s.big||1),src:t,homing:s.homing,bounce:s.bounce,burst:s.burst||0,big:s.big||1})}
   sfx('toss')}
 function lob(t,tg,o){const sp=o.speed||330,p=lead(t,tg,sp),dist=Math.hypot(p.x-t.x,p.y-t.y),a=Math.atan2(p.y-t.y,p.x-t.x);t.ang=a;const dur=Math.max(.15,dist/sp);
   addProj({k:o.k||'hair',geo:o.geo||HAIRGEO,x:t.x,y:t.y,vx:Math.cos(a)*dist/dur,vy:Math.sin(a)*dist/dur,life:dur,dur,lob:true,pierce:1,r:8,src:t,splash:o.splash,dmg:o.dmg,cluster:o.cluster||0,puddle:o.puddle||null,burn:o.burn||0,dust:!!o.dust,col:o.col})}
@@ -1549,7 +1562,7 @@ function step(dt){
   if(G.over)return;
   if(G.inWave){G.qt+=dt;while(G.queue.length&&G.queue[0].at<=G.qt)spawnDog(G.queue.shift().t)}
   if(G.sq.length){G.sqt=(G.sqt||0)+dt;while(G.sq.length&&G.sqt>=.12){G.sqt-=.12;spawnDog(G.sq.shift())}}else G.sqt=0;
-  for(const k of['rallyT','lootT','feastT','partyT','soulT','pokeT'])if(G[k]>0)G[k]-=dt;
+  for(const k of['rallyT','lootT','feastT','partyT','soulT','pokeT','cpT'])if(G[k]>0)G[k]-=dt;
   const hh=G.hero;if(hh)for(let i=0;i<hh.abcd.length;i++)hh.abcd[i]=Math.max(0,hh.abcd[i]-dt);
   for(const d of G.dogs){if(d.dead)continue;d.slowT-=dt;d.markT-=dt;d.flash=Math.max(0,(d.flash||0)-dt);
     if(d.dotT>0){d.dotT-=dt;d.hp-=d.dotDps*dt*(d.markT>0?1+d.markF:1);if(d.hp<=0){kill(d,null);continue}}
@@ -1589,11 +1602,13 @@ function sync(rdt){const T=G.time;
     o.position.set(X3(p.x),mv?Math.abs(Math.sin(d.bob))*3*o.scale.x/1.2:0,Z3(p.y));o.rotation.set(0,d.yaw,mv?Math.sin(d.bob*2)*.06:0);
     o.userData.tail.rotation.x=mv?Math.sin(T*14+d.bob)*.6:0}
   if(G.glitched)GLITCHMAT.emissive.setHSL((T*1.7)%1,1,.5);
-  if(G.disco){const h=(performance.now()/2600)%1;sun.color.setHSL(h,.9,.62);hemi.color.setHSL((h+.5)%1,.85,.68);discoLit=true}
+  if(G.disco||G.cpT>0){const h=(performance.now()/2600)%1;sun.color.setHSL(h,.9,.62);hemi.color.setHSL((h+.5)%1,.85,.68);discoLit=true}
+  else if(G.night){sun.color.set('#5566cc');hemi.color.set('#34407a');discoLit=true}
   else if(discoLit){sun.color.set('#fff3dc');hemi.color.set('#eaf6ff');discoLit=false}
+  snowStep(rdt);
   for(const t of G.towers){const o=t.obj;if(t.ang!==undefined&&t.type!=='nap'&&t.type!=='fisher')t.yaw=lerpA(t.yaw,-t.ang,rdt*12);o.rotation.y=t.yaw;
     const a=t.anim>0?t.anim/.18:0,tot=t.hero?0:t.tiers[0]+t.tiers[1]+t.tiers[2],bs=t.para?1.7:t.hpara?1.75:(t.hero?1.42:1.25)+tot*.012,br=t.type==='nap'?Math.sin(T*2+t.x)*.03:Math.sin(T*3+t.x)*.012;
-    const ck=G.chonk?1.5:1;o.scale.set(bs*(1+a*.08)*ck,bs*(1-a*.12+br)*(G.chonk?1.08:1),bs*(1+a*.08)*ck);o.userData.tail.rotation.y=Math.sin(T*2.4+t.y)*.35;
+    const kt=G.kitten?.6:1,ck=(G.chonk?1.5:1)*kt,cy=(G.chonk?1.08:1)*kt;o.scale.set(bs*(1+a*.08)*ck,bs*(1-a*.12+br)*cy,bs*(1+a*.08)*ck);o.userData.tail.rotation.y=Math.sin(T*2.4+t.y)*.35;
     let px=X3(t.x),py=0,pz=Z3(t.y);
     if(t.leap){t.leap.k+=rdt*3;const k=t.leap.k;if(k>=2)t.leap=null;else{const f=k<1?k:2-k;px=X3(t.x+(t.leap.x1-t.x)*f);pz=Z3(t.y+(t.leap.y1-t.y)*f);py=Math.sin((k%1)*Math.PI)*55}}
     if(t.hero&&t.type==='boo')py+=8+Math.sin(T*2+t.x)*4;if(o.userData.floatAll)py+=Math.sin(T*1.6+t.x)*3;if(t.dragonT>0)py+=24+Math.sin(T*3)*3;
@@ -1818,17 +1833,45 @@ const CODES={
   DOGPILE:()=>{const pool=Object.keys(DOGS).filter(k=>!DOGS[k].boss&&!DOGS[k].sneaky);for(let i=0;i<40;i++)G.sq.push(pool[Math.floor(Math.random()*pool.length)]);sfx('wave');return'✓ 40 dogs are on their way!'},
   HOWL:()=>{G.sq.push('dire');banner('A Dire Wolf answers the howl!',2.4);return'✓ Something big is coming...'},
   PURRFECT:()=>{const h=G.hero;if(!h)return'Place your hero first, then try again.';if(h.hlvl>=20)return'Your hero is already level 20.';while(h.hlvl<20){h.hlvl++;onHeroLevel(h)}h.hxp=0;renderInfo();renderShop();return'✓ '+HEROES[h.type].name+' jumped to level 20'}};
+const noDogs='No dogs on the field. Try it during a round.',liveDogs=()=>G.dogs.filter(d=>!d.dead);
+Object.assign(CODES,{
+  SQUIRREL:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds){stunDog(d,5);const p=P_(d);fx({k:'text',x:p.x,y:p.y,h:50,t:1.2,s:'?!'})}sfx('wave');return'✓ SQUIRREL! Every dog stops to stare'},
+  HISS:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds)knockDog(d,150);for(const t of G.towers.slice(0,12))ringFx(t.x,t.y,90,'#ffffff',.5);sfx('boom');return'✓ HISSSS! Every dog jumps back'},
+  BOO:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds)d.revT=Math.max(d.revT||0,d.T.boss?2.5:5);ringFx(480,300,600,'#bfd4ff',1);return'✓ BOO! The dogs run away'},
+  GOLDFISH:()=>{G.lootT=Math.max(G.lootT,30);sfx('fish');return'✓ Dogs drop triple fish for 30 seconds'},
+  CATPARTY:()=>{G.partyT=Math.max(G.partyT,30);G.cpT=30;sfx('up');return'✓ CAT PARTY! Every cat is faster and stronger for 30 seconds'},
+  HAIRBALL:()=>{const ds=liveDogs();if(!ds.length)return noDogs;if(!G.towers.length)return'Place a cat first, then try again.';
+    for(const t of G.towers){const tg=ds[Math.floor(Math.random()*ds.length)];lob(t,tg,{dmg:20+G.round*4,splash:60,col:'#8a6436'})}sfx('cough');return'✓ Hack, hack... HAIRBALL!'},
+  COPYCAT:()=>{const t=G.sel;if(!t)return'Select a cat first, then enter the code.';if(t.hero||t.para)return'Heroes and paragons are one of a kind.';
+    for(let i=0;i<500;i++){const a=i*.9,r=34+i*.35,x=t.x+Math.cos(a)*r,y=t.y+Math.sin(a)*r;if(!canPlace(x,y))continue;
+      const cost=costOf(t.T.cost);G.fish+=cost;G.placing=t.type;if(!place(x,y)){G.fish-=cost;G.placing=null;continue}
+      const c=G.towers[G.towers.length-1];c.tiers=[...t.tiers];c.mode=t.mode;c.spent=t.spent;c.yarnCol=t.yarnCol;recalc(c);setLevelLook(c);
+      ringFx(x,y,60,'#ffd34a',.6);burst(x,y,30,'#ffffff','#ffd34a');renderInfo();renderShop();return'✓ Copycat! You have another '+t.T.name}
+    return'There is no room near that cat for a copy.'},
+  TOPCAT:()=>{const t=G.sel;if(!t)return'Select a cat first, then enter the code.';if(t.hero||t.para)return'Pick a normal cat, not a hero or paragon.';if(t.tiers.every(v=>v===5))return'That cat is already 5-5-5.';
+    TOWERS[t.type].paths.forEach((P,p)=>{for(let i=t.tiers[p];i<5;i++){t.spent+=P.ups[i].c;st('tier5',i===4?1:0)}t.tiers[p]=5});recalc(t);setLevelLook(t);
+    if(!G.sandbox){STATS.tier3=1;STATS.t555=1}saveStats();t.anim=.4;burst(t.x,t.y,40,'#ffcc33','#ffffff');ringFx(t.x,t.y,120,'#ffd34a',.8);sfx('paragon');renderInfo();renderShop();
+    return'✓ Top cat! '+t.T.name+' is now 5-5-5, so its paragon is ready'},
+  RAINBOW:()=>{G.rainbow=!G.rainbow;return G.rainbow?'✓ Rainbow yarn! Enter it again to stop':'✓ Rainbow yarn off'},
+  MIDNIGHT:()=>{G.night=!G.night;return G.night?'✓ Night time. Cats see in the dark, so every cat can spot sneaky dogs':'✓ Good morning!'},
+  SNOWDAY:()=>{G.snow=!G.snow;return G.snow?'✓ Snow day! Enter it again to stop':'✓ The snow stopped'},
+  KITTENS:()=>{G.kitten=!G.kitten;return G.kitten?'✓ Aww, kittens! Enter it again to undo':'✓ The kittens grew up'}});
+let snow=null;
+function snowStep(rdt){if(G.snow&&!snow){const n=600,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*1100;pos[i*3+1]=Math.random()*420;pos[i*3+2]=(Math.random()-.5)*740}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));snow=new THREE.Points(g,new THREE.PointsMaterial({color:'#ffffff',size:9,transparent:true,opacity:.9,depthWrite:false}));scene.add(snow)}
+  if(!G.snow&&snow){scene.remove(snow);snow.geometry.dispose();snow.material.dispose();snow=null}
+  if(snow){const a=snow.geometry.attributes.position,p=a.array,T=performance.now()/1000;for(let i=0;i<p.length;i+=3){p[i+1]-=rdt*(40+(i%7)*7);p[i]+=Math.sin(T*.8+i)*rdt*14;if(p[i+1]<0)p[i+1]+=420}a.needsUpdate=true}}
 function meow(i){const f=620+(i%5)*45;tone(f,.13,'triangle',.05,260);setTimeout(()=>tone(f+250,.24,'triangle',.045,-420),120)}
 function renderCodeList(){const got=STATS.codes||{};
   $('codeList').innerHTML=`<b>Codes found ${codesFound()}/${CODE_LIST.length}</b><ul>${CODE_LIST.map(([k,h,w])=>got[k]?`<li class="got" data-code="${k}"><span>${k}</span>${w}</li>`:`<li><span>🔒</span>${h}</li>`).join('')}</ul>`;
   $('codeList').querySelectorAll('[data-code]').forEach(li=>li.onclick=()=>{$('codeIn').value=li.dataset.code;$('codeIn').focus()})}
-CODES.GLITCH=CODES.NINELIVES;
 let codeT=0;function openCode(){clearTimeout(codeT);$('codeIn').value='';$('codeMsg').textContent='';renderCodeList();$('codeBox').hidden=false;setTimeout(()=>$('codeIn').focus(),50)}
 function closeCode(){$('codeBox').hidden=true;$('codeIn').blur()}
-function submitCode(){const c=$('codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),f=CODES[c],m=$('codeMsg');
+function submitCode(){const c=$('codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),key=CODE_ALIAS[c]||c,f=CODES[key],m=$('codeMsg');
   if(!f){m.textContent=c?'That code does nothing.':'Type a code first.';m.style.color='var(--bad)';sfx('leak');return}
   const r=f();m.textContent=r;m.style.color=r[0]==='✓'?'var(--good)':'var(--bad)';
-  if(r[0]==='✓'){const k=c==='GLITCH'?'NINELIVES':c;STATS.codes=STATS.codes||{};if(!STATS.codes[k]){STATS.codes[k]=1;saveStats();renderCodeList()}clearTimeout(codeT);codeT=setTimeout(closeCode,1100)}}
+  STATS.codes=STATS.codes||{};if(!STATS.codes[key]){STATS.codes[key]=1;saveStats();renderCodeList()}
+  if(r[0]==='✓'){clearTimeout(codeT);codeT=setTimeout(closeCode,1100)}}
 $('codeBtn').onclick=()=>{unlockAudio();openCode()};$('codeGo').onclick=submitCode;$('codeIn').oninput=()=>clearTimeout(codeT);$('codeX').onclick=closeCode;
 $('fsBtn').onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen);r&&Promise.resolve(r.call(el)).catch(()=>hint('Full screen isn\'t available here'))}}catch(e){hint('Full screen isn\'t available here')}};
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('fsBtn').hidden=true;
