@@ -302,7 +302,7 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
     <section class="sbx" id="sbx" hidden></section>
     <section class="sec"><h2>Cats</h2><div class="shop" id="shop"></div></section>
     <section class="info" id="info"></section>
-    <div class="foot">Tap a cat, then tap an open spot to place it. Tap a placed cat to upgrade or sell. Space sends the next wave, Esc cancels.</div>
+    <div class="foot">Tap a cat, then tap an open spot to place it. Tap a placed cat to upgrade or sell. Space sends the next wave, P pauses, M changes the sound, Esc cancels.</div>
   </aside>
 </div>
 
@@ -1908,7 +1908,7 @@ $('fsBtn').onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscree
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('fsBtn').hidden=true;
 $('speedBtn').onclick=()=>{G.speed=G.speed===1?2:G.speed===2?3:1;$('speedBtn').textContent='⏩ '+G.speed+'x'};
 $('autoBtn').onclick=()=>{G.auto=!G.auto;$('autoBtn').textContent=G.auto?'Auto ✓':'Auto';$('autoBtn').classList.toggle('on',G.auto);if(G.auto&&!G.inWave)startWave()};
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter')submitCode();if(e.key==='Escape')closeCode();return}if(mode!=='game'){if(e.key==='Escape'){if(!$('mPanel').hidden)closePanel();else $('mapScreen').hidden=true}return}if(e.key==='p'||e.key==='P'){setPause(!G.paused);return}if(e.code==='Space'&&$('overlay').hidden&&$('codeBox').hidden){e.preventDefault();startWave()}if(e.key==='1')useAbility(0);if(e.key==='2')useAbility(1);if(e.key==='Escape'){G.placing=null;G.ghost=null;G.sel=null;hint();renderShop();renderInfo()}});
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter')submitCode();if(e.key==='Escape')closeCode();return}if(e.key==='m'||e.key==='M'){unlockAudio();cycleSound();return}if(mode!=='game'){if(e.key==='Escape'){if(!$('mPanel').hidden)closePanel();else $('mapScreen').hidden=true}return}if(e.key==='p'||e.key==='P'){setPause(!G.paused);return}if(e.code==='Space'&&$('overlay').hidden&&$('codeBox').hidden){e.preventDefault();startWave()}if(e.key==='1')useAbility(0);if(e.key==='2')useAbility(1);if(e.key==='Escape'){G.placing=null;G.ghost=null;G.sel=null;hint();renderShop();renderInfo()}});
 function showOverlay(t,p,b){$('ovTitle').textContent=t;$('ovText').textContent=p;$('ovBtn').textContent=b;$('overlay').hidden=false}
 $('ovBtn').onclick=()=>{unlockAudio();$('overlay').hidden=true;const txt=$('ovBtn').textContent;
   if(G.over||txt==='Play again')newGame(G.diff);
@@ -1917,9 +1917,8 @@ $('ovMenu').onclick=()=>{$('overlay').hidden=true;if(G.over)newGame(G.diff);show
 
 /* ================= Sound ================= */
 let ac=null,muted=false,lastPop=0;
-function unlockAudio(){if(ac||muted)return;try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-function setMute(m){muted=m;$('muteBtn').textContent=$('mSound').textContent=muted?'🔇':'🔊';if(!muted)unlockAudio()}
-$('muteBtn').onclick=()=>setMute(!muted);$('mSound').onclick=()=>setMute(!muted);
+function unlockAudio(){if(muted)return;if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}}if(ac.state==='suspended')ac.resume().catch(()=>{});musicInit()}
+$('muteBtn').onclick=cycleSound;$('mSound').onclick=cycleSound;
 function tone(f,d,type='triangle',v=.08,slide=0){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
 function sfx(k){if(!ac||muted)return;const now=performance.now();
   switch(k){case'pop':if(now-lastPop<45)return;lastPop=now;tone(500+Math.random()*400,.08,'square',.035,-200);break;
@@ -1929,6 +1928,60 @@ function sfx(k){if(!ac||muted)return;const now=performance.now();
   case'sell':tone(700,.1,'triangle',.06,-300);break;case'fish':tone(1100,.08,'sine',.04,200);break;
   case'leak':tone(180,.25,'square',.05,-80);break;case'wave':tone(330,.15,'triangle',.06,110);break;case'suck':tone(260,.28,'sawtooth',.025,520);break;case'hiss':tone(900,.25,'sawtooth',.02,-600);break;case'slash':if(now-lastPop<50)return;lastPop=now;tone(1200,.06,'triangle',.03,-700);break;
   case'glitch':[880,220,1760,110,660,90].forEach((f,i)=>setTimeout(()=>tone(f,.07,'square',.045,-f*.5),i*55));break;case'paragon':[523,659,784,1047,1319,1568].forEach((f,i)=>setTimeout(()=>tone(f,.2,'triangle',.07),i*90));break;case'beat':tone(80,.22,'sine',.12,-20);setTimeout(()=>tone(160,.08,'square',.03),60);break;case'fire':if(now-lastPop<120)return;lastPop=now;tone(160+Math.random()*60,.12,'sawtooth',.015,-60);break;case'lose':[400,300,200].forEach((f,i)=>setTimeout(()=>tone(f,.25,'square',.05),i*180));break}}
+/* ================= Music =================
+   Three tunes played live with Web Audio, so there are no files to download.
+   Main menu: Sunny Yard. Easy and medium maps: Yard Patrol. Hard maps: Alley Chase.
+   Between rounds the band plays softly, the drums come in while dogs are on the way,
+   and a wolf boss on the field makes it busier. */
+const NOTE_I={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+const nHz=n=>{const m=/^([A-G][#b]?)(\d)$/.exec(n);return 440*2**((NOTE_I[m[1]]+12*(+m[2]+1)-69)/12)},mHz=m=>440*2**((m-69)/12);
+const chordOf=c=>{const m=/^([A-G][#b]?)(m?)$/.exec(c),r=NOTE_I[m[1]];return[r,r+(m[2]?3:4),r+7]};
+// melody: one token per eighth note. A note name starts a note, - holds it, . is a rest
+const SONGS={
+ menu:{bpm:92,chords:['C','Am','F','G','C','Am','Dm G','C'],
+  mel:['G4 C5 E5 G5 E5 - C5 -','A4 C5 E5 A5 G5 - E5 -','F5 - E5 D5 C5 - A4 -','B4 C5 D5 G5 F5 E5 D5 -','G4 C5 E5 G5 C6 - B5 A5','A5 G5 E5 C5 E5 - D5 -','D5 F5 A5 F5 G5 F5 D5 B4','C5 - - - . . . .']},
+ patrol:{bpm:116,drums:1,kick:[0,8,10],chords:['F','Dm','Bb','C','F','Dm','Gm C','F','Bb','C','Am','Dm','Bb','C','F','F'],
+  mel:['C5 F5 - A5 - G5 F5 -','D5 F5 - A5 - C6 A5 -','A#5 - A5 G5 F5 - D5 -','E5 F5 G5 - C5 - . .','C5 F5 - A5 - G5 F5 -','D5 F5 - A5 - D6 C6 -','A#5 A5 G5 - E5 F5 G5 -','F5 - - - . . C5 D5',
+   'D5 - F5 - A#5 - A5 G5','G5 - E5 - C5 - D5 E5','E5 - A5 - C6 - A5 G5','F5 - D5 - A4 - . .','D5 F5 A#5 - A5 - G5 -','G5 A5 G5 E5 C5 - D5 E5','F5 - A5 - C6 - A5 -','F5 - - - . . C5 D5']},
+ chase:{bpm:126,drums:1,kick:[0,3,8,11],chords:['Dm','Bb','F','C','Dm','Bb','Gm','A'],
+  mel:['D5 - F5 A5 - F5 E5 D5','D5 - F5 A#5 - A5 G5 F5','C5 - F5 A5 - G5 F5 E5','E5 - G5 C6 - A#5 A5 G5','A5 - D6 - C6 A5 F5 A5','A#5 - A5 F5 D5 - F5 -','G5 A#5 D6 - C6 A#5 A5 G5','A5 - C#6 - E6 - . .']}};
+for(const S of Object.values(SONGS)){S.notes=[];S.ch=S.chords.map(c=>c.split(' ').map(chordOf));
+  S.mel.forEach((bar,b)=>{let last=null;bar.split(' ').forEach((x,i)=>{if(x==='-'){if(last)last.len++}else if(x==='.')last=null;else S.notes[b*8+i]=last={f:nHz(x),len:1}})})}
+const MUS={on:true,song:null,step:0,nextT:0,level:0,want:0,bus:null,out:null,noise:null};
+function musicInit(){if(MUS.bus||!ac)return;try{const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6000;
+  MUS.bus=ac.createGain();MUS.out=ac.createGain();MUS.out.gain.value=0;MUS.bus.connect(lp);lp.connect(MUS.out);MUS.out.connect(ac.destination);
+  const nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;MUS.noise=nb;setInterval(musicTick,40)}catch(e){MUS.bus=null}}
+// one voice: an oscillator with a quick attack, a hold, and a soft release (optionally sliding in pitch)
+function vOsc(type,f,t,dur,v,a,hold,rel,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+hold);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setTargetAtTime(0,t+hold,rel);o.connect(g);g.connect(MUS.bus);o.start(t);o.stop(t+dur)}
+function vNoise(t,v,dur,type,hz){const n=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();n.buffer=MUS.noise;fl.type=type;fl.frequency.value=hz;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);n.connect(fl);fl.connect(g);g.connect(MUS.bus);n.start(t,Math.random()*.8);n.stop(t+dur+.02)}
+function musicWanted(){if(!MUS.on||muted)return null;if(mode==='menu')return{song:'menu',level:0,duck:1};if(!G||G.over||!$('overlay').hidden)return null;
+  const boss=G.inWave&&G.dogs.some(d=>!d.dead&&d.T.boss);return{song:MAPS[G.map].tier==='hard'?'chase':'patrol',level:G.inWave?(boss?2:1):0,duck:G.paused||!$('codeBox').hidden?.35:1}}
+function musicTick(){if(!ac||!MUS.bus||ac.state!=='running')return;const now=ac.currentTime,w=musicWanted();
+  MUS.out.gain.setTargetAtTime(w?.2*w.duck:0,now,w?.35:.2);
+  if(!w){if(MUS.out.gain.value<.01)MUS.song=null;return}
+  MUS.want=w.level;if(MUS.song!==w.song){MUS.song=w.song;MUS.step=0;MUS.level=w.level;MUS.nextT=now+.08}
+  if(MUS.nextT<now)MUS.nextT=now+.05;   // the tab was asleep: skip ahead rather than play a pile of notes at once
+  const S=SONGS[MUS.song],sp=60/S.bpm/4;while(MUS.nextT<now+.2){musicStep(S,MUS.step,MUS.nextT,sp);MUS.step++;MUS.nextT+=sp}}
+function musicStep(S,step,t,sp){const st=step%(S.mel.length*16),bar=st>>4,s=st&15;
+  if(s===0){const up=MUS.want>MUS.level;MUS.level=MUS.want;if(S.drums&&MUS.level&&(up||bar%8===0))vNoise(t,.035,.9,'highpass',4500)}
+  const L=S.drums?MUS.level:0,chs=S.ch[bar],ch=chs[s<8||chs.length<2?0:1];
+  if(!(s&1)){const n=S.notes[bar*8+(s>>1)];if(n){const d=n.len*sp*2,h=Math.max(.05,d-.04);vOsc('triangle',n.f,t,d+.5,L?.11:.085,.012,h,.07);vOsc('sine',n.f*2,t,d+.5,L?.03:.024,.012,h,.06)}}
+  const root=mHz(48+ch[0]),fifth=mHz(48+ch[2]);
+  if(L===0){if(s===0||s===8)vOsc('triangle',root,t,sp*8+.4,.12,.01,sp*7,.08);if(!(s&1))vOsc('sine',mHz(72+ch[[0,1,2,1,0,2,1,2][s>>1]]),t,.5,.035,.006,.02,.12)}
+  else if(L===1){const p={0:root,3:root,6:fifth,8:root,11:root,14:fifth}[s];if(p)vOsc('triangle',p,t,sp*3+.3,.13,.008,sp*2.2,.05)}
+  else if(!(s&1))vOsc('triangle',s&2?root*2:root,t,sp*2+.3,.13,.006,sp*1.4,.04);
+  if(L){if(S.kick.includes(s))vOsc('sine',150,t,.25,.22,.002,.11,.05,46);
+    const fill=bar%8===7&&s>=12;if(s===4||s===12||fill){vNoise(t,fill?.04+.015*(s-12):.085,.13,'bandpass',1900);vOsc('triangle',190,t,.15,.035,.002,.05,.03)}
+    if(L===2||!(s&1))vNoise(t,s&2?.03:.02,.035,'highpass',7500)}}
+// the sound button cycles: music and sounds, sounds only, nothing
+let SND='all';try{SND=localStorage.getItem('whisker-sound')||'all'}catch(e){}
+function applySound(start){muted=SND==='off';MUS.on=SND==='all';const ic=SND==='all'?'🎵':SND==='sfx'?'🔊':'🔇',lb=SND==='all'?'Music and sounds on':SND==='sfx'?'Music off, sounds on':'All sound off';
+  for(const id of['muteBtn','mSound']){const b=$(id);if(!b)continue;b.textContent=ic;b.title=lb;b.setAttribute('aria-label',lb+'. Tap to change')}if(start&&!muted)unlockAudio();return lb}
+function cycleSound(){SND=SND==='all'?'sfx':SND==='sfx'?'off':'all';try{localStorage.setItem('whisker-sound',SND)}catch(e){}const lb=applySound(true);if(mode==='game')hint(lb)}
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else if(!muted)ac.resume().catch(()=>{})});
+applySound(false);addEventListener('pointerdown',unlockAudio,{passive:true});addEventListener('keydown',unlockAudio);
 
 /* ================= Main menu: a little 3D cat village ================= */
 const menuScene=new THREE.Scene();menuScene.background=new THREE.Color('#ffd6a0');menuScene.fog=new THREE.Fog('#ffd6a0',650,1500);
@@ -2031,7 +2084,7 @@ function openPanel(kind,mapId){const b=$('mBody');let h='';
   if(kind==='trophies'){const got=gotTrophies();
     h=`<h2>Trophies</h2><p>${got.length} of ${TROPHIES.length} unlocked. Each one gives XP.</p><div class="pgrid">${TROPHIES.map(T=>{const v=Math.min(T.goal,T.v()||0),ok=got.includes(T.id);
       return`<div class="pc trophy${ok?' ok':''}">${TROPHY_SVG(ok)}<div style="flex:1;min-width:0"><b>${T.hidden&&!ok?'???':T.name}</b><div class="muted">${T.hidden&&!ok?'Some cats have more than nine lives.':T.d}</div><div class="tbar"><i style="width:${v/T.goal*100}%"></i></div><small>${ok?'Unlocked':T.hidden?'Hidden':v.toLocaleString()+' / '+T.goal.toLocaleString()} · ${T.hidden&&!ok?'???':T.xp} XP</small></div></div>`}).join('')}</div>`}
-  if(kind==='tips')h=`<h2>Tips</h2><ul class="tips"><li><b>Upgrade paths:</b> every cat has 3 paths of 5 tiers. With <b>No limits</b> (pick it with the difficulty) you can go all the way to 5-5-5. With <b>Classic</b>, only two paths and only one past tier 2. The tier code next to a cat's name (like 3-0-2) shows its upgrades.</li><li><b>Paragons:</b> get tier 5 on all three paths of the same kind of cat (one 5-5-5 cat, or three cats) and a Create Paragon button appears. It uses up every cat of that kind. The more fish they cost, the higher the paragon's degree.</li><li><b>Hero paragons:</b> get a hero to level 20, tap it and press <b>Ascend</b>. The ✦ Paragons page on the main menu shows every paragon.</li><li><b>Sandbox</b> is a difficulty with unlimited fish and lives where you can spawn any dog and test anything.</li><li>There are <b>9 heroes</b>. New ones unlock as your Cat Captain level goes up, and in <b>Sandbox</b> you can try any of them.</li><li><b>Heroes</b> level up by themselves. Use their abilities with the round buttons in the corner of the board, or press 1 and 2.</li><li>A <b>King Cat</b> with Royal Discount makes upgrades cheaper for every cat in his circle.</li><li>Cats have nine lives. Some say they have nine <i>targets</i> too. And some codes are hidden in the game (try the 🔑 button).</li><li><b>Freeplay:</b> beat round 40 and the rounds keep coming. From round 50, every 10th round brings a Dire Wolf.</li><li>The <b>Vacuum Cat</b> sucks up dogs and grinds them in its bag. Put it near the end of the path to catch whatever gets through.</li><li>Try the <b>Daily Challenge</b> every day to build a streak, and switch on <b>Modifiers</b> for bonus XP.</li><li>Put cats where the path bends. They get more time to hit each dog.</li><li><b>Guard Dogs</b> are armored. Hairball, Laser and Wizard Cats hurt them; weak hits bounce off.</li><li><b>Sneaky Shibas</b> (round 11+) can only be targeted by Ninja and Laser Cats, or cats near a fully upgraded King Cat.</li><li>A <b>Nap Cat</b> next to your strongest cat slows dogs so they take more hits.</li><li>A <b>King Cat</b> makes every cat in its circle attack faster. Surround it.</li><li><b>Fisher Cats</b> pay for themselves after a few waves. Buy them early.</li><li>The <b>Big Bad Wolf</b> arrives on round 20. Have a Laser Cat ready.</li><li>Tap a cat and change <b>Target</b> to pick who it shoots first.</li></ul>`;
+  if(kind==='tips')h=`<h2>Tips</h2><ul class="tips"><li><b>Upgrade paths:</b> every cat has 3 paths of 5 tiers. With <b>No limits</b> (pick it with the difficulty) you can go all the way to 5-5-5. With <b>Classic</b>, only two paths and only one past tier 2. The tier code next to a cat's name (like 3-0-2) shows its upgrades.</li><li><b>Paragons:</b> get tier 5 on all three paths of the same kind of cat (one 5-5-5 cat, or three cats) and a Create Paragon button appears. It uses up every cat of that kind. The more fish they cost, the higher the paragon's degree.</li><li><b>Hero paragons:</b> get a hero to level 20, tap it and press <b>Ascend</b>. The ✦ Paragons page on the main menu shows every paragon.</li><li><b>Sandbox</b> is a difficulty with unlimited fish and lives where you can spawn any dog and test anything.</li><li>There are <b>9 heroes</b>. New ones unlock as your Cat Captain level goes up, and in <b>Sandbox</b> you can try any of them.</li><li><b>Heroes</b> level up by themselves. Use their abilities with the round buttons in the corner of the board, or press 1 and 2.</li><li>A <b>King Cat</b> with Royal Discount makes upgrades cheaper for every cat in his circle.</li><li>Cats have nine lives. Some say they have nine <i>targets</i> too. And some codes are hidden in the game (try the 🔑 button).</li><li><b>Music:</b> each kind of map has its own tune, and the drums kick in when the dogs come. The 🎵 button (or M) switches between music and sounds, sounds only, and silence. P pauses.</li><li><b>Freeplay:</b> beat round 40 and the rounds keep coming. From round 50, every 10th round brings a Dire Wolf.</li><li>The <b>Vacuum Cat</b> sucks up dogs and grinds them in its bag. Put it near the end of the path to catch whatever gets through.</li><li>Try the <b>Daily Challenge</b> every day to build a streak, and switch on <b>Modifiers</b> for bonus XP.</li><li>Put cats where the path bends. They get more time to hit each dog.</li><li><b>Guard Dogs</b> are armored. Hairball, Laser and Wizard Cats hurt them; weak hits bounce off.</li><li><b>Sneaky Shibas</b> (round 11+) can only be targeted by Ninja and Laser Cats, or cats near a fully upgraded King Cat.</li><li>A <b>Nap Cat</b> next to your strongest cat slows dogs so they take more hits.</li><li>A <b>King Cat</b> makes every cat in its circle attack faster. Surround it.</li><li><b>Fisher Cats</b> pay for themselves after a few waves. Buy them early.</li><li>The <b>Big Bad Wolf</b> arrives on round 20. Have a Laser Cat ready.</li><li>Tap a cat and change <b>Target</b> to pick who it shoots first.</li></ul>`;
   b.innerHTML=h;$('mPanel').hidden=false;
   b.querySelectorAll('.diff').forEach(x=>x.onclick=()=>{unlockAudio();const rs=[...selRules];newGame(x.dataset.d,mapId,{rules:rs,allowed:rs.includes('squad')?squadPick():null});enterGame();sfx('wave')});
   b.querySelectorAll('.lim').forEach(x=>x.onclick=()=>{limitMode=x.dataset.l;try{localStorage.setItem('whisker-limit',limitMode)}catch(e){}sfx('toss');const sc=$('mBody').parentElement.scrollTop;openPanel('diff',mapId);$('mBody').parentElement.scrollTop=sc});
