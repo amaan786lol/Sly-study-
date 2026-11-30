@@ -1835,19 +1835,20 @@ function giveInsta(type,tiers){const v=inv();v.i.push({type,tiers});if(v.i.lengt
 function randInsta(total){const ks=Object.keys(TOWERS),type=ks[Math.floor(Math.random()*ks.length)],t=[0,0,0],m=Math.floor(Math.random()*3);t[m]=Math.min(5,total);const rest=Math.min(2,total-t[m]);if(rest>0)t[(m+1+Math.floor(Math.random()*2))%3]=rest;return{type,tiers:t}}
 function winPrize(){if(G.sandbox||G.daily||G.rules.length)return'the round';const tot=G.gm==='claws'||G.gm==='unstoppable'?7:{kitten:3,alley:5,lion:7}[G.diff]||4,q=randInsta(tot);giveInsta(q.type,q.tiers);
   const a=randPower(),b=randPower();givePower(a);givePower(b);return`an Insta-Kitty (${TOWERS[q.type].name} ${q.tiers.join('-')}) plus ${POWERS[a].name} and ${POWERS[b].name}`}
-const powersOn=()=>!!G&&!G.sandbox&&G.gm!=='claws';
+const powersOn=()=>!!G&&G.gm!=='claws';
 function updPwrBtn(){const b=$('pwrBtn');if(!b)return;b.hidden=!powersOn()||mode!=='game';if(b.hidden)closePowers();const v=inv(),n=Object.values(v.p).reduce((a,x)=>a+x,0)+v.i.length;$('pwrN').textContent=n;$('pwrN').hidden=!n}
 function openPowers(){if(!powersOn())return;renderPowers();$('psheet').hidden=false}
 function closePowers(){$('psheet').hidden=true}
 function renderPowers(){const v=inv(),el=$('psBody');
-  el.innerHTML=`<div class="pgrid">${Object.entries(POWERS).map(([k,P])=>`<button class="pw" data-pw="${k}" ${(v.p[k]||0)<1?'disabled':''}><span class="pic2">${P.ic}</span><b>${P.name}</b><small>${P.d}</small><i>×${v.p[k]||0}</i></button>`).join('')}</div>
-    <h4>Insta-Kitties <small>${v.i.length?'Free cats with upgrades already on. Tap one, then tap an open spot.':'Win a map in any mode to earn one.'}</small></h4>
+  const pw=`<h4>Powers <small>${G.sandbox?'Free to use in Sandbox.':'Each one works once.'}</small></h4><div class="pgrid">${Object.entries(POWERS).map(([k,P])=>`<button class="pw" data-pw="${k}" ${(v.p[k]||0)<1&&!G.sandbox?'disabled':''}><span class="pic2">${P.ic}</span><b>${P.name}</b><small>${P.d}</small><i>×${G.sandbox?'∞':v.p[k]||0}</i></button>`).join('')}</div>`,
+    ik=`<h4>Insta-Kitties <small>${v.i.length?'Free cats with upgrades already on. Tap one, then tap an open spot.'+(G.sandbox?' Free to use in Sandbox.':''):'Win a map in any mode to earn one, or try a 555 code.'}</small></h4>
     <div class="igrid">${v.i.map((q,i)=>`<button class="ik" data-ik="${i}">${pic(q.type,'')}<b>${TOWERS[q.type].name}</b><span>${q.tiers.join('-')}</span></button>`).join('')||'<span class="muted">None yet.</span>'}</div>`;
+  el.innerHTML=v.i.length?ik+pw:pw+ik;
   el.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{unlockAudio();usePower(b.dataset.pw)});el.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{unlockAudio();startInsta(+b.dataset.ik)})}
-function usePower(k){if(!powersOn()||G.over||mode!=='game')return;const v=inv();if((v.p[k]||0)<1)return;
+function usePower(k){if(!powersOn()||G.over||mode!=='game')return;const v=inv();if((v.p[k]||0)<1&&!G.sandbox)return;
   if((k==='storm'||k==='nap')&&!G.dogs.some(d=>!d.dead)){hint('No dogs on the field yet. Save it for a round.');return}
   if(k==='fishdrop'&&!allowK()){hint('No fish drops in this mode');return}
-  const kept=!!(G.kn&&G.kn.saver&&Math.random()<.25);if(!kept)v.p[k]--;saveInv(v);closePowers();if(kept)setTimeout(()=>hint('Power Saver: you kept it!'),50);
+  const kept=!!(G.kn&&G.kn.saver&&Math.random()<.25);if(!kept&&!G.sandbox)v.p[k]--;saveInv(v);closePowers();if(kept)setTimeout(()=>hint('Power Saver: you kept it!'),50);
   if(k==='rush'){G.rallyT=Math.max(G.rallyT,15);banner('Catnip Rush! Every cat attacks twice as fast',2)}
   else if(k==='fishdrop'){const n=Math.round((400+G.round*60)*allowK());G.fish+=n;fx({k:'text',x:PILE[0],y:PILE[1],h:70,t:1.8,s:'+'+fmt(n),fish:1});burst(PILE[0],PILE[1],30,'#ffa94d','#ffffff')}
   else if(k==='trap'){const q=posAt(pathLen*.82);addZone(q.x,q.y,72,20,{slow:.85,dps:20+G.round*6,shred:true,col:'#ff6fa3'});ringFx(q.x,q.y,90,'#ff6fa3',.8);banner('Yarn Trap set!',1.6)}
@@ -2123,7 +2124,7 @@ function place(x,y){const k=G.placing,D=defOf(k),ins=G.insta&&!isHero(k)?G.insta
   const t={type:k,T:D,x,y,tiers:[0,0,0],cd:0,anim:.3,mode:D.mode||'first',spent:cost,fishT:0,yaw:.6,yarnCol:YARNS[G.towers.length%5],obj:makeCat(k),tm:{}};
   if(isHero(k)){t.hero=true;t.hlvl=G.kn&&G.kn.start?3:1;t.hxp=0;t.abcd=[0,0];G.hero=t}else{st('placed');G.types.add(k);if(G.types.size===Object.keys(TOWERS).length&&!G.sandbox)STATS.allTypes=1}
   recalc(t);t.obj.position.set(X3(x),0,Z3(y));scene.add(t.obj);t.bornT=.45;ringFx(x,y,46,'#efe2c4',.45);
-  if(ins){t.tiers=[...ins.tiers];t.spent=Math.round(costOf(D.cost)*.5);recalc(t);setLevelLook(t);const v=inv();v.i.splice(ins.i,1);saveInv(v);G.insta=null;burst(x,y,40,'#ffd34a','#ffffff');banner('Insta-Kitty!',1.4);updPwrBtn()}
+  if(ins){t.tiers=[...ins.tiers];t.spent=Math.round(costOf(D.cost)*.5);recalc(t);setLevelLook(t);if(!G.sandbox){const v=inv();v.i.splice(ins.i,1);saveInv(v)}G.insta=null;burst(x,y,40,'#ffd34a','#ffffff');banner('Insta-Kitty!',1.4);updPwrBtn()}
   G.towers.push(t);G.sel=t;G.placing=null;G.ghost=null;sfx('place');renderShop();renderInfo();renderAbil();hint();return true}
 function setLevelLook(t){if(t.hero||t.para)return;const u=t.obj.userData,tot=t.tiers[0]+t.tiers[1]+t.tiers[2];u.collar.visible=u.bell.visible=tot>0;
   let bp=0;for(let p=1;p<3;p++)if(t.tiers[p]>t.tiers[bp])bp=p;u.collar.material=collarMats[bp];
@@ -2276,7 +2277,8 @@ const CODES={
 const noDogs='No dogs on the field. Try it during a round.',liveDogs=()=>G.dogs.filter(d=>!d.dead);
 Object.assign(CODES,{
   CAT555:()=>{const w=$('codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,-3),list=w==='ALL'?Object.keys(TOWERS):[C555[w]];for(const k of list)giveInsta(k,[5,5,5]);sfx('paragon');
-    return'✓ '+(w==='ALL'?'A 5-5-5 Insta-Kitty of every cat is':'A 5-5-5 '+TOWERS[list[0]].name+' Insta-Kitty is')+' waiting in ⚡ Powers'},
+    if(mode==='game'&&powersOn()){if(w==='ALL')setTimeout(openPowers,1200);else{const n=inv().i.length-1;setTimeout(()=>startInsta(n),1200)}}
+    return'✓ '+(w==='ALL'?'A 5-5-5 of every cat is in your ⚡ Powers. Opening it now':'Your 5-5-5 '+TOWERS[list[0]].name+' is ready. Tap an open spot to place it')},
   GLITCHALL:()=>{if(!G.towers.length)return'Place some cats first, then try again.';const n=glitchAll();renderInfo();return n?'✓ '+n+(n>1?' cats are':' cat is')+' now GL1TCHED':'Every cat is already glitched.'},
   SQUIRREL:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds){stunDog(d,5);const p=P_(d);fx({k:'text',x:p.x,y:p.y,h:50,t:1.2,s:'?!'})}sfx('wave');return'✓ SQUIRREL! Every dog stops to stare'},
   HISS:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds)knockDog(d,150);for(const t of G.towers.slice(0,12))ringFx(t.x,t.y,90,'#ffffff',.5);sfx('boom');return'✓ HISSSS! Every dog jumps back'},
