@@ -345,6 +345,68 @@ details.more{margin-top:10px;background:rgba(0,0,0,.18);border-radius:12px;paddi
 .mbottom .mb{animation:bobY 3.4s ease-in-out infinite}.mbottom .mb:nth-child(2){animation-delay:.5s}.mbottom .mb:nth-child(3){animation-delay:1s}.mbottom .mb:nth-child(4){animation-delay:1.5s}
 .chip.fish.bump{animation:fbump .45s ease}
 @media (prefers-reduced-motion:reduce){.panel .pcard,.mapscreen,.overlay .card,.psheet,#startBtn,.pwrbtn,.mbottom .mb,.chip.fish,.chip.lives,.mtitle h1{animation:none!important}}
+/* ================= phones: full-screen board with a game HUD over it ================= */
+.ix{display:none}
+.info .head img.fi{width:18px;height:18px;background:none;box-shadow:none;border-radius:0}
+@media (max-aspect-ratio:1/1){
+  .app:not(.inmenu){display:block;position:relative}
+  .app:not(.inmenu) .board{position:absolute;inset:0}
+  .side{position:absolute;inset:0;pointer-events:none;background:none!important;border:0;padding:0!important;overflow:visible;display:block;max-height:none;z-index:2}
+  .app.inmenu .side{display:none}
+  .side>*{pointer-events:auto}
+  /* top bar: stats, then the small buttons */
+  .hudtop{position:absolute;top:0;left:0;right:0;margin:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 14px;display:flex;flex-direction:column;gap:7px;
+    background:linear-gradient(180deg,rgba(5,12,8,.9) 0%,rgba(5,12,8,.62) 68%,rgba(5,12,8,0) 100%);box-shadow:none;pointer-events:none}
+  .hudtop>*{pointer-events:auto}
+  .stats3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:7px}
+  .chip{border-radius:999px;background:linear-gradient(180deg,rgba(28,46,34,.92),rgba(10,20,14,.92));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 14px rgba(0,0,0,.4);padding:7px 10px;font-size:16px}
+  .chip b{font-size:17px}.chip .fi{width:24px;height:24px}
+  .chip.fish{border-color:rgba(255,196,100,.6);box-shadow:inset 0 1px 0 rgba(255,225,160,.18),0 0 16px rgba(255,169,77,.28),0 4px 14px rgba(0,0,0,.4)}
+  .chip.lives{border-color:rgba(255,120,110,.55);box-shadow:inset 0 1px 0 rgba(255,200,200,.12),0 0 14px rgba(255,90,80,.18),0 4px 14px rgba(0,0,0,.4)}
+  .controls{display:flex!important;justify-content:flex-end;gap:7px}
+  .controls .btn{width:42px;height:38px;padding:0!important;border-radius:13px;flex:none;font-size:16px;background:linear-gradient(180deg,rgba(54,89,63,.95),rgba(30,52,38,.95))}
+  .controls #autoBtn{width:auto;min-width:52px;padding:0 10px!important;font-size:13px}
+  .controls #fsBtn{display:none}
+  /* the big send button sits at the end of the dock */
+  .controls #startBtn{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:88px;height:88px;border-radius:50%;z-index:3;font-family:var(--display);font-size:15px!important;line-height:1.05;padding:8px!important;white-space:normal;text-align:center;
+    background:radial-gradient(circle at 40% 30%,#ffd9a0,#ff9a3c 62%,#e0661c);border:3px solid #fff2cc;color:#3a1a04;box-shadow:0 5px 0 #8a3a0c,0 10px 24px rgba(0,0,0,.45)}
+  .controls #startBtn:disabled{background:radial-gradient(circle at 40% 30%,#a89070,#6f5a42 70%);border-color:#d8c8a8;opacity:.92;font-size:12px!important}
+  .controls #startBtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #8a3a0c,0 6px 14px rgba(0,0,0,.45)}
+  /* the shop dock: swipe along it */
+  .sec{position:absolute;left:0;right:0;bottom:0;padding:14px 106px calc(env(safe-area-inset-bottom,0px) + 10px) 8px;background:linear-gradient(0deg,rgba(5,12,8,.95) 0%,rgba(5,12,8,.82) 72%,rgba(5,12,8,0) 100%)}
+  .sec h2{display:none}
+  .shop{display:flex!important;gap:8px;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:8px 4px 4px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .shop::-webkit-scrollbar{display:none}
+  .shop .cat{flex:0 0 64px;scroll-snap-align:start;padding:5px 2px 6px;border-radius:15px;gap:2px}
+  .shop .cat .pic{width:48px;height:48px;max-width:none}
+  .shop .cat .n{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .shop .cat .c{background:rgba(0,0,0,.38);border-radius:999px;padding:1px 7px;font-size:11.5px}
+  .shop .cat.hero{flex:0 0 64px;flex-direction:column;gap:2px;padding:5px 2px 6px}.shop .cat.hero .hinfo{display:flex;flex-direction:column;align-items:center}.shop .cat.hero .htag{font-size:8.5px;padding:0 4px;margin:-2px 0 1px}
+  .shop .cat.hero .n{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60px}.shop .cat.hero .c{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62px}
+  .shop .cat.sel{transform:translateY(-7px)}
+  /* tapping a cat opens its sheet; tapping away closes it */
+  .info{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-height:64%;overflow:auto;z-index:4;border-radius:20px;border:2px solid #f2b84b!important;
+    background:linear-gradient(180deg,rgba(34,60,43,.98),rgba(15,28,20,.98))!important;box-shadow:0 -14px 44px rgba(0,0,0,.6);padding:20px 12px 12px;animation:slideUp .22s ease-out}
+  .side:not(.hassel):not(.placing) .info{display:none}
+  .side.placing:not(.hassel) .info{flex-direction:row;align-items:center;gap:10px;padding:10px 12px;max-height:none}.side.placing:not(.hassel) .info::before,.side.placing:not(.hassel) .ix,.side.placing:not(.hassel) .info>.muted,.side.placing:not(.hassel) .info .habs{display:none}
+  .side.placing:not(.hassel) .info .head{padding-right:0;flex:1;min-width:0}.side.placing:not(.hassel) .info .head img:not(.fi){width:42px;height:42px}.side.placing:not(.hassel) .info #cancelBtn{width:auto;flex:none;padding:10px 16px}
+  .info::before{content:'';position:absolute;left:50%;top:7px;width:44px;height:4px;margin-left:-22px;border-radius:2px;background:rgba(255,255,255,.28)}
+  .ix{display:grid;place-items:center;position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);font-size:15px;font-weight:800;z-index:1}
+  .info .head{padding-right:40px}
+  .info .paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .info .path{padding:7px 6px;gap:5px;border-radius:12px}
+  .info .paths .path:nth-child(1){background:linear-gradient(180deg,rgba(255,138,58,.16),rgba(0,0,0,.22));border-color:rgba(255,138,58,.45)}
+  .info .paths .path:nth-child(2){background:linear-gradient(180deg,rgba(74,168,255,.16),rgba(0,0,0,.22));border-color:rgba(74,168,255,.45)}
+  .info .paths .path:nth-child(3){background:linear-gradient(180deg,rgba(176,108,255,.16),rgba(0,0,0,.22));border-color:rgba(176,108,255,.45)}
+  .info .ptop{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  .info .pbtn{padding:6px!important;border-radius:10px}.info .pbtn span{font-size:12px;flex-wrap:wrap;line-height:1.15}.info .pbtn small{font-size:10.5px;line-height:1.2}
+  .info .pdone,.info .plock{font-size:11.5px;line-height:1.25}
+  /* buttons that float over the board sit above the dock */
+  .abil{bottom:calc(env(safe-area-inset-bottom,0px) + 128px)}
+  .pwrbtn{bottom:calc(env(safe-area-inset-bottom,0px) + 128px)}
+  #hint{top:calc(env(safe-area-inset-top,0px) + 104px)}
+  .sbx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 100px);left:8px;right:8px;max-height:34%;overflow:auto;z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+}
 </style>
 
 <div class="intro" id="intro" role="img" aria-label="Azam Production"><div class="glow"></div><div class="az">AZAM</div><div class="bar"></div><div class="pr">PRODUCTION</div><div class="skip">Tap to skip</div></div>
@@ -1193,9 +1255,10 @@ function resize(){const r=$('board').getBoundingClientRect();cssW=r.width;cssH=r
   const dir=horiz.clone().multiplyScalar(tall?.45:.5).add(new THREE.Vector3(0,1,0)).normalize(),target=new THREE.Vector3(0,0,0);
   const pts=[[-492,0,-300],[492,0,-300],[-492,0,306],[492,0,306],[0,40,-300]].map(a=>new THREE.Vector3(...a));
   const put=d=>{camera.position.copy(target).addScaledVector(dir,d);camera.up.set(0,1,0);camera.lookAt(target);camera.updateMatrixWorld()};
+  const mob=tall&&innerWidth<820,pt=mob?Math.min(104,cssH*.12):0,pb=mob?Math.min(128,cssH*.15):0,yT=1-2*pt/cssH,yB=-1+2*pb/cssH,yc=(yT+yB)/2,yh=(yT-yB)/2;
   const M=.97;let hi=5000;for(let pass=0;pass<6;pass++){let lo=50;hi=6000;for(let i=0;i<28;i++){const mid=(lo+hi)/2;put(mid);
-      const ok=pts.every(p=>{const v=p.clone().project(camera);return Math.abs(v.x)<=M&&Math.abs(v.y)<=M});if(ok)hi=mid;else lo=mid}
-    put(hi);const ys=pts.map(p=>p.clone().project(camera).y);target.addScaledVector(horiz,-(Math.max(...ys)+Math.min(...ys))/2*120)}
+      const ok=pts.every(p=>{const v=p.clone().project(camera);return Math.abs(v.x)<=M&&Math.abs(v.y-yc)<=yh*M});if(ok)hi=mid;else lo=mid}
+    put(hi);const ys=pts.map(p=>p.clone().project(camera).y);target.addScaledVector(horiz,-((Math.max(...ys)+Math.min(...ys))/2-yc)*120)}
   put(hi);}
 new ResizeObserver(resize).observe($('board'));
 const _p=new THREE.Vector3();
@@ -1294,6 +1357,7 @@ const st=(k,n=1)=>{if(G&&G.sandbox)return;STATS[k]=(STATS[k]||0)+n};
 const CODE_LIST=[
  ['NINELIVES','A cat has this many lives','Glitches the selected cat, or every cat if none is selected'],
  ['GLITCHALL','Break every cat at once','Glitches every cat on the board'],
+ ['CAT555','A cat\'s name, then the best upgrades','A 5-5-5 Insta-Kitty of that cat: YARN555, KING555... or ALL555 for every cat'],
  ['FISHFRENZY','Too many fish to count','+25,000 fish'],
  ['CATNIP','The plant that makes cats go wild','+100 lives'],
  ['ZOOMIES','A cat sprinting around at 3 am','Cats attack twice as fast for 30s'],
@@ -2099,7 +2163,9 @@ function pathRow(t,P,p){const n=t.tiers[p],why=canUp(t,p),u=P.ups[n];
     ${why==='done'?`<div class="pdone">${P.ups[4].n} ✓</div>`:why?`<div class="plock">🔒 ${why}</div>`:`<button class="btn pbtn p${p}" data-p="${p}" ${G.fish<upCost(t,p)?'disabled':''}><span>${u.n} · ${fmt(upCost(t,p))}${F()}</span><small>${u.d}</small></button>`}</div>`}
 function heroAbilHtml(id,l){return`<div class="habs">${HEROES[id].ab.map((a,i)=>`<div class="hab${l>=a.lvl?'':' off'}"><b>${i+1}. ${a.n}</b> · ${l>=a.lvl?a.d:'unlocks at level '+a.lvl}</div>`).join('')}</div>`}
 let lastSel=null;
-function renderInfo(){const el=$('info'),sd=el.parentElement,hs=!!G.sel&&!G.placing;sd.classList.toggle('hassel',hs);
+function renderInfo(){renderInfo0();const el=$('info');el.parentElement.classList.toggle('placing',!!G.placing);if(!el.querySelector('.ix')){const x=document.createElement('button');x.className='ix';x.setAttribute('aria-label','Close');x.textContent='✕';
+  x.onclick=()=>{G.sel=null;G.placing=null;G.insta=null;G.ghost=null;hint();renderShop();renderInfo()};el.prepend(x)}}
+function renderInfo0(){const el=$('info'),sd=el.parentElement,hs=!!G.sel&&!G.placing;sd.classList.toggle('hassel',hs);
   if(hs&&G.sel!==lastSel)requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),q=sd.getBoundingClientRect(),hb=sd.querySelector('.hudtop').getBoundingClientRect().bottom;if(r.top<hb||r.top>q.bottom-90)sd.scrollBy({top:r.top-hb-6,behavior:'smooth'})});lastSel=hs?G.sel:null;
   if(G.placing){const D=defOf(G.placing);el.innerHTML=`<div class="head">${pic(G.placing,'')}<div><b>${D.name}</b><span class="stats" style="display:flex;align-items:center">${G.insta?'Insta-Kitty '+G.insta.tiers.join('-')+' · free':fmt(costOf(D.cost))+F()}</span></div></div><div class="muted">${D.desc}</div>${isHero(G.placing)?heroAbilHtml(G.placing,1):''}<button class="btn" id="cancelBtn">Cancel</button>`;
     $('cancelBtn').onclick=()=>{G.placing=null;G.insta=null;G.ghost=null;hint();renderShop();renderInfo()};return}
@@ -2209,6 +2275,8 @@ const CODES={
   PURRFECT:()=>{const h=G.hero;if(!h)return'Place your hero first, then try again.';if(h.hlvl>=20)return'Your hero is already level 20.';while(h.hlvl<20){h.hlvl++;onHeroLevel(h)}h.hxp=0;renderInfo();renderShop();return'✓ '+HEROES[h.type].name+' jumped to level 20'}};
 const noDogs='No dogs on the field. Try it during a round.',liveDogs=()=>G.dogs.filter(d=>!d.dead);
 Object.assign(CODES,{
+  CAT555:()=>{const w=$('codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,-3),list=w==='ALL'?Object.keys(TOWERS):[C555[w]];for(const k of list)giveInsta(k,[5,5,5]);sfx('paragon');
+    return'✓ '+(w==='ALL'?'A 5-5-5 Insta-Kitty of every cat is':'A 5-5-5 '+TOWERS[list[0]].name+' Insta-Kitty is')+' waiting in ⚡ Powers'},
   GLITCHALL:()=>{if(!G.towers.length)return'Place some cats first, then try again.';const n=glitchAll();renderInfo();return n?'✓ '+n+(n>1?' cats are':' cat is')+' now GL1TCHED':'Every cat is already glitched.'},
   SQUIRREL:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds){stunDog(d,5);const p=P_(d);fx({k:'text',x:p.x,y:p.y,h:50,t:1.2,s:'?!'})}sfx('wave');return'✓ SQUIRREL! Every dog stops to stare'},
   HISS:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds)knockDog(d,150);for(const t of G.towers.slice(0,12))ringFx(t.x,t.y,90,'#ffffff',.5);sfx('boom');return'✓ HISSSS! Every dog jumps back'},
@@ -2242,7 +2310,8 @@ function renderCodeList(){const got=STATS.codes||{};
   $('codeList').querySelectorAll('[data-code]').forEach(li=>li.onclick=()=>{$('codeIn').value=li.dataset.code;$('codeIn').focus()})}
 let codeT=0;function openCode(){clearTimeout(codeT);$('codeIn').value='';$('codeMsg').textContent='';renderCodeList();$('codeBox').hidden=false;setTimeout(()=>$('codeIn').focus(),50)}
 function closeCode(){$('codeBox').hidden=true;$('codeIn').blur()}
-function submitCode(){const c=$('codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),key=CODE_ALIAS[c]||c,f=CODES[key],m=$('codeMsg');
+const C555={YARN:'yarn',SCRATCH:'scratch',HAIRBALL:'hairball',LASER:'laser',NAP:'nap',NINJA:'ninja',WIZARD:'wizard',KING:'royal',ROYAL:'royal',VACUUM:'vacuum',FISHER:'fisher'};
+function submitCode(){const c=$('codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),key=CODE_ALIAS[c]||(/^[A-Z]+555$/.test(c)&&(C555[c.slice(0,-3)]||c==='ALL555')?'CAT555':c),f=CODES[key],m=$('codeMsg');
   if(G&&G.gm==='claws'&&mode==='game'){m.textContent='Codes are off in C.L.A.W.S.';m.style.color='var(--bad)';sfx('leak');return}
   if(!f){m.textContent=c?'That code does nothing.':'Type a code first.';m.style.color='var(--bad)';sfx('leak');return}
   const r=f();m.textContent=r;m.style.color=r[0]==='✓'?'var(--good)':'var(--bad)';
