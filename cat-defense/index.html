@@ -1182,7 +1182,8 @@ let STATS={};try{STATS=JSON.parse(localStorage.getItem('whisker-stats')||'{}')}c
 const st=(k,n=1)=>{if(G&&G.sandbox)return;STATS[k]=(STATS[k]||0)+n};
 // secret codes: [code, hint shown until found, what it does]
 const CODE_LIST=[
- ['NINELIVES','A cat has this many lives','Glitches the selected cat'],
+ ['NINELIVES','A cat has this many lives','Glitches the selected cat, or every cat if none is selected'],
+ ['GLITCHALL','Break every cat at once','Glitches every cat on the board'],
  ['FISHFRENZY','Too many fish to count','+25,000 fish'],
  ['CATNIP','The plant that makes cats go wild','+100 lives'],
  ['ZOOMIES','A cat sprinting around at 3 am','Cats attack twice as fast for 30s'],
@@ -1206,7 +1207,7 @@ const CODE_LIST=[
  ['MIDNIGHT','12 o\'clock at night','Night time: every cat can see sneaky dogs (enter again to undo)'],
  ['SNOWDAY','No school today!','Snowfall (enter again to stop)'],
  ['KITTENS','Baby cats','Every cat turns into a kitten (enter again to undo)']];
-const CODE_ALIAS={GLITCH:'NINELIVES',KITTEN:'KITTENS'};
+const CODE_ALIAS={GLITCH:'NINELIVES',KITTEN:'KITTENS',EVERYTHINGBROKE:'GLITCHALL'};
 const codesFound=()=>CODE_LIST.filter(([k])=>(STATS.codes||{})[k]).length;
 function medalCount(){let n=0;const r=recs();for(const id in r)n+=Object.values(r[id].won||{}).filter(Boolean).length;return n}
 const TROPHIES=[
@@ -1705,8 +1706,9 @@ function useAbility(i){const h=G.hero;if(!h||G.over||mode!=='game')return;const 
 function glitchify(s){s.cd=(s.cd||1)*.25;s.dmg=(s.dmg||0)*3+3;if(s.range&&s.range<2000)s.range*=1.5;s.see=true;s.ap=true;if(s.pierce)s.pierce+=10;s.bossMult=(s.bossMult||1)*2;
   if(s.every)s.every*=.25;if(s.val)s.val*=3;if(s.grind)s.grind*=5;if(s.cap)s.cap*=3;if(s.multi)s.multi+=3;if(s.boost!==undefined)s.boost=Math.max(s.boost,.75);if(s.slow)s.slow=.9;
   if(s.chain)s.chain+=10;if(s.beams)s.beams+=5;if(s.count)s.count*=2;if(s.radius)s.radius*=1.5;if(s.zap)s.zap={dmg:s.zap.dmg*3+3,cd:s.zap.cd*.25,beams:s.zap.beams+2,ap:true}}
-function glitch(t,force){if(t.glitch||(G.glitched&&!force))return;t.glitch=true;G.glitched=true;recalc(t);st('glitch');saveStats();banner('N1NTH L1FE // SOMETHING BROKE',3);sfx('glitch');
-  glitchLook(t.obj);burst(t.x,t.y,30,'#ff2aff','#2affff');burst(t.x,t.y,40,'#2affff','#ffffff')}
+function glitch(t,force,quiet){if(t.glitch)return false;t.glitch=true;G.glitched=true;recalc(t);st('glitch');saveStats();if(!quiet){banner('N1NTH L1FE // SOMETHING BROKE',3);sfx('glitch')}
+  glitchLook(t.obj);burst(t.x,t.y,30,'#ff2aff','#2affff');if(!quiet)burst(t.x,t.y,40,'#2affff','#ffffff');return true}
+function glitchAll(){let n=0;for(const t of G.towers)if(glitch(t,true,true))n++;if(n){banner('N1NTH L1FE // EVERYTHING BROKE',3);sfx('glitch');ringFx(480,300,700,'#ff2aff',1);ringFx(480,300,480,'#2affff',.8)}return n}
 /* ---- main step ---- */
 function step(dt){
   G.time+=dt;
@@ -1994,7 +1996,7 @@ function setPause(v){if(!G||(v&&G.over))return;G.paused=v;const b=$('pauseBtn');
 $('pauseBtn').onclick=()=>{unlockAudio();setPause(!G.paused)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='game'&&G&&!G.over)setPause(true)});
 const CODES={
-  NINELIVES:()=>{const t=G.sel;if(!t)return'Select a cat first, then enter the code.';if(t.glitch)return'That cat is already glitched.';glitch(t,true);renderInfo();return'✓ '+(t.hero?(t.hpara?HERO_PARA[t.type]:HEROES[t.type].name):t.para?PARAGONS[t.type].name:t.T.name)+' is now GL1TCHED'},
+  NINELIVES:()=>{const t=G.sel;if(!t)return CODES.GLITCHALL();if(t.glitch)return'That cat is already glitched.';glitch(t,true);renderInfo();return'✓ '+(t.hero?(t.hpara?HERO_PARA[t.type]:HEROES[t.type].name):t.para?PARAGONS[t.type].name:t.T.name)+' is now GL1TCHED'},
   FISHFRENZY:()=>{G.fish+=25000;sfx('fish');return'✓ +25,000 fish'},
   CATNIP:()=>{G.lives+=100;sfx('up');return'✓ +100 lives'},
   ZOOMIES:()=>{G.rallyT=Math.max(G.rallyT,30);sfx('up');return'✓ ZOOMIES! Every cat attacks twice as fast for 30 seconds'},
@@ -2008,6 +2010,7 @@ const CODES={
   PURRFECT:()=>{const h=G.hero;if(!h)return'Place your hero first, then try again.';if(h.hlvl>=20)return'Your hero is already level 20.';while(h.hlvl<20){h.hlvl++;onHeroLevel(h)}h.hxp=0;renderInfo();renderShop();return'✓ '+HEROES[h.type].name+' jumped to level 20'}};
 const noDogs='No dogs on the field. Try it during a round.',liveDogs=()=>G.dogs.filter(d=>!d.dead);
 Object.assign(CODES,{
+  GLITCHALL:()=>{if(!G.towers.length)return'Place some cats first, then try again.';const n=glitchAll();renderInfo();return n?'✓ '+n+(n>1?' cats are':' cat is')+' now GL1TCHED':'Every cat is already glitched.'},
   SQUIRREL:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds){stunDog(d,5);const p=P_(d);fx({k:'text',x:p.x,y:p.y,h:50,t:1.2,s:'?!'})}sfx('wave');return'✓ SQUIRREL! Every dog stops to stare'},
   HISS:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds)knockDog(d,150);for(const t of G.towers.slice(0,12))ringFx(t.x,t.y,90,'#ffffff',.5);sfx('boom');return'✓ HISSSS! Every dog jumps back'},
   BOO:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds)d.revT=Math.max(d.revT||0,d.T.boss?2.5:5);ringFx(480,300,600,'#bfd4ff',1);return'✓ BOO! The dogs run away'},
