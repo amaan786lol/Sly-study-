@@ -278,8 +278,25 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
 .btn.bcube{background:linear-gradient(180deg,#ffb36a,#e8742a);color:#2a1206;border-color:#ffd2a0;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 #8a3a10}
 .btn.bfish{background:linear-gradient(180deg,#8fe6ff,#3cb4e0);color:#06202a;border-color:#c0f0ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 #1a5a7a}
 .bauto{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+/* ---- opening card: AZAM PRODUCTION ---- */
+.intro{position:fixed;inset:0;z-index:60;background:#06121e;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:opacity .45s ease;-webkit-tap-highlight-color:transparent}
+.intro.out{opacity:0;pointer-events:none}
+.intro .glow{position:absolute;width:min(110vw,760px);height:min(70vw,460px);background:radial-gradient(ellipse at center,rgba(255,196,90,.2),rgba(255,196,90,.06) 40%,transparent 68%);opacity:0;animation:inGlow .9s .2s ease forwards}
+.intro .az{position:relative;font-family:var(--display);font-weight:700;font-size:clamp(64px,18vw,150px);line-height:1;letter-spacing:.06em;margin-right:-.06em;color:#ffd166;
+  text-shadow:0 4px 0 #c88a22,0 7px 0 #9a6414,0 0 28px rgba(255,190,80,.35);opacity:0;transform:translateY(18px) scale(.82);animation:inAz .75s .15s cubic-bezier(.2,1.5,.4,1) forwards}
+.intro .bar{position:relative;width:clamp(230px,60vw,560px);height:4px;border-radius:2px;background:#ffd166;margin:clamp(16px,3.4vw,28px) 0 clamp(14px,3vw,24px);transform:scaleX(0);animation:inBar .5s .6s ease-out forwards}
+.intro .pr{position:relative;font-family:var(--body);font-weight:800;font-size:clamp(17px,4.6vw,34px);letter-spacing:.62em;margin-right:-.62em;color:#d3e4ee;opacity:0;animation:inPr .7s .85s ease-out forwards}
+.intro .skip{position:absolute;bottom:max(34px,env(safe-area-inset-bottom,0px));font-family:var(--body);font-weight:700;font-size:clamp(15px,3.6vw,19px);color:#a9c4d6;opacity:0;animation:inSkip .5s 1.1s ease forwards,pulse 1.6s 1.6s ease-in-out infinite}
+@keyframes inGlow{to{opacity:1}}
+@keyframes inAz{to{opacity:1;transform:none}}
+@keyframes inBar{to{transform:scaleX(1)}}
+@keyframes inPr{from{opacity:0;letter-spacing:1.1em}to{opacity:1;letter-spacing:.62em}}
+@keyframes inSkip{to{opacity:.85}}
+@keyframes pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.intro *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 
+<div class="intro" id="intro" role="img" aria-label="Azam Production"><div class="glow"></div><div class="az">AZAM</div><div class="bar"></div><div class="pr">PRODUCTION</div><div class="skip">Tap to skip</div></div>
 <div class="app inmenu" id="app">
   <main class="board" id="board">
     <canvas id="cv"></canvas>
@@ -2252,5 +2269,7 @@ function loop(now){const ft=now-prev,rdt=Math.min(.05,ft/1000);prev=now;clock+=r
     if(cssW){sync(rdt);renderer.render(scene,camera);drawOverlay()}hud()}
   requestAnimationFrame(loop)}
 newGame('alley','meadow');resize();updateBadge();requestAnimationFrame(loop);
+(()=>{const el=$('intro');if(!el)return;let done=false;const hide=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),500)};
+  el.addEventListener('pointerdown',hide);addEventListener('keydown',hide,{once:true});setTimeout(hide,2600)})();
 })();
 </script>
