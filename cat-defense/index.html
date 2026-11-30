@@ -330,6 +330,21 @@ details.more{margin-top:10px;background:rgba(0,0,0,.18);border-radius:12px;paddi
 .mb .dot{position:absolute;right:2px;top:2px}
 @media (max-aspect-ratio:1/1){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-aspect-ratio:1/1) and (max-height:760px){.mb.sm .ring{width:44px;height:44px}.mside{gap:4px}}
+/* ---- motion ---- */
+@keyframes popIn{from{transform:scale(.92);opacity:0}}
+@keyframes slideUp{from{transform:translateY(26px);opacity:0}}
+@keyframes bobY{50%{transform:translateY(-4px)}}
+@keyframes readyGlow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #9a4a10}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #9a4a10,0 0 16px 3px rgba(255,190,90,.7)}}
+@keyframes fbump{30%{transform:scale(1.14);box-shadow:0 0 18px rgba(255,190,80,.75)}}
+.panel:not([hidden]) .pcard{animation:popIn .24s cubic-bezier(.2,1.3,.4,1)}
+.mapscreen:not([hidden]){animation:slideUp .26s ease-out}
+.overlay:not([hidden]) .card{animation:popIn .3s cubic-bezier(.2,1.3,.4,1)}
+.psheet:not([hidden]){animation:slideUp .24s ease-out}
+.controls #startBtn:not(:disabled){animation:readyGlow 1.8s ease-in-out infinite}
+.pwrbtn:not([hidden]){animation:bobY 2.6s ease-in-out infinite}
+.mbottom .mb{animation:bobY 3.4s ease-in-out infinite}.mbottom .mb:nth-child(2){animation-delay:.5s}.mbottom .mb:nth-child(3){animation-delay:1s}.mbottom .mb:nth-child(4){animation-delay:1.5s}
+.chip.fish.bump{animation:fbump .45s ease}
+@media (prefers-reduced-motion:reduce){.panel .pcard,.mapscreen,.overlay .card,.psheet,#startBtn,.pwrbtn,.mbottom .mb,.chip.fish,.chip.lives,.mtitle h1{animation:none!important}}
 </style>
 
 <div class="intro" id="intro" role="img" aria-label="Azam Production"><div class="glow"></div><div class="az">AZAM</div><div class="bar"></div><div class="pr">PRODUCTION</div><div class="skip">Tap to skip</div></div>
@@ -1214,7 +1229,7 @@ $('lineup').innerHTML=['ninja','wizard','royal','dog_shiba','dog_bulldog','dog_w
 
 /* ================= Game state ================= */
 let G;
-function clearScene(){if(!G)return;for(const o of[...G.dogs,...G.towers,...G.proj,...G.fx,...(G.zones||[]),...(G.traps||[]),...(G.pets||[]),...(G.rollers||[])])if(o.obj)scene.remove(o.obj)}
+function clearScene(){if(!G)return;for(const o of[...G.dogs,...G.towers,...G.proj,...G.fx,...(G.zones||[]),...(G.traps||[]),...(G.pets||[]),...(G.rollers||[]),...(G.pops||[])])if(o.obj)scene.remove(o.obj)}
 const DIFFS={kitten:{name:'Kitten',fish:850,lives:200,hp:.85,spd:.9,pic:'nap',d:'Relaxed. More fish, more lives, slower dogs.'},
   alley:{name:'Alley Cat',fish:650,lives:100,hp:1,spd:1,pic:'scratch',d:'The normal game.'},
   lion:{name:'Lion Heart',fish:500,lives:40,hp:1.3,spd:1.12,pic:'royal',d:'Tougher, faster dogs and only 40 lives.'},
@@ -1354,7 +1369,7 @@ function dailyDone(){const r=dailyRec();if(r.last===G.daily)return;const y=new D
 function recs(){try{return JSON.parse(localStorage.getItem('whisker-maps')||'{}')}catch(e){return{}}}
 function rec(id,f){const r=recs();r[id]=r[id]||{best:0,won:{}};f(r[id]);try{localStorage.setItem('whisker-maps',JSON.stringify(r))}catch(e){}}
 function newGame(diff,map,opts){clearScene();diff=diff||(G&&G.diff)||'alley';map=map||(G&&G.map)||'meadow';const D=DIFFS[diff];const o=opts||(G&&G.opts)||{},rules=o.rules||[],gm=GMODES[o.gm]?o.gm:'std',M=GMODES[gm];if(!MAP||MAP.id!==map||!!MAP.rev!==!!M.reverse)loadMap(map,M.reverse);
-  G={kn:D.sandbox||gm==='claws'?{}:knowFlags(),diff,map,opts:o,rules,gm,goal:M.goal||40,daily:o.daily||0,dailyGoal:o.goal||0,allowed:M.allowed||o.allowed||null,sold:false,types:new Set(),fish:(M.fish||D.fish)+(rules.includes('rich')?1500:0),lives:M.lives||(rules.includes('fragile')?25:D.lives),round:M.start||0,inWave:false,dogs:[],towers:[],proj:[],fx:[],queue:[],qt:0,speed:G?G.speed:1,auto:G?G.auto:false,over:false,won:false,placing:null,ghost:null,sel:null,time:0,zones:[],traps:[],pets:[],rollers:[],sq:[],limit:D.sandbox?'free':(o.limit||limitMode),hero:null,heroId:heroSel(),rallyT:0,lootT:0,feastT:0,partyT:0,soulT:0,soulQ:[],glitched:false,midas:false,sandbox:!!D.sandbox};if(G.kn.piggy)G.fish+=200;if(G.kn.fur&&G.lives>1)G.lives+=15;if(G.sandbox){G.fish=1e12;G.lives=1e9}renderShop();buildAmbient();renderInfo();renderAbil();renderSandbox();updPwrBtn()}
+  G={kn:D.sandbox||gm==='claws'?{}:knowFlags(),diff,map,opts:o,rules,gm,goal:M.goal||40,daily:o.daily||0,dailyGoal:o.goal||0,allowed:M.allowed||o.allowed||null,sold:false,types:new Set(),fish:(M.fish||D.fish)+(rules.includes('rich')?1500:0),lives:M.lives||(rules.includes('fragile')?25:D.lives),round:M.start||0,inWave:false,dogs:[],towers:[],proj:[],fx:[],queue:[],qt:0,speed:G?G.speed:1,auto:G?G.auto:false,over:false,won:false,placing:null,ghost:null,sel:null,time:0,zones:[],traps:[],pets:[],rollers:[],pops:[],sq:[],limit:D.sandbox?'free':(o.limit||limitMode),hero:null,heroId:heroSel(),rallyT:0,lootT:0,feastT:0,partyT:0,soulT:0,soulQ:[],glitched:false,midas:false,sandbox:!!D.sandbox};if(G.kn.piggy)G.fish+=200;if(G.kn.fur&&G.lives>1)G.lives+=15;if(G.sandbox){G.fish=1e12;G.lives=1e9}renderShop();buildAmbient();renderInfo();renderAbil();renderSandbox();updPwrBtn()}
 let best=0;try{best=+localStorage.getItem('whisker-best')||0}catch(e){}
 
 function makeWave(n){const R0=n;if(G&&G.gm==='mixed')n+=6;
@@ -1383,7 +1398,7 @@ function makeWave(n){const R0=n;if(G&&G.gm==='mixed')n+=6;
 }
 const hpMul=()=>(G.round>25?1+(G.round-25)*.12:1)*DIFFS[G.diff].hp*(R_('tough')?1.35:1)*(G.gm==='unstoppable'?1.2:1);
 function spawnDog(t,d=0){const T=DOGS[t];const hp=Math.max(1,Math.round(T.hp*hpMul()*(T.boss&&G.gm==='bosses'?2:1)));const p=posAt(d);
-  const dog={t,T,d,hp,max:hp,slowT:0,slowF:0,stunT:0,dotT:0,dotDps:0,markT:0,markF:0,revT:0,p,bob:Math.random()*6,yaw:-Math.atan2(p.dy,p.dx),obj:makeDog(t),sh:T.shield||0};scene.add(dog.obj);if(G.tiny)dog.obj.scale.multiplyScalar(.55);G.dogs.push(dog);return dog}
+  const dog={t,T,d,hp,max:hp,slowT:0,slowF:0,stunT:0,dotT:0,dotDps:0,markT:0,markF:0,revT:0,p,bob:Math.random()*6,yaw:-Math.atan2(p.dy,p.dx),obj:makeDog(t),sh:T.shield||0};scene.add(dog.obj);if(G.tiny)dog.obj.scale.multiplyScalar(.55);dog.bs=dog.obj.scale.x;dog.bornT=.3;dog.obj.scale.setScalar(.01);G.dogs.push(dog);return dog}
 function startWave(){if(G.inWave||G.over)return;G.round++;G.inWave=true;G.queue=makeWave(G.round);G.qt=0;G.towers.forEach(t=>t.fishT=0);hud();sfx('wave');
   if(G.round===11||(R_('sneaky')&&G.round===4))banner('Sneaky Shibas! Only Ninja and Laser Cats can see them',4);
   if(G.round>=50&&G.round%10===0)banner('A Dire Wolf is coming!',3);if(G.round===G.goal||(G.round>G.goal&&(G.round-G.goal)%20===0))banner('The MECHA-MUTT is coming! Final boss!',3.4)}
@@ -1410,7 +1425,9 @@ function slowDog(d,f,t){if(d.slowT<=0)d.slowF=0;d.slowF=Math.min(.92,Math.max(d.
 function stunDog(d,t){d.stunT=Math.max(d.stunT,d.T.boss?t*.25:t)}
 function dotDog(d,dps,t){if(d.dotT<=0)d.dotDps=0;d.dotDps=Math.max(d.dotDps,dps);d.dotT=Math.max(d.dotT,t)}
 function markDog(d,f,t){if(d.markT<=0)d.markF=0;d.markF=Math.max(d.markF,f);d.markT=Math.max(d.markT,t)}
-function hurt(){if(G.hurtT>.3)return;G.hurtT=.45;const lc=document.querySelector('.chip.lives');if(lc){lc.classList.remove('hurt');void lc.offsetWidth;lc.classList.add('hurt')}}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function shake(a,d){if(!G||calm)return;if(!(G.shakeT>0)||a>=G.shakeA){G.shakeA=a;G.shakeT=G.shakeD=d}}
+function hurt(){if(G.hurtT>.3)return;G.hurtT=.45;shake(3,.18);const lc=document.querySelector('.chip.lives');if(lc){lc.classList.remove('hurt');void lc.offsetWidth;lc.classList.add('hurt')}}
 function knockDog(d,k){if(d.dead||!k)return;d.d=Math.max(0,d.d-(d.T.boss?k*.3:k));d.p=posAt(d.d)}
 function hit(dog,dmg,ap,t,o){if(dog.dead)return false;if(dog.sh>0){dog.sh--;if(Math.random()<.5){const p=P_(dog);fx({k:'clink',x:p.x,y:p.y,t:.3})}return false}const s=t&&t.s;let d=dmg;
   if(s){if(d>0)d+=(t.dmgAdd||0)+(G.kn&&G.kn.claws?1:0);if(t.apB||t.glitch)ap=true;
@@ -1428,7 +1445,7 @@ function hit(dog,dmg,ap,t,o){if(dog.dead)return false;if(dog.sh>0){dog.sh--;if(M
     if(s.mark)markDog(dog,s.mark.f,s.mark.t);
     if(s.expose)dog.revealed=true}
   if(dog.hp<=0){kill(dog,t);return true}return false}
-function kill(dog,t){if(dog.dead)return;dog.dead=true;const f=(fishFor(dog.T)+(t&&t.s.fishKill||0)+(G.midas?1:0))*dogFishK();G.fish+=f;st('dogs');if(dog.T.boss)st('wolves');heroXp(1+dog.T.fish);
+function kill(dog,t){if(dog.dead)return;dog.dead=true;if(dog.T.boss)shake(dog.t==='mecha'?14:dog.t==='dire'?9:6,dog.t==='mecha'?.7:.4);const f=(fishFor(dog.T)+(t&&t.s.fishKill||0)+(G.midas?1:0))*dogFishK();G.fish+=f;st('dogs');if(dog.T.boss)st('wolves');heroXp(1+dog.T.fish);
   const p=P_(dog);burst(p.x,p.y,dog.T.r*1.1,DS[dog.t].fur,DOGS[dog.t].col);
   if(G.soulT>0){G.fish+=3;if(G.soulQ.length<40)G.soulQ.push([p.x,p.y])}
   if(dog.T.boss)fx({k:'text',x:p.x,y:p.y,h:70,t:1.2,s:'+'+f,fish:1});
@@ -1463,7 +1480,7 @@ function zapLaser(t,tg){const s=t.s,tp=P_(tg);t.ang=Math.atan2(tp.y-t.y,tp.x-t.x
   else{hit(tg,s.dmg,true,t);beamFx(a,dogPt(tg,12),'#ff2a2a',1.6,.16)}}
 function explodeAt(x,y,r,dmg,src,o={}){for(const d of [...G.dogs]){if(d.dead)continue;const q=P_(d);if(Math.hypot(q.x-x,q.y-y)<=r+d.T.r*.5)hit(d,dmg,true,src,o.noFx?{noFx:true}:undefined)}
   if(G.fx.length<350){const e=meshFx('boom',SPH,new THREE.MeshStandardMaterial({color:o.col||'#b98a52',transparent:true,opacity:.6,roughness:1,depthWrite:false}),x,y,6,.38,{r});e.own=true}}
-function explode(p){explodeAt(p.x,p.y,p.splash,p.dmg,p.src,{col:p.col});
+function explode(p){explodeAt(p.x,p.y,p.splash,p.dmg,p.src,{col:p.col});if(p.k==='cube')shake(p.incin?8:5,.35);
   if(p.incin)for(const d of [...G.dogs]){if(d.dead||!d.T.boss||d.hp>=d.max*p.incin)continue;const q=P_(d);if(Math.hypot(q.x-p.x,q.y-p.y)<=p.splash+d.T.r){kill(d,p.src);ringFx(q.x,q.y,70,'#ff6a2a',.6)}}
   if(p.cluster)for(let i=0;i<p.cluster;i++){const a=i/p.cluster*Math.PI*2,rr=p.splash*.75;explodeAt(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr,p.splash*.5,Math.max(1,Math.ceil(p.dmg*.6)),p.src,{col:p.col})}
   if(p.puddle)addZone(p.x,p.y,p.splash*.8,p.puddle.t,{slow:p.puddle.slow,dps:p.puddle.dps,shred:p.puddle.shred,col:'#6a4a2a',src:p.src});
@@ -1590,7 +1607,7 @@ function makeHeroParagonObj(type){const P=new THREE.Group(),u=P.userData;
 function glitchLook(o){o.traverse(m=>{if(m.isMesh)m.material=GLITCHMAT})}
 function ascendHero(t){const c=costOf(HPARA_COST);if(!t.hero||t.hpara||t.hlvl<20||G.fish<c)return;G.fish-=c;t.spent+=c;t.hpara=true;
   scene.remove(t.obj);t.obj=makeHeroParagonObj(t.type);t.obj.position.set(X3(t.x),0,Z3(t.y));scene.add(t.obj);if(t.glitch)glitchLook(t.obj);recalc(t);
-  st('ascended');saveStats();ringFx(t.x,t.y,260,'#ffd34a',1.2);burst(t.x,t.y,40,'#ffd34a','#ffffff');burst(t.x,t.y,60,'#ffffff','#ffcc33');banner('ASCENDED: '+HERO_PARA[t.type]+'!',3);confetti(60);sfx('paragon');renderInfo();renderShop();renderAbil()}
+  st('ascended');saveStats();ringFx(t.x,t.y,260,'#ffd34a',1.2);burst(t.x,t.y,40,'#ffd34a','#ffffff');burst(t.x,t.y,60,'#ffffff','#ffcc33');banner('ASCENDED: '+HERO_PARA[t.type]+'!',3);confetti(60);shake(7,.4);sfx('paragon');renderInfo();renderShop();renderAbil()}
 function makeClone(){const g=makeCat('ninja');g.traverse(o=>{if(o.isMesh)o.material=SHADOWMAT});g.scale.setScalar(.95);return g}
 function makeParagon(t){const P=paraInfo(t);if(!P||!P.ok||G.fish<P.cost)return;G.fish-=P.cost;let power=0,fives=0;
   for(const c of P.cats){power+=c.spent;fives+=c.tiers.filter(v=>v===5).length;if(c.held)for(const h of c.held)G.fish+=fishFor(h.T);scene.remove(c.obj);
@@ -1599,7 +1616,7 @@ function makeParagon(t){const P=paraInfo(t);if(!P||!P.ok||G.fish<P.cost)return;G
   const p={type:t.type,T:t.T,x:t.x,y:t.y,tiers:[5,5,5],para:true,degree:Math.max(1,Math.min(100,Math.floor(power/12000)+(G.kn&&G.kn.polish?5:0))),cd:0,anim:.6,mode:t.mode,spent:P.cost+power,fishT:0,yaw:t.yaw||.6,yarnCol:t.yarnCol,obj:makeParagonObj(t.type),tm:{}};
   if(wasG){p.glitch=true;glitchLook(p.obj)}recalc(p);p.obj.position.set(X3(p.x),0,Z3(p.y));scene.add(p.obj);G.towers.push(p);G.sel=p;st('paragons');if(p.degree>=100&&!G.sandbox)STATS.deg100=1;saveStats();
   ringFx(p.x,p.y,260,'#ffd34a',1.2);ringFx(p.x,p.y,180,'#c69aff',1);burst(p.x,p.y,40,'#ffd34a','#c69aff');burst(p.x,p.y,60,'#ffffff','#ff8a3a');
-  banner('PARAGON: '+PARAGONS[t.type].name+'!',3);sfx('paragon');confetti(60);renderInfo();renderShop()}
+  banner('PARAGON: '+PARAGONS[t.type].name+'!',3);sfx('paragon');confetti(60);shake(9,.5);renderInfo();renderShop()}
 function paragonify(s,t){const g=t.degree,m=1+g*.04;
   s.dmg=(s.dmg||0)*3*m+5;if(s.cd)s.cd=s.cd*.5/(1+g*.01);if(s.range&&s.range<2000)s.range=s.range*1.25+g*.6;if(s.pierce)s.pierce=s.pierce*2+10;s.ap=true;s.see=true;s.bossMult=(s.bossMult||1)*(2+g*.02);
   if(s.radius)s.radius*=1.4;if(s.chain)s.chain+=10;if(s.beams)s.beams+=5;if(s.count)s.count+=2;if(s.zap)s.zap={dmg:s.zap.dmg*3*m,cd:s.zap.cd*.5,beams:s.zap.beams+3,ap:true};
@@ -1770,7 +1787,7 @@ function usePower(k){if(!powersOn()||G.over||mode!=='game')return;const v=inv();
   if(k==='rush'){G.rallyT=Math.max(G.rallyT,15);banner('Catnip Rush! Every cat attacks twice as fast',2)}
   else if(k==='fishdrop'){const n=Math.round((400+G.round*60)*allowK());G.fish+=n;fx({k:'text',x:PILE[0],y:PILE[1],h:70,t:1.8,s:'+'+fmt(n),fish:1});burst(PILE[0],PILE[1],30,'#ffa94d','#ffffff')}
   else if(k==='trap'){const q=posAt(pathLen*.82);addZone(q.x,q.y,72,20,{slow:.85,dps:20+G.round*6,shred:true,col:'#ff6fa3'});ringFx(q.x,q.y,90,'#ff6fa3',.8);banner('Yarn Trap set!',1.6)}
-  else if(k==='storm'){const dmg=40+G.round*20;let n=0;for(const d of [...G.dogs]){if(d.dead)continue;const q=P_(d);if(n++<30)beamFx(new THREE.Vector3(X3(q.x)+30,360,Z3(q.y)-20),dogPt(d,0),'#8a6436',5,.35);d.hp-=dmg*(d.T.boss?.5:1);d.flash=.1;if(d.hp<=0)kill(d,null)}sfx('boom');banner('Hairball Storm!',1.6)}
+  else if(k==='storm'){const dmg=40+G.round*20;let n=0;for(const d of [...G.dogs]){if(d.dead)continue;const q=P_(d);if(n++<30)beamFx(new THREE.Vector3(X3(q.x)+30,360,Z3(q.y)-20),dogPt(d,0),'#8a6436',5,.35);d.hp-=dmg*(d.T.boss?.5:1);d.flash=.1;if(d.hp<=0)kill(d,null)}sfx('boom');shake(7,.45);banner('Hairball Storm!',1.6)}
   else if(k==='nap'){for(const d of G.dogs)if(!d.dead)stunDog(d,4);ringFx(480,300,700,'#bcd8ff',1);banner('Cat Nap! Every dog fell asleep',1.8)}
   else if(k==='lives'){G.lives+=25;banner('+25 lives',1.6)}
   sfx('up');updPwrBtn()}
@@ -1787,7 +1804,7 @@ function restoreTower(o){const D=defOf(o.type);if(!D)return;const obj=o.para?mak
   const t={type:o.type,T:D,x:o.x,y:o.y,tiers:o.tiers||[0,0,0],cd:0,anim:.3,mode:o.mode||D.mode||'first',spent:o.spent||0,fishT:0,yaw:.6,yarnCol:o.yarnCol||YARNS[0],obj,tm:{},autoBelch:!!o.autoBelch,scrap:o.scrap||0};
   if(o.hero){t.hero=true;t.hlvl=o.hlvl||1;t.hxp=o.hxp||0;t.abcd=[0,0];t.hpara=!!o.hpara;G.hero=t;G.heroId=o.type}else G.types.add(o.type);
   if(o.para){t.para=true;t.degree=o.degree||1;t.tiers=[5,5,5]}
-  recalc(t);if(!t.hero&&!t.para)setLevelLook(t);obj.position.set(X3(t.x),0,Z3(t.y));scene.add(obj);G.towers.push(t);
+  recalc(t);if(!t.hero&&!t.para)setLevelLook(t);obj.position.set(X3(t.x),0,Z3(t.y));scene.add(obj);t.bornT=.35+Math.random()*.25;G.towers.push(t);
   if(o.glitch){t.glitch=true;G.glitched=true;recalc(t);glitchLook(obj)}}
 function loadSave(id){const d=readSave(id);if(!d)return false;newGame(d.diff,id,{rules:d.rules||[],gm:d.gm,limit:d.limit,allowed:d.allowed});
   Object.assign(G,{round:d.round,fish:d.fish,lives:d.lives,free:d.free,won:d.won,sold:d.sold});if(d.limit)G.limit=d.limit;for(const o of d.towers||[])restoreTower(o);
@@ -1890,7 +1907,7 @@ function step(dt){
   const rg=R_('regen')?.02*dt:0;for(const d of G.dogs){if(d.dead)continue;if(rg&&d.hp<d.max)d.hp=Math.min(d.max,d.hp+d.max*rg);if(d.T.drones&&d.stunT<=0){d.dT=(d.dT||0)+dt;if(d.dT>=6){d.dT=0;const p=P_(d);for(let i=0;i<3;i++)spawnDog('grey',Math.max(0,d.d-12-i*10));ringFx(p.x,p.y,70,'#ff3a2a',.5);sfx('wave')}}d.slowT-=dt;d.markT-=dt;d.flash=Math.max(0,(d.flash||0)-dt);
     if(d.dotT>0){d.dotT-=dt;d.hp-=d.dotDps*dt*(d.markT>0?1+d.markF:1);if(d.hp<=0){kill(d,null);continue}}
     let sp=0;if(d.stunT>0)d.stunT-=dt;else{sp=effSpd(d);if(d.revT>0){d.revT-=dt;sp=-sp*.8}}d.d=Math.max(0,d.d+sp*dt);d.bob+=dt*(sp?4+Math.abs(sp)*.09:0);d.p=posAt(d.d);
-    if(d.d>=pathLen){d.dead=true;G.lives-=d.T.leak;sfx('leak');hurt();if(G.lives<=0){if(G.kn&&G.kn.wind&&!G.windUsed){G.windUsed=true;G.lives=1;banner('Second Wind! One more chance',2.4)}else{G.lives=0;gameOver();return}}}}
+    if(d.d>=pathLen){d.dead=true;d.leaked=true;G.lives-=d.T.leak;sfx('leak');hurt();if(G.lives<=0){if(G.kn&&G.kn.wind&&!G.windUsed){G.windUsed=true;G.lives=1;banner('Second Wind! One more chance',2.4)}else{G.lives=0;gameOver();return}}}}
   updateZones(dt);updateTraps();updateRollers(dt);
   for(let i=0;i<8&&G.soulQ.length;i++){const[x,y]=G.soulQ.shift();explodeAt(x,y,50,30+5*(G.hero?G.hero.hlvl:1),G.hero,{col:'#9fd0ff',noFx:true})}
   // buffs from kings, sushi chefs and Rally Cry
@@ -1904,7 +1921,7 @@ function step(dt){
   for(const t of G.towers)updateTower(t,dt);
   updatePets(dt);
   for(const p of G.proj)updateProj(p,dt);
-  G.dogs=G.dogs.filter(d=>{if(d.dead&&!d.captured)scene.remove(d.obj);return!d.dead});G.proj=G.proj.filter(p=>{if(p.done)scene.remove(p.obj);return!p.done});
+  G.dogs=G.dogs.filter(d=>{if(d.dead&&!d.captured){if(!d.leaked&&G.pops.length<40)G.pops.push({obj:d.obj,t:.24,max:.24,bs:d.obj.scale.x,y:d.obj.position.y,kind:'dog'});else scene.remove(d.obj)}return!d.dead});G.proj=G.proj.filter(p=>{if(p.done)scene.remove(p.obj);return!p.done});
   if(G.inWave&&!G.queue.length&&!G.sq.length&&((!G.dogs.length&&!G.towers.some(t=>t.held&&t.held.length))||(G.gm==='stampede'&&G.round<G.goal))){G.inWave=false;const bonus=Math.round((100+G.round)*(G.kn&&G.kn.bonus?1.2:1));let inc=0;
     for(const t of G.towers){const s=t.s;if(s.income){inc+=s.income;fx({k:'text',x:t.x,y:t.y,h:62,t:1.4,s:'+'+fmt(s.income),fish:1})}}
     for(const t of G.towers){const s=t.s;if(s.interest){const v=Math.min(s.interest.cap,Math.floor((G.fish+bonus+inc)*s.interest.p));inc+=v;fx({k:'text',x:t.x,y:t.y,h:84,t:1.6,s:'+'+fmt(v)+' interest',fish:1})}}
@@ -1920,7 +1937,7 @@ function step(dt){
     if(G.gm==='stampede'&&!G.over&&G.round<G.goal)startWave();
     else if(G.auto)setTimeout(()=>{if(!G.inWave&&!G.over&&G.auto)startWave()},700)}
 }
-function gameOver(){G.over=true;G.inWave=false;saveStats();if(!G.sandbox&&!G.daily)delSave(G.map);if(G.round-1>best){best=G.round-1;try{localStorage.setItem('whisker-best',best)}catch(e){}}
+function gameOver(){G.over=true;G.inWave=false;saveStats();shake(10,.5);if(!G.sandbox&&!G.daily)delSave(G.map);if(G.round-1>best){best=G.round-1;try{localStorage.setItem('whisker-best',best)}catch(e){}}
   showOverlay('The dogs got the fish','Your cats made it to round '+G.round+'. Hairball Cats handle the armored Guard Dogs, and a Laser Cat helps a lot against the Big Bad Wolf.','Play again');sfx('lose')}
 
 /* ================= Render sync ================= */
@@ -1928,18 +1945,26 @@ const lerpA=(a,b,t)=>{let d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Ma
 function sync(rdt){const T=G.time;
   for(const d of G.dogs){const p=P_(d),o=d.obj;const ty=-Math.atan2(p.dy,p.dx)+(d.revT>0&&d.stunT<=0?Math.PI:0);d.yaw=lerpA(d.yaw,ty,rdt*10);const mv=d.stunT<=0;
     o.position.set(X3(p.x),mv?Math.abs(Math.sin(d.bob))*3*o.scale.x/1.2:0,Z3(p.y));o.rotation.set(0,d.yaw,mv?Math.sin(d.bob*2)*.06:0);
-    o.userData.tail.rotation.x=mv?Math.sin(T*14+d.bob)*.6:0}
+    o.userData.tail.rotation.x=mv?Math.sin(T*14+d.bob)*.6:0;
+    if(d.bornT>0){d.bornT-=rdt;const k=1-Math.max(0,d.bornT)/.3,e=1+2.70158*Math.pow(k-1,3)+1.70158*Math.pow(k-1,2);o.scale.setScalar(d.bs*Math.max(.01,e))}
+    else if(d.bs){const j=Math.min(1,(d.flash||0)/.08);o.scale.set(d.bs*(1+.12*j),d.bs*(1-.14*j),d.bs*(1+.12*j))}}
   if(G.hurtT>0)G.hurtT-=rdt;
+  if(G.pops.length)G.pops=G.pops.filter(q=>{q.t-=rdt;if(q.t<=0){scene.remove(q.obj);return false}const k=1-q.t/q.max,o=q.obj;
+    if(q.kind==='cat'){o.scale.setScalar(q.bs*(1-k)+.001);o.rotation.y+=rdt*14;o.position.y=q.y+k*30}else{o.scale.setScalar(q.bs*Math.max(.02,1-k));o.position.y=q.y+Math.sin(k*Math.PI)*9;o.rotation.z=k*Math.PI}return true});
+  if(G.shakeT>0){G.shakeT-=rdt;const a=G.shakeA*Math.max(0,G.shakeT)/G.shakeD,tr=G.shakeT>0?`translate(${((Math.random()-.5)*a).toFixed(1)}px,${((Math.random()-.5)*a).toFixed(1)}px)`:'';cv.style.transform=ov.style.transform=tr}
   ambStep(rdt);
   if(G.glitched)GLITCHMAT.emissive.setHSL((T*1.7)%1,1,.5);
   if(G.disco||G.cpT>0){const h=(performance.now()/2600)%1;sun.color.setHSL(h,.9,.62);hemi.color.setHSL((h+.5)%1,.85,.68);discoLit=true}
   else if(G.night||R_('night')){sun.color.set('#5566cc');hemi.color.set('#34407a');discoLit=true}
   else if(discoLit){sun.color.set('#fff3dc');hemi.color.set(THEMES[MAP.th].sky||'#eaf6ff');discoLit=false}
   snowStep(rdt);
-  for(const t of G.towers){const o=t.obj;if(t.ang!==undefined&&t.type!=='nap'&&t.type!=='fisher')t.yaw=lerpA(t.yaw,-t.ang,rdt*12);o.rotation.y=t.yaw;
+  for(const t of G.towers){const o=t.obj;if(t.ang!==undefined&&t.type!=='nap'&&t.type!=='fisher')t.yaw=lerpA(t.yaw,-t.ang,rdt*12);o.rotation.y=t.yaw;t.idle=t.anim>0?0:(t.idle||0)+rdt;if(t.idle>2.5&&!t.hero&&!t.para&&t.type!=='nap'&&!t.rv)o.rotation.y+=Math.sin(T*.7+t.x*.05)*.45*Math.min(1,t.idle-2.5);
     const a=t.anim>0?t.anim/.18:0,tot=t.hero?0:t.tiers[0]+t.tiers[1]+t.tiers[2],bs=t.para?1.7:t.hpara?1.75:(t.hero?1.42:1.25)+tot*.012,br=t.type==='nap'?Math.sin(T*2+t.x)*.03:Math.sin(T*3+t.x)*.012;
     const kt=G.kitten?.6:1,ck=(G.chonk?1.5:1)*kt,cy=(G.chonk?1.08:1)*kt;o.scale.set(bs*(1+a*.08)*ck,bs*(1-a*.12+br)*cy,bs*(1+a*.08)*ck);o.userData.tail.rotation.y=Math.sin(T*2.4+t.y)*.35;
     let px=X3(t.x),py=0,pz=Z3(t.y);
+    if(t.bornT>0){t.bornT-=rdt;const k=1-Math.max(0,t.bornT)/.45;py+=(1-k)*(1-k)*80;if(k>.7){const sq=Math.sin((k-.7)/.3*Math.PI)*.22;o.scale.x*=1+sq*.6;o.scale.z*=1+sq*.6;o.scale.y*=1-sq}}
+    if(t.spinT>0){t.spinT-=rdt;const k=1-Math.max(0,t.spinT)/.5;o.rotation.y+=(1-Math.pow(1-k,3))*Math.PI*2;py+=Math.sin(k*Math.PI)*16}
+    if(t.anim>0&&t.ang!==undefined&&!(t.s&&t.s.rove)){const l=Math.min(1,t.anim/.18)*5;px+=Math.cos(t.ang)*l;pz+=Math.sin(t.ang)*l}
     if(t.leap){t.leap.k+=rdt*3;const k=t.leap.k;if(k>=2)t.leap=null;else{const f=k<1?k:2-k;px=X3(t.x+(t.leap.x1-t.x)*f);pz=Z3(t.y+(t.leap.y1-t.y)*f);py=Math.sin((k%1)*Math.PI)*55}}
     if(t.hero&&t.type==='boo')py+=8+Math.sin(T*2+t.x)*4;if(o.userData.floatAll)py+=Math.sin(T*1.6+t.x)*3;if(t.dragonT>0)py+=24+Math.sin(T*3)*3;
     if(t.rv>0)py+=t.rv*(12+Math.sin(T*7+t.y)*2.5);
@@ -2029,11 +2054,11 @@ function recalc(t){if(t.hero){recalcHero(t);return}const T=TOWERS[t.type],s=Obje
 function canUp(t,p){if(t.para)return'done';const n=t.tiers[p];if(n>=5)return'done';if(G.limit!=='classic'||t.glitch)return'';if(n===0&&t.tiers.filter(v=>v>0).length>=2)return'Two paths are already in use';if(n>=2&&t.tiers.some((v,i)=>i!==p&&v>2))return'Another path is past tier 2';return''}
 function upCost(t,p){const u=TOWERS[t.type].paths[p].ups[t.tiers[p]];return u?costOf(Math.round(u.c*(1-(t.disc||0))/5)*5):0}
 function buyUp(t,p){if(canUp(t,p))return;const c=upCost(t,p);if(G.fish<c)return;const u=TOWERS[t.type].paths[p].ups[t.tiers[p]];G.fish-=c;t.spent+=c;t.tiers[p]++;recalc(t);
-  if(!G.sandbox){if(t.tiers[p]>=3)STATS.tier3=1;if(t.tiers.every(v=>v===5))STATS.t555=1}if(t.tiers[p]===5){st('tier5');banner(t.T.name+': '+u.n+'!',2.4)}if(t.tiers.every(v=>v===5))banner('5-5-5 '+t.T.name+'! Its paragon is ready',2.6);t.anim=.4;setLevelLook(t);burst(t.x,t.y,30,'#ffcc33',PATH_COL[p]);sfx('up');renderInfo();renderShop()}
+  if(!G.sandbox){if(t.tiers[p]>=3)STATS.tier3=1;if(t.tiers.every(v=>v===5))STATS.t555=1}if(t.tiers[p]===5){st('tier5');banner(t.T.name+': '+u.n+'!',2.4)}if(t.tiers.every(v=>v===5))banner('5-5-5 '+t.T.name+'! Its paragon is ready',2.6);t.anim=.4;t.spinT=.5;setLevelLook(t);burst(t.x,t.y,30,'#ffcc33',PATH_COL[p]);sfx('up');renderInfo();renderShop()}
 function place(x,y){const k=G.placing,D=defOf(k),ins=G.insta&&!isHero(k)?G.insta:null,cost=ins?0:costOf(D.cost);if(G.fish<cost||!canPlace(x,y)||(isHero(k)&&(G.hero||noHero())))return false;G.fish-=cost;
   const t={type:k,T:D,x,y,tiers:[0,0,0],cd:0,anim:.3,mode:D.mode||'first',spent:cost,fishT:0,yaw:.6,yarnCol:YARNS[G.towers.length%5],obj:makeCat(k),tm:{}};
   if(isHero(k)){t.hero=true;t.hlvl=G.kn&&G.kn.start?3:1;t.hxp=0;t.abcd=[0,0];G.hero=t}else{st('placed');G.types.add(k);if(G.types.size===Object.keys(TOWERS).length&&!G.sandbox)STATS.allTypes=1}
-  recalc(t);t.obj.position.set(X3(x),0,Z3(y));scene.add(t.obj);
+  recalc(t);t.obj.position.set(X3(x),0,Z3(y));scene.add(t.obj);t.bornT=.45;ringFx(x,y,46,'#efe2c4',.45);
   if(ins){t.tiers=[...ins.tiers];t.spent=Math.round(costOf(D.cost)*.5);recalc(t);setLevelLook(t);const v=inv();v.i.splice(ins.i,1);saveInv(v);G.insta=null;burst(x,y,40,'#ffd34a','#ffffff');banner('Insta-Kitty!',1.4);updPwrBtn()}
   G.towers.push(t);G.sel=t;G.placing=null;G.ghost=null;sfx('place');renderShop();renderInfo();renderAbil();hint();return true}
 function setLevelLook(t){if(t.hero||t.para)return;const u=t.obj.userData,tot=t.tiers[0]+t.tiers[1]+t.tiers[2];u.collar.visible=u.bell.visible=tot>0;
@@ -2140,14 +2165,16 @@ function bindCommon(t){bindBelch(t);const mb=$('modeBtn');if(mb)mb.onclick=()=>{
     // cats have nine lives...
     const now=performance.now();t.taps=(t.taps||[]).filter(x=>now-x<4000);t.taps.push(now);if(t.taps.length>=9){t.taps=[];glitch(t)}renderInfo()};
   const sb=$('sellBtn');if(sb)sb.onclick=()=>sell(t)}
-function sell(t){G.sold=true;if(t.held)for(const h of t.held)spawnDog(h.t,h.d);G.fish+=Math.floor(t.spent*.7);scene.remove(t.obj);G.towers=G.towers.filter(x=>x!==t);
+function sell(t){G.sold=true;if(t.held)for(const h of t.held)spawnDog(h.t,h.d);G.fish+=Math.floor(t.spent*.7);G.pops.push({obj:t.obj,t:.35,max:.35,bs:t.obj.scale.x,y:t.obj.position.y,kind:'cat'});ringFx(t.x,t.y,40,'#ffd34a',.4);fx({k:'text',x:t.x,y:t.y,h:50,t:1,s:'+'+fmt(Math.floor(t.spent*.7)),fish:1});G.towers=G.towers.filter(x=>x!==t);
   G.traps=G.traps.filter(q=>{if(q.src!==t)return true;scene.remove(q.obj);return false});if(t===G.hero)G.hero=null;G.sel=null;sfx('sell');renderInfo();renderShop();renderAbil()}
 let hintTimer;function hint(s){const h=$('hint');clearTimeout(hintTimer);if(!s){h.hidden=true;return}h.textContent=s;h.hidden=false;if(!G.placing||/can't|Not enough/.test(s))hintTimer=setTimeout(()=>{if(G.placing)h.textContent='Tap an open spot to place '+defOf(G.placing).name;else h.hidden=true},1600)}
 function renderAbil(){const el=$('abil'),h=G&&G.hero;if(mode!=='game'||!h){el.hidden=true;return}el.hidden=false;const H=HEROES[h.type];
   el.innerHTML=H.ab.map((a,i)=>`<button class="ab" data-i="${i}" ${h.hlvl<a.lvl?'disabled':''} aria-label="${a.n}"><img src="${IMG[h.type]||''}" alt=""><span class="cdv"></span><span class="k">${h.hlvl<a.lvl?'Lv '+a.lvl:(i+1)+' · '+a.n}</span></button>`).join('');
   el.querySelectorAll('.ab').forEach(b=>b.onclick=()=>{unlockAudio();useAbility(+b.dataset.i)})}
 function updAbil(){const h=G.hero;if(!h)return;document.querySelectorAll('#abil .ab').forEach(b=>{const i=+b.dataset.i,A=HEROES[h.type].ab[i],p=h.hlvl<A.lvl?1:h.abcd[i]/((h.abmax&&h.abmax[i])||A.cd);b.style.setProperty('--p',p.toFixed(3));b.classList.toggle('ready',h.hlvl>=A.lvl&&h.abcd[i]<=0)})}
-let last={};function hud(){const fv=Math.floor(G.fish),v={fish:G.sandbox?'∞':fmtS(fv),lives:G.sandbox?'∞':fmtS(G.lives),round:G.round};for(const k in v)if(last[k]!==v[k]){$(k).textContent=v[k];last[k]=v[k]}
+let last={};function hud(){const fv=Math.floor(G.fish);if(G.fsh===undefined||G.fsh>fv+1e7||fv>G.fsh+1e8)G.fsh=fv;else{const df=fv-G.fsh;G.fsh+=Math.abs(df)<2?df:df*.22}
+  if(last.fv!==undefined&&fv-last.fv>=100&&!G.sandbox){const ch=document.querySelector('.chip.fish');if(ch){ch.classList.remove('bump');void ch.offsetWidth;ch.classList.add('bump')}}last.fv=fv;
+  const v={fish:G.sandbox?'∞':fmtS(Math.round(G.fsh)),lives:G.sandbox?'∞':fmtS(G.lives),round:G.round};for(const k in v)if(last[k]!==v[k]){$(k).textContent=v[k];last[k]=v[k]}
   const sb=$('startBtn');const dis=G.inWave||G.over;if(sb.disabled!==dis){sb.disabled=dis;sb.textContent=G.inWave?'Dogs incoming…':'▶ Send dogs'}
   const bt=MAPS[G.map].name;if(last.best!==bt){$('best').textContent=bt;last.best=bt}
   const rm=G.round>G.goal||G.free?' free':'/'+G.goal;if(last.rm!==rm){$('rmax').textContent=rm;last.rm=rm}
@@ -2175,7 +2202,7 @@ const CODES={
   SLOWPOKE:()=>{G.pokeT=30;return'✓ Every dog moves at half speed for 30 seconds'},
   CHONK:()=>{G.chonk=!G.chonk;return G.chonk?'✓ Maximum chonk. Enter it again to undo':'✓ Chonk off'},
   DISCO:()=>{G.disco=!G.disco;return G.disco?'✓ Party lights! Enter it again to stop':'✓ Party lights off'},
-  TINYDOGS:()=>{G.tiny=!G.tiny;for(const d of G.dogs)d.obj.scale.multiplyScalar(G.tiny?.55:1/.55);return G.tiny?'✓ The dogs are tiny now. Enter it again to undo':'✓ Dogs are back to normal size'},
+  TINYDOGS:()=>{G.tiny=!G.tiny;for(const d of G.dogs){d.bs=(d.bs||d.obj.scale.x)*(G.tiny?.55:1/.55);d.obj.scale.setScalar(d.bs)}return G.tiny?'✓ The dogs are tiny now. Enter it again to undo':'✓ Dogs are back to normal size'},
   MEOW:()=>{if(!G.towers.length)return'Place a cat first, then try again.';G.towers.forEach((t,i)=>{fx({k:'text',x:t.x,y:t.y,h:66,t:1.4+i*.05,s:'Meow!'});if(i<10)setTimeout(()=>meow(i),i*110)});return'✓ Meow!'},
   DOGPILE:()=>{const pool=Object.keys(DOGS).filter(k=>!DOGS[k].boss&&!DOGS[k].sneaky);for(let i=0;i<40;i++)G.sq.push(pool[Math.floor(Math.random()*pool.length)]);sfx('wave');return'✓ 40 dogs are on their way!'},
   HOWL:()=>{G.sq.push('dire');banner('A Dire Wolf answers the howl!',2.4);return'✓ Something big is coming...'},
