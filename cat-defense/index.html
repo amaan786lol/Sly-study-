@@ -19,7 +19,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px
 .board canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #ov{pointer-events:none}
 #hint{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top,0px));transform:translateX(-50%);background:rgba(10,20,14,.85);padding:7px 14px;border-radius:999px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none}
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,20,14,.62);padding:16px}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,20,14,.62);padding:16px;z-index:3}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px;max-width:440px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .card h1{font-family:var(--display);font-size:32px;margin:0;text-wrap:balance}
 .card p{margin:0;color:var(--muted);line-height:1.45}
@@ -178,6 +178,10 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
 .codein{font:inherit;font-size:20px;font-weight:800;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);width:100%}
 .codein:focus{outline:2px solid var(--fish);outline-offset:1px}
 #codeMsg{min-height:1.3em;font-weight:800}
+.codelist{width:100%;text-align:left;font-size:13px}.codelist b{display:block;margin-bottom:4px;text-align:center}
+.codelist ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:32vh;overflow:auto}
+.codelist li{background:var(--bg);border-radius:8px;padding:5px 8px;color:var(--muted);line-height:1.3}.codelist li span{font-weight:800;margin-right:6px}
+.codelist li.got{color:var(--fg);cursor:pointer}.codelist li.got span{color:var(--good);letter-spacing:1px}
 @media (max-height:520px){.badge .av{width:44px;height:44px}.badge .star{left:28px;width:28px;height:28px;font-size:13px}.xpbar{width:110px}.mtitle{margin-top:0}}
 @media (max-aspect-ratio:1/1){.xpbar{width:100px}.badge b{font-size:14px}.mchip{padding:5px 10px;font-size:13px}.mbottom{gap:8px}}
 /* ---- map select ---- */
@@ -256,6 +260,7 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
         <input class="codein" id="codeIn" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code">
         <div class="ovrow"><button class="btn go" id="codeGo">Enter</button><button class="btn" id="codeX">Close</button></div>
         <p id="codeMsg"></p>
+        <div class="codelist" id="codeList"></div>
       </div>
     </div>
     <div class="overlay" id="overlay" hidden>
@@ -853,7 +858,7 @@ try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){$('ovT
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#2f5a33');
 const camera=new THREE.PerspectiveCamera(30,W/H,10,5000);
-const hemi=new THREE.HemisphereLight('#eaf6ff','#55703f',.95);scene.add(hemi);
+const hemi=new THREE.HemisphereLight('#eaf6ff','#55703f',.95);scene.add(hemi);let discoLit=false;
 const sun=new THREE.DirectionalLight('#fff3dc',.85);sun.position.set(-260,620,280);sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-560,right:560,top:400,bottom:-400,near:100,far:1600});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0008;scene.add(sun);
 
@@ -1061,6 +1066,21 @@ function banner(text,t=2.2,fish=0){if(!G)return;G.bq=G.bq||[];if(G.bq.some(b=>b.
 /* ---- stats + trophies ---- */
 let STATS={};try{STATS=JSON.parse(localStorage.getItem('whisker-stats')||'{}')}catch(e){}
 const st=(k,n=1)=>{if(G&&G.sandbox)return;STATS[k]=(STATS[k]||0)+n};
+// secret codes: [code, hint shown until found, what it does]
+const CODE_LIST=[
+ ['NINELIVES','A cat has this many lives','Glitches the selected cat'],
+ ['FISHFRENZY','Too many fish to count','+25,000 fish'],
+ ['CATNIP','The plant that makes cats go wild','+100 lives'],
+ ['ZOOMIES','A cat sprinting around at 3 am','Cats attack twice as fast for 30s'],
+ ['SLOWPOKE','The opposite of zoomies','Dogs move at half speed for 30s'],
+ ['CHONK','A very, very round cat','Chonky cats (enter again to undo)'],
+ ['DISCO','Turn the yard into a dance floor','Party lights (enter again to stop)'],
+ ['TINYDOGS','Shrink the pups','Tiny dogs (enter again to undo)'],
+ ['MEOW','What does the cat say?','Every cat meows'],
+ ['DOGPILE','Way too many dogs at once','Sends 40 dogs right now'],
+ ['HOWL','Call the biggest wolf','Summons a Dire Wolf'],
+ ['PURRFECT','A perfect hero, but purrier','Your hero jumps to level 20']];
+const codesFound=()=>CODE_LIST.filter(([k])=>(STATS.codes||{})[k]).length;
 function medalCount(){let n=0;const r=recs();for(const id in r)n+=Object.values(r[id].won||{}).filter(Boolean).length;return n}
 const TROPHIES=[
  {id:'d100',name:'First Pounce',d:'Stop 100 dogs',goal:100,v:()=>STATS.dogs,xp:100},
@@ -1091,6 +1111,7 @@ const TROPHIES=[
  {id:'streak',name:'Habit Forming',d:'Finish daily challenges 3 days in a row',goal:3,v:()=>STATS.bestStreak,xp:700},
  {id:'paws',name:'Paw Collector',d:'Earn 9 paw medals',goal:9,v:()=>medalCount(),xp:1000},
  {id:'glitch',name:'Ninth Life',d:'Break the game',hidden:1,goal:1,v:()=>STATS.glitch,xp:999},
+ {id:'codes',name:'Code Breaker',d:'Find every secret code (tap 🔑 in a game)',goal:CODE_LIST.length,v:codesFound,xp:500},
 ];
 function gotTrophies(){try{return JSON.parse(localStorage.getItem('whisker-trophies')||'[]')}catch(e){return[]}}
 function saveStats(){try{localStorage.setItem('whisker-stats',JSON.stringify(STATS))}catch(e){}
@@ -1135,7 +1156,7 @@ function makeWave(n){
 }
 const hpMul=()=>(G.round>25?1+(G.round-25)*.12:1)*DIFFS[G.diff].hp*(R_('tough')?1.35:1);
 function spawnDog(t,d=0){const T=DOGS[t];const hp=Math.max(1,Math.round(T.hp*hpMul()));const p=posAt(d);
-  const dog={t,T,d,hp,max:hp,slowT:0,slowF:0,stunT:0,dotT:0,dotDps:0,markT:0,markF:0,revT:0,p,bob:Math.random()*6,yaw:-Math.atan2(p.dy,p.dx),obj:makeDog(t)};scene.add(dog.obj);G.dogs.push(dog);return dog}
+  const dog={t,T,d,hp,max:hp,slowT:0,slowF:0,stunT:0,dotT:0,dotDps:0,markT:0,markF:0,revT:0,p,bob:Math.random()*6,yaw:-Math.atan2(p.dy,p.dx),obj:makeDog(t)};scene.add(dog.obj);if(G.tiny)dog.obj.scale.multiplyScalar(.55);G.dogs.push(dog);return dog}
 function startWave(){if(G.inWave||G.over)return;G.round++;G.inWave=true;G.queue=makeWave(G.round);G.qt=0;G.towers.forEach(t=>t.fishT=0);hud();sfx('wave');
   if(G.round===11||(R_('sneaky')&&G.round===4))banner('Sneaky Shibas! Only Ninja and Laser Cats can see them',4);
   if(G.round>=50&&G.round%10===0)banner('A Dire Wolf is coming!',3)}
@@ -1153,7 +1174,7 @@ const P_=d=>d.p||(d.p=posAt(d.d));
 const dogPt=(d,h=14)=>{const p=P_(d);return new THREE.Vector3(X3(p.x),h*d.T.r/15,Z3(p.y))};
 const seeOf=t=>!!(t.s.see||t.see||t.glitch);
 const rangeOf=t=>(t.s.range||0)*(t.rangeMul||1);
-const effSpd=d=>d.T.spd*DIFFS[G.diff].spd*(R_('fast')?1.25:1)*(G.round>40?Math.min(1.5,1+(G.round-40)*.01):1)*(d.slowT>0?1-d.slowF:1);
+const effSpd=d=>d.T.spd*DIFFS[G.diff].spd*(R_('fast')?1.25:1)*(G.round>40?Math.min(1.5,1+(G.round-40)*.01):1)*(d.slowT>0?1-d.slowF:1)*(G.pokeT>0?.5:1);
 function lead(t,dog,speed){let p=P_(dog);if(dog.stunT>0)return p;for(let i=0;i<2;i++){const tt=Math.hypot(p.x-t.x,p.y-t.y)/speed;p=posAt(dog.d+effSpd(dog)*tt)}return p}
 function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let k=l?((px-ax)*dx+(py-ay)*dy)/l:0;k=Math.max(0,Math.min(1,k));return Math.hypot(px-ax-dx*k,py-ay-dy*k)}
 /* ---- dog status effects ---- */
@@ -1528,7 +1549,7 @@ function step(dt){
   if(G.over)return;
   if(G.inWave){G.qt+=dt;while(G.queue.length&&G.queue[0].at<=G.qt)spawnDog(G.queue.shift().t)}
   if(G.sq.length){G.sqt=(G.sqt||0)+dt;while(G.sq.length&&G.sqt>=.12){G.sqt-=.12;spawnDog(G.sq.shift())}}else G.sqt=0;
-  for(const k of['rallyT','lootT','feastT','partyT','soulT'])if(G[k]>0)G[k]-=dt;
+  for(const k of['rallyT','lootT','feastT','partyT','soulT','pokeT'])if(G[k]>0)G[k]-=dt;
   const hh=G.hero;if(hh)for(let i=0;i<hh.abcd.length;i++)hh.abcd[i]=Math.max(0,hh.abcd[i]-dt);
   for(const d of G.dogs){if(d.dead)continue;d.slowT-=dt;d.markT-=dt;d.flash=Math.max(0,(d.flash||0)-dt);
     if(d.dotT>0){d.dotT-=dt;d.hp-=d.dotDps*dt*(d.markT>0?1+d.markF:1);if(d.hp<=0){kill(d,null);continue}}
@@ -1548,7 +1569,7 @@ function step(dt){
   updatePets(dt);
   for(const p of G.proj)updateProj(p,dt);
   G.dogs=G.dogs.filter(d=>{if(d.dead&&!d.captured)scene.remove(d.obj);return!d.dead});G.proj=G.proj.filter(p=>{if(p.done)scene.remove(p.obj);return!p.done});
-  if(G.inWave&&!G.queue.length&&!G.dogs.length&&!G.towers.some(t=>t.held&&t.held.length)){G.inWave=false;const bonus=100+G.round;let inc=0;
+  if(G.inWave&&!G.queue.length&&!G.sq.length&&!G.dogs.length&&!G.towers.some(t=>t.held&&t.held.length)){G.inWave=false;const bonus=100+G.round;let inc=0;
     for(const t of G.towers){const s=t.s;if(s.income){inc+=s.income;fx({k:'text',x:t.x,y:t.y,h:62,t:1.4,s:'+'+s.income,fish:1})}}
     for(const t of G.towers){const s=t.s;if(s.interest){const v=Math.min(s.interest.cap,Math.floor((G.fish+bonus+inc)*s.interest.p));inc+=v;fx({k:'text',x:t.x,y:t.y,h:84,t:1.6,s:'+'+v+' interest',fish:1})}}
     G.fish+=bonus+inc;heroXp(50+G.round*15);banner('Round '+G.round+' cleared  +'+(bonus+inc),1.8,1);
@@ -1568,9 +1589,11 @@ function sync(rdt){const T=G.time;
     o.position.set(X3(p.x),mv?Math.abs(Math.sin(d.bob))*3*o.scale.x/1.2:0,Z3(p.y));o.rotation.set(0,d.yaw,mv?Math.sin(d.bob*2)*.06:0);
     o.userData.tail.rotation.x=mv?Math.sin(T*14+d.bob)*.6:0}
   if(G.glitched)GLITCHMAT.emissive.setHSL((T*1.7)%1,1,.5);
+  if(G.disco){const h=(performance.now()/2600)%1;sun.color.setHSL(h,.9,.62);hemi.color.setHSL((h+.5)%1,.85,.68);discoLit=true}
+  else if(discoLit){sun.color.set('#fff3dc');hemi.color.set('#eaf6ff');discoLit=false}
   for(const t of G.towers){const o=t.obj;if(t.ang!==undefined&&t.type!=='nap'&&t.type!=='fisher')t.yaw=lerpA(t.yaw,-t.ang,rdt*12);o.rotation.y=t.yaw;
     const a=t.anim>0?t.anim/.18:0,tot=t.hero?0:t.tiers[0]+t.tiers[1]+t.tiers[2],bs=t.para?1.7:t.hpara?1.75:(t.hero?1.42:1.25)+tot*.012,br=t.type==='nap'?Math.sin(T*2+t.x)*.03:Math.sin(T*3+t.x)*.012;
-    o.scale.set(bs*(1+a*.08),bs*(1-a*.12+br),bs*(1+a*.08));o.userData.tail.rotation.y=Math.sin(T*2.4+t.y)*.35;
+    const ck=G.chonk?1.5:1;o.scale.set(bs*(1+a*.08)*ck,bs*(1-a*.12+br)*(G.chonk?1.08:1),bs*(1+a*.08)*ck);o.userData.tail.rotation.y=Math.sin(T*2.4+t.y)*.35;
     let px=X3(t.x),py=0,pz=Z3(t.y);
     if(t.leap){t.leap.k+=rdt*3;const k=t.leap.k;if(k>=2)t.leap=null;else{const f=k<1?k:2-k;px=X3(t.x+(t.leap.x1-t.x)*f);pz=Z3(t.y+(t.leap.y1-t.y)*f);py=Math.sin((k%1)*Math.PI)*55}}
     if(t.hero&&t.type==='boo')py+=8+Math.sin(T*2+t.x)*4;if(o.userData.floatAll)py+=Math.sin(T*1.6+t.x)*3;if(t.dragonT>0)py+=24+Math.sin(T*3)*3;
@@ -1603,7 +1626,7 @@ function sync(rdt){const T=G.time;
 }
 function drawOverlay(){const c=octx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cssW,cssH);c.textAlign='center';c.textBaseline='middle';
   const s=cssW/960,rr=(x,y,w,h)=>{c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,h/2);else c.rect(x,y,w,h)};
-  for(const d of G.dogs){const hgt=40*d.T.r/15,p=P_(d);
+  for(const d of G.dogs){const hgt=40*d.T.r/15*(G.tiny?.6:1),p=P_(d);
     if(d.max>1&&d.hp<d.max){const[x,y]=proj(p.x,p.y,hgt);const w=Math.max(18,d.T.r*2.2*s);c.fillStyle='rgba(0,0,0,.55)';c.fillRect(x-w/2-1,y-1,w+2,6);c.fillStyle=d.hp/d.max>.4?'#7fd77a':'#ff6b5e';c.fillRect(x-w/2,y,w*Math.max(0,d.hp)/d.max,4)}
     if(d.slowT>0&&d.stunT<=0){const[x,y]=proj(p.x,p.y,hgt+8);c.font=`800 ${Math.max(10,13*s)}px Nunito,sans-serif`;c.fillStyle='#bcd8ff';c.fillText('z',x+8*s+Math.sin(d.bob)*2,y)}
     if(d.stunT>0){const[x,y]=proj(p.x,p.y,hgt+7);c.fillStyle='#ffe14a';for(let i=0;i<3;i++){const a=G.time*6+i*2.1;c.beginPath();c.arc(x+Math.cos(a)*9*s,y+Math.sin(a)*3*s,2.2,0,7);c.fill()}}
@@ -1783,14 +1806,30 @@ let last={};function hud(){const fv=Math.floor(G.fish),v={fish:G.sandbox?'∞':f
   updAbil()}
 $('startBtn').onclick=()=>{unlockAudio();startWave()};
 const CODES={
-  NINELIVES:()=>{const t=G.sel;if(!t)return'Select a cat first, then enter the code.';if(t.glitch)return'That cat is already glitched.';glitch(t,true);renderInfo();return'✓ '+(t.hero?(t.hpara?HERO_PARA[t.type]:HEROES[t.type].name):t.para?PARAGONS[t.type].name:t.T.name)+' is now GL1TCHED'}};
+  NINELIVES:()=>{const t=G.sel;if(!t)return'Select a cat first, then enter the code.';if(t.glitch)return'That cat is already glitched.';glitch(t,true);renderInfo();return'✓ '+(t.hero?(t.hpara?HERO_PARA[t.type]:HEROES[t.type].name):t.para?PARAGONS[t.type].name:t.T.name)+' is now GL1TCHED'},
+  FISHFRENZY:()=>{G.fish+=25000;sfx('fish');return'✓ +25,000 fish'},
+  CATNIP:()=>{G.lives+=100;sfx('up');return'✓ +100 lives'},
+  ZOOMIES:()=>{G.rallyT=Math.max(G.rallyT,30);sfx('up');return'✓ ZOOMIES! Every cat attacks twice as fast for 30 seconds'},
+  SLOWPOKE:()=>{G.pokeT=30;return'✓ Every dog moves at half speed for 30 seconds'},
+  CHONK:()=>{G.chonk=!G.chonk;return G.chonk?'✓ Maximum chonk. Enter it again to undo':'✓ Chonk off'},
+  DISCO:()=>{G.disco=!G.disco;return G.disco?'✓ Party lights! Enter it again to stop':'✓ Party lights off'},
+  TINYDOGS:()=>{G.tiny=!G.tiny;for(const d of G.dogs)d.obj.scale.multiplyScalar(G.tiny?.55:1/.55);return G.tiny?'✓ The dogs are tiny now. Enter it again to undo':'✓ Dogs are back to normal size'},
+  MEOW:()=>{if(!G.towers.length)return'Place a cat first, then try again.';G.towers.forEach((t,i)=>{fx({k:'text',x:t.x,y:t.y,h:66,t:1.4+i*.05,s:'Meow!'});if(i<10)setTimeout(()=>meow(i),i*110)});return'✓ Meow!'},
+  DOGPILE:()=>{const pool=Object.keys(DOGS).filter(k=>!DOGS[k].boss&&!DOGS[k].sneaky);for(let i=0;i<40;i++)G.sq.push(pool[Math.floor(Math.random()*pool.length)]);sfx('wave');return'✓ 40 dogs are on their way!'},
+  HOWL:()=>{G.sq.push('dire');banner('A Dire Wolf answers the howl!',2.4);return'✓ Something big is coming...'},
+  PURRFECT:()=>{const h=G.hero;if(!h)return'Place your hero first, then try again.';if(h.hlvl>=20)return'Your hero is already level 20.';while(h.hlvl<20){h.hlvl++;onHeroLevel(h)}h.hxp=0;renderInfo();renderShop();return'✓ '+HEROES[h.type].name+' jumped to level 20'}};
+function meow(i){const f=620+(i%5)*45;tone(f,.13,'triangle',.05,260);setTimeout(()=>tone(f+250,.24,'triangle',.045,-420),120)}
+function renderCodeList(){const got=STATS.codes||{};
+  $('codeList').innerHTML=`<b>Codes found ${codesFound()}/${CODE_LIST.length}</b><ul>${CODE_LIST.map(([k,h,w])=>got[k]?`<li class="got" data-code="${k}"><span>${k}</span>${w}</li>`:`<li><span>🔒</span>${h}</li>`).join('')}</ul>`;
+  $('codeList').querySelectorAll('[data-code]').forEach(li=>li.onclick=()=>{$('codeIn').value=li.dataset.code;$('codeIn').focus()})}
 CODES.GLITCH=CODES.NINELIVES;
-function openCode(){$('codeIn').value='';$('codeMsg').textContent='';$('codeBox').hidden=false;setTimeout(()=>$('codeIn').focus(),50)}
+let codeT=0;function openCode(){clearTimeout(codeT);$('codeIn').value='';$('codeMsg').textContent='';renderCodeList();$('codeBox').hidden=false;setTimeout(()=>$('codeIn').focus(),50)}
 function closeCode(){$('codeBox').hidden=true;$('codeIn').blur()}
 function submitCode(){const c=$('codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),f=CODES[c],m=$('codeMsg');
   if(!f){m.textContent=c?'That code does nothing.':'Type a code first.';m.style.color='var(--bad)';sfx('leak');return}
-  const r=f();m.textContent=r;m.style.color=r[0]==='✓'?'var(--good)':'var(--bad)';if(r[0]==='✓')setTimeout(closeCode,900)}
-$('codeBtn').onclick=()=>{unlockAudio();openCode()};$('codeGo').onclick=submitCode;$('codeX').onclick=closeCode;
+  const r=f();m.textContent=r;m.style.color=r[0]==='✓'?'var(--good)':'var(--bad)';
+  if(r[0]==='✓'){const k=c==='GLITCH'?'NINELIVES':c;STATS.codes=STATS.codes||{};if(!STATS.codes[k]){STATS.codes[k]=1;saveStats();renderCodeList()}clearTimeout(codeT);codeT=setTimeout(closeCode,1100)}}
+$('codeBtn').onclick=()=>{unlockAudio();openCode()};$('codeGo').onclick=submitCode;$('codeIn').oninput=()=>clearTimeout(codeT);$('codeX').onclick=closeCode;
 $('fsBtn').onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen);r&&Promise.resolve(r.call(el)).catch(()=>hint('Full screen isn\'t available here'))}}catch(e){hint('Full screen isn\'t available here')}};
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('fsBtn').hidden=true;
 $('speedBtn').onclick=()=>{G.speed=G.speed===1?2:G.speed===2?3:1;$('speedBtn').textContent='⏩ '+G.speed+'x'};
