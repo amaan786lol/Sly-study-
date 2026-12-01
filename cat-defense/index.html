@@ -402,8 +402,8 @@ details.more{margin-top:10px;background:rgba(0,0,0,.18);border-radius:12px;paddi
   .info .pbtn{padding:6px!important;border-radius:10px}.info .pbtn span{font-size:12px;flex-wrap:wrap;line-height:1.15}.info .pbtn small{font-size:10.5px;line-height:1.2}
   .info .pdone,.info .plock{font-size:11.5px;line-height:1.25}
   /* buttons that float over the board sit above the dock */
-  .abil{bottom:calc(env(safe-area-inset-bottom,0px) + 158px)}
-  .pwrbtn{bottom:calc(env(safe-area-inset-bottom,0px) + 158px)}
+  .abil{bottom:calc(var(--dock,158px) + 10px)}
+  .pwrbtn{bottom:calc(var(--dock,158px) + 10px)}
   #hint{top:calc(env(safe-area-inset-top,0px) + 104px)}
   .sbx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 100px);left:8px;right:8px;max-height:34%;overflow:auto;z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 }
@@ -1598,7 +1598,7 @@ let cssW=0,cssH=0,dpr=1,qScale=1,ftEma=16,slowT=0,fastT=0;
 function perfTick(ft,rdt){if(!(ft>0)||ft>250)return;ftEma+=(ft-ftEma)*.06;
   if(ftEma>38){slowT+=rdt;fastT=0}else if(ftEma<22){fastT+=rdt;slowT=0}else{slowT=0;fastT=0}
   if(slowT>2.5&&qScale>.6){qScale=Math.max(.6,qScale-.15);slowT=0;resize()}else if(fastT>15&&qScale<1){qScale=Math.min(1,qScale+.15);fastT=0;resize()}}
-let VIEW_TALL=false;
+let VIEW_TALL=false,DOCK_H=0;
 function resize(){const r=$('board').getBoundingClientRect();cssW=r.width;cssH=r.height;if(!cssW)return;dpr=Math.max(1,Math.min(devicePixelRatio||1,cssW<700?1.75:2)*qScale);
   renderer.setPixelRatio(dpr);renderer.setSize(cssW,cssH,false);ov.width=Math.round(cssW*dpr);ov.height=Math.round(cssH*dpr);
   camera.aspect=cssW/cssH;camera.updateProjectionMatrix();
@@ -1608,7 +1608,7 @@ function resize(){const r=$('board').getBoundingClientRect();cssW=r.width;cssH=r
   const dir=horiz.clone().multiplyScalar(tall?.45:.5).add(new THREE.Vector3(0,1,0)).normalize(),target=new THREE.Vector3(0,0,0);
   const pts=[[-492,0,-300],[492,0,-300],[-492,0,306],[492,0,306],[0,40,-300]].map(a=>new THREE.Vector3(...a));
   const put=d=>{camera.position.copy(target).addScaledVector(dir,d);camera.up.set(0,1,0);camera.lookAt(target);camera.updateMatrixWorld()};
-  const mob=tall&&innerWidth<820,pt=mob?Math.min(104,cssH*.12):0,pb=mob?Math.min(158,cssH*.18):0,yT=1-2*pt/cssH,yB=-1+2*pb/cssH,yc=(yT+yB)/2,yh=(yT-yB)/2;
+  const mob=tall&&innerWidth<820,pt=mob?Math.min(104,cssH*.12):0,pb=mob?Math.min((DOCK_H||158)+8,cssH*.3):0,yT=1-2*pt/cssH,yB=-1+2*pb/cssH,yc=(yT+yB)/2,yh=(yT-yB)/2;
   const M=.97;let hi=5000;for(let pass=0;pass<6;pass++){let lo=50;hi=6000;for(let i=0;i<28;i++){const mid=(lo+hi)/2;put(mid);
       const ok=pts.every(p=>{const v=p.clone().project(camera);return Math.abs(v.x)<=M&&Math.abs(v.y-yc)<=yh*M});if(ok)hi=mid;else lo=mid}
     put(hi);const ys=pts.map(p=>p.clone().project(camera).y);target.addScaledVector(horiz,-((Math.max(...ys)+Math.min(...ys))/2-yc)*120)}
@@ -2333,7 +2333,7 @@ const POWERS={
  nap:{name:'Cat Nap',ic:'💤',d:'Every dog falls asleep for 4 seconds'},
  lives:{name:'Extra Lives',ic:'💗',d:'+25 lives'}};
 function inv(){let v=null;try{v=JSON.parse(localStorage.getItem('whisker-inv')||'null')}catch(e){}
-  if(!v){v={p:{rush:1,fishdrop:1,nap:1},i:[{type:'yarn',tiers:[2,0,1]}]};saveInv(v)}v.p=v.p||{};v.i=v.i||[];
+  if(!v){v={p:{rush:1,fishdrop:1,nap:1},i:[{type:'yarn',tiers:[2,0,1]}]};saveInv(v)}v.p=v.p||{};v.i=(Array.isArray(v.i)?v.i:[]).filter(q=>q&&TOWERS[q.type]&&Array.isArray(q.tiers));
   const seen=new Set(),n0=v.i.length;v.i=v.i.filter(q=>{if(q.tiers&&q.tiers.join()==='5,5,5')q.inf=1;if(!q.inf)return true;const k=q.type+q.tiers;if(seen.has(k))return false;seen.add(k);return true});if(v.i.length!==n0)saveInv(v);return v}
 function saveInv(v){try{localStorage.setItem('whisker-inv',JSON.stringify(v))}catch(e){}}
 const randPower=()=>{const k=Object.keys(POWERS);return k[Math.floor(Math.random()*k.length)]};
@@ -2673,6 +2673,10 @@ $('stabs').addEventListener('click',e=>{const b=e.target.closest('.stab');if(!b)
   if(sh.scrollWidth>sh.clientWidth+4)sh.scrollTo({left:Math.max(0,h.offsetLeft-6),behavior:calm?'auto':'smooth'});else h.scrollIntoView({block:'start',behavior:calm?'auto':'smooth'});
   for(const x of document.querySelectorAll('.stab'))x.classList.toggle('on',x===b)});
 $('shop').addEventListener('scroll',updTabs,{passive:true});
+// phones: the dock's real height (fonts and safe areas change it) keeps the ⚡ and ability buttons clear of it
+function dockFit(){const sc=document.querySelector('.sec');if(!sc)return;const tallNow=innerHeight>innerWidth*1.05,h=tallNow?Math.round(sc.getBoundingClientRect().height):0;
+  if(h!==DOCK_H){DOCK_H=h;document.documentElement.style.setProperty('--dock',(h||158)+'px');if(tallNow&&mode==='game')resize()}}
+try{new ResizeObserver(dockFit).observe(document.querySelector('.sec'))}catch(e){}addEventListener('resize',dockFit);
 const hasTarget=t=>t.hero||(!['nap','fisher'].includes(t.type)&&(t.type!=='royal'||!!t.s.zap)&&(t.type!=='trap'||!!t.s.smart));
 function statLine(t){const s=t.s,a=[],rate=v=>(1/(v*(t.buff||1))).toFixed(1)+'/sec',dm=Math.round((s.dmg+(t.dmgAdd||0))*10)/10;
   switch(t.hero?'hero':t.type){
