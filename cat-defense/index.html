@@ -474,6 +474,134 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
 @media (max-height:640px){.bwish{padding-top:70px}.bdgifts span{padding:4px 10px;font-size:12.5px}.bwish .bdcake{width:110px;height:110px;margin-top:-66px}.bwish .bdname{font-size:44px}}
 @media (prefers-reduced-motion:reduce){.bdgifts span{animation:none}}
 .t-special{--frame:linear-gradient(#ff8ac8,#a66aff)}
+/* ---- tuck any panel away with its little − ---- */
+:where([data-min]){position:relative}
+.minbtn{position:absolute;top:5px;right:5px;z-index:3;min-width:22px;height:22px;padding:0 6px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#fff;font:800 15px/1 Nunito,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.minbtn:active{filter:brightness(1.3)}
+.minbtn .ml{display:none;font-size:12.5px;white-space:nowrap}
+.min>:not(.minbtn):not(#startBtn){display:none!important}
+.min{background:none!important;border-color:transparent!important;box-shadow:none!important;padding:0!important;min-height:0!important;width:auto!important;height:auto!important;overflow:visible!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important;pointer-events:none}
+.min>.minbtn,.min>#startBtn{pointer-events:auto}
+.min>.minbtn{position:static;height:30px;padding:0 11px;transform:none!important;background:linear-gradient(180deg,rgba(44,76,54,.96),rgba(18,34,24,.96));border-color:rgba(255,214,120,.65);box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.min>.minbtn .ml{display:inline}
+.stats3,.controls{padding-right:30px}
+.stats3>.minbtn,.controls>.minbtn{top:50%;transform:translateY(-50%)}
+.abil>.minbtn{top:-9px;right:-9px}
+.info>.minbtn{top:9px;right:44px}
+/* portrait phones keep their layout; the minus buttons fit around it */
+@media (max-aspect-ratio:1/1){
+  .controls{padding-right:0;padding-left:32px}.controls>.minbtn{left:2px;right:auto}
+  .sec>.minbtn{top:6px;right:110px}.stabs{margin-right:28px}
+  .sec.min{padding:0 0 calc(env(safe-area-inset-bottom,0px) + 12px) 10px!important}
+  .info.min{top:auto!important;bottom:calc(var(--dock,158px) + 12px)!important;right:auto!important}
+  .stats3.min{align-self:flex-start}
+  .pwrbtn{bottom:calc(max(var(--dock,158px),112px) + 10px)}
+}
+/* ---- turn your phone sideways ---- */
+.rotate{display:none}
+@media (max-aspect-ratio:1/1) and (max-width:620px) and (pointer:coarse){
+  body:not(.portrait-ok) .rotate{display:flex;position:fixed;inset:0;z-index:58;align-items:center;justify-content:center;padding:24px;text-align:center;
+    background:radial-gradient(ellipse at 50% 30%,rgba(70,124,80,.97),rgba(10,22,14,.99))}
+}
+.rcard{max-width:340px;color:#fff}
+.rphone{font-size:66px;display:inline-block;animation:rturn 2.6s ease-in-out infinite}
+@keyframes rturn{0%,18%{transform:rotate(0)}42%,76%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.rcard h2{font-family:var(--display);font-size:28px;margin:10px 0 6px}
+.rcard p{margin:0 0 16px;color:rgba(255,255,255,.84);font-weight:700}
+.rcard .btn{display:block;width:100%;margin:8px 0;padding:12px!important;font-size:16px}
+@media (prefers-reduced-motion:reduce){.rphone{animation:none;transform:rotate(-90deg)}}
+@keyframes slideInL{from{transform:translateX(-26px);opacity:0}}@keyframes slideInR{from{transform:translateX(30px);opacity:0}}@keyframes dropIn{from{transform:translateY(-14px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sec,.info,.hudtop>*{animation:none!important}}
+/* ================= phones held sideways: the main phone layout ================= */
+@media (min-aspect-ratio:1/1) and (max-height:560px){
+  :root{--shopW:clamp(178px,24vw,236px);--infoW:clamp(232px,34vw,300px);--glass:linear-gradient(180deg,rgba(26,48,35,.86),rgba(8,18,12,.9));--rim:rgba(255,255,255,.14)}
+  .app:not(.inmenu){display:block;position:relative}
+  .app:not(.inmenu) .board{position:absolute;inset:0}
+  .side{position:absolute;inset:0;pointer-events:none;background:none!important;border:0!important;padding:0!important;overflow:visible!important;display:block;max-height:none;z-index:2}
+  .app.inmenu .side{display:none}
+  .side>*{pointer-events:auto}
+  .side .logo,.side .foot,.sec h2{display:none!important}
+  /* top bar: stats on the left, round buttons on the right */
+  .hudtop{position:absolute;top:0;left:0;right:var(--shopW);margin:0;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 8px;
+    padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 0 calc(env(safe-area-inset-left,0px) + 10px);background:none!important;box-shadow:none!important;border:0!important;pointer-events:none}
+  .hudtop>*{pointer-events:auto}
+  .stats3{display:flex;gap:6px;padding:4px 32px 4px 4px;border-radius:999px;background:var(--glass);border:1px solid var(--rim);box-shadow:0 6px 18px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .stats3 .chip{border-radius:999px;padding:5px 11px;font-size:15px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .stats3 .chip b{font-size:16px}.stats3 .chip .fi{width:22px;height:22px}
+  .stats3 .chip.fish{border-color:rgba(255,196,100,.6);box-shadow:0 0 12px rgba(255,169,77,.28),inset 0 1px 0 rgba(255,225,160,.15)}
+  .stats3 .chip.lives{border-color:rgba(255,120,110,.55);box-shadow:0 0 10px rgba(255,90,80,.2)}
+  .controls{display:flex!important;flex-wrap:nowrap;gap:5px;padding:4px 32px 4px 4px;border-radius:999px;background:var(--glass);border:1px solid var(--rim);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  .controls .btn{width:36px;height:36px;padding:0!important;border-radius:50%;flex:none;font-size:14px;display:grid;place-items:center;line-height:1.05;background:linear-gradient(180deg,rgba(64,104,74,.96),rgba(30,52,38,.96))}
+  .controls #autoBtn{width:auto;padding:0 10px!important;border-radius:999px;font-size:12px}
+  .controls #speedBtn{font-size:10.5px}
+  /* the big round send button */
+  .controls #startBtn{position:fixed;right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:calc(var(--shopW) - 76px);height:54px;border-radius:18px;z-index:3;font-family:var(--display);font-size:clamp(12.5px,1.85vw,16px)!important;line-height:1.05;padding:6px!important;white-space:nowrap;text-align:center;
+    background:radial-gradient(circle at 40% 30%,#ffd9a0,#ff9a3c 62%,#e0661c);border:3px solid #fff2cc;color:#3a1a04;box-shadow:0 5px 0 #8a3a0c,0 10px 24px rgba(0,0,0,.45)}
+  .controls #startBtn:disabled{background:radial-gradient(circle at 40% 30%,#a89070,#6f5a42 70%);border-color:#d8c8a8;font-size:11.5px!important;opacity:.95}
+  .controls #startBtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #8a3a0c,0 6px 14px rgba(0,0,0,.45)}
+  /* the cats panel down the right */
+  .sec{position:absolute;top:0;right:0;bottom:0;left:auto;width:var(--shopW);display:flex;flex-direction:column;margin:0;
+    padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px) 8px!important;
+    background:var(--glass)!important;border-left:1px solid var(--rim);box-shadow:-10px 0 30px rgba(0,0,0,.35);border-radius:20px 0 0 20px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .sec>.minbtn{top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px)}
+  .sec.min,.info.min,.sbx.min{bottom:auto!important}
+  .sec.min,.info.min,.sbx.min,.stats3.min,.controls.min{background:none!important;padding:0!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .sec.min{margin:0!important}
+  .sec:not(.min){animation:slideInR .3s ease-out}.hudtop>:not(.min){animation:dropIn .3s ease-out}
+  .sec.min>.minbtn{margin:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 8px) 0 0}
+  .stabs{display:flex;flex-wrap:nowrap;gap:4px;margin:0 30px 6px 0;padding:0 0 2px;overflow-x:auto;scrollbar-width:none}.stabs::-webkit-scrollbar{display:none}
+  .stab{flex:none;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:800;color:var(--sc);background:rgba(0,0,0,.35);border:1px solid var(--sc);box-shadow:none}
+  .stab.on{background:var(--sc);color:#14241b;border-color:transparent}
+  .shop{flex:1;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start;padding:2px 2px 8px!important;scrollbar-width:none;-webkit-mask-image:none;mask-image:none;scroll-snap-type:none}
+  .shop::-webkit-scrollbar{display:none}
+  .shop .cat{flex:none;padding:5px 2px 6px;border-radius:13px;gap:1px}
+  .shop .cat .pic{width:42px;height:42px;max-width:none}
+  .shop .cat .n{font-size:10px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .shop .cat .c{font-size:10.5px;background:rgba(0,0,0,.38);border-radius:999px;padding:0 6px}
+  .shop .cat.hero{grid-column:1/-1;flex:none;flex-direction:row;justify-content:flex-start;padding:5px 8px;gap:8px}
+  .shop .cat.hero .pic{width:40px;height:40px}
+  .shop .cat.sel{transform:none}
+  .shop .shead{grid-column:1/-1;flex:none;align-self:auto;writing-mode:horizontal-tb;transform:none;margin:6px 0 0;padding:0;font-size:11px;letter-spacing:.5px;border:0;border-radius:0;background:none;justify-content:flex-start}
+  .shop .shead::after{display:block}.shop .shead .lg{display:inline}.shop .shead .sm{display:none}
+  /* the upgrades panel slides in from the left */
+  .info{position:absolute;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(var(--hudH,50px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);right:auto;width:var(--infoW);max-height:none;overflow-y:auto;z-index:4;margin:0;
+    border-radius:18px;padding:12px 10px 10px;background:var(--glass)!important;border:1px solid rgba(242,184,75,.55)!important;box-shadow:0 12px 34px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:slideInL .22s ease-out}
+  .side:not(.hassel):not(.placing) .info{display:none}
+  .info::before{display:none}
+  .ix{display:grid;place-items:center;position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:800;z-index:2}
+  .info>.minbtn{top:11px;right:44px}
+  .info .head{padding-right:70px}.info .head .pic,.info .head img{width:52px;height:52px}
+  .info .paths{display:flex;flex-direction:column;gap:6px}
+  .info .path{padding:7px 8px;border-radius:12px;gap:5px}
+  .info .paths .path:nth-child(1){background:linear-gradient(90deg,rgba(255,138,58,.2),rgba(0,0,0,.2));border-color:rgba(255,138,58,.5)}
+  .info .paths .path:nth-child(2){background:linear-gradient(90deg,rgba(74,168,255,.2),rgba(0,0,0,.2));border-color:rgba(74,168,255,.5)}
+  .info .paths .path:nth-child(3){background:linear-gradient(90deg,rgba(176,108,255,.2),rgba(0,0,0,.2));border-color:rgba(176,108,255,.5)}
+  .info .pbtn{padding:6px 8px!important;border-radius:10px}.info .pbtn span{font-size:12.5px}.info .pbtn small{font-size:11px;line-height:1.25}
+  .info .row{position:sticky;bottom:-10px;margin:8px -10px -10px;padding:8px 10px 10px;background:linear-gradient(0deg,rgba(8,18,12,.96),rgba(8,18,12,.8))}
+  /* hero abilities bottom-left, ⚡ next to the send button */
+  .abil{left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+  body.selopen:not(.info-min) .abil{left:calc(env(safe-area-inset-left,0px) + var(--infoW) + 22px)}
+  .pwrbtn{z-index:5;width:54px;height:54px;right:calc(env(safe-area-inset-right,0px) + var(--shopW) - 70px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+  .sec{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important}
+  .sec.min~.info{z-index:4}
+  #hint{top:calc(var(--hudH,50px) + 8px)}
+  .psheet{right:auto;width:min(480px,calc(100vw - var(--shopW) - 24px));left:calc((100vw - var(--shopW) - min(480px,calc(100vw - var(--shopW) - 24px)))/2);bottom:8px;max-height:calc(100% - 66px)}
+  .sbx{position:absolute;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(var(--hudH,50px) + 8px);right:auto;width:var(--infoW);max-height:calc(100% - 70px);overflow:auto;z-index:3;border-radius:16px;background:var(--glass)!important;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  @media (max-width:900px){.stats3 .chip{padding:4px 8px;font-size:13px}.stats3 .chip b{font-size:14px}.stats3 .chip .fi{width:18px;height:18px}
+    .controls .btn{width:32px;height:32px;font-size:13px}.controls #autoBtn{padding:0 8px!important;font-size:11px}.controls #speedBtn{font-size:9.5px}}
+  /* map picker: four smaller cards a row, the tier tabs pinned to the bottom */
+  .mapscreen{gap:8px}.mshead h2{font-size:24px}
+  .msgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start;max-width:none;flex:none}
+  .mapcard{padding:5px 5px 6px;border-radius:14px;gap:3px;border-width:2px}.mapcard img{aspect-ratio:16/9;border-radius:9px}
+  .mname{font-size:13px}.mfoot{font-size:10px;padding:0 2px}.mfoot .medals svg{width:15px;height:15px}.savebadge{top:26px;font-size:10px}
+  .mstabs{position:sticky;bottom:-12px;margin:auto -12px -12px;padding:6px 0 8px;background:linear-gradient(0deg,rgba(10,20,14,.96) 60%,rgba(10,20,14,0));gap:18px}
+  .mstabs .mb .ring{width:42px;height:42px}.mstabs .mb b{font-size:11px}
+  /* main menu: the side buttons sit under the captain badge, everything a bit smaller */
+  .mside{top:calc(env(safe-area-inset-top,0px) + 82px);transform:none;gap:2px}
+  .mside .mb.sm .ring{width:40px;height:40px}.mside .mb b{font-size:10.5px}
+  .mbottom .mb .ring{width:60px;height:60px}.mbottom .mb.play .ring{width:78px;height:78px}.mbottom .mb b{font-size:13px}
+  .mtitle h1{font-size:clamp(34px,7vw,58px)}
+}
 </style>
 
 <div class="intro" id="intro" role="img" aria-label="Azam Production"><div class="glow"></div><div class="az">AZAM</div><div class="bar"></div><div class="pr">PRODUCTION</div><div class="skip">Tap to skip</div></div>
@@ -1598,7 +1726,7 @@ let cssW=0,cssH=0,dpr=1,qScale=1,ftEma=16,slowT=0,fastT=0;
 function perfTick(ft,rdt){if(!(ft>0)||ft>250)return;ftEma+=(ft-ftEma)*.06;
   if(ftEma>38){slowT+=rdt;fastT=0}else if(ftEma<22){fastT+=rdt;slowT=0}else{slowT=0;fastT=0}
   if(slowT>2.5&&qScale>.6){qScale=Math.max(.6,qScale-.15);slowT=0;resize()}else if(fastT>15&&qScale<1){qScale=Math.min(1,qScale+.15);fastT=0;resize()}}
-let VIEW_TALL=false,DOCK_H=0;
+let VIEW_TALL=false,DOCK_H=0,HUD_H=0;
 function resize(){const r=$('board').getBoundingClientRect();cssW=r.width;cssH=r.height;if(!cssW)return;dpr=Math.max(1,Math.min(devicePixelRatio||1,cssW<700?1.75:2)*qScale);
   renderer.setPixelRatio(dpr);renderer.setSize(cssW,cssH,false);ov.width=Math.round(cssW*dpr);ov.height=Math.round(cssH*dpr);
   camera.aspect=cssW/cssH;camera.updateProjectionMatrix();
@@ -1608,10 +1736,12 @@ function resize(){const r=$('board').getBoundingClientRect();cssW=r.width;cssH=r
   const dir=horiz.clone().multiplyScalar(tall?.45:.5).add(new THREE.Vector3(0,1,0)).normalize(),target=new THREE.Vector3(0,0,0);
   const pts=[[-492,0,-300],[492,0,-300],[-492,0,306],[492,0,306],[0,40,-300]].map(a=>new THREE.Vector3(...a));
   const put=d=>{camera.position.copy(target).addScaledVector(dir,d);camera.up.set(0,1,0);camera.lookAt(target);camera.updateMatrixWorld()};
-  const mob=tall&&innerWidth<820,pt=mob?Math.min(104,cssH*.12):0,pb=mob?Math.min((DOCK_H||158)+8,cssH*.3):0,yT=1-2*pt/cssH,yB=-1+2*pb/cssH,yc=(yT+yB)/2,yh=(yT-yB)/2;
+  const mob=tall&&innerWidth<820,land=!tall&&cssH<=560&&mode==='game',sc=land?document.querySelector('.sec'):null,pr=sc&&!sc.classList.contains('min')?Math.min(cssW*.4,sc.getBoundingClientRect().width):0,
+    pt=mob?Math.min(104,cssH*.12):land?Math.min(HUD_H||52,cssH*.32):0,pb=mob?Math.min((DOCK_H||158)+8,cssH*.3):0,yT=1-2*pt/cssH,yB=-1+2*pb/cssH,yc=(yT+yB)/2,yh=(yT-yB)/2,xR=1-2*pr/cssW,xc=(xR-1)/2,xh=(xR+1)/2;
   const M=.97;let hi=5000;for(let pass=0;pass<6;pass++){let lo=50;hi=6000;for(let i=0;i<28;i++){const mid=(lo+hi)/2;put(mid);
-      const ok=pts.every(p=>{const v=p.clone().project(camera);return Math.abs(v.x)<=M&&Math.abs(v.y-yc)<=yh*M});if(ok)hi=mid;else lo=mid}
-    put(hi);const ys=pts.map(p=>p.clone().project(camera).y);target.addScaledVector(horiz,-((Math.max(...ys)+Math.min(...ys))/2-yc)*120)}
+      const ok=pts.every(p=>{const v=p.clone().project(camera);return Math.abs(v.x-xc)<=xh*M&&Math.abs(v.y-yc)<=yh*M});if(ok)hi=mid;else lo=mid}
+    put(hi);const ys=pts.map(p=>p.clone().project(camera).y);target.addScaledVector(horiz,-((Math.max(...ys)+Math.min(...ys))/2-yc)*120);
+    if(pr){const xs=pts.map(p=>p.clone().project(camera).x);target.x+=((Math.max(...xs)+Math.min(...xs))/2-xc)*hi*Math.tan(camera.fov*Math.PI/360)*camera.aspect}}
   put(hi);}
 new ResizeObserver(resize).observe($('board'));
 const _p=new THREE.Vector3();
@@ -2673,10 +2803,22 @@ $('stabs').addEventListener('click',e=>{const b=e.target.closest('.stab');if(!b)
   if(sh.scrollWidth>sh.clientWidth+4)sh.scrollTo({left:Math.max(0,h.offsetLeft-6),behavior:calm?'auto':'smooth'});else h.scrollIntoView({block:'start',behavior:calm?'auto':'smooth'});
   for(const x of document.querySelectorAll('.stab'))x.classList.toggle('on',x===b)});
 $('shop').addEventListener('scroll',updTabs,{passive:true});
+/* ---- every HUD panel can be tucked away with its little − (and brought back with +) ---- */
+var MINS=null;try{MINS=JSON.parse(localStorage.getItem('whisker-min')||'{}')||{}}catch(e){MINS={}}
+const MINDEF=[['.stats3','stats','🐟','Stats'],['.controls','ctrl','⚙️','Buttons'],['.sec','shop','🐱','Cats'],['#info','info','⬆️','Upgrades'],['#abil','abil','⭐','Hero'],['#sbx','sbx','🧪','Sandbox']];
+function applyMins(){if(!MINS)return;for(const[sel,key,ic,label]of MINDEF){const el=document.querySelector(sel);if(!el)continue;el.dataset.min=key;let b=el.querySelector(':scope>.minbtn');
+    if(!b){b=document.createElement('button');b.type='button';b.className='minbtn';b.innerHTML=`<span class="mi"></span><span class="ml">${ic} ${label}</span>`;b.addEventListener('click',e=>{e.stopPropagation();setMin(key,!MINS[key])});el.appendChild(b)}
+    const on=!!MINS[key];el.classList.toggle('min',on);b.querySelector('.mi').textContent=on?'+':'−';b.setAttribute('aria-label',(on?'Show ':'Hide ')+label);b.title=(on?'Show ':'Hide ')+label}
+  document.body.classList.toggle('info-min',!!MINS.info)}
+function setMin(key,on){MINS[key]=on?1:0;try{localStorage.setItem('whisker-min',JSON.stringify(MINS))}catch(e){}sfx('toss');applyMins();requestAnimationFrame(()=>{dockFit();hudFit();resize()})}
+applyMins();
 // phones: the dock's real height (fonts and safe areas change it) keeps the ⚡ and ability buttons clear of it
 function dockFit(){const sc=document.querySelector('.sec');if(!sc)return;const tallNow=innerHeight>innerWidth*1.05,h=tallNow?Math.round(sc.getBoundingClientRect().height):0;
   if(h!==DOCK_H){DOCK_H=h;document.documentElement.style.setProperty('--dock',(h||158)+'px');if(tallNow&&mode==='game')resize()}}
 try{new ResizeObserver(dockFit).observe(document.querySelector('.sec'))}catch(e){}addEventListener('resize',dockFit);
+function hudFit(){const ht=document.querySelector('.hudtop');if(!ht)return;const landNow=innerWidth>=innerHeight&&innerHeight<=560,h=landNow?Math.round(ht.getBoundingClientRect().height):0;
+  if(h!==HUD_H){HUD_H=h;document.documentElement.style.setProperty('--hudH',(h||50)+'px');if(landNow&&mode==='game')resize()}}
+try{new ResizeObserver(hudFit).observe(document.querySelector('.hudtop'))}catch(e){}addEventListener('resize',hudFit);
 const hasTarget=t=>t.hero||(!['nap','fisher'].includes(t.type)&&(t.type!=='royal'||!!t.s.zap)&&(t.type!=='trap'||!!t.s.smart));
 function statLine(t){const s=t.s,a=[],rate=v=>(1/(v*(t.buff||1))).toFixed(1)+'/sec',dm=Math.round((s.dmg+(t.dmgAdd||0))*10)/10;
   switch(t.hero?'hero':t.type){
@@ -2708,7 +2850,8 @@ function pathRow(t,P,p){const n=t.tiers[p],why=canUp(t,p),u=P.ups[n];
 function heroAbilHtml(id,l){return`<div class="habs">${HEROES[id].ab.map((a,i)=>`<div class="hab${l>=a.lvl?'':' off'}"><b>${i+1}. ${a.n}</b> · ${l>=a.lvl?a.d:'unlocks at level '+a.lvl}</div>`).join('')}</div>`}
 let lastSel=null;
 function renderInfo(){renderInfo0();const el=$('info');el.parentElement.classList.toggle('placing',!!G.placing);if(!el.querySelector('.ix')){const x=document.createElement('button');x.className='ix';x.setAttribute('aria-label','Close');x.textContent='✕';
-  x.onclick=()=>{G.sel=null;G.placing=null;G.insta=null;G.ghost=null;hint();renderShop();renderInfo()};el.prepend(x)}}
+  x.onclick=()=>{G.sel=null;G.placing=null;G.insta=null;G.ghost=null;hint();renderShop();renderInfo()};el.prepend(x)}
+  applyMins();const sd2=el.parentElement;document.body.classList.toggle('selopen',sd2.classList.contains('hassel')||sd2.classList.contains('placing'))}
 function renderInfo0(){const el=$('info'),sd=el.parentElement,hs=!!G.sel&&!G.placing;sd.classList.toggle('hassel',hs);
   if(hs&&G.sel!==lastSel)requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),q=sd.getBoundingClientRect(),hb=sd.querySelector('.hudtop').getBoundingClientRect().bottom;if(r.top<hb||r.top>q.bottom-90)sd.scrollBy({top:r.top-hb-6,behavior:'smooth'})});lastSel=hs?G.sel:null;
   if(G.placing){const D=defOf(G.placing);el.innerHTML=`<div class="head">${pic(G.placing,'')}<div><b>${D.name}</b><span class="stats" style="display:flex;align-items:center">${G.insta?'Insta-Kitty '+G.insta.tiers.join('-')+' · free':isHero(G.placing)?fmt(costOf(D.cost))+F():freeCat(G.placing)?'Free · Golden Litter':fmt(buyCost(G.placing))+F()}</span></div></div><div class="muted">${D.desc}</div>${isHero(G.placing)?heroAbilHtml(G.placing,1):''}<button class="btn" id="cancelBtn">Cancel</button>`;
@@ -2780,7 +2923,7 @@ function sell(t){G.sold=true;if(t.held)for(const h of t.held)spawnDog(h.t,h.d);G
 let hintTimer;function hint(s){const h=$('hint');clearTimeout(hintTimer);if(!s){h.hidden=true;return}h.textContent=s;h.hidden=false;if(!G.placing||/can't|Not enough/.test(s))hintTimer=setTimeout(()=>{if(G.placing)h.textContent='Tap an open spot to place '+defOf(G.placing).name;else h.hidden=true},1600)}
 function renderAbil(){const el=$('abil'),h=G&&G.hero;if(mode!=='game'||!h){el.hidden=true;return}el.hidden=false;const H=HEROES[h.type];
   el.innerHTML=H.ab.map((a,i)=>`<button class="ab" data-i="${i}" ${h.hlvl<a.lvl?'disabled':''} aria-label="${a.n}"><img src="${IMG[h.type]||''}" alt=""><span class="cdv"></span><span class="k">${h.hlvl<a.lvl?'Lv '+a.lvl:(i+1)+' · '+a.n}</span></button>`).join('');
-  el.querySelectorAll('.ab').forEach(b=>b.onclick=()=>{unlockAudio();useAbility(+b.dataset.i)})}
+  el.querySelectorAll('.ab').forEach(b=>b.onclick=()=>{unlockAudio();useAbility(+b.dataset.i)});applyMins()}
 function updAbil(){const h=G.hero;if(!h)return;document.querySelectorAll('#abil .ab').forEach(b=>{const i=+b.dataset.i,A=HEROES[h.type].ab[i],p=h.hlvl<A.lvl?1:h.abcd[i]/((h.abmax&&h.abmax[i])||A.cd);b.style.setProperty('--p',p.toFixed(3));b.classList.toggle('ready',h.hlvl>=A.lvl&&h.abcd[i]<=0)})}
 let last={};function hud(){const fv=Math.floor(G.fish);if(G.fsh===undefined||G.fsh>fv+1e7||fv>G.fsh+1e8)G.fsh=fv;else{const df=fv-G.fsh;G.fsh+=Math.abs(df)<2?df:df*.22}
   if(last.fv!==undefined&&fv-last.fv>=100&&!G.sandbox){const ch=document.querySelector('.chip.fish');if(ch){ch.classList.remove('bump');void ch.offsetWidth;ch.classList.add('bump')}}last.fv=fv;
@@ -2866,7 +3009,7 @@ function submitCode(){const c=$('codeIn').value.trim().toUpperCase().replace(/[^
   STATS.codes=STATS.codes||{};if(!STATS.codes[key]){STATS.codes[key]=1;saveStats();renderCodeList()}
   if(r[0]==='✓'){clearTimeout(codeT);codeT=setTimeout(closeCode,1100)}}
 $('codeBtn').onclick=()=>{unlockAudio();openCode()};$('codeGo').onclick=submitCode;$('codeIn').oninput=()=>clearTimeout(codeT);$('codeX').onclick=closeCode;
-$('fsBtn').onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen);r&&Promise.resolve(r.call(el)).catch(()=>hint('Full screen isn\'t available here'))}}catch(e){hint('Full screen isn\'t available here')}};
+$('fsBtn').onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen);r&&Promise.resolve(r.call(el)).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>hint('Full screen isn\'t available here'))}}catch(e){hint('Full screen isn\'t available here')}};
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('fsBtn').hidden=true;
 $('speedBtn').onclick=()=>{G.speed=G.speed===1?2:G.speed===2?3:1;$('speedBtn').textContent='⏩ '+G.speed+'x'};
 $('autoBtn').onclick=()=>{G.auto=!G.auto;$('autoBtn').textContent=G.auto?'Auto ✓':'Auto';$('autoBtn').classList.toggle('on',G.auto);if(G.auto&&!G.inWave)startWave()};
@@ -3017,7 +3160,7 @@ $('msCont').onclick=()=>{unlockAudio();const id=$('msCont').dataset.save;if(id&&
 let selDiff='alley',moreOpen=false;try{selDiff=localStorage.getItem('whisker-diff')||'alley'}catch(e){}if(!['kitten','alley','lion'].includes(selDiff))selDiff='alley';
 function heroSel(){let h='pounce';try{h=localStorage.getItem('whisker-hero')||'pounce'}catch(e){}if(!HEROES[h]||xpInfo().lvl<HEROES[h].unlock)h='pounce';return h}
 function showMenu(){saveStats();setTimeout(updPwrBtn,0);if(G&&!G.inWave)saveGame();closeCode();mode='menu';$('app').classList.add("inmenu");$('menu').hidden=false;$('mapScreen').hidden=true;$('overlay').hidden=true;G.placing=null;G.ghost=null;hint();updateBadge();closePanel();renderAbil()}
-function enterGame(){$('mapScreen').hidden=true;mode='game';setTimeout(updPwrBtn,0);$('app').classList.remove("inmenu");$('menu').hidden=true;closePanel();renderShop();renderInfo();renderAbil();if(PK()>1&&!G.bdayHi){G.bdayHi=1;banner('Happy Birthday, Amaan! Everything is 2x',3);confetti(36)}if(MAP&&MAP.goal==='cake'&&!G.cakeHi){G.cakeHi=1;banner("Amaan's Birthday Bash: protect the cake!",3)}}
+function enterGame(){$('mapScreen').hidden=true;mode='game';setTimeout(updPwrBtn,0);$('app').classList.remove("inmenu");$('menu').hidden=true;closePanel();renderShop();renderInfo();renderAbil();requestAnimationFrame(resize);if(PK()>1&&!G.bdayHi){G.bdayHi=1;banner('Happy Birthday, Amaan! Everything is 2x',3);confetti(36)}if(MAP&&MAP.goal==='cake'&&!G.cakeHi){G.cakeHi=1;banner("Amaan's Birthday Bash: protect the cake!",3)}}
 function closePanel(){$('mPanel').hidden=true}
 function openPanel(kind,mapId){const b=$('mBody');let h='';
   if(kind==='diff'){const m=MAPS[mapId];
@@ -3095,6 +3238,11 @@ newGame('alley','meadow');resize();updateBadge();requestAnimationFrame(loop);
 (()=>{const el=$('intro');if(!el)return;let done=false;const hide=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),500)};
   el.addEventListener('pointerdown',hide);addEventListener('keydown',hide,{once:true});setTimeout(hide,2600)})();
 $('bdRib').onclick=()=>{unlockAudio();bdaySplash(true)};
+function goLandscape(){const el=document.documentElement,r=el.requestFullscreen||el.webkitRequestFullscreen;if(!r)return;Promise.resolve(r.call(el)).then(()=>{try{return screen.orientation.lock('landscape')}catch(e){}}).catch(()=>{})}
+{const r=document.createElement('div');r.className='rotate';r.setAttribute('role','dialog');r.setAttribute('aria-label','Turn your phone sideways');
+  r.innerHTML=`<div class="rcard"><div class="rphone" aria-hidden="true">📱</div><h2>Turn your phone sideways</h2><p>Whisker Defense plays best in landscape, with the whole board on screen.</p>${document.documentElement.requestFullscreen?'<button class="btn go" id="rotFs">Full screen and turn</button>':''}<button class="btn" id="rotOk">Play in portrait</button></div>`;
+  document.body.appendChild(r);try{if(localStorage.getItem('whisker-portrait')==='1')document.body.classList.add('portrait-ok')}catch(e){}
+  $('rotOk').onclick=()=>{document.body.classList.add('portrait-ok');try{localStorage.setItem('whisker-portrait','1')}catch(e){}};if($('rotFs'))$('rotFs').onclick=()=>{unlockAudio();goLandscape()}}
 if(PARTY){$('bdRib').hidden=false;bdaySplash()}
 })();
 </script>
