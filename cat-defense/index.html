@@ -407,6 +407,8 @@ details.more{margin-top:10px;background:rgba(0,0,0,.18);border-radius:12px;paddi
   #hint{top:calc(env(safe-area-inset-top,0px) + 104px)}
   .sbx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 100px);left:8px;right:8px;max-height:34%;overflow:auto;z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 }
+.igrid .shead{margin:4px 0 -2px}.igrid .shead small{font-family:var(--body);font-weight:800;font-size:11px;padding:0 7px;border-radius:999px;background:rgba(0,0,0,.3);color:#fff;letter-spacing:0}
+@media (max-aspect-ratio:1/1) and (max-width:600px){.psheet .igrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}.psheet .ik img{width:46px;height:46px}.psheet .ik b{font-size:11px}}
 .ik{position:relative}.ik .inf{position:absolute;right:7px;top:3px;font-style:normal;font-weight:800;font-size:18px;color:#7fe0ff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 /* ---- Cat Knowledge page ---- */
 .khead{display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0 4px}
@@ -473,6 +475,17 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
 .bdgifts span{padding:7px 12px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,214,120,.45);color:#fff;font-weight:800;font-size:14px;line-height:1.3;text-align:left;animation:popIn .4s cubic-bezier(.2,1.4,.4,1) both}
 @media (max-height:640px){.bwish{padding-top:70px}.bdgifts span{padding:4px 10px;font-size:12.5px}.bwish .bdcake{width:110px;height:110px;margin-top:-66px}.bwish .bdname{font-size:44px}}
 @media (prefers-reduced-motion:reduce){.bdgifts span{animation:none}}
+@media (min-aspect-ratio:1/1) and (max-height:560px){
+  .bday{display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 10px)}
+  .bday .bdsky{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+  .bday .bdcard{margin:auto 0;flex:none;width:min(640px,100%);display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);column-gap:16px;align-items:center;text-align:left;padding:12px 18px 12px 12px}
+  .bday .bdcard>*{grid-column:2}
+  .bday .bdcake{grid-column:1;grid-row:1/span 8;width:100%;max-width:150px;height:auto;aspect-ratio:1;margin:0;align-self:center}
+  .bday .bdhey{font-size:19px}.bday .bdname{font-size:clamp(34px,12vh,54px);margin:0 0 2px}.bday .bdsub{font-size:13.5px;margin:0 0 8px}
+  .bday .bdlist{justify-content:flex-start;gap:5px;margin-bottom:10px}.bday .bdlist span{padding:3px 9px;font-size:12px}
+  .bday .bdgo{justify-self:start;font-size:17px!important;padding:9px 24px!important}.bday .bdwhen{margin-top:4px;font-size:11px}
+  .bwish .bdgifts{margin:0 0 10px;gap:4px}.bwish .bdgifts b{font-size:15px}.bwish .bdgifts span{padding:4px 10px;font-size:12px}
+}
 .t-special{--frame:linear-gradient(#ff8ac8,#a66aff)}
 /* ---- tuck any panel away with its little − ---- */
 :where([data-min]){position:relative}
@@ -510,7 +523,7 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
 .rcard p{margin:0 0 16px;color:rgba(255,255,255,.84);font-weight:700}
 .rcard .btn{display:block;width:100%;margin:8px 0;padding:12px!important;font-size:16px}
 @media (prefers-reduced-motion:reduce){.rphone{animation:none;transform:rotate(-90deg)}}
-@keyframes slideInL{from{transform:translateX(-26px);opacity:0}}@keyframes slideInR{from{transform:translateX(30px);opacity:0}}@keyframes dropIn{from{transform:translateY(-14px);opacity:0}}
+@keyframes slideInL{from{transform:translateX(-26px);opacity:0}}@keyframes slideInR{from{transform:translateX(30px);opacity:0}}@keyframes dropIn{from{transform:translateY(-14px);opacity:0}}@keyframes fadeIn{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sec,.info,.hudtop>*{animation:none!important}}
 /* ================= phones held sideways: the main phone layout ================= */
 @media (min-aspect-ratio:1/1) and (max-height:560px){
@@ -547,7 +560,7 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
   .sec.min,.info.min,.sbx.min{bottom:auto!important}
   .sec.min,.info.min,.sbx.min,.stats3.min,.controls.min{background:none!important;padding:0!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .sec.min{margin:0!important}
-  .sec:not(.min){animation:slideInR .3s ease-out}.hudtop>:not(.min){animation:dropIn .3s ease-out}
+  .sec:not(.min){animation:slideInR .3s ease-out}.hudtop>:not(.min){animation:dropIn .3s ease-out}.hudtop>.controls:not(.min){animation:fadeIn .3s ease-out}
   .sec.min>.minbtn{margin:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 8px) 0 0}
   .stabs{display:flex;flex-wrap:nowrap;gap:4px;margin:0 30px 6px 0;padding:0 0 2px;overflow-x:auto;scrollbar-width:none}.stabs::-webkit-scrollbar{display:none}
   .stab{flex:none;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:800;color:var(--sc);background:rgba(0,0,0,.35);border:1px solid var(--sc);box-shadow:none}
@@ -585,7 +598,10 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
   .sec{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important}
   .sec.min~.info{z-index:4}
   #hint{top:calc(var(--hudH,50px) + 8px)}
-  .psheet{right:auto;width:min(480px,calc(100vw - var(--shopW) - 24px));left:calc((100vw - var(--shopW) - min(480px,calc(100vw - var(--shopW) - 24px)))/2);bottom:8px;max-height:calc(100% - 66px)}
+  .psheet{--psW:min(720px,calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));z-index:6;right:auto;width:var(--psW);left:calc((100vw - var(--psW))/2);top:calc(env(safe-area-inset-top,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-height:none;padding:6px 10px 10px;box-shadow:0 0 0 100vmax rgba(4,10,7,.5),0 12px 40px rgba(0,0,0,.55)}
+  .psheet .pshead{top:-6px;margin-bottom:2px;padding:4px 0}.psheet .pshead .btn{width:34px;height:34px}.psheet h4{margin:6px 0 4px;font-size:14px}.psheet h4 small{font-size:11px}
+  .psheet .igrid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}.psheet .ik{padding:4px 3px 5px;border-radius:11px}.psheet .ik img{width:40px;height:40px}.psheet .ik b{font-size:10.5px;line-height:1.15}.psheet .ik span{font-size:11.5px}.psheet .ik .inf{font-size:14px;right:5px;top:2px}
+  .psheet .pgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.psheet .pw{min-height:0;padding:6px 8px}.psheet .pw .pic2{font-size:20px}.psheet .pw b{font-size:12.5px}.psheet .pw small{font-size:10px}
   .sbx{position:absolute;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(var(--hudH,50px) + 8px);right:auto;width:var(--infoW);max-height:calc(100% - 70px);overflow:auto;z-index:3;border-radius:16px;background:var(--glass)!important;box-shadow:0 10px 30px rgba(0,0,0,.45)}
   @media (max-width:900px){.stats3 .chip{padding:4px 8px;font-size:13px}.stats3 .chip b{font-size:14px}.stats3 .chip .fi{width:18px;height:18px}
     .controls .btn{width:32px;height:32px;font-size:13px}.controls #autoBtn{padding:0 8px!important;font-size:11px}.controls #speedBtn{font-size:9.5px}}
@@ -1649,7 +1665,7 @@ function bdaySplash(manual){if($('bday'))return;const el=document.createElement(
     <p class="bdsub">The cats threw you a party. <b>Everything is 2x</b> during the Birthday Bash.</p>
     <div class="bdlist"><span>🐟 2x fish</span><span>⭐ 2x XP</span><span>💥 2x damage</span><span>❤️ 2x lives</span><span>⚡ 2x powers</span></div>
     <button class="btn go bdgo" id="bdGo">🎂 Let's party!</button><small class="bdwhen">${bdayWindow()?'On until the end of December 7':'On until you enter the code BIRTHDAY again'}</small></div>`;
-  document.body.appendChild(el);bdayConfetti(el,manual?70:40);if(manual)bdaySong();
+  document.body.appendChild(el);bdayConfetti(el.querySelector('.bdsky')||el,manual?70:40);if(manual)bdaySong();
   const esc=e=>{if(e.key==='Escape'&&!$('intro'))go()},go=()=>{removeEventListener('keydown',esc);unlockAudio();if(!manual)bdaySong();if(!el.classList.contains('out')){el.classList.add('out');setTimeout(()=>el.remove(),650);confetti(50)}};
   $('bdGo').onclick=go;addEventListener('keydown',esc)}
 function bdayGifts(){const k=PK(),x=PARTY?2:1,out=[];
@@ -1663,7 +1679,7 @@ function bdayWish(gifts){const old=$('bwish');if(old)old.remove();if(!IMG.cake)p
   el.innerHTML=`<div class="bdsky" aria-hidden="true">${[...Array(10)].map((_,i)=>`<i style="left:${((i*10.3+6)%94).toFixed(1)}%;--c:${CF_COLS[(i+2)%6]};animation-delay:${(-i*1.1).toFixed(1)}s;animation-duration:${(7+i%4*1.4).toFixed(1)}s"></i>`).join('')}</div>
     <div class="bdcard">${IMG.cake?`<img class="bdcake" src="${IMG.cake}" alt="A birthday cake">`:''}<div class="bdhey">Happy B-Day,</div><h1 class="bdname">Amaan!</h1>
     <p class="bdsub">From every cat in Whisker Defense 🐾</p>${gifts&&gifts.length?`<div class="bdgifts"><b>🎁 Your presents</b>${gifts.map((g,i)=>`<span style="animation-delay:${(.45+i*.22).toFixed(2)}s">${g}</span>`).join('')}</div>`:''}<button class="btn go bdgo" id="bwGo">🎉 Thanks, cats!</button></div>`;
-  document.body.appendChild(el);bdayConfetti(el,90);unlockAudio();bdaySong();
+  document.body.appendChild(el);bdayConfetti(el.querySelector('.bdsky')||el,90);unlockAudio();bdaySong();
   const esc=e=>{if(e.key==='Escape')close()},close=()=>{removeEventListener('keydown',esc);if(el.classList.contains('out'))return;el.classList.add('out');setTimeout(()=>el.remove(),650);
     if(G&&mode==='game'){banner('Happy B-Day, Amaan!',2.8);confetti(40)}};
   $('bwGo').onclick=close;addEventListener('keydown',esc)}
@@ -1846,7 +1862,7 @@ const CODE_LIST=[
  ['NINELIVES','A cat has this many lives','Glitches the selected cat, or every cat if none is selected'],
  ['GLITCHALL','Break every cat at once','Glitches every cat on the board'],
  ['INFINITEPOWERS','Powers that never run out','Every power is infinite (enter again to turn it off)'],
- ['CAT555','A cat\'s name, then the best upgrades','A 5-5-5 Insta-Kitty of that cat: YARN555, KING555... or ALL555 for every cat'],
+ ['CAT555','A cat\'s name, then the best upgrades','A 5-5-5 Insta-Kitty of every cat. For just one, put its name first: AMAAN555, FRISBEE555, DRONE555, KING555...'],
  ['FISHFRENZY','Too many fish to count','+25,000 fish'],
  ['BIRTHDAY','Make a wish','Turns the Birthday Bash on or off: everything is 2x'],
  ['HAPPYBDAYAMAAN','Wish Amaan a happy B-Day','Says Happy B-Day, Amaan! and gives presents: fish, lives, powers, Insta-Kitties and XP'],
@@ -2477,10 +2493,14 @@ const powersOn=()=>!!G&&G.gm!=='claws';let infPow=false;try{infPow=localStorage.
 function updPwrBtn(){const b=$('pwrBtn');if(!b)return;b.hidden=!powersOn()||mode!=='game';if(b.hidden)closePowers();const v=inv(),n=Object.values(v.p).reduce((a,x)=>a+x,0)+v.i.length;$('pwrN').textContent=n;$('pwrN').hidden=!n}
 function openPowers(){if(!powersOn())return;renderPowers();$('psheet').hidden=false}
 function closePowers(){$('psheet').hidden=true}
+// Insta-Kitties in the shop's sections, each card keeping its place in the bag
+function instaCards(list){const ord=k=>{const S=secOf(k);return S?SECTIONS.indexOf(S)*100+S.cats.indexOf(k):9999},its=list.map((q,i)=>({q,i})).sort((a,b)=>ord(a.q.type)-ord(b.q.type)||a.i-b.i);let last;
+  return its.map(({q,i})=>{const S=secOf(q.type)||null,head=S!==last&&S?`<div class="shead" style="--sc:${S.col}"><b>${S.name}</b><small>${its.filter(o=>secOf(o.q.type)===S).length}</small></div>`:'';last=S;
+    return head+`<button class="ik" data-ik="${i}">${pic(q.type,'')}<b>${TOWERS[q.type].name}</b><span>${q.tiers.join('-')}</span>${q.inf?'<i class="inf">∞</i>':''}</button>`}).join('')}
 function renderPowers(){const v=inv(),el=$('psBody');
   const pw=`<h4>Powers <small>${G.sandbox?'Free to use in Sandbox.':infPow?'Infinite (INFINITEPOWERS code is on).':'Each one works once.'}</small></h4><div class="pgrid">${Object.entries(POWERS).map(([k,P])=>`<button class="pw" data-pw="${k}" ${(v.p[k]||0)<1&&!freePow()?'disabled':''}><span class="pic2">${P.ic}</span><b>${P.name}</b><small>${P.d}</small><i>×${freePow()?'∞':v.p[k]||0}</i></button>`).join('')}</div>`,
     ik=`<h4>Insta-Kitties <small>${v.i.length?'Free cats with upgrades already on. Tap one, then tap an open spot.'+(G.sandbox?' Free to use in Sandbox.':''):'Win a map in any mode to earn one, or try a 555 code.'}</small></h4>
-    <div class="igrid">${v.i.map((q,i)=>`<button class="ik" data-ik="${i}">${pic(q.type,'')}<b>${TOWERS[q.type].name}</b><span>${q.tiers.join('-')}</span>${q.inf?'<i class="inf">∞</i>':''}</button>`).join('')||'<span class="muted">None yet.</span>'}</div>`;
+    <div class="igrid">${instaCards(v.i)||'<span class="muted">None yet.</span>'}</div>`;
   el.innerHTML=v.i.length?ik+pw:pw+ik;
   el.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{unlockAudio();usePower(b.dataset.pw)});el.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{unlockAudio();startInsta(+b.dataset.ik)})}
 function usePower(k){if(!powersOn()||G.over||mode!=='game')return;const v=inv();if((v.p[k]||0)<1&&!freePow())return;
@@ -2965,9 +2985,10 @@ const CODES={
 const noDogs='No dogs on the field. Try it during a round.',liveDogs=()=>G.dogs.filter(d=>!d.dead);
 Object.assign(CODES,{
   INFINITEPOWERS:()=>{infPow=!infPow;try{localStorage.setItem('whisker-infpow',infPow?'1':'0')}catch(e){}updPwrBtn();return infPow?'✓ Infinite powers on. Enter it again to turn them off':'✓ Infinite powers off'},
-  CAT555:()=>{const w=$('codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,-3),list=w==='ALL'?Object.keys(TOWERS):[C555[w]];for(const k of list)giveInsta(k,[5,5,5],1);sfx('paragon');
-    if(mode==='game'&&powersOn()){if(w==='ALL')setTimeout(openPowers,1200);else{const n=inv().i.findIndex(q=>q.inf&&q.type===list[0]&&q.tiers.join()==='5,5,5');setTimeout(()=>startInsta(n),1200)}}
-    return'✓ '+(w==='ALL'?'A 5-5-5 of every cat is in your ⚡ Powers. Opening it now':'Your 5-5-5 '+TOWERS[list[0]].name+' is ready. Tap an open spot to place it')},
+  CAT555:()=>{const w=$('codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,-3),all=ALLW.has(w),list=all?Object.keys(TOWERS):[C555[w]].filter(Boolean);
+    if(!list.length)return'Put a cat\'s name before 555, like AMAAN555, or use ALL555 for every cat.';for(const k of list)giveInsta(k,[5,5,5],1);sfx('paragon');
+    if(mode==='game'&&powersOn()){if(all)setTimeout(openPowers,1200);else{const n=inv().i.findIndex(q=>q.inf&&q.type===list[0]&&q.tiers.join()==='5,5,5');setTimeout(()=>startInsta(n),1200)}}
+    return'✓ '+(all?`A 5-5-5 of all ${list.length} cats is in your ⚡ Powers${mode==='game'&&powersOn()?'. Opening it now':''}`:'Your 5-5-5 '+TOWERS[list[0]].name+' is ready. Tap an open spot to place it')},
   GLITCHALL:()=>{if(!G.towers.length)return'Place some cats first, then try again.';const n=glitchAll();renderInfo();return n?'✓ '+n+(n>1?' cats are':' cat is')+' now GL1TCHED':'Every cat is already glitched.'},
   SQUIRREL:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds){stunDog(d,5);const p=P_(d);fx({k:'text',x:p.x,y:p.y,h:50,t:1.2,s:'?!'})}sfx('wave');return'✓ SQUIRREL! Every dog stops to stare'},
   HISS:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds)knockDog(d,150);for(const t of G.towers.slice(0,12))ringFx(t.x,t.y,90,'#ffffff',.5);sfx('boom');return'✓ HISSSS! Every dog jumps back'},
@@ -3001,8 +3022,10 @@ function renderCodeList(){const got=STATS.codes||{};
   $('codeList').querySelectorAll('[data-code]').forEach(li=>li.onclick=()=>{$('codeIn').value=li.dataset.code;$('codeIn').focus()})}
 let codeT=0;function openCode(){clearTimeout(codeT);$('codeIn').value='';$('codeMsg').textContent='';renderCodeList();$('codeBox').hidden=false;setTimeout(()=>$('codeIn').focus(),50)}
 function closeCode(){$('codeBox').hidden=true;$('codeIn').blur()}
-const C555={YARN:'yarn',SCRATCH:'scratch',HAIRBALL:'hairball',LASER:'laser',NAP:'nap',NINJA:'ninja',WIZARD:'wizard',KING:'royal',ROYAL:'royal',VACUUM:'vacuum',FISHER:'fisher',FRISBEE:'frisbee',HOSE:'hose',DRONE:'drone',POTION:'potion',STAR:'star',TRAP:'trap',AMAAN:'bday'};
-function submitCode(){const c=$('codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),key=CODE_ALIAS[c]||(/^[A-Z]+555$/.test(c)&&(C555[c.slice(0,-3)]||c==='ALL555')?'CAT555':c),f=CODES[key],m=$('codeMsg');
+// 555 codes: every cat answers to its id, its full name and its name without "Cat", so new cats join in on their own
+const C555=(()=>{const m={KING:'royal',BDAY:'bday',BIRTHDAY:'bday'};for(const k in TOWERS){const n=TOWERS[k].name.toUpperCase().replace(/[^A-Z0-9]/g,'');m[k.toUpperCase()]=k;m[n]=k;m[n.replace(/CAT$/,'')]=k}return m})(),
+  ALLW=new Set(['ALL','CAT','CATS','ALLCAT','ALLCATS','EVERY','EVERYCAT','EVERYCATS']);
+function submitCode(){const c=$('codeIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),key=CODE_ALIAS[c]||(/^[A-Z]+555$/.test(c)&&(C555[c.slice(0,-3)]||ALLW.has(c.slice(0,-3)))?'CAT555':c),f=CODES[key],m=$('codeMsg');
   if(G&&G.gm==='claws'&&mode==='game'){m.textContent='Codes are off in C.L.A.W.S.';m.style.color='var(--bad)';sfx('leak');return}
   if(!f){m.textContent=c?'That code does nothing.':'Type a code first.';m.style.color='var(--bad)';sfx('leak');return}
   const r=f();m.textContent=r;m.style.color=r[0]==='✓'?'var(--good)':'var(--bad)';
