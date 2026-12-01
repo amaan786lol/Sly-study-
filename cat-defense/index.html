@@ -1462,6 +1462,15 @@ function bdaySplash(manual){if($('bday'))return;const el=document.createElement(
   document.body.appendChild(el);bdayConfetti(el,manual?70:40);if(manual)bdaySong();
   const esc=e=>{if(e.key==='Escape'&&!$('intro'))go()},go=()=>{removeEventListener('keydown',esc);unlockAudio();if(!manual)bdaySong();if(!el.classList.contains('out')){el.classList.add('out');setTimeout(()=>el.remove(),650);confetti(50)}};
   $('bdGo').onclick=go;addEventListener('keydown',esc)}
+function bdayWish(){const old=$('bwish');if(old)old.remove();if(!IMG.cake)portraits([['cake',new THREE.Mesh(CAKEGEO,MAT),new THREE.Vector3(1,.6,.85),1.08]]);
+  const el=document.createElement('div');el.id='bwish';el.className='bday bwish';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Happy B-Day, Amaan!');
+  el.innerHTML=`<div class="bdsky" aria-hidden="true">${[...Array(10)].map((_,i)=>`<i style="left:${((i*10.3+6)%94).toFixed(1)}%;--c:${CF_COLS[(i+2)%6]};animation-delay:${(-i*1.1).toFixed(1)}s;animation-duration:${(7+i%4*1.4).toFixed(1)}s"></i>`).join('')}</div>
+    <div class="bdcard">${IMG.cake?`<img class="bdcake" src="${IMG.cake}" alt="A birthday cake">`:''}<div class="bdhey">Happy B-Day,</div><h1 class="bdname">Amaan!</h1>
+    <p class="bdsub">From every cat in Whisker Defense 🐾</p><button class="btn go bdgo" id="bwGo">🎉 Thanks, cats!</button></div>`;
+  document.body.appendChild(el);bdayConfetti(el,90);unlockAudio();bdaySong();
+  const esc=e=>{if(e.key==='Escape')close()},close=()=>{removeEventListener('keydown',esc);if(el.classList.contains('out'))return;el.classList.add('out');setTimeout(()=>el.remove(),650);
+    if(G&&mode==='game'){banner('Happy B-Day, Amaan!',2.8);confetti(40)}};
+  $('bwGo').onclick=close;addEventListener('keydown',esc)}
 function bdaySet(on,quiet){PARTY=!!on;if(!quiet)try{if(PARTY===bdayWindow())localStorage.removeItem('whisker-bday');else localStorage.setItem('whisker-bday',PARTY?'on':'off:'+new Date().getFullYear())}catch(e){}
   document.body.classList.toggle('party',PARTY);const rb=$('bdRib');if(rb)rb.hidden=!PARTY;
   const hats=o=>{const h=o&&o.userData&&o.userData.hat;if(h)h.visible=PARTY};if(G)for(const t of G.towers)hats(t.obj);try{[...menuCats,menuVac].forEach(hats);if(menuParty)menuParty.visible=PARTY}catch(e){}
@@ -1638,6 +1647,7 @@ const CODE_LIST=[
  ['CAT555','A cat\'s name, then the best upgrades','A 5-5-5 Insta-Kitty of that cat: YARN555, KING555... or ALL555 for every cat'],
  ['FISHFRENZY','Too many fish to count','+25,000 fish'],
  ['BIRTHDAY','Make a wish','Turns the Birthday Bash on or off: everything is 2x'],
+ ['HAPPYBDAYAMAAN','Wish Amaan a happy B-Day','Says Happy B-Day, Amaan! with cake, confetti and a song'],
  ['CATNIP','The plant that makes cats go wild','+100 lives'],
  ['ZOOMIES','A cat sprinting around at 3 am','Cats attack twice as fast for 30s'],
  ['SLOWPOKE','The opposite of zoomies','Dogs move at half speed for 30s'],
@@ -1660,7 +1670,7 @@ const CODE_LIST=[
  ['MIDNIGHT','12 o\'clock at night','Night time: every cat can see sneaky dogs (enter again to undo)'],
  ['SNOWDAY','No school today!','Snowfall (enter again to stop)'],
  ['KITTENS','Baby cats','Every cat turns into a kitten (enter again to undo)']];
-const CODE_ALIAS={INFPOWERS:'INFINITEPOWERS',INFINITE:'INFINITEPOWERS',GLITCH:'NINELIVES',KITTEN:'KITTENS',EVERYTHINGBROKE:'GLITCHALL'};
+const CODE_ALIAS={HAPPYBIRTHDAYAMAAN:'HAPPYBDAYAMAAN',HBDAMAAN:'HAPPYBDAYAMAAN',INFPOWERS:'INFINITEPOWERS',INFINITE:'INFINITEPOWERS',GLITCH:'NINELIVES',KITTEN:'KITTENS',EVERYTHINGBROKE:'GLITCHALL'};
 const codesFound=()=>CODE_LIST.filter(([k])=>(STATS.codes||{})[k]).length;
 function medalCount(){let n=0;const r=recs();for(const id in r)n+=Object.values(r[id].won||{}).filter(Boolean).length;return n}
 const TROPHIES=[
@@ -2699,6 +2709,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='ga
 const CODES={
   NINELIVES:()=>{const t=G.sel;if(!t)return CODES.GLITCHALL();if(t.glitch)return'That cat is already glitched.';glitch(t,true);renderInfo();return'✓ '+(t.hero?(t.hpara?HERO_PARA[t.type]:HEROES[t.type].name):t.para?PARAGONS[t.type].name:t.T.name)+' is now GL1TCHED'},
   FISHFRENZY:()=>{G.fish+=25000;sfx('fish');return'✓ +25,000 fish'},
+  HAPPYBDAYAMAAN:()=>{bdayWish();return'✓ Happy B-Day, Amaan! 🎂'},
   BIRTHDAY:()=>{bdaySet(!PARTY);if(PARTY){bdaySong();confetti(50)}return PARTY?'✓ Happy Birthday, Amaan! Everything is 2x':'Birthday Bash is off. Enter BIRTHDAY again to bring it back.'},
   CATNIP:()=>{G.lives+=100;sfx('up');return'✓ +100 lives'},
   ZOOMIES:()=>{G.rallyT=Math.max(G.rallyT,30);sfx('up');return'✓ ZOOMIES! Every cat attacks twice as fast for 30 seconds'},
