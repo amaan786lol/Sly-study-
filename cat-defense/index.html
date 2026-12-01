@@ -1262,10 +1262,11 @@ const SNEAK=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,tran
 function fishGeo(){const k=kit(),{add,sph}=k;sph('#ff9a3c',[0,0,0],[6,3.4,2]);sph('#ffd08a',[1,-1.2,0],[4.4,1.8,1.7]);add(CONE,'#ff7a1c',[-7.6,0,0],[2.8,4.6,.8],[0,0,Math.PI/2]);add(CONE,'#ff7a1c',[0,3.4,0],[1.6,2.4,.5]);
   for(const s of[-1,1]){sph('#ffffff',[3.6,.9,s*1.4],.95);sph('#101010',[4.1,.9,s*1.75],.5)}return merge(k.parts)}
 
-/* ---- Birthday Bash: a party for Amaan. While it's on, everything is 2x ---- */
-const BDAY_FROM=20261201,BDAY_TO=20261207;
-function bdayWindow(){const d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();return k>=BDAY_FROM&&k<=BDAY_TO}
-let PARTY=(()=>{let o=null;try{o=localStorage.getItem('whisker-bday')}catch(e){}return o==='on'||(o!=='off'&&bdayWindow())})();
+/* ---- Birthday Bash: a party for Amaan every year, December 1 to 7. While it's on, everything is 2x ---- */
+const BDAY_FROM=1201,BDAY_TO=1207;
+function bdayWindow(){const d=new Date(),k=(d.getMonth()+1)*100+d.getDate();return k>=BDAY_FROM&&k<=BDAY_TO}
+// 'on' keeps it on until the code turns it off; 'off:<year>' skips only that year's party (a plain 'off' is from 2026)
+let PARTY=(()=>{let o=null;try{o=localStorage.getItem('whisker-bday')}catch(e){}const y=new Date().getFullYear(),off=o==='off:'+y||(o==='off'&&y===2026);return o==='on'||(!off&&bdayWindow())})();
 const BDAY={songUntil:0};
 const PK=()=>PARTY&&!(G&&G.sandbox)?2:1;
 const HATGEO=(()=>{const k=kit();k.add(CONE,'#ff5ac8',[0,5,0],[4.2,10,4.2]);k.add(TOR,'#ffd34a',[0,2.2,0],[3.4,3.4,7],[Math.PI/2,0,0]);k.add(TOR,'#6fc3ff',[0,5.6,0],[2.2,2.2,7],[Math.PI/2,0,0]);k.sph('#ffffff',[0,10.4,0],1.7);return merge(k.parts)})();
@@ -1461,7 +1462,7 @@ function bdaySplash(manual){if($('bday'))return;const el=document.createElement(
   document.body.appendChild(el);bdayConfetti(el,manual?70:40);if(manual)bdaySong();
   const esc=e=>{if(e.key==='Escape'&&!$('intro'))go()},go=()=>{removeEventListener('keydown',esc);unlockAudio();if(!manual)bdaySong();if(!el.classList.contains('out')){el.classList.add('out');setTimeout(()=>el.remove(),650);confetti(50)}};
   $('bdGo').onclick=go;addEventListener('keydown',esc)}
-function bdaySet(on,quiet){PARTY=!!on;if(!quiet)try{if(on&&bdayWindow())localStorage.removeItem('whisker-bday');else localStorage.setItem('whisker-bday',on?'on':'off')}catch(e){}
+function bdaySet(on,quiet){PARTY=!!on;if(!quiet)try{if(PARTY===bdayWindow())localStorage.removeItem('whisker-bday');else localStorage.setItem('whisker-bday',PARTY?'on':'off:'+new Date().getFullYear())}catch(e){}
   document.body.classList.toggle('party',PARTY);const rb=$('bdRib');if(rb)rb.hidden=!PARTY;
   const hats=o=>{const h=o&&o.userData&&o.userData.hat;if(h)h.visible=PARTY};if(G)for(const t of G.towers)hats(t.obj);try{[...menuCats,menuVac].forEach(hats);if(menuParty)menuParty.visible=PARTY}catch(e){}
   if(G)buildAmbient();if(!PARTY){const sp=$('bday');if(sp)sp.remove()}else if(!IMG.cake)portraits([['cake',new THREE.Mesh(CAKEGEO,MAT),new THREE.Vector3(1,.6,.85),1.08]])}
