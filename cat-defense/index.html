@@ -19,7 +19,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px
 .board canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #ov{pointer-events:none}
 #hint{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top,0px));transform:translateX(-50%);background:rgba(10,20,14,.85);padding:7px 14px;border-radius:999px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none}
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,20,14,.62);padding:16px;z-index:3}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,20,14,.62);padding:16px;z-index:7}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px;max-width:440px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .card h1{font-family:var(--display);font-size:32px;margin:0;text-wrap:balance}
 .card p{margin:0;color:var(--muted);line-height:1.45}
@@ -475,6 +475,47 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
 .bdgifts span{padding:7px 12px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,214,120,.45);color:#fff;font-weight:800;font-size:14px;line-height:1.3;text-align:left;animation:popIn .4s cubic-bezier(.2,1.4,.4,1) both}
 @media (max-height:640px){.bwish{padding-top:70px}.bdgifts span{padding:4px 10px;font-size:12.5px}.bwish .bdcake{width:110px;height:110px;margin-top:-66px}.bwish .bdname{font-size:44px}}
 @media (prefers-reduced-motion:reduce){.bdgifts span{animation:none}}
+/* ---- next round preview, boss bar, dogs stopped, MVP ---- */
+.nextup{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:6px;padding:3px 12px 3px 4px;border-radius:999px;pointer-events:none;white-space:nowrap;color:#fff;
+  background:linear-gradient(180deg,rgba(38,62,45,.94),rgba(14,26,18,.94));border:1px solid rgba(255,200,110,.55);box-shadow:0 6px 16px rgba(0,0,0,.4);animation:fadeIn .3s ease-out}
+.nextup[hidden]{display:none}
+.nextup .nl{display:flex;flex-direction:column;line-height:1.05;padding:0 8px 0 8px;border-right:1px solid rgba(255,255,255,.16)}
+.nextup .nl small{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#ffd34a}.nextup .nl b{font-family:var(--display);font-size:14px}
+.nextup .ng{display:flex;align-items:center}.nextup .ng img{width:32px;height:32px}.nextup .ng b{font-size:13px;font-weight:800;margin-left:-2px}.nextup .nm{font-size:12px;font-weight:800;color:var(--muted)}
+.nextup.boss{border-color:#ff6a5a;box-shadow:0 0 0 2px rgba(255,90,80,.22),0 6px 18px rgba(255,60,40,.35)}.nextup.boss .nl small{color:#ff8a7a}
+.bossbar{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:3;width:min(340px,calc(100% - 24px));display:flex;align-items:center;gap:8px;padding:5px 12px 6px 5px;border-radius:16px;pointer-events:none;color:#fff;
+  background:linear-gradient(180deg,rgba(74,22,26,.95),rgba(32,8,12,.95));border:2px solid #ff6a5a;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 16px rgba(255,70,50,.3);animation:fadeIn .3s ease-out}
+.bossbar[hidden]{display:none}.bbpic img{width:40px;height:40px;display:block;border-radius:50%;background:radial-gradient(circle,#6a2a2a,#2a0e10)}
+.bbm{flex:1;min-width:0}.bbm b{display:block;font-family:var(--display);font-size:14px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bbt{height:10px;margin-top:3px;border-radius:999px;background:rgba(0,0,0,.45);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.bbt i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#ff3a2a,#ff8a3a 60%,#ffd34a);transition:width .25s ease-out}.bbn{font-family:var(--display);font-size:15px;color:#ffd34a}
+#hint:not([hidden])~.bossbar{top:calc(max(10px,env(safe-area-inset-top,0px)) + 46px)}
+@media (max-aspect-ratio:1/1){.nextup{top:calc(env(safe-area-inset-top,0px) + 112px);bottom:auto}.bossbar{top:calc(env(safe-area-inset-top,0px) + 112px)}
+  #hint:not([hidden])~.nextup,#hint:not([hidden])~.bossbar{top:calc(env(safe-area-inset-top,0px) + 150px)}}
+.pops{display:block;margin-top:2px;font-size:12px;font-weight:800;color:#ffd34a}
+.mvp{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,214,120,.45);text-align:left}
+.mvp[hidden]{display:none}.mvp img{width:50px;height:50px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#4a7a58,#22392b 72%)}.mvp>div{min-width:0}
+.mvp small{display:block;font-size:11px;font-weight:800;color:#ffd34a;letter-spacing:.5px;text-transform:uppercase}.mvp b{display:block;font-family:var(--display);font-size:17px}.mvp span{font-size:12.5px;color:var(--muted);font-weight:700}
+.mvp .mvtot{margin-left:auto;text-align:right;padding-left:10px;border-left:1px solid rgba(255,255,255,.15);flex:none}.mvp .mvtot b{font-size:22px}.mvp .mvtot small{color:var(--muted);text-transform:none;letter-spacing:0}
+/* ---- menu: right-hand buttons, Lucky Spin, My Stats ---- */
+.mside.mr{left:auto;right:max(16px,env(safe-area-inset-right,0px))}
+.spinwrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}
+.wheel{position:relative;width:min(300px,60vh,80vw);aspect-ratio:1;flex:none}
+.wheel .wsvg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45));transition:transform 4.3s cubic-bezier(.12,.7,.06,1)}
+.wptr{position:absolute;left:50%;top:-8px;width:28px;height:34px;transform:translateX(-50%);background:linear-gradient(180deg,#ff6a4a,#c8301a);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 3px 2px rgba(0,0,0,.4));z-index:2}
+.whub{position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #fff6e0;background:radial-gradient(circle at 40% 35%,#ffb36a,#ff6a2a 60%,#c8401a);color:#fff;font-family:var(--display);font-size:clamp(14px,3.4vh,20px);letter-spacing:.5px;box-shadow:0 4px 0 #8a2a10,0 8px 16px rgba(0,0,0,.4);z-index:2;padding:0}
+.whub:disabled{filter:grayscale(.75) brightness(.85);cursor:default}.whub:not(:disabled){animation:hubPulse 1.6s ease-in-out infinite}@keyframes hubPulse{50%{transform:translate(-50%,-50%) scale(1.08)}}
+.spinside{flex:1 1 220px;min-width:0;max-width:360px;display:flex;flex-direction:column;gap:8px}.spinleft{font-weight:800;font-size:15px}.spinleft b{color:#ffd34a;font-size:22px}
+.prize{padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(255,211,74,.22),rgba(255,138,58,.12));border:2px solid #ffd34a;animation:popIn .4s cubic-bezier(.2,1.4,.4,1)}
+.prize[hidden]{display:none}.prize small{display:block;font-weight:800;color:#ffd34a;text-transform:uppercase;letter-spacing:.6px;font-size:11px}.prize b{display:block;font-family:var(--display);font-size:18px;line-height:1.25}.prize .pdbl{margin-top:4px;color:#ff8ac8}
+.plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:12px;color:var(--muted);font-weight:700}.plist span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plist .rare{color:#ffe27a}
+@media (prefers-reduced-motion:reduce){.wheel .wsvg{transition-duration:.8s}.whub{animation:none!important}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.stile{display:flex;flex-direction:column;align-items:flex-start;padding:8px 10px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1)}
+.stile span{font-size:20px;line-height:1}.stile b{font-family:var(--display);font-size:22px;margin-top:3px;line-height:1.1}.stile small{color:var(--muted);font-weight:700;font-size:12px}
+.srow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px}.srow:empty{display:none}
+.sbig{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(255,211,74,.14),rgba(0,0,0,.2));border:1px solid rgba(255,211,74,.4)}
+.sbig img{width:54px;height:54px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#4a7a58,#22392b 72%)}.sbig small{display:block;font-size:11px;font-weight:800;color:#ffd34a;text-transform:uppercase;letter-spacing:.5px}.sbig b{display:block;font-family:var(--display);font-size:17px}.sbig span{font-size:12.5px;color:var(--muted);font-weight:700}
 @media (min-aspect-ratio:1/1) and (max-height:560px){
   .bday{display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 10px)}
   .bday .bdsky{position:fixed;inset:0;overflow:hidden;pointer-events:none}
@@ -598,6 +639,10 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
   .sec{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important}
   .sec.min~.info{z-index:4}
   #hint{top:calc(var(--hudH,50px) + 8px)}
+  .nextup{left:auto;right:calc(env(safe-area-inset-right,0px) + var(--shopW) + 10px);transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:calc(100vw - var(--shopW) - 150px);overflow:hidden}
+  .nextup .ng img{width:28px;height:28px}body.selopen .nextup{display:none}
+  .bossbar{top:calc(var(--hudH,50px) + 8px);left:calc((100vw - var(--shopW))/2);width:min(320px,calc(100vw - var(--shopW) - 24px))}#hint:not([hidden])~.bossbar{top:calc(var(--hudH,50px) + 50px)}
+  body.selopen:not(.info-min) .bossbar{left:calc(var(--infoW) + (100vw - var(--shopW) - var(--infoW))/2);width:min(300px,calc(100vw - var(--shopW) - var(--infoW) - 20px))}
   .psheet{--psW:min(720px,calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));z-index:6;right:auto;width:var(--psW);left:calc((100vw - var(--psW))/2);top:calc(env(safe-area-inset-top,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-height:none;padding:6px 10px 10px;box-shadow:0 0 0 100vmax rgba(4,10,7,.5),0 12px 40px rgba(0,0,0,.55)}
   .psheet .pshead{top:-6px;margin-bottom:2px;padding:4px 0}.psheet .pshead .btn{width:34px;height:34px}.psheet h4{margin:6px 0 4px;font-size:14px}.psheet h4 small{font-size:11px}
   .psheet .igrid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}.psheet .ik{padding:4px 3px 5px;border-radius:11px}.psheet .ik img{width:40px;height:40px}.psheet .ik b{font-size:10.5px;line-height:1.15}.psheet .ik span{font-size:11.5px}.psheet .ik .inf{font-size:14px;right:5px;top:2px}
@@ -626,6 +671,8 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
     <canvas id="cv"></canvas>
     <canvas id="ov"></canvas>
     <div id="hint" hidden></div>
+    <div class="nextup" id="nextUp" hidden></div>
+    <div class="bossbar" id="bossBar" hidden><span class="bbpic" id="bbPic"></span><div class="bbm"><b id="bbName"></b><div class="bbt"><i id="bbFill"></i></div></div><span class="bbn" id="bbN"></span></div>
     <button class="pwrbtn" id="pwrBtn" aria-label="Powers and Insta-Kitties" hidden><span>⚡</span><i id="pwrN"></i></button>
     <div class="psheet" id="psheet" hidden><div class="pshead"><b>Powers &amp; Insta-Kitties</b><button class="btn" id="psClose" aria-label="Close">✕</button></div><div id="psBody"></div></div>
     <div class="abil" id="abil" hidden></div>
@@ -641,6 +688,10 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
         <button class="mb sm" data-p="paragons"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l7 19 20 2-15 13 5 20-17-11-17 11 5-20L5 25l20-2z" fill="#ffd34a" stroke="#a8741c" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="34" r="6" fill="#c69aff"/></svg></span><b>Paragons</b></button>
         <button class="mb sm" data-p="know"><span class="ring"><img id="mbKnow" alt=""></span><span class="dot" id="knowDot" hidden></span><b>Knowledge</b></button>
       <button class="mb sm" data-p="tips"><span class="ring"><img id="mbTips" alt=""></span><b>Tips</b></button>
+      </div>
+      <div class="mside mr">
+        <button class="mb sm" data-p="spin"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32 35)"><circle r="25" fill="#fff" stroke="#a8541c" stroke-width="4"/><path d="M0 0V-22A22 22 0 0 1 22 0Z" fill="#ff7a3a"/><path d="M0 0H22A22 22 0 0 1 0 22Z" fill="#ffd34a"/><path d="M0 0V22A22 22 0 0 1-22 0Z" fill="#ff7a3a"/><path d="M0 0H-22A22 22 0 0 1 0-22Z" fill="#4fd8c8"/><circle r="6" fill="#fff" stroke="#a8541c" stroke-width="3"/></g><path d="M32 3l7 11H25z" fill="#e8402a" stroke="#a8541c" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="dot" id="spinDot" hidden></span><b>Spin</b></button>
+        <button class="mb sm" data-p="stats"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="9" fill="#fff" stroke="#a8541c" stroke-width="4"/><rect x="17" y="33" width="8" height="15" rx="2" fill="#4fd8c8"/><rect x="28" y="23" width="8" height="25" rx="2" fill="#ff7a3a"/><rect x="39" y="15" width="8" height="33" rx="2" fill="#ffd34a" stroke="#a8741c" stroke-width="1.5"/></svg></span><b>Stats</b></button>
       </div>
       <div class="mbottom">
         <button class="mb" data-p="cats"><span class="ring"><img id="mbCats" alt=""></span><b>Cats</b></button>
@@ -670,6 +721,7 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
         <div class="lineup" id="lineup"></div>
         <h1 id="ovTitle">Whisker Defense</h1>
         <p id="ovText">The neighborhood dogs are after the cats' fish. Put cats along the dirt path to stop them. Every dog you stop pays out fish, and fish buys more cats.</p>
+        <div class="mvp" id="ovMvp" hidden></div>
         <div class="ovrow"><button class="btn go" id="ovBtn">Start game</button><button class="btn" id="ovMenu">Main menu</button></div>
       </div>
     </div>
@@ -778,8 +830,10 @@ const DOGS={
   shiba:{name:'Sneaky Shiba',hp:3,spd:100,r:15,col:'#2a2a35',fish:2,sneaky:true,kids:['pup']},
   bulldog:{name:'Bulldog',hp:24,spd:42,r:21,col:'#c0283a',fish:5,kids:['beagle','beagle','beagle']},
   grey:{name:'Greyhound',hp:4,spd:190,r:15,col:'#b8b8c0',fish:2,kids:['pup']},
+  chihuahua:{name:'Chihuahua',hp:1,spd:215,r:11,col:'#f0c060',fish:1,swarm:true,kids:[]},
   corgi:{name:'Shield Corgi',hp:10,spd:70,r:17,col:'#e8954a',fish:3,shield:6,kids:['beagle','beagle']},
   mama:{name:'Mama Dog',hp:30,spd:50,r:22,col:'#e8b86a',fish:6,kids:['pup','pup','pup','pup','pup','pup']},
+  bernard:{name:'Saint Bernard',hp:40,spd:40,r:23,col:'#d0302a',fish:7,heal:true,kids:['husky','husky']},
   wolf:{name:'Big Bad Wolf',hp:260,spd:34,r:28,col:'#5b4a7a',fish:60,kids:['guard','guard','guard'],boss:true},
   dire:{name:'Dire Wolf',hp:2500,spd:28,r:36,col:'#c0283a',fish:250,kids:['wolf','wolf'],boss:true},
   mecha:{name:'Mecha-Mutt',hp:6000,spd:22,r:40,col:'#8a94a8',fish:600,armor:true,boss:true,drones:true,kids:['wolf','wolf']},
@@ -1390,6 +1444,8 @@ const DS={
  wolf:{fur:'#55586a',belly:'#a9acb8',ear:'#3b3d4a',muzzle:'#a9acb8',ears:'point',iris:'#ffd23a',slit:1,head:1,tail:'bush',brows:1,fangs:1,ruff:1},
  mecha:{fur:'#8a94a8',belly:'#c8ccd4',ear:'#4a5468',muzzle:'#c8ccd4',ears:'point',iris:'#ff3a2a',slit:1,head:1.1,tail:'nub',vest:1,brows:1,fangs:1,len:16,bw:9,bh:8,hc:[18,23,0]},
  dire:{fur:'#2a2a32',belly:'#5a5a68',ear:'#1a1a20',muzzle:'#5a5a68',ears:'point',iris:'#ff3a2a',slit:1,head:1.05,tail:'bush',brows:1,fangs:1,ruff:1},
+ chihuahua:{fur:'#e9b878',belly:'#f8e2c0',ear:'#d89a5a',muzzle:'#f8e2c0',ears:'point',head:1.38,eye:1.32,tail:'curl',len:9,legH:7,bw:5,bh:5.2,hc:[11,17,0]},
+ bernard:{fur:'#f6eee0',belly:'#fffaf0',ear:'#8a4420',muzzle:'#fffaf0',saddle:'#a8541c',ears:'flop',head:1.2,tail:'bush',len:15,legH:9,bw:9.4,bh:9,hc:[16,22,0],brows:1,patch:'#a8541c',barrel:1},
 };
 function dogGeo(type){
   const D=DS[type],k=kit(),{add,sph}=k;const hc=D.hc||[13,22,0],K=D.head;
@@ -1430,6 +1486,8 @@ function dogGeo(type){
   }
   if(D.fluffy)H(D.belly,[-1,6.2,0],4.6);
   if(D.bow){for(const s of[-1,1])H('#ff3d7f',[-1.2,9.6,s*1.6],[1,1.4,1.8],[s*.6,0,0]);H('#ff3d7f',[-1.2,9.6,0],.9)}
+  if(D.patch)for(const s of[-1,1])H(D.patch,[2.6,2.4,s*3.6],[3.6,3.4,2.4]);
+  if(D.barrel){const bx=hc[0]+1.6,by=hc[1]-10.4;add(CYL,'#c88a44',[bx,by,0],[2.9,6.4,2.9],[Math.PI/2,0,0]);for(const z of[-2.3,2.3])add(CYL,'#5a3a1c',[bx,by,z],[3.1,.9,3.1],[Math.PI/2,0,0]);sph('#ffcc33',[bx+.4,by+2.6,0],.8)}
   if(D.vest){add(CYL,'#4f5d6b',[0,14,0],[8.4,13,7.9],[0,0,Math.PI/2]);add(BOX,'#ffcc33',[0,22.3,0],[4,.6,3]);
     add(HEMI,'#7d8894',[hc[0]-.6,hc[1]+3.6,0],[7,5.4,7]);add(BOX,'#7d8894',[hc[0]+5.6,hc[1]+3.8,0],[2,.6,8])}
   return merge(k.parts);
@@ -1846,7 +1904,7 @@ function typeDisc(k){const K=G&&G.kn;if(!K)return 1;for(const p in KDISC)if(K[p]
 const tCost=(c,k)=>{const m=typeDisc(k);return m===1?costOf(c):Math.round(costOf(c)*m/5)*5};
 const freeCat=k=>!!(G&&G.kn&&G.kn.litter&&!G.freeUsed&&TOWERS[k]);
 const buyCost=k=>freeCat(k)?0:tCost(TOWERS[k].cost,k);
-const fishFor=T=>T.fish*(R_('frenzy')?2:1)*(R_('stingy')?.5:1)*(G&&G.lootT>0?3:1);
+const fishFor=T=>T.fish*(R_('frenzy')?2:1)*(R_('stingy')?.5:1)*(G&&G.lootT>0?3:1)*(G&&G.festT>0?2:1);
 function ruleXp(rs){let m=1;for(const k of rs||[])m+=RULES[k].hard?.15:-.25;return Math.max(.5,m)}
 function squadPick(r=Math.random){const pick=(arr,out)=>{let k;do k=arr[Math.floor(r()*arr.length)];while(out.includes(k));out.push(k)};const out=[];
   pick(['ninja','laser'],out);const atk=['yarn','scratch','hairball','laser','ninja','wizard','vacuum','frisbee','hose','drone','potion','star'];pick(atk,out);pick(atk,out);pick(Object.keys(TOWERS),out);return out}
@@ -1957,8 +2015,10 @@ function makeWave(n){const R0=n;if(G&&G.gm==='mixed')n+=6;
   if(R_('bosses')&&n>=10&&n<20&&n%5===0)add('wolf',1,3);
   if(n>=16)add('bulldog',(n-15),1.3);
   if(n>=13)add('grey',(n-12)*1.6,.35);
+  if(n>=8)add('chihuahua',Math.min(40,(n-7)*1.6),.16);
   if(n>=17)add('corgi',(n-16)*1.2,.7);
   if(n>=21)add('mama',(n-20)*.7,1.6);
+  if(n>=24)add('bernard',(n-22)*.5,2.4);
   if(n>=14)add('guard',(n-13)*1.4,.8);
   if(n>=20&&n%5===0)add('wolf',Math.floor((n-15)/5),3.5);
   if(n>40)add('wolf',Math.floor((n-38)/3),2.5);
@@ -1972,6 +2032,7 @@ function spawnDog(t,d=0){const T=DOGS[t];const hp=Math.max(1,Math.round(T.hp*hpM
   const dog={t,T,d,hp,max:hp,slowT:0,slowF:0,stunT:0,dotT:0,dotDps:0,markT:0,markF:0,revT:0,p,bob:Math.random()*6,yaw:-Math.atan2(p.dy,p.dx),obj:makeDog(t),sh:T.shield||0};scene.add(dog.obj);if(G.tiny)dog.obj.scale.multiplyScalar(.55);dog.bs=dog.obj.scale.x;dog.bornT=.3;dog.obj.scale.setScalar(.01);G.dogs.push(dog);return dog}
 function startWave(){if(G.inWave||G.over)return;G.round++;G.inWave=true;G.queue=makeWave(G.round);G.qt=0;G.towers.forEach(t=>t.fishT=0);hud();sfx('wave');
   if(G.round===11||(R_('sneaky')&&G.round===4))banner('Sneaky Shibas! Only Ninja and Laser Cats can see them',4);
+  if(G.round===8)banner('Chihuahuas! Tiny, super fast, and they come in a swarm',3.2);if(G.round===24)banner('Saint Bernards heal the dogs around them. Stop them first!',3.6);
   if(G.round>=50&&G.round%10===0)banner('A Dire Wolf is coming!',3);if(G.round===G.goal||(G.round>G.goal&&(G.round-G.goal)%20===0))banner('The MECHA-MUTT is coming! Final boss!',3.4)}
 
 /* ================= Combat ================= */
@@ -1999,6 +2060,7 @@ function markDog(d,f,t){if(d.markT<=0)d.markF=0;d.markF=Math.max(d.markF,f);d.ma
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function shake(a,d){if(!G||calm)return;if(!(G.shakeT>0)||a>=G.shakeA){G.shakeA=a;G.shakeT=G.shakeD=d}}
 function hurt(){if(G.hurtT>.3)return;G.hurtT=.45;shake(3,.18);const lc=document.querySelector('.chip.lives');if(lc){lc.classList.remove('hurt');void lc.offsetWidth;lc.classList.add('hurt')}}
+function healAround(d){const p=P_(d);let n=0;for(const o of G.dogs){if(o.dead||o.T.boss||o.hp>=o.max)continue;const q=P_(o);if(Math.hypot(q.x-p.x,q.y-p.y)<=120){o.hp=Math.min(o.max,o.hp+o.max*.2);n++}}if(n){ringFx(p.x,p.y,120,'#7fe07a',.55);fx({k:'text',x:p.x,y:p.y,h:56,t:.9,s:'+heal'})}}
 function knockDog(d,k){if(d.dead||!k)return;d.d=Math.max(0,d.d-(d.T.boss?k*.3:k));d.p=posAt(d.d)}
 function hit(dog,dmg,ap,t,o){if(dog.dead)return false;if(dog.sh>0){dog.sh--;if(Math.random()<.5){const p=P_(dog);fx({k:'clink',x:p.x,y:p.y,t:.3})}return false}const s=t&&t.s;let d=dmg;
   if(s){if(d>0)d+=(t.dmgAdd||0)+(G.kn&&G.kn.claws?1:0);if(t.apB||t.glitch)ap=true;
@@ -2016,7 +2078,8 @@ function hit(dog,dmg,ap,t,o){if(dog.dead)return false;if(dog.sh>0){dog.sh--;if(M
     if(s.mark)markDog(dog,s.mark.f,s.mark.t);
     if(s.expose)dog.revealed=true}
   if(dog.hp<=0){kill(dog,t);return true}return false}
-function kill(dog,t){if(dog.dead)return;dog.dead=true;if(dog.T.boss)shake(dog.t==='mecha'?14:dog.t==='dire'?9:6,dog.t==='mecha'?.7:.4);const f=(fishFor(dog.T)+(t&&t.s.fishKill||0)+(G.midas?1:0))*dogFishK();G.fish+=f;st('dogs');if(dog.T.boss)st('wolves');heroXp(1+dog.T.fish);
+function kill(dog,t){if(dog.dead)return;dog.dead=true;G.stopped=(G.stopped||0)+1;
+  if(t){t.pops=(t.pops||0)+1;if(!G.sandbox&&t.type&&defOf(t.type)&&t.pops>((STATS.topCat||{}).n||0))STATS.topCat={type:t.type,n:t.pops,para:!!t.para,hp:!!t.hpara}}if(dog.T.boss)shake(dog.t==='mecha'?14:dog.t==='dire'?9:6,dog.t==='mecha'?.7:.4);const f=(fishFor(dog.T)+(t&&t.s.fishKill||0)+(G.midas?1:0))*dogFishK();G.fish+=f;st('dogs');if(dog.T.boss)st('wolves');heroXp(1+dog.T.fish);
   const p=P_(dog);burst(p.x,p.y,dog.T.r*1.1,DS[dog.t].fur,DOGS[dog.t].col);
   if(G.soulT>0){G.fish+=3;if(G.soulQ.length<40)G.soulQ.push([p.x,p.y])}
   if(dog.T.boss)fx({k:'text',x:p.x,y:p.y,h:70,t:1.2,s:'+'+f,fish:1});
@@ -2477,7 +2540,9 @@ const POWERS={
  trap:{name:'Yarn Trap',ic:'🧶',d:'A huge sticky trap near the end of the path for 20 seconds'},
  storm:{name:'Hairball Storm',ic:'💥',d:'Hairballs hit every dog on the field'},
  nap:{name:'Cat Nap',ic:'💤',d:'Every dog falls asleep for 4 seconds'},
- lives:{name:'Extra Lives',ic:'💗',d:'+25 lives'}};
+ lives:{name:'Extra Lives',ic:'💗',d:'+25 lives'},
+ hiss:{name:'Big Hiss',ic:'🙀',d:'Every dog jumps back down the path'},
+ fest:{name:'Fish Fest',ic:'🎣',d:'Dogs drop double fish for 30 seconds'}};
 function inv(){let v=null;try{v=JSON.parse(localStorage.getItem('whisker-inv')||'null')}catch(e){}
   if(!v){v={p:{rush:1,fishdrop:1,nap:1},i:[{type:'yarn',tiers:[2,0,1]}]};saveInv(v)}v.p=v.p||{};v.i=(Array.isArray(v.i)?v.i:[]).filter(q=>q&&TOWERS[q.type]&&Array.isArray(q.tiers));
   const seen=new Set(),n0=v.i.length;v.i=v.i.filter(q=>{if(q.tiers&&q.tiers.join()==='5,5,5')q.inf=1;if(!q.inf)return true;const k=q.type+q.tiers;if(seen.has(k))return false;seen.add(k);return true});if(v.i.length!==n0)saveInv(v);return v}
@@ -2487,8 +2552,8 @@ function givePower(k,n=1){if(PARTY)n*=2;const v=inv();v.p[k]=(v.p[k]||0)+n;saveI
 function giveInsta(type,tiers,inf){const v=inv();if(!(inf&&v.i.some(q=>q.inf&&q.type===type&&q.tiers.join()===tiers.join()))){v.i.push(inf?{type,tiers,inf:1}:{type,tiers});if(PARTY&&!inf)v.i.push({type,tiers});while(v.i.length>40){const j=v.i.findIndex(q=>!q.inf);if(j<0)break;v.i.splice(j,1)}}saveInv(v);updPwrBtn()}
 // a random cat with legal upgrades: one main path and up to 2 tiers on another
 function randInsta(total){const ks=Object.keys(TOWERS),type=ks[Math.floor(Math.random()*ks.length)],t=[0,0,0],m=Math.floor(Math.random()*3);t[m]=Math.min(5,total);const rest=Math.min(2,total-t[m]);if(rest>0)t[(m+1+Math.floor(Math.random()*2))%3]=rest;return{type,tiers:t}}
-function winPrize(){if(G.sandbox||G.daily||G.rules.length)return'the round';const tot=G.gm==='claws'||G.gm==='unstoppable'?7:{kitten:3,alley:5,lion:7}[G.diff]||4,q=randInsta(tot);giveInsta(q.type,q.tiers);
-  const a=randPower(),b=randPower();givePower(a);givePower(b);return`an Insta-Kitty (${TOWERS[q.type].name} ${q.tiers.join('-')}) plus ${POWERS[a].name} and ${POWERS[b].name}${PARTY?', all doubled for the birthday':''}`}
+function winPrize(){if(G.sandbox||G.daily||G.rules.length)return'the round';addSpin(1);const tot=G.gm==='claws'||G.gm==='unstoppable'?7:{kitten:3,alley:5,lion:7}[G.diff]||4,q=randInsta(tot);giveInsta(q.type,q.tiers);
+  const a=randPower(),b=randPower();givePower(a);givePower(b);return`an Insta-Kitty (${TOWERS[q.type].name} ${q.tiers.join('-')}) plus ${POWERS[a].name} and ${POWERS[b].name}${PARTY?', all doubled for the birthday':''}, and a Lucky Spin 🎡`}
 const powersOn=()=>!!G&&G.gm!=='claws';let infPow=false;try{infPow=localStorage.getItem('whisker-infpow')==='1'}catch(e){}const freePow=()=>!!(G&&G.sandbox)||infPow;
 function updPwrBtn(){const b=$('pwrBtn');if(!b)return;b.hidden=!powersOn()||mode!=='game';if(b.hidden)closePowers();const v=inv(),n=Object.values(v.p).reduce((a,x)=>a+x,0)+v.i.length;$('pwrN').textContent=n;$('pwrN').hidden=!n}
 function openPowers(){if(!powersOn())return;renderPowers();$('psheet').hidden=false}
@@ -2504,7 +2569,7 @@ function renderPowers(){const v=inv(),el=$('psBody');
   el.innerHTML=v.i.length?ik+pw:pw+ik;
   el.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{unlockAudio();usePower(b.dataset.pw)});el.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{unlockAudio();startInsta(+b.dataset.ik)})}
 function usePower(k){if(!powersOn()||G.over||mode!=='game')return;const v=inv();if((v.p[k]||0)<1&&!freePow())return;
-  if((k==='storm'||k==='nap')&&!G.dogs.some(d=>!d.dead)){hint('No dogs on the field yet. Save it for a round.');return}
+  if((k==='storm'||k==='nap'||k==='hiss')&&!G.dogs.some(d=>!d.dead)){hint('No dogs on the field yet. Save it for a round.');return}
   if(k==='fishdrop'&&!allowK()){hint('No fish drops in this mode');return}
   const kept=!!(G.kn&&G.kn.saver&&Math.random()<.25);if(!kept&&!freePow())v.p[k]--;saveInv(v);closePowers();if(kept)setTimeout(()=>hint('Power Saver: you kept it!'),50);
   if(k==='rush'){G.rallyT=Math.max(G.rallyT,15);banner('Catnip Rush! Every cat attacks twice as fast',2)}
@@ -2512,6 +2577,8 @@ function usePower(k){if(!powersOn()||G.over||mode!=='game')return;const v=inv();
   else if(k==='trap'){const q=posAt(pathLen*.82);addZone(q.x,q.y,72,20,{slow:.85,dps:20+G.round*6,shred:true,col:'#ff6fa3'});ringFx(q.x,q.y,90,'#ff6fa3',.8);banner('Yarn Trap set!',1.6)}
   else if(k==='storm'){const dmg=40+G.round*20;let n=0;for(const d of [...G.dogs]){if(d.dead)continue;const q=P_(d);if(n++<30)beamFx(new THREE.Vector3(X3(q.x)+30,360,Z3(q.y)-20),dogPt(d,0),'#8a6436',5,.35);d.hp-=dmg*(d.T.boss?.5:1);d.flash=.1;if(d.hp<=0)kill(d,null)}sfx('boom');shake(7,.45);banner('Hairball Storm!',1.6)}
   else if(k==='nap'){for(const d of G.dogs)if(!d.dead)stunDog(d,4);ringFx(480,300,700,'#bcd8ff',1);banner('Cat Nap! Every dog fell asleep',1.8)}
+  else if(k==='hiss'){for(const d of liveDogs())knockDog(d,150);for(const t of G.towers.slice(0,12))ringFx(t.x,t.y,90,'#ffffff',.5);shake(5,.3);sfx('boom');banner('Big Hiss! Every dog jumps back',1.8)}
+  else if(k==='fest'){G.festT=Math.max(G.festT||0,30);burst(PILE[0],PILE[1],24,'#6fc3ff','#ffffff');sfx('fish');banner('Fish Fest! Double fish for 30 seconds',2)}
   else if(k==='lives'){G.lives+=25;banner('+25 lives',1.6)}
   sfx('up');updPwrBtn()}
 function startInsta(i){const q=inv().i[i];if(!q)return;closePowers();G.placing=q.type;G.insta={i,tiers:q.tiers,inf:!!q.inf};G.sel=null;G.ghost=null;hint('Tap an open spot to place your '+TOWERS[q.type].name+' '+q.tiers.join('-'));renderShop();renderInfo()}
@@ -2520,17 +2587,17 @@ const saveKey=id=>'whisker-save-'+id;
 function readSave(id){try{const d=JSON.parse(localStorage.getItem(saveKey(id))||'null');return d&&MAPS[d.map]&&DIFFS[d.diff]?d:null}catch(e){return null}}
 function delSave(id){try{localStorage.removeItem(saveKey(id))}catch(e){}}
 function saveGame(){if(!G||G.sandbox||G.daily||G.over||G.round<1)return;
-  const d={v:1,map:G.map,diff:G.diff,gm:G.gm,rules:G.rules,limit:G.limit,allowed:G.allowed,round:G.round,fish:Math.floor(G.fish),lives:G.lives,free:!!G.free,won:!!G.won,sold:!!G.sold,freeUsed:!!G.freeUsed,windUsed:!!G.windUsed,at:Date.now(),
-    towers:G.towers.map(t=>({type:t.type,x:Math.round(t.hx??t.x),y:Math.round(t.hy??t.y),tiers:t.tiers,mode:t.mode,spent:Math.round(t.spent||0),glitch:!!t.glitch,para:!!t.para,degree:t.degree||0,hero:!!t.hero,hlvl:t.hlvl||0,hxp:Math.round(t.hxp||0),hpara:!!t.hpara,yarnCol:t.yarnCol,autoBelch:!!t.autoBelch,scrap:Math.floor(t.scrap||0)}))};
+  const d={v:1,map:G.map,diff:G.diff,gm:G.gm,rules:G.rules,limit:G.limit,allowed:G.allowed,round:G.round,fish:Math.floor(G.fish),lives:G.lives,free:!!G.free,won:!!G.won,sold:!!G.sold,freeUsed:!!G.freeUsed,windUsed:!!G.windUsed,stopped:G.stopped||0,at:Date.now(),
+    towers:G.towers.map(t=>({type:t.type,x:Math.round(t.hx??t.x),y:Math.round(t.hy??t.y),tiers:t.tiers,mode:t.mode,spent:Math.round(t.spent||0),glitch:!!t.glitch,para:!!t.para,degree:t.degree||0,hero:!!t.hero,hlvl:t.hlvl||0,hxp:Math.round(t.hxp||0),hpara:!!t.hpara,yarnCol:t.yarnCol,autoBelch:!!t.autoBelch,scrap:Math.floor(t.scrap||0),pops:t.pops||0}))};
   try{localStorage.setItem(saveKey(G.map),JSON.stringify(d))}catch(e){}}
 function restoreTower(o){const D=defOf(o.type);if(!D)return;const obj=o.para?makeParagonObj(o.type):o.hpara?makeHeroParagonObj(o.type):makeCat(o.type);
-  const t={type:o.type,T:D,x:o.x,y:o.y,tiers:o.tiers||[0,0,0],cd:0,anim:.3,mode:o.mode||D.mode||'first',spent:o.spent||0,fishT:0,yaw:.6,yarnCol:o.yarnCol||YARNS[0],obj,tm:{},autoBelch:!!o.autoBelch,scrap:o.scrap||0};
+  const t={type:o.type,T:D,x:o.x,y:o.y,tiers:o.tiers||[0,0,0],cd:0,anim:.3,mode:o.mode||D.mode||'first',spent:o.spent||0,fishT:0,yaw:.6,yarnCol:o.yarnCol||YARNS[0],obj,tm:{},autoBelch:!!o.autoBelch,scrap:o.scrap||0,pops:o.pops||0};
   if(o.hero){t.hero=true;t.hlvl=o.hlvl||1;t.hxp=o.hxp||0;t.abcd=[0,0];t.hpara=!!o.hpara;G.hero=t;G.heroId=o.type}else G.types.add(o.type);
   if(o.para){t.para=true;t.degree=o.degree||1;t.tiers=[5,5,5]}
   recalc(t);if(!t.hero&&!t.para)setLevelLook(t);obj.position.set(X3(t.x),0,Z3(t.y));scene.add(obj);t.bornT=.35+Math.random()*.25;G.towers.push(t);
   if(o.glitch){t.glitch=true;G.glitched=true;recalc(t);glitchLook(obj)}}
 function loadSave(id){const d=readSave(id);if(!d)return false;newGame(d.diff,id,{rules:d.rules||[],gm:d.gm,limit:d.limit,allowed:d.allowed});
-  Object.assign(G,{round:d.round,fish:d.fish,lives:d.lives,free:d.free,won:d.won,sold:d.sold,freeUsed:d.freeUsed!==undefined?!!d.freeUsed:(d.towers||[]).some(o=>!o.hero),windUsed:!!d.windUsed});if(d.limit)G.limit=d.limit;for(const o of d.towers||[])restoreTower(o);
+  Object.assign(G,{round:d.round,fish:d.fish,lives:d.lives,free:d.free,won:d.won,sold:d.sold,freeUsed:d.freeUsed!==undefined?!!d.freeUsed:(d.towers||[]).some(o=>!o.hero),windUsed:!!d.windUsed,stopped:d.stopped||0});if(d.limit)G.limit=d.limit;for(const o of d.towers||[])restoreTower(o);
   G.sel=null;renderShop();renderInfo();renderAbil();updPwrBtn();enterGame();banner('Welcome back! Round '+d.round,2);return true}
 function latestSave(){let best=null;for(const id in MAPS){const d=readSave(id);if(d&&(!best||d.at>best.at))best=d}return best}
 /* ---- vacuum abilities: both use up all the stored scrap and share a cooldown ---- */
@@ -2625,9 +2692,9 @@ function step(dt){
   if(G.over)return;
   if(G.inWave){G.qt+=dt;while(G.queue.length&&G.queue[0].at<=G.qt)spawnDog(G.queue.shift().t)}
   if(G.sq.length){G.sqt=(G.sqt||0)+dt;while(G.sq.length&&G.sqt>=.12){G.sqt-=.12;spawnDog(G.sq.shift())}}else G.sqt=0;
-  for(const k of['rallyT','lootT','feastT','partyT','soulT','pokeT','cpT'])if(G[k]>0)G[k]-=dt;
+  for(const k of['rallyT','lootT','feastT','partyT','soulT','pokeT','cpT','festT'])if(G[k]>0)G[k]-=dt;
   const hh=G.hero;if(hh)for(let i=0;i<hh.abcd.length;i++)hh.abcd[i]=Math.max(0,hh.abcd[i]-dt);
-  const rg=R_('regen')?.02*dt:0;for(const d of G.dogs){if(d.dead)continue;if(rg&&d.hp<d.max)d.hp=Math.min(d.max,d.hp+d.max*rg);if(d.T.drones&&d.stunT<=0){d.dT=(d.dT||0)+dt;if(d.dT>=6){d.dT=0;const p=P_(d);for(let i=0;i<3;i++)spawnDog('grey',Math.max(0,d.d-12-i*10));ringFx(p.x,p.y,70,'#ff3a2a',.5);sfx('wave')}}d.slowT-=dt;d.markT-=dt;d.flash=Math.max(0,(d.flash||0)-dt);
+  const rg=R_('regen')?.02*dt:0;for(const d of G.dogs){if(d.dead)continue;if(rg&&d.hp<d.max)d.hp=Math.min(d.max,d.hp+d.max*rg);if(d.T.drones&&d.stunT<=0){d.dT=(d.dT||0)+dt;if(d.dT>=6){d.dT=0;const p=P_(d);for(let i=0;i<3;i++)spawnDog('grey',Math.max(0,d.d-12-i*10));ringFx(p.x,p.y,70,'#ff3a2a',.5);sfx('wave')}}if(d.T.heal&&d.stunT<=0){d.hT=(d.hT||0)+dt;if(d.hT>=3){d.hT=0;healAround(d)}}d.slowT-=dt;d.markT-=dt;d.flash=Math.max(0,(d.flash||0)-dt);
     if(d.dotT>0){d.dotT-=dt;d.hp-=d.dotDps*dt*(d.markT>0?1+d.markF:1)*PK();if(d.hp<=0){kill(d,null);continue}}
     if(d.flea){d.hp-=d.flea*dt*(d.markT>0?1+d.markF:1)*PK();if(d.hp<=0){kill(d,G.towers.includes(d.fleaSrc)?d.fleaSrc:null);continue}}
     let sp=0;if(d.stunT>0)d.stunT-=dt;else{sp=effSpd(d);if(d.revT>0){d.revT-=dt;sp=-sp*.8}}d.d=Math.max(0,d.d+sp*dt);d.bob+=dt*(sp?4+Math.abs(sp)*.09:0);d.p=posAt(d.d);
@@ -2658,17 +2725,17 @@ function step(dt){
     const got=Math.round((bonus+inc)*allowK());G.fish+=got;heroXp(50+G.round*15);if(PK()>1)confetti(14);banner('Round '+G.round+' cleared'+(got?'  +'+fmt(got):''),1.8,got?1:0);
     if(G.kn.band&&G.lives0>1)G.lives++;
     if(!G.sandbox&&G.round%(G.kn.ldrops?7:10)===0){const k=randPower();givePower(k);banner('New power'+(PARTY?'s: 2x ':': ')+POWERS[k].name+'!',2.2)}
-    if(!G.sandbox){addXp(Math.round((10+G.round*5)*TIERS[MAPS[G.map].tier].xp*ruleXp(G.rules)*GM().xp));rec(G.map,r=>r.best=Math.max(r.best,G.round));
+    st('rounds');if(!G.sandbox){addXp(Math.round((10+G.round*5)*TIERS[MAPS[G.map].tier].xp*ruleXp(G.rules)*GM().xp));rec(G.map,r=>r.best=Math.max(r.best,G.round));
     STATS.bestRound=Math.max(STATS.bestRound||0,G.round);if(G.daily&&G.round===G.dailyGoal)dailyDone();saveStats();
     if(G.round>best){best=G.round;try{localStorage.setItem('whisker-best',best)}catch(e){}}
     saveGame();
     if(G.round===G.goal&&!G.won){G.won=true;winStats();if(!G.rules.length&&!G.daily)rec(G.map,r=>{r.won=r.won||{};if(G.gm==='std')r.won[G.diff]=true;r.modes=r.modes||{};r.modes[G.diff+':'+G.gm]=true});saveStats();const prize=winPrize();saveGame();confetti(90);
-      showOverlay('You held the yard!',`All ${G.goal} rounds stopped in ${GM().name}. You won ${prize}. Freeplay keeps the rounds coming, and they get harder every round.`,'Freeplay');return}}
+      showOverlay('You held the yard!',`All ${G.goal} rounds stopped in ${GM().name}. You won ${prize}. Freeplay keeps the rounds coming, and they get harder every round.`,'Freeplay',true);return}}
     if(G.gm==='stampede'&&!G.over&&G.round<G.goal)startWave();
     else if(G.auto)setTimeout(()=>{if(!G.inWave&&!G.over&&G.auto)startWave()},700)}
 }
 function gameOver(){G.over=true;G.inWave=false;saveStats();shake(10,.5);if(!G.sandbox&&!G.daily)delSave(G.map);if(G.round-1>best){best=G.round-1;try{localStorage.setItem('whisker-best',best)}catch(e){}}
-  showOverlay('The dogs got the fish','Your cats made it to round '+G.round+'. Hairball Cats handle the armored Guard Dogs, and a Laser Cat helps a lot against the Big Bad Wolf.','Play again');sfx('lose')}
+  showOverlay('The dogs got the fish','Your cats made it to round '+G.round+'. Hairball Cats handle the armored Guard Dogs, and a Laser Cat helps a lot against the Big Bad Wolf.','Play again',true);sfx('lose')}
 
 /* ================= Render sync ================= */
 const lerpA=(a,b,t)=>{let d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*Math.min(1,t)};
@@ -2791,7 +2858,7 @@ function buyUp(t,p){if(canUp(t,p))return;const c=upCost(t,p);if(G.fish<c)return;
   if(!G.sandbox){if(t.tiers[p]>=3)STATS.tier3=1;if(t.tiers.every(v=>v===5))STATS.t555=1}if(t.tiers[p]===5){st('tier5');banner(t.T.name+': '+u.n+'!',2.4)}if(t.tiers.every(v=>v===5))banner('5-5-5 '+t.T.name+'! Its paragon is ready',2.6);t.anim=.4;t.spinT=.5;setLevelLook(t);burst(t.x,t.y,30,'#ffcc33',PATH_COL[p]);sfx('up');renderInfo();renderShop()}
 function place(x,y){const k=G.placing,D=defOf(k),ins=G.insta&&!isHero(k)?G.insta:null,fr=!ins&&freeCat(k),cost=ins?0:isHero(k)?costOf(D.cost):buyCost(k);if(G.fish<cost||!canPlace(x,y)||(isHero(k)&&(G.hero||noHero())))return false;G.fish-=cost;if(fr){G.freeUsed=true;fx({k:'text',x,y,h:58,t:1.4,s:'Free cat!'})}
   const t={type:k,T:D,x,y,tiers:[0,0,0],cd:0,anim:.3,mode:D.mode||'first',spent:cost,fishT:0,yaw:.6,yarnCol:YARNS[G.towers.length%5],obj:makeCat(k),tm:{}};
-  if(isHero(k)){t.hero=true;t.hlvl=G.kn&&G.kn.start?3:1;t.hxp=0;t.abcd=[0,0];G.hero=t}else{st('placed');G.types.add(k);if(G.types.size===Object.keys(TOWERS).length&&!G.sandbox)STATS.allTypes=1}
+  if(isHero(k)){t.hero=true;t.hlvl=G.kn&&G.kn.start?3:1;t.hxp=0;t.abcd=[0,0];G.hero=t}else{st('placed');if(!G.sandbox){STATS.pt=STATS.pt||{};STATS.pt[k]=(STATS.pt[k]||0)+1}G.types.add(k);if(G.types.size===Object.keys(TOWERS).length&&!G.sandbox)STATS.allTypes=1}
   recalc(t);t.obj.position.set(X3(x),0,Z3(y));scene.add(t.obj);t.bornT=.45;ringFx(x,y,46,'#efe2c4',.45);
   if(ins){t.tiers=[...ins.tiers];t.spent=Math.round(costOf(D.cost)*.5);recalc(t);setLevelLook(t);if(!G.sandbox&&!ins.inf){const v=inv();v.i.splice(ins.i,1);saveInv(v)}G.insta=null;burst(x,y,40,'#ffd34a','#ffffff');banner('Insta-Kitty!',1.4);updPwrBtn()}
   G.towers.push(t);G.sel=t;G.placing=null;G.ghost=null;sfx('place');renderShop();renderInfo();renderAbil();hint();return true}
@@ -2806,6 +2873,7 @@ cv.addEventListener('pointerdown',e=>{unlockAudio();if(mode!=='game')return;cons
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')G.ghost=null});
 
 /* ================= UI ================= */
+const popsTag=t=>`<span class="pops" id="popsN">🐾 ${fmt(t.pops||0)} dogs stopped</span>`;
 const pic=(k,cls='pic')=>IMG[k]?`<img class="${cls}" src="${IMG[k]}" alt="">`:'';
 function renderShop(){const hk=G.heroId,H=HEROES[hk],hp=G.hero;
   const hero=noHero()?'':`<button class="cat hero${G.placing===hk?' sel':''}" data-k="${hk}" data-hero="1" ${!hp&&G.fish<costOf(H.cost)?'disabled':''}>${pic(hk)}<span class="hinfo"><span class="htag">Hero</span><span class="n">${hp&&hp.hpara?HERO_PARA[hk]:H.name}</span><span class="c">${hp?(hp.hpara?'Ascended':'Level '+hp.hlvl)+' · tap to select':fmt(costOf(H.cost))+F()}</span></span></button>`;
@@ -2883,7 +2951,7 @@ function renderInfo0(){const el=$('info'),sd=el.parentElement,hs=!!G.sel&&!G.pla
   if(t.hero){renderHeroInfo(t,el);return}
   if(t.para){renderParaInfo(t,el);return}
   const T=t.T;
-  el.innerHTML=`<div class="head">${pic(t.type,'')}<div><b>${T.name}${t.glitch?' <span class="gl">GL1TCHED</span>':''}</b><span class="tcode">${t.tiers.join('-')}</span></div></div>
+  el.innerHTML=`<div class="head">${pic(t.type,'')}<div><b>${T.name}${t.glitch?' <span class="gl">GL1TCHED</span>':''}</b><span class="tcode">${t.tiers.join('-')}</span>${popsTag(t)}</div></div>
     <div class="stats">${statLine(t)}</div>${belchBox(t)}
     <div class="paths">${T.paths.map((P,p)=>pathRow(t,P,p)).join('')}</div>${paraBox(t)}
     <div class="row">${hasTarget(t)?`<button class="btn" id="modeBtn">Target: ${MODE_NAME[t.mode]}</button>`:''}${noSell()?'':`<button class="btn" id="sellBtn">Sell +${fmt(t.spent*.7)}${F()}</button>`}</div>`;
@@ -2893,7 +2961,7 @@ function paraBox(t){const pi=paraInfo(t);if(!pi||!t.tiers.some(v=>v===5))return'
     ${pi.exists?'<div class="plock">You already have this paragon.</div>':pi.ok?`<button class="btn parabtn" id="paraBtn" ${G.fish<pi.cost?'disabled':''}><span>Create paragon · ${fmt(pi.cost)}${F()}</span><small>Uses up every ${t.T.name} on the map. The more fish they cost, the higher its degree.</small></button>`
     :`<div class="req">Needs tier 5 on every path: ${t.T.paths.map((Pp,i)=>`<i style="color:${pi.have[i]?'var(--good)':'var(--bad)'}">${pi.have[i]?'✓':'✗'} ${Pp.name}</i>`).join(' · ')}</div><div class="req">One 5-5-5 cat counts, or three tier 5 cats on different paths.</div>`}</div>`}
 function renderParaInfo(t,el){const P=PARAGONS[t.type],d=t.degree;
-  el.innerHTML=`<div class="head">${pic(paraPic(t.type),'')}<div style="flex:1;min-width:0"><b>${P.name}${t.glitch?' <span class="gl">GL1TCHED</span>':''}</b><span class="tcode">${t.T.name} paragon · Degree ${d}${d>=100?' · MAX':''}</span>
+  el.innerHTML=`<div class="head">${pic(paraPic(t.type),'')}<div style="flex:1;min-width:0"><b>${P.name}${t.glitch?' <span class="gl">GL1TCHED</span>':''}</b><span class="tcode">${t.T.name} paragon · Degree ${d}${d>=100?' · MAX':''}</span>${popsTag(t)}
       <div class="hxpbar"><i style="width:${d}%"></i></div></div></div>
     <div class="stats">${statLine(t)}</div><div class="muted">${P.d}</div>${belchBox(t)}
     ${d<100?`<button class="btn go up" id="degBtn" ${G.fish<paraCost(d)?'disabled':''}><span>Raise to degree ${d+1} · ${fmt(paraCost(d))}${F()}</span><small>Every degree adds damage, speed and range</small></button>`:''}
@@ -2908,7 +2976,7 @@ function renderSandbox(){const el=$('sbx');if(!G.sandbox){el.hidden=true;return}
   el.innerHTML=`<h2>Sandbox</h2>
     <div class="sbrow"><span>Round</span><button class="btn" data-sb="r-1" aria-label="Round down">−</button><b id="sbRound">${G.round}</b><button class="btn" data-sb="r1" aria-label="Round up">+</button><button class="btn" data-sb="r10">+10</button></div>
     <div class="sbrow"><span>Spawn</span>${[1,10,50].map(n=>`<button class="btn sbn${sbN===n?' on':''}" data-n="${n}">×${n}</button>`).join('')}</div>
-    <div class="sbdogs">${Object.entries(DOGS).map(([k,D])=>`<button data-dog="${k}" title="${D.name}">${pic('dog_'+k,'')}<span>${({guard:'Guard',dachshund:'Wiener',shiba:'Shiba',wolf:'Wolf',dire:'Dire',grey:'Grey',corgi:'Corgi',mama:'Mama',mecha:'Mecha'})[k]||D.name}</span></button>`).join('')}</div>
+    <div class="sbdogs">${Object.entries(DOGS).map(([k,D])=>`<button data-dog="${k}" title="${D.name}">${pic('dog_'+k,'')}<span>${({guard:'Guard',dachshund:'Wiener',shiba:'Shiba',wolf:'Wolf',dire:'Dire',grey:'Grey',corgi:'Corgi',mama:'Mama',mecha:'Mecha',bernard:'Bernard'})[k]||D.name}</span></button>`).join('')}</div>
     <div class="sbrow"><span>Hero</span><small style="color:var(--muted);font-weight:700">any hero, even locked ones</small></div>
     <div class="sbheroes">${Object.entries(HEROES).sort((a,b)=>a[1].unlock-b[1].unlock).map(([k,H])=>`<button data-sbhero="${k}" class="${G.heroId===k?'on':''}" title="${H.name}">${pic(k,'')}</button>`).join('')}</div>
     <div class="sbrow"><button class="btn" data-sb="clear">Clear dogs</button><button class="btn" data-sb="hero">Max hero</button><button class="btn" data-sb="cool">Reset abilities</button></div>`;
@@ -2923,7 +2991,7 @@ function sandboxDo(a){if(a[0]==='r'){G.round=Math.max(0,G.round+(+a.slice(1)));$
   if(a==='hero'&&G.hero){const h=G.hero;while(h.hlvl<20){h.hlvl++;onHeroLevel(h)}h.hxp=0;renderInfo();return}
   if(a==='cool'&&G.hero){G.hero.abcd=[0,0];renderAbil()}}
 function renderHeroInfo(t,el){const H=HEROES[t.type],l=t.hlvl,nx=HERO_PERKS[t.type].find(([lv])=>lv>l);
-  el.innerHTML=`<div class="head">${pic(t.hpara?paraPic(t.type,true):t.type,'')}<div style="flex:1;min-width:0"><b>${t.hpara?HERO_PARA[t.type]:H.name}${t.glitch?' <span class="gl">GL1TCHED</span>':''}</b><span class="tcode">${t.hpara?'Hero paragon · ':''}Level ${l}${l>=20?' · MAX':''}</span>
+  el.innerHTML=`<div class="head">${pic(t.hpara?paraPic(t.type,true):t.type,'')}<div style="flex:1;min-width:0"><b>${t.hpara?HERO_PARA[t.type]:H.name}${t.glitch?' <span class="gl">GL1TCHED</span>':''}</b><span class="tcode">${t.hpara?'Hero paragon · ':''}Level ${l}${l>=20?' · MAX':''}</span>${popsTag(t)}
       <div class="hxpbar"><i id="hxp" style="width:${l>=20?100:Math.round(t.hxp/xpNeed(l)*100)}%"></i></div></div></div>
     <div class="stats">${statLine(t)}</div>${heroAbilHtml(t.type,l)}
     ${nx?`<div class="muted">Next · level ${nx[0]}: ${nx[1]}</div>`:''}
@@ -3037,7 +3105,11 @@ if(!(document.documentElement.requestFullscreen||document.documentElement.webkit
 $('speedBtn').onclick=()=>{G.speed=G.speed===1?2:G.speed===2?3:1;$('speedBtn').textContent='⏩ '+G.speed+'x'};
 $('autoBtn').onclick=()=>{G.auto=!G.auto;$('autoBtn').textContent=G.auto?'Auto ✓':'Auto';$('autoBtn').classList.toggle('on',G.auto);if(G.auto&&!G.inWave)startWave()};
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter')submitCode();if(e.key==='Escape')closeCode();return}if(e.key==='m'||e.key==='M'){unlockAudio();cycleSound();return}if(mode!=='game'){if(e.key==='Escape'){if(!$('mPanel').hidden)closePanel();else $('mapScreen').hidden=true}return}if(e.key==='p'||e.key==='P'){setPause(!G.paused);return}if(e.code==='Space'&&$('overlay').hidden&&$('codeBox').hidden){e.preventDefault();startWave()}if(e.key==='1')useAbility(0);if(e.key==='2')useAbility(1);if(e.key==='Escape'){G.placing=null;G.insta=null;G.ghost=null;G.sel=null;closePowers();hint();renderShop();renderInfo()}});
-function showOverlay(t,p,b){$('ovTitle').textContent=t;$('ovText').textContent=p;$('ovBtn').textContent=b;$('overlay').hidden=false}
+function showOverlay(t,p,b,mvp){$('ovTitle').textContent=t;$('ovText').textContent=p;$('ovBtn').textContent=b;const m=$('ovMvp');if(m){const h=mvp?mvpHtml():'';m.innerHTML=h;m.hidden=!h}$('overlay').hidden=false}
+// the cat that stopped the most dogs this game
+function mvpHtml(){const t=G.towers.filter(c=>(c.pops||0)>0).sort((a,b)=>b.pops-a.pops)[0];if(!t)return'';
+  const nm=t.para?PARAGONS[t.type].name:t.hero?(t.hpara?HERO_PARA[t.type]:HEROES[t.type].name):t.T.name,im=t.para?paraPic(t.type):t.hpara?paraPic(t.type,true):t.type;
+  return`${pic(im,'')}<div><small>⭐ MVP</small><b>${nm}</b><span>${fmt(t.pops)} dogs stopped${!t.para&&!t.hero?' · '+t.tiers.join('-'):''}</span></div><div class="mvtot"><b>${fmt(Math.max(G.stopped||0,G.towers.reduce((a,c)=>a+(c.pops||0),0)))}</b><small>dogs stopped in all</small></div>`}
 $('ovBtn').onclick=()=>{unlockAudio();$('overlay').hidden=true;const txt=$('ovBtn').textContent;
   if(G.over||txt==='Play again')newGame(G.diff);
   else if(txt==='Freeplay'){G.free=true;if(!G.auto){G.auto=true;$('autoBtn').textContent='Auto ✓';$('autoBtn').classList.add('on')}banner('Freeplay! The dogs keep coming',2.5);setTimeout(()=>{if(!G.inWave&&!G.over)startWave()},1200)}};
@@ -3167,7 +3239,35 @@ function menuFrame(T){const asp=cssW/cssH,tall=asp<1;
 let mode='menu';
 function xpInfo(){let xp=0;try{xp=+localStorage.getItem('whisker-xp')||0}catch(e){}let lvl=1,need=100,left=xp;while(left>=need){left-=need;lvl++;need=100+(lvl-1)*60}return{xp,lvl,left,need}}
 function addXp(n){n=Math.round(n*(PARTY?2:1));const before=xpInfo().lvl;try{localStorage.setItem('whisker-xp',xpInfo().xp+n)}catch(e){}const now=xpInfo().lvl;if(now>before){banner('Level up! Cat Captain level '+now,2.2);givePower(randPower())}}
-function updateBadge(){$('dailyDot').hidden=dailyRec().last===dailyInfo().key;$('knowDot').hidden=!knowPoints();const x=xpInfo();$('mLvl').textContent=x.lvl;$('mXp').style.width=Math.round(x.left/x.need*100)+'%';$('mXpText').textContent=x.left+' / '+x.need+' XP';$('mBest').textContent=best}
+/* ---- Lucky Spin: a free spin every day, and one more for every map you win ---- */
+const SPINS=[
+ {ic:'⚡',c:'#ff7a3a',n:'2 random powers',w:17,go:()=>{const a=randPower(),b=randPower();givePower(a);givePower(b);return a===b?`2 × ${POWERS[a].ic} ${POWERS[a].name}`:`${POWERS[a].ic} ${POWERS[a].name} and ${POWERS[b].ic} ${POWERS[b].name}`}},
+ {ic:'🐱',c:'#ffd34a',n:'An Insta-Kitty',w:15,go:()=>{const q=randInsta(4);giveInsta(q.type,q.tiers);return`Insta-Kitty: ${TOWERS[q.type].name} ${q.tiers.join('-')}`}},
+ {ic:'⭐',c:'#4fd8c8',n:'+300 XP',w:15,go:()=>{addXp(300);return`+${PARTY?600:300} Cat Captain XP`}},
+ {ic:'🌿',c:'#a6e86a',n:'2 Catnip Rush',w:14,go:()=>{givePower('rush',2);return`${PARTY?4:2} Catnip Rush`}},
+ {ic:'🐟',c:'#6fc3ff',n:'3 Fish Drops',w:14,go:()=>{givePower('fishdrop',3);return`${PARTY?6:3} Fish Drops`}},
+ {ic:'🎁',c:'#c49aff',n:'1 of every power',w:9,go:()=>{for(const k in POWERS)givePower(k);return`${PARTY?2:1} of every power`}},
+ {ic:'💗',c:'#ff8ac8',n:'2 Extra Lives',w:12,go:()=>{givePower('lives',2);return`${PARTY?4:2} Extra Lives`}},
+ {ic:'💎',c:'#ffe27a',n:'Jackpot: tier 5 cat',w:4,go:()=>{const q=randInsta(7);giveInsta(q.type,q.tiers);return`JACKPOT! Insta-Kitty: ${TOWERS[q.type].name} ${q.tiers.join('-')}`}}];
+function spinRec(){let r=null;try{r=JSON.parse(localStorage.getItem('whisker-spin')||'null')}catch(e){}return{day:r&&r.day||0,extra:Math.max(0,(r&&r.extra)|0)}}
+function saveSpin(r){try{localStorage.setItem('whisker-spin',JSON.stringify(r))}catch(e){}}
+const spinsLeft=()=>{const r=spinRec();return(r.day!==dayKey(new Date())?1:0)+r.extra};
+function addSpin(n=1){const r=spinRec();r.extra=Math.min(99,r.extra+n);saveSpin(r)}
+function useSpin(){const r=spinRec(),k=dayKey(new Date());if(r.day!==k)r.day=k;else if(r.extra>0)r.extra--;else return false;saveSpin(r);return true}
+const spinText=()=>{const n=spinsLeft();return n?`<b>${n}</b> spin${n>1?'s':''} ready`:'No spins left. Come back tomorrow, or win a map for another spin.'};
+function wheelSvg(){const n=SPINS.length,R=100,f=v=>v.toFixed(1);let s='';
+  SPINS.forEach((p,i)=>{const a0=i/n*Math.PI*2-Math.PI/2,a1=(i+1)/n*Math.PI*2-Math.PI/2,am=(a0+a1)/2,tx=Math.cos(am)*R*.66,ty=Math.sin(am)*R*.66;
+    s+=`<path d="M0 0L${f(Math.cos(a0)*R)} ${f(Math.sin(a0)*R)}A${R} ${R} 0 0 1 ${f(Math.cos(a1)*R)} ${f(Math.sin(a1)*R)}Z" fill="${p.c}" stroke="#fff6e0" stroke-width="2"/><text x="${f(tx)}" y="${f(ty)}" font-size="27" text-anchor="middle" dominant-baseline="central" transform="rotate(${f(am*180/Math.PI+90)} ${f(tx)} ${f(ty)})">${p.ic}</text>`});
+  return`<svg class="wsvg" id="wsvg" viewBox="-110 -110 220 220" aria-hidden="true"><circle r="108" fill="#a8541c"/>${s}<circle r="104" fill="none" stroke="#ffd34a" stroke-width="4"/>${[...Array(16)].map((_,i)=>{const a=i/16*Math.PI*2;return`<circle cx="${f(Math.cos(a)*104)}" cy="${f(Math.sin(a)*104)}" r="3" fill="#fff6c8"/>`}).join('')}</svg>`}
+let wheelRot=0,spinning=false;
+function doSpin(btn){if(spinning||!useSpin())return;spinning=true;btn.disabled=true;unlockAudio();st('spins');
+  const tot=SPINS.reduce((a,p)=>a+p.w,0);let r=Math.random()*tot,i=0;for(;i<SPINS.length-1;i++){r-=SPINS[i].w;if(r<0)break}
+  const P=SPINS[i],won=P.go();saveStats();updateBadge();const seg=360/SPINS.length,target=((360-(i+.5)*seg+(Math.random()-.5)*(seg-12))%360+360)%360,cur=(wheelRot%360+360)%360;
+  wheelRot+=360*5+((target-cur)%360+360)%360;const w=$('wsvg'),pr=$('spinPrize');if(pr)pr.hidden=true;if(w)w.style.transform=`rotate(${wheelRot}deg)`;
+  const slow=matchMedia('(prefers-reduced-motion: reduce)').matches,dur=slow?800:4300;let tk=0,iv=55;const tick=()=>{if(tk>dur-300||!$('wsvg'))return;sfx('toss');tk+=iv;iv*=1.13;setTimeout(tick,iv)};if(!slow)tick();
+  setTimeout(()=>{spinning=false;const pr=$('spinPrize'),sl=$('spinLeft'),g=$('spinGo');if(sl)sl.innerHTML=spinText();if(g)g.disabled=!spinsLeft();
+    if(pr){pr.innerHTML=`<small>You won</small><b>${P.ic} ${won}</b>${PARTY&&i!==2?'<small class="pdbl">Doubled for the birthday!</small>':''}`;pr.hidden=false}sfx(P.w<6?'paragon':'up');confetti(P.w<6?80:36)},dur)}
+function updateBadge(){$('dailyDot').hidden=dailyRec().last===dailyInfo().key;$('spinDot').hidden=!spinsLeft();$('knowDot').hidden=!knowPoints();const x=xpInfo();$('mLvl').textContent=x.lvl;$('mXp').style.width=Math.round(x.left/x.need*100)+'%';$('mXpText').textContent=x.left+' / '+x.need+' XP';$('mBest').textContent=best}
 let mapTier=PARTY?'special':'easy';
 const PAWSVG=c=>`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${c?c:'rgba(0,0,0,.28)'}" stroke="${c?'#fff':'rgba(255,255,255,.5)'}" stroke-width="3"/><g fill="${c?'#fff':'rgba(255,255,255,.45)'}"><ellipse cx="32" cy="40" rx="10" ry="8.5"/><ellipse cx="19" cy="29" rx="4.2" ry="5.4"/><ellipse cx="27" cy="21" rx="4.2" ry="5.6"/><ellipse cx="37" cy="21" rx="4.2" ry="5.6"/><ellipse cx="45" cy="29" rx="4.2" ry="5.4"/></g></svg>`;
 const MEDAL={kitten:'#cd7f32',alley:'#b8c2cc',lion:'#ffc21a'};
@@ -3209,8 +3309,15 @@ function openPanel(kind,mapId){const b=$('mBody');let h='';
       return`<div class="hcard${sel?' sel':''}${ok?'':' locked'}">${pic(k,'')}<b>${H.name}</b><div class="muted">${H.desc}</div>${H.ab.map(a=>`<div class="rule"><b>Lv ${a.lvl} · ${a.n}</b> · ${a.d}</div>`).join('')}
         ${ok?`<button class="btn ${sel?'on':'go'}" data-h="${k}" ${sel?'disabled':''}>${sel?'Selected ✓':'Select'}</button>`:`<div class="plock">🔒 Unlocks at Cat Captain level ${H.unlock}</div>`}</div>`}).join('')}</div>`}
   if(kind==='dogs'){const sp=v=>v>=130?'Very fast':v>=95?'Fast':v>=70?'Steady':'Slow';
-    h=`<h2>Dogs</h2><p>Bigger dogs drop smaller dogs when your cats stop them.</p><div class="pgrid">${Object.entries(DOGS).map(([k,D])=>`<div class="pc">${pic('dog_'+k,'')}<div><b>${D.name}</b><span class="tag">${D.hp} HP</span><span class="tag">${sp(D.spd)}</span>${D.armor?'<span class="tag">Armored</span>':''}${D.sneaky?'<span class="tag">Sneaky</span>':''}${D.boss?'<span class="tag">Boss</span>':''}
+    h=`<h2>Dogs</h2><p>Bigger dogs drop smaller dogs when your cats stop them.</p><div class="pgrid">${Object.entries(DOGS).map(([k,D])=>`<div class="pc">${pic('dog_'+k,'')}<div><b>${D.name}</b><span class="tag">${D.hp} HP</span><span class="tag">${sp(D.spd)}</span>${D.armor?'<span class="tag">Armored</span>':''}${D.sneaky?'<span class="tag">Sneaky</span>':''}${D.boss?'<span class="tag">Boss</span>':''}${D.heal?'<span class="tag">Heals dogs</span>':''}${D.swarm?'<span class="tag">Swarm</span>':''}
       <div class="muted" style="margin-top:4px">${D.kids.length?'Drops: '+D.kids.map(c=>DOGS[c].name).join(', '):'Drops nothing'}</div></div></div>`).join('')}</div>`}
+  if(kind==='spin'){const n=spinsLeft();
+    h=`<h2>Lucky Spin</h2><p>A free spin every day, and one more for every map you win.</p><div class="spinwrap"><div class="wheel">${wheelSvg()}<span class="wptr"></span><button class="whub" id="spinGo" ${n?'':'disabled'}>SPIN</button></div>
+      <div class="spinside"><div class="spinleft" id="spinLeft">${spinText()}</div><div class="prize" id="spinPrize" hidden></div><div class="plist">${SPINS.map(p=>`<span${p.w<6?' class="rare"':''}>${p.ic} ${p.n}</span>`).join('')}</div></div></div>`}
+  if(kind==='stats'){const x=xpInfo(),wins=Object.keys(TIERS).reduce((a,k)=>a+(STATS['win_'+k]||0),0),pt=STATS.pt||{},fav=Object.keys(pt).filter(k=>TOWERS[k]).sort((a,b)=>pt[b]-pt[a])[0],top=STATS.topCat&&defOf(STATS.topCat.type)?STATS.topCat:null;
+    const tile=(ic,v,l)=>`<div class="stile"><span>${ic}</span><b>${v}</b><small>${l}</small></div>`;
+    h=`<h2>My Stats</h2><p>Everything your cats have done so far.</p><div class="sgrid">${tile('🐶',fmt(STATS.dogs||0),'Dogs stopped')}${tile('🐺',fmt(STATS.wolves||0),'Bosses stopped')}${tile('🐱',fmt(STATS.placed||0),'Cats placed')}${tile('🏆',fmt(wins),'Maps won')}${tile('📈',STATS.bestRound||0,'Best round')}${tile('🔁',fmt(STATS.rounds||0),'Rounds cleared')}${tile('✦',fmt(STATS.paragons||0),'Paragons made')}${tile('🔑',codesFound()+'/'+CODE_LIST.length,'Codes found')}${tile('📅',fmt(STATS.dailies||0),'Daily challenges')}${tile('🎡',fmt(STATS.spins||0),'Lucky Spins')}${tile('⭐',x.lvl,'Captain level')}${tile('🏅',gotTrophies().length+'/'+TROPHIES.length,'Trophies')}</div>
+      <div class="srow">${fav?`<div class="sbig">${pic(fav,'')}<div><small>Favorite cat</small><b>${TOWERS[fav].name}</b><span>Placed ${fmt(pt[fav])} time${pt[fav]===1?'':'s'}</span></div></div>`:''}${top?`<div class="sbig">${pic(top.para?paraPic(top.type):top.hp?paraPic(top.type,true):top.type,'')}<div><small>Best game by one cat</small><b>${top.para?PARAGONS[top.type].name:top.hp?HERO_PARA[top.type]:defOf(top.type).name}</b><span>${fmt(top.n)} dogs stopped</span></div></div>`:''}</div>`}
   if(kind==='daily'){const D=dailyInfo(),done=dailyRec().last===D.key,m=MAPS[D.map],sk=streakNow();
     h=`<h2>Daily Challenge</h2><p>A new map, difficulty and set of rules every day. Clear round ${D.goal} to finish it.</p>
       <div class="daily"><img src="${thumb(D.map)}" alt=""><div><b>${m.name}</b><div><span class="tag">${TIERS[m.tier].name} map</span><span class="tag">${DIFFS[D.diff].name}</span><span class="tag">Goal: round ${D.goal}</span></div>
@@ -3241,6 +3348,7 @@ function openPanel(kind,mapId){const b=$('mBody');let h='';
   b.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{try{localStorage.setItem('whisker-hero',x.dataset.h)}catch(e){}sfx('place');if(G.round===0&&!G.hero){G.heroId=heroSel();renderShop()}openPanel('heroes')});
   b.querySelectorAll('.kp.can').forEach(x=>x.onclick=()=>{const o=knowOwned();if(knowPoints()<1)return;o.push(x.dataset.k);try{localStorage.setItem('whisker-know',JSON.stringify(o))}catch(e){}sfx('up');updateBadge();const sc=$('mBody').parentElement.scrollTop,id=x.dataset.k;openPanel('know');$('mBody').parentElement.scrollTop=sc;const j=$('mBody').querySelector('.kp[data-k="'+id+'"]');if(j)j.classList.add('just')});
   {const kr=$('kReset');if(kr)kr.onclick=()=>{if(!kr.dataset.sure){kr.dataset.sure=1;kr.textContent='Tap again to reset';return}try{localStorage.setItem('whisker-know','[]')}catch(e){}sfx('toss');updateBadge();openPanel('know')}}
+  {const sg=$('spinGo');if(sg)sg.onclick=()=>doSpin(sg)}
   const dg=$('dailyGo');if(dg)dg.onclick=()=>{unlockAudio();const D=dailyInfo();newGame(D.diff,D.map,{rules:D.rules,daily:D.key,goal:D.goal,allowed:D.allowed});enterGame();sfx('wave')};
   const c=$('mCont');if(c)c.onclick=()=>{unlockAudio();enterGame()}}
 const TROPHY_SVG=ok=>`<svg viewBox="0 0 64 64"><path d="M18 14H9c0 9 5 13 10 13M46 14h9c0 9-5 13-10 13" fill="none" stroke="${ok?'#ffcf3a':'#55705e'}" stroke-width="4"/><path d="M18 8h28v14c0 9-6 16-14 16s-14-7-14-16z" fill="${ok?'#ffcf3a':'#3a4a40'}" stroke="${ok?'#a8741c':'#55705e'}" stroke-width="3"/><rect x="28" y="38" width="8" height="10" fill="${ok?'#e8a82a':'#3a4a40'}"/><rect x="19" y="48" width="26" height="8" rx="2" fill="${ok?'#a8741c':'#3a4a40'}"/>${ok?'<ellipse cx="27" cy="18" rx="3" ry="5" fill="#fff" opacity=".55"/>':''}</svg>`;
@@ -3252,11 +3360,23 @@ if(IMG.pounce)$('mbHeroes').src=IMG.pounce;if(IMG.royal)$('mAvatar').src=IMG.roy
 
 /* ================= Loop ================= */
 let prev=performance.now(),clock=0;
+// next round preview (between rounds), boss health bar (while a boss is out), live dogs-stopped count
+let nuSig=null,bbType=null,bbW=-1;
+function liveUi(){const on=mode==='game'&&!!G&&!G.over&&$('overlay').hidden,nu=$('nextUp'),bb=$('bossBar');
+  const sig=on&&!G.inWave?[G.map,G.round,G.gm,G.goal,G.rules.join()].join('|'):'';
+  if(sig!==nuSig){nuSig=sig;if(!sig)nu.hidden=true;else{const q=makeWave(G.round+1),c={};for(const x of q)c[x.t]=(c[x.t]||0)+1;
+    const ks=Object.keys(c).sort((a,b)=>(DOGS[b].boss?1:0)-(DOGS[a].boss?1:0)||c[b]-c[a]),boss=ks.some(k=>DOGS[k].boss);nu.classList.toggle('boss',boss);
+    nu.innerHTML=`<span class="nl"><small>${boss?'Boss round':'Next up'}</small><b>Round ${G.round+1}</b></span>${ks.slice(0,3).map(k=>`<span class="ng" title="${DOGS[k].name}">${pic('dog_'+k,'')}<b>×${c[k]}</b></span>`).join('')}${ks.length>3?`<span class="nm">+${ks.length-3}</span>`:''}`;nu.hidden=false}}
+  let lead=null,n=0;if(on&&G.inWave)for(const d of G.dogs){if(d.dead||!d.T.boss)continue;n++;if(!lead||d.T.hp>lead.T.hp||(d.T.hp===lead.T.hp&&d.d>lead.d))lead=d}
+  if(!lead){if(!bb.hidden){bb.hidden=true;bbType=null}}
+  else{if(bbType!==lead.t){bbType=lead.t;$('bbPic').innerHTML=pic('dog_'+lead.t,'');$('bbName').textContent=lead.T.name}
+    const w=Math.max(0,Math.round(lead.hp/lead.max*200)/2);if(w!==bbW){bbW=w;$('bbFill').style.width=w+'%'}const nt=n>1?'×'+n:'';if($('bbN').textContent!==nt)$('bbN').textContent=nt;bb.hidden=false}
+  const pn=$('popsN');if(pn&&G&&G.sel){const v='🐾 '+fmt(G.sel.pops||0)+' dogs stopped';if(pn.textContent!==v)pn.textContent=v}}
 function loop(now){const ft=now-prev,rdt=Math.min(.05,ft/1000);prev=now;clock+=rdt;
   if(mode==='menu'){if(cssW)menuFrame(clock)}
   else{perfTick(ft,rdt);let dt=rdt*(G.speed||1);if($('overlay').hidden&&$('codeBox').hidden&&!G.paused){while(dt>0){const s=Math.min(dt,1/60);step(s);dt-=s}}
     if(cssW){sync(rdt);renderer.render(scene,camera);drawOverlay()}hud()}
-  requestAnimationFrame(loop)}
+  liveUi();requestAnimationFrame(loop)}
 newGame('alley','meadow');resize();updateBadge();requestAnimationFrame(loop);
 (()=>{const el=$('intro');if(!el)return;let done=false;const hide=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),500)};
   el.addEventListener('pointerdown',hide);addEventListener('keydown',hide,{once:true});setTimeout(hide,2600)})();
