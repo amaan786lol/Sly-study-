@@ -131,6 +131,7 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
 .plock,.pdone{font-size:12px;color:var(--muted);font-weight:700}.pdone{color:var(--good)}
 .tcode{display:block;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:800;font-size:13px}
 .gl{color:#ff4aff;font-size:12px;letter-spacing:1px;animation:gl .3s steps(2) infinite}@keyframes gl{50%{color:#4affff}}
+.gl.gl2{font-size:13px;animation:gl2 .2s steps(2) infinite;text-shadow:0 0 6px rgba(255,60,30,.8)}@keyframes gl2{0%{color:#ff3a2a}50%{color:#ffd34a}}
 .cat.hero{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:10px;padding:6px 10px;background:linear-gradient(135deg,#3a4a2a,#5a4a1a);border-color:#ffcc33}
 .cat.hero .pic{width:56px;height:56px;flex:none}.hinfo{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px}
 .htag{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:#ffcc33;color:#3a2206;border-radius:4px;padding:0 5px}
@@ -1629,6 +1630,7 @@ const collarMats=PATH_COL.map(c=>new THREE.MeshStandardMaterial({color:c,roughne
 const haloMats=PATH_COL.map(c=>new THREE.MeshStandardMaterial({vertexColors:true,color:c,emissive:c,emissiveIntensity:.45,roughness:.4}));
 const BOOMAT=new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.72,roughness:.4,emissive:new THREE.Color('#7fb8ff'),emissiveIntensity:.35});
 const GLITCHMAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,emissive:new THREE.Color('#ff00ff'),emissiveIntensity:.55});
+const GLITCHMAT2=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.3,emissive:new THREE.Color('#ff2a1a'),emissiveIntensity:.85});
 const goldMat=new THREE.MeshStandardMaterial({color:'#ffcc33',roughness:.3,metalness:.4});
 const COLLAR=new THREE.TorusGeometry(6.7,1.1,8,28);
 const bagMat=new THREE.MeshStandardMaterial({color:'#d8c49a',roughness:.95});
@@ -2045,8 +2047,8 @@ let STATS={};try{STATS=JSON.parse(localStorage.getItem('whisker-stats')||'{}')}c
 const st=(k,n=1)=>{if(G&&(G.sandbox||G.mod))return;STATS[k]=(STATS[k]||0)+n};
 // secret codes: [code, hint shown until found, what it does]
 const CODE_LIST=[
- ['NINELIVES','A cat has this many lives','Glitches the selected cat, or every cat if none is selected'],
- ['GLITCHALL','Break every cat at once','Glitches every cat on the board'],
+ ['NINELIVES','A cat has this many lives','Glitches the selected cat (9x everything). Enter it again for 100x. No cat selected: every cat'],
+ ['GLITCHALL','Break every cat at once','Glitches every cat: 9x everything. Enter it again for 100x'],
  ['INFINITEPOWERS','Powers that never run out','Every power is infinite (enter again to turn it off)'],
  ['CAT555','A cat\'s name, then the best upgrades','A 5-5-5 Insta-Kitty of every cat. For just one, put its name first: AMAAN555, FRISBEE555, DRONE555, KING555...'],
  ['FISHFRENZY','Too many fish to count','+25,000 fish'],
@@ -2436,9 +2438,9 @@ function makeHeroParagonObj(type){const P=new THREE.Group(),u=P.userData;
   const outer=new THREE.Group();outer.position.y=40;const inner=new THREE.Group();outer.add(inner);inner.add(new THREE.Mesh(pgeo('hp_orb',({sph})=>ring(6,28,(x,z)=>sph('#ffe14a',[x,0,z],1.6))),MAT));P.add(outer);u.orbit=[{g:inner,sp:1}];
   const aura=new THREE.Mesh(CIRCLE,new THREE.MeshBasicMaterial({color:'#ffd34a',transparent:true,opacity:.3,depthWrite:false}));aura.rotation.x=-Math.PI/2;aura.position.y=.5;aura.scale.setScalar(32);P.add(aura);u.aura=aura;
   return P}
-function glitchLook(o){o.traverse(m=>{if(m.isMesh)m.material=GLITCHMAT})}
+function glitchLook(o,lv){const M=lv>=2?GLITCHMAT2:GLITCHMAT;o.traverse(m=>{if(m.isMesh)m.material=M})}
 function ascendHero(t){const c=costOf(HPARA_COST);if(!t.hero||t.hpara||t.hlvl<20||G.fish<c)return;G.fish-=c;t.spent+=c;t.hpara=true;
-  scene.remove(t.obj);t.obj=makeHeroParagonObj(t.type);t.obj.position.set(X3(t.x),0,Z3(t.y));scene.add(t.obj);if(t.glitch)glitchLook(t.obj);recalc(t);
+  scene.remove(t.obj);t.obj=makeHeroParagonObj(t.type);t.obj.position.set(X3(t.x),0,Z3(t.y));scene.add(t.obj);if(t.glitch)glitchLook(t.obj,t.glitch);recalc(t);
   st('ascended');saveStats();ringFx(t.x,t.y,260,'#ffd34a',1.2);burst(t.x,t.y,40,'#ffd34a','#ffffff');burst(t.x,t.y,60,'#ffffff','#ffcc33');banner('ASCENDED: '+HERO_PARA[t.type]+'!',3);confetti(60);shake(7,.4);sfx('paragon');renderInfo();renderShop();renderAbil()}
 function makeClone(){const g=makeCat('ninja');g.traverse(o=>{if(o.isMesh)o.material=SHADOWMAT});g.scale.setScalar(.95);return g}
 function makeParagon(t){const P=paraInfo(t);if(!P||!P.ok||G.fish<P.cost)return;G.fish-=P.cost;let power=0,fives=0;
@@ -2446,7 +2448,7 @@ function makeParagon(t){const P=paraInfo(t);if(!P||!P.ok||G.fish<P.cost)return;G
     G.traps=G.traps.filter(q=>{if(q.src!==c)return true;scene.remove(q.obj);return false})}
   G.towers=G.towers.filter(c=>!P.cats.includes(c));power+=Math.max(0,fives-3)*10000;const wasG=P.cats.some(c=>c.glitch);
   const p={type:t.type,T:t.T,x:t.x,y:t.y,tiers:[5,5,5],para:true,degree:Math.max(1,Math.min(100,Math.floor(power/12000)+(G.kn&&G.kn.polish?5:0))),cd:0,anim:.6,mode:t.mode,spent:P.cost+power,fishT:0,yaw:t.yaw||.6,yarnCol:t.yarnCol,obj:makeParagonObj(t.type),tm:{}};
-  if(wasG){p.glitch=true;glitchLook(p.obj)}recalc(p);p.obj.position.set(X3(p.x),0,Z3(p.y));scene.add(p.obj);G.towers.push(p);G.sel=p;st('paragons');if(p.degree>=100&&!G.sandbox)STATS.deg100=1;saveStats();
+  if(wasG){p.glitch=Math.max(...P.cats.map(glLv));glitchLook(p.obj,p.glitch)}recalc(p);p.obj.position.set(X3(p.x),0,Z3(p.y));scene.add(p.obj);G.towers.push(p);G.sel=p;st('paragons');if(p.degree>=100&&!G.sandbox)STATS.deg100=1;saveStats();
   ringFx(p.x,p.y,260,'#ffd34a',1.2);ringFx(p.x,p.y,180,'#c69aff',1);burst(p.x,p.y,40,'#ffd34a','#c69aff');burst(p.x,p.y,60,'#ffffff','#ff8a3a');
   banner('PARAGON: '+PARAGONS[t.type].name+'!',3);sfx('paragon');confetti(60);shake(9,.5);renderInfo();renderShop()}
 function paragonify(s,t){const g=t.degree,m=1+g*.04;
@@ -2725,14 +2727,14 @@ function readSave(id){try{const d=JSON.parse(localStorage.getItem(saveKey(id))||
 function delSave(id){try{localStorage.removeItem(saveKey(id))}catch(e){}}
 function saveGame(){if(!G||G.sandbox||G.daily||G.over||G.round<1||(G.opts&&G.opts.story!=null))return;if(G.mod)return;
   const d={v:1,map:G.map,diff:G.diff,gm:G.gm,rules:G.rules,limit:G.limit,allowed:G.allowed,round:G.round,fish:G.fishIsBig&&G.fishIsBig()?bigStr(G.fishBig()):Math.floor(G.fish),lives:G.lives,free:!!G.free,won:!!G.won,sold:!!G.sold,freeUsed:!!G.freeUsed,windUsed:!!G.windUsed,stopped:G.stopped||0,at:Date.now(),
-    towers:G.towers.map(t=>({type:t.type,x:Math.round(t.hx??t.x),y:Math.round(t.hy??t.y),tiers:t.tiers,mode:t.mode,spent:Math.round(t.spent||0),glitch:!!t.glitch,para:!!t.para,degree:t.degree||0,hero:!!t.hero,hlvl:t.hlvl||0,hxp:Math.round(t.hxp||0),hpara:!!t.hpara,yarnCol:t.yarnCol,autoBelch:!!t.autoBelch,scrap:Math.floor(t.scrap||0),pops:t.pops||0}))};
+    towers:G.towers.map(t=>({type:t.type,x:Math.round(t.hx??t.x),y:Math.round(t.hy??t.y),tiers:t.tiers,mode:t.mode,spent:Math.round(t.spent||0),glitch:glLv(t),para:!!t.para,degree:t.degree||0,hero:!!t.hero,hlvl:t.hlvl||0,hxp:Math.round(t.hxp||0),hpara:!!t.hpara,yarnCol:t.yarnCol,autoBelch:!!t.autoBelch,scrap:Math.floor(t.scrap||0),pops:t.pops||0}))};
   try{localStorage.setItem(saveKey(G.map),JSON.stringify(d))}catch(e){}}
 function restoreTower(o){const D=defOf(o.type);if(!D)return;const obj=o.para?makeParagonObj(o.type):o.hpara?makeHeroParagonObj(o.type):makeCat(o.type);
   const t={type:o.type,T:D,x:o.x,y:o.y,tiers:o.tiers||[0,0,0],cd:0,anim:.3,mode:o.mode||D.mode||'first',spent:o.spent||0,fishT:0,yaw:.6,yarnCol:o.yarnCol||YARNS[0],obj,tm:{},autoBelch:!!o.autoBelch,scrap:o.scrap||0,pops:o.pops||0};
   if(o.hero){t.hero=true;t.hlvl=o.hlvl||1;t.hxp=o.hxp||0;t.abcd=[0,0];t.hpara=!!o.hpara;G.hero=t;G.heroId=o.type}else G.types.add(o.type);
   if(o.para){t.para=true;t.degree=o.degree||1;t.tiers=[5,5,5]}
   recalc(t);if(!t.hero&&!t.para)setLevelLook(t);obj.position.set(X3(t.x),0,Z3(t.y));scene.add(obj);t.bornT=.35+Math.random()*.25;G.towers.push(t);
-  if(o.glitch){t.glitch=true;G.glitched=true;recalc(t);glitchLook(obj)}}
+  if(o.glitch){t.glitch=o.glitch===true?1:Math.min(2,+o.glitch||1);G.glitched=true;recalc(t);glitchLook(obj,t.glitch)}}
 function loadSave(id){const d=readSave(id);if(!d)return false;newGame(d.diff,id,{rules:d.rules||[],gm:d.gm,limit:d.limit,allowed:d.allowed});
   Object.assign(G,{round:d.round,fish:d.fish,lives:d.lives,free:d.free,won:d.won,sold:d.sold,freeUsed:d.freeUsed!==undefined?!!d.freeUsed:(d.towers||[]).some(o=>!o.hero),windUsed:!!d.windUsed,stopped:d.stopped||0});if(d.limit)G.limit=d.limit;for(const o of d.towers||[])restoreTower(o);
   G.sel=null;renderShop();renderInfo();renderAbil();updPwrBtn();enterGame();banner('Welcome back! Round '+d.round,2);return true}
@@ -2773,7 +2775,7 @@ function heroStats(id,l){const b={};
   return b}
 function recalcHero(t){const s=Object.assign({},DEF,heroStats(t.type,t.hlvl));
   if(t.hpara){s.dmg=s.dmg*4+10;s.cd*=.5;if(s.range)s.range*=1.3;if(s.pierce)s.pierce+=10;if(s.count)s.count+=2;if(s.chain)s.chain+=5;if(s.radius)s.radius*=1.5;s.ap=true;s.see=true;s.bossMult=(s.bossMult||1)*3;
-    if(s.boost)s.boost+=.2;if(s.income)s.income*=3;if(s.fishKill)s.fishKill*=2;if(s.dot)s.dot={dps:s.dot.dps*3,t:s.dot.t};if(s.burst)s.burst*=1.5;if(s.half)s.half+=.2}if(t.dragonT>0){s.range*=1.6;s.dmg*=2;s.half=(s.half||.5)+.3;s.cd*=.8}if(t.overT>0)s.cd*=.25;if(t.glitch)glitchify(s);t.s=s}
+    if(s.boost)s.boost+=.2;if(s.income)s.income*=3;if(s.fishKill)s.fishKill*=2;if(s.dot)s.dot={dps:s.dot.dps*3,t:s.dot.t};if(s.burst)s.burst*=1.5;if(s.half)s.half+=.2}if(t.dragonT>0){s.range*=1.6;s.dmg*=2;s.half=(s.half||.5)+.3;s.cd*=.8}if(t.overT>0)s.cd*=.25;if(t.glitch)glitchify(s,t.glitch);t.s=s}
 function updateHero(t,dt){const s=t.s,B=t.buff||1;
   if(t.dragonT>0){t.dragonT-=dt;if(t.dragonT<=0)recalc(t)}if(t.overT>0){t.overT-=dt;if(t.overT<=0)recalc(t)}
   if(t.cd>0)return;
@@ -2813,12 +2815,21 @@ function useAbility(i){const h=G.hero;if(!h||G.over||mode!=='game')return;const 
     else{G.soulT=l>=20?16:10;banner('Soul Harvest!',1.4)}}
   sfx('up');renderAbil()}
 /* ---- the ninth life ---- */
-function glitchify(s){s.cd=(s.cd||1)*.25;s.dmg=(s.dmg||0)*3+3;if(s.range&&s.range<2000)s.range*=1.5;s.see=true;s.ap=true;if(s.pierce)s.pierce+=10;s.bossMult=(s.bossMult||1)*2;
-  if(s.every)s.every*=.25;if(s.val)s.val*=3;if(s.grind)s.grind*=5;if(s.cap)s.cap*=3;if(s.multi)s.multi+=3;if(s.boost!==undefined)s.boost=Math.max(s.boost,.75);if(s.slow)s.slow=.9;
-  if(s.chain)s.chain+=10;if(s.beams)s.beams+=5;if(s.count)s.count*=2;if(s.radius)s.radius*=1.5;if(s.zap)s.zap={dmg:s.zap.dmg*3+3,cd:s.zap.cd*.25,beams:s.zap.beams+2,ap:true}}
-function glitch(t,force,quiet){if(t.glitch)return false;t.glitch=true;G.glitched=true;recalc(t);st('glitch');saveStats();if(!quiet){banner('N1NTH L1FE // SOMETHING BROKE',3);sfx('glitch')}
-  glitchLook(t.obj);burst(t.x,t.y,30,'#ff2aff','#2affff');if(!quiet)burst(t.x,t.y,40,'#2affff','#ffffff');return true}
-function glitchAll(){let n=0;for(const t of G.towers)if(glitch(t,true,true))n++;if(n){banner('N1NTH L1FE // EVERYTHING BROKE',3);sfx('glitch');ringFx(480,300,700,'#ff2aff',1);ringFx(480,300,480,'#2affff',.8)}return n}
+// glitch tiers: tier 1 is 9x everything, tier 2 (glitch it again) is 100x everything
+const GL_K=[1,9,100],GL_NAME=['','9x','100x'],glLv=t=>t&&t.glitch?(t.glitch===true?1:Math.min(2,t.glitch|0||1)):0;
+function glitchify(s,lv){lv=lv===true?1:Math.min(2,lv|0||1);const k=GL_K[lv];
+  // attacks speed up k times, up to 40 a second; any speed left over turns into extra damage
+  const cd0=s.cd||1,cd=Math.max(.025,cd0/k),extra=k/(cd0/cd);s.cd=cd;s.dmg=((s.dmg||0)+1)*k*extra;
+  if(s.range&&s.range<2000)s.range=Math.min(2000,s.range*(lv>1?3:2));s.see=true;s.ap=true;if(s.pierce)s.pierce+=k;s.bossMult=(s.bossMult||1)*k;
+  if(s.every){const e0=s.every,e=Math.max(.05,e0/k);s.every=e;if(s.val)s.val*=k*k/(e0/e)}else if(s.val)s.val*=k;
+  if(s.income)s.income*=k;if(s.interest)s.interest={...s.interest,p:s.interest.p*k};if(s.fishKill)s.fishKill*=k;
+  if(s.grind)s.grind*=k;if(s.cap)s.cap*=k;if(s.multi)s.multi+=lv>1?6:3;if(s.boost!==undefined)s.boost=Math.max(s.boost,lv>1?.85:.75);if(s.slow)s.slow=.9;
+  if(s.chain)s.chain+=k;if(s.beams)s.beams+=lv>1?10:5;if(s.count)s.count*=lv>1?3:2;if(s.radius)s.radius*=lv>1?2:1.5;
+  if(s.zap)s.zap={dmg:(s.zap.dmg+1)*k,cd:Math.max(.05,s.zap.cd/k),beams:s.zap.beams+(lv>1?5:2),ap:true}}
+function glitch(t,force,quiet){const lv=glLv(t);if(lv>=2)return false;t.glitch=lv+1;G.glitched=true;recalc(t);if(!lv){st('glitch');saveStats()}
+  if(!quiet){banner(lv?'N1NTH L1FE // 100X OVERLOAD':'N1NTH L1FE // SOMETHING BROKE: 9X',3);sfx('glitch');if(lv){shake(8,.4);ringFx(t.x,t.y,200,'#ff3a2a',.8)}}
+  glitchLook(t.obj,t.glitch);burst(t.x,t.y,30,'#ff2aff','#2affff');if(!quiet)burst(t.x,t.y,40,'#2affff','#ffffff');return true}
+function glitchAll(){let n=0,up=0;for(const t of G.towers){const was=glLv(t);if(glitch(t,true,true)){n++;if(was)up++}}if(n){banner(up?'N1NTH L1FE // EVERYTHING 100X':'N1NTH L1FE // EVERYTHING BROKE: 9X',3);if(up)shake(10,.5);sfx('glitch');ringFx(480,300,700,'#ff2aff',1);ringFx(480,300,480,'#2affff',.8)}return n}
 /* ---- main step ---- */
 function step(dt){
   G.time+=dt;
@@ -2992,7 +3003,7 @@ function canPlace(x,y){if(x<22||y<36||x>W-22||y>H-22)return false;if(distToPath(
 const YARNS=['#ff6fa3','#6fc3ff','#ffd04d','#b48cff','#7fe07a'];
 const defOf=k=>TOWERS[k]||HEROES[k],isHero=k=>!!HEROES[k];
 function baseRange(k){return TOWERS[k]?TOWERS[k].base.range:heroStats(k,1).range}
-function recalc(t){if(t.hero){recalcHero(t);return}const T=TOWERS[t.type],s=Object.assign({},DEF,T.base);T.paths.forEach((P,p)=>{for(let i=0;i<t.tiers[p];i++)P.ups[i].f(s)});if(t.para)paragonify(s,t);knowMods(t,s);modStats(t,s);if(s.slow)s.slow=Math.min(.9,s.slow);if(t.glitch)glitchify(s);t.s=s}
+function recalc(t){if(t.hero){recalcHero(t);return}const T=TOWERS[t.type],s=Object.assign({},DEF,T.base);T.paths.forEach((P,p)=>{for(let i=0;i<t.tiers[p];i++)P.ups[i].f(s)});if(t.para)paragonify(s,t);knowMods(t,s);modStats(t,s);if(s.slow)s.slow=Math.min(.9,s.slow);if(t.glitch)glitchify(s,t.glitch);t.s=s}
 // two paths per cat, and only one of them past tier 2
 function canUp(t,p){if(t.para)return'done';const n=t.tiers[p];if(n>=5)return'done';if(G.mod&&n>=G.mod.maxTier)return'This mod stops at tier '+G.mod.maxTier;if(G.limit!=='classic'||t.glitch)return'';if(n===0&&t.tiers.filter(v=>v>0).length>=2)return'Two paths are already in use';if(n>=2&&t.tiers.some((v,i)=>i!==p&&v>2))return'Another path is past tier 2';return''}
 function upCost(t,p){const u=TOWERS[t.type].paths[p].ups[t.tiers[p]];return u?tCost(Math.round(u.c*(1-(t.disc||0))/5)*5,t.type):0}
@@ -3015,6 +3026,7 @@ cv.addEventListener('pointerdown',e=>{unlockAudio();if(mode!=='game')return;cons
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')G.ghost=null});
 
 /* ================= UI ================= */
+const glTag=t=>{const l=glLv(t);return l?` <span class="gl${l>1?' gl2':''}">GL1TCHED ${GL_NAME[l]}</span>`:''};
 const popsTag=t=>`<span class="pops" id="popsN">🐾 ${fmt(t.pops||0)} dogs stopped</span>`;
 const pic=(k,cls='pic')=>IMG[k]?`<img class="${cls}" src="${IMG[k]}" alt="">`:'';
 function renderShop(){const hk=G.heroId,H=HEROES[hk],hp=G.hero;
@@ -3093,7 +3105,7 @@ function renderInfo0(){const el=$('info'),sd=el.parentElement,hs=!!G.sel&&!G.pla
   if(t.hero){renderHeroInfo(t,el);return}
   if(t.para){renderParaInfo(t,el);return}
   const T=t.T;
-  el.innerHTML=`<div class="head">${pic(t.type,'')}<div><b>${T.name}${t.glitch?' <span class="gl">GL1TCHED</span>':''}</b><span class="tcode">${t.tiers.join('-')}</span>${popsTag(t)}</div></div>
+  el.innerHTML=`<div class="head">${pic(t.type,'')}<div><b>${T.name}${glTag(t)}</b><span class="tcode">${t.tiers.join('-')}</span>${popsTag(t)}</div></div>
     <div class="stats">${statLine(t)}</div>${belchBox(t)}
     <div class="paths">${T.paths.map((P,p)=>pathRow(t,P,p)).join('')}</div>${paraBox(t)}
     <div class="row">${hasTarget(t)?`<button class="btn" id="modeBtn">Target: ${MODE_NAME[t.mode]}</button>`:''}${noSell()?'':`<button class="btn" id="sellBtn">Sell +${fmt(t.spent*.7)}${F()}</button>`}</div>`;
@@ -3103,7 +3115,7 @@ function paraBox(t){const pi=paraInfo(t);if(!pi||!t.tiers.some(v=>v===5))return'
     ${pi.exists?'<div class="plock">You already have this paragon.</div>':pi.ok?`<button class="btn parabtn" id="paraBtn" ${G.fish<pi.cost?'disabled':''}><span>Create paragon · ${fmt(pi.cost)}${F()}</span><small>Uses up every ${t.T.name} on the map. The more fish they cost, the higher its degree.</small></button>`
     :`<div class="req">Needs tier 5 on every path: ${t.T.paths.map((Pp,i)=>`<i style="color:${pi.have[i]?'var(--good)':'var(--bad)'}">${pi.have[i]?'✓':'✗'} ${Pp.name}</i>`).join(' · ')}</div><div class="req">One 5-5-5 cat counts, or three tier 5 cats on different paths.</div>`}</div>`}
 function renderParaInfo(t,el){const P=PARAGONS[t.type],d=t.degree;
-  el.innerHTML=`<div class="head">${pic(paraPic(t.type),'')}<div style="flex:1;min-width:0"><b>${P.name}${t.glitch?' <span class="gl">GL1TCHED</span>':''}</b><span class="tcode">${t.T.name} paragon · Degree ${d}${d>=100?' · MAX':''}</span>${popsTag(t)}
+  el.innerHTML=`<div class="head">${pic(paraPic(t.type),'')}<div style="flex:1;min-width:0"><b>${P.name}${glTag(t)}</b><span class="tcode">${t.T.name} paragon · Degree ${d}${d>=100?' · MAX':''}</span>${popsTag(t)}
       <div class="hxpbar"><i style="width:${d}%"></i></div></div></div>
     <div class="stats">${statLine(t)}</div><div class="muted">${P.d}</div>${belchBox(t)}
     ${d<100?`<button class="btn go up" id="degBtn" ${G.fish<paraCost(d)?'disabled':''}><span>Raise to degree ${d+1} · ${fmt(paraCost(d))}${F()}</span><small>Every degree adds damage, speed and range</small></button>`:''}
@@ -3133,7 +3145,7 @@ function sandboxDo(a){if(a[0]==='r'){G.round=Math.max(0,G.round+(+a.slice(1)));$
   if(a==='hero'&&G.hero){const h=G.hero;while(h.hlvl<20){h.hlvl++;onHeroLevel(h)}h.hxp=0;renderInfo();return}
   if(a==='cool'&&G.hero){G.hero.abcd=[0,0];renderAbil()}}
 function renderHeroInfo(t,el){const H=HEROES[t.type],l=t.hlvl,nx=HERO_PERKS[t.type].find(([lv])=>lv>l);
-  el.innerHTML=`<div class="head">${pic(t.hpara?paraPic(t.type,true):t.type,'')}<div style="flex:1;min-width:0"><b>${t.hpara?HERO_PARA[t.type]:H.name}${t.glitch?' <span class="gl">GL1TCHED</span>':''}</b><span class="tcode">${t.hpara?'Hero paragon · ':''}Level ${l}${l>=20?' · MAX':''}</span>${popsTag(t)}
+  el.innerHTML=`<div class="head">${pic(t.hpara?paraPic(t.type,true):t.type,'')}<div style="flex:1;min-width:0"><b>${t.hpara?HERO_PARA[t.type]:H.name}${glTag(t)}</b><span class="tcode">${t.hpara?'Hero paragon · ':''}Level ${l}${l>=20?' · MAX':''}</span>${popsTag(t)}
       <div class="hxpbar"><i id="hxp" style="width:${l>=20?100:Math.round(t.hxp/xpNeed(l)*100)}%"></i></div></div></div>
     <div class="stats">${statLine(t)}</div>${heroAbilHtml(t.type,l)}
     ${nx?`<div class="muted">Next · level ${nx[0]}: ${nx[1]}</div>`:''}
@@ -3178,7 +3190,7 @@ function setPause(v){if(!G||(v&&G.over))return;G.paused=v;const b=$('pauseBtn');
 $('pauseBtn').onclick=()=>{unlockAudio();setPause(!G.paused)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='game'&&G&&!G.over){setPause(true);if(!G.inWave)saveGame()}});
 const CODES={
-  NINELIVES:()=>{const t=G.sel;if(!t)return CODES.GLITCHALL();if(t.glitch)return'That cat is already glitched.';glitch(t,true);renderInfo();return'✓ '+(t.hero?(t.hpara?HERO_PARA[t.type]:HEROES[t.type].name):t.para?PARAGONS[t.type].name:t.T.name)+' is now GL1TCHED'},
+  NINELIVES:()=>{const t=G.sel;if(!t)return CODES.GLITCHALL();if(glLv(t)>=2)return'That cat is already at 100x, the top glitch tier.';glitch(t,true);renderInfo();const nm=t.hero?(t.hpara?HERO_PARA[t.type]:HEROES[t.type].name):t.para?PARAGONS[t.type].name:t.T.name;return glLv(t)>1?'✓ '+nm+' is OVERLOADED: 100x everything':'✓ '+nm+' is now GL1TCHED: 9x everything. Enter the code again for 100x'},
   FISHFRENZY:()=>{G.fish+=25000;sfx('fish');return'✓ +25,000 fish'},
   HAPPYBDAYAMAAN:()=>{bdayWish(bdayGifts());return'✓ Happy B-Day, Amaan! 🎁 Presents unwrapped'},
   BIRTHDAY:()=>{bdaySet(!PARTY);if(PARTY){bdaySong();confetti(50)}return PARTY?'✓ Happy Birthday, Amaan! Everything is 2x':'Birthday Bash is off. Enter BIRTHDAY again to bring it back.'},
@@ -3199,7 +3211,7 @@ Object.assign(CODES,{
     if(!list.length)return'Put a cat\'s name before 555, like AMAAN555, or use ALL555 for every cat.';for(const k of list)giveInsta(k,[5,5,5],1);sfx('paragon');
     if(mode==='game'&&powersOn()){if(all)setTimeout(openPowers,1200);else{const n=inv().i.findIndex(q=>q.inf&&q.type===list[0]&&q.tiers.join()==='5,5,5');setTimeout(()=>startInsta(n),1200)}}
     return'✓ '+(all?`A 5-5-5 of all ${list.length} cats is in your ⚡ Powers${mode==='game'&&powersOn()?'. Opening it now':''}`:'Your 5-5-5 '+TOWERS[list[0]].name+' is ready. Tap an open spot to place it')},
-  GLITCHALL:()=>{if(!G.towers.length)return'Place some cats first, then try again.';const n=glitchAll();renderInfo();return n?'✓ '+n+(n>1?' cats are':' cat is')+' now GL1TCHED':'Every cat is already glitched.'},
+  GLITCHALL:()=>{if(!G.towers.length)return'Place some cats first, then try again.';const lv0=Math.min(...G.towers.map(glLv)),n=glitchAll();renderInfo();return n?'✓ '+n+(n>1?' cats went':' cat went')+(lv0>=1?' up to 100x':' GL1TCHED: 9x. Enter it again for 100x'):'Every cat is already at 100x.'},
   SQUIRREL:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds){stunDog(d,5);const p=P_(d);fx({k:'text',x:p.x,y:p.y,h:50,t:1.2,s:'?!'})}sfx('wave');return'✓ SQUIRREL! Every dog stops to stare'},
   HISS:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds)knockDog(d,150);for(const t of G.towers.slice(0,12))ringFx(t.x,t.y,90,'#ffffff',.5);sfx('boom');return'✓ HISSSS! Every dog jumps back'},
   BOO:()=>{const ds=liveDogs();if(!ds.length)return noDogs;for(const d of ds)d.revT=Math.max(d.revT||0,d.T.boss?2.5:5);ringFx(480,300,600,'#bfd4ff',1);return'✓ BOO! The dogs run away'},
