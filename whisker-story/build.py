@@ -43,7 +43,7 @@ rep("if($('overlay').hidden&&$('codeBox').hidden&&!G.paused)","if($('overlay').h
 rep("addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')","addEventListener('keydown',e=>{if(talking)return;if(e.target&&e.target.tagName==='INPUT')")
 # chapters choose their hero (or none) and their cats
 rep("noHero=()=>R_('nohero')||!!GM().noHero","noHero=()=>R_('nohero')||!!GM().noHero||!!(G&&G.opts&&G.opts.noHero)")
-rep("lock?(G.gm!=='std'?'Not in this mode':'Not in squad')","lock?(G.opts&&G.opts.story!=null?'Later in the story':G.gm!=='std'?'Not in this mode':'Not in squad')")
+rep("G.gm!=='std'?'Not in this mode':'Not in squad'","G.opts&&G.opts.story!=null?'Later in the story':G.gm!=='std'?'Not in this mode':'Not in squad'")
 # story chapters don't overwrite your free-play saves
 rep("function saveGame(){if(!G||G.sandbox||G.daily||G.over||G.round<1)return;","function saveGame(){if(!G||G.sandbox||G.daily||G.over||G.round<1||(G.opts&&G.opts.story!=null))return;")
 # the Mecha-Mutt only crashes the final chapter
