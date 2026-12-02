@@ -522,11 +522,17 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
 .mrules{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
 .mrule{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.1);cursor:pointer}
 .mrule input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:#ffb84a}.mrule b{display:block;font-size:14px}.mrule small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
-.mcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
-.mcat{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:12px;background:rgba(0,0,0,.22);border:2px solid #7fd77a}
-.mcat.off{border-color:rgba(255,255,255,.12);opacity:.55}.mcat.off .mct img{filter:grayscale(1)}
-.mct{display:flex;flex-direction:column;align-items:center;gap:1px;background:none;color:#fff;padding:0}.mct img{width:44px;height:44px}.mct b{font-size:11.5px;text-align:center;line-height:1.15}
-.mcat label{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:800;color:var(--muted)}.mcat input{width:48px;padding:4px 6px;font-size:13px;text-align:center}
+.mcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.mcat{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 4px 6px;border-radius:12px;background:rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.14);color:#fff}
+.mcat img{width:42px;height:42px}.mcat b{font-size:11px;text-align:center;line-height:1.15}.mcat.sel{border-color:#ffd34a;box-shadow:0 0 0 2px rgba(255,211,74,.3)}
+.mbadge{position:absolute;top:3px;right:3px;font-style:normal;font-size:9.5px;font-weight:800;padding:0 5px;border-radius:999px;background:#ffd34a;color:#3a1a04}.mbadge:empty{display:none}.mcat.off .mbadge{background:#ff6a5a;color:#fff}
+.mdetail{margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(255,211,74,.08);border:1px solid rgba(255,211,74,.35)}
+.mdh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.mdh>img{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#4a7a58,#22392b 72%)}.mdh>b{font-family:var(--display);font-size:16px}
+.mtog{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px}.mtog input{width:20px;height:20px;accent-color:#ffb84a}
+.mmax{display:flex;align-items:center;gap:5px;font-weight:800;font-size:12px;color:var(--muted)}.mmax input{width:54px;padding:5px 6px;text-align:center;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.18);border-radius:8px;color:#fff;font:700 13px Nunito,sans-serif}
+.mreset{margin-left:auto;padding:5px 12px!important;font-size:12px}
+.mfthumb{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-top:4px;border:2px solid rgba(255,255,255,.2)}
+.mcat.off{opacity:.55}.mcat.off img{filter:grayscale(1)}
 .mcode{display:flex;align-items:center;gap:8px;margin-top:14px}.mcode>span{font-weight:800;font-size:13px;color:var(--muted)}.mcode input{flex:1;min-width:0;font:600 12px ui-monospace,Menlo,monospace;color:#ffe9a8}
 .mfbtns{position:sticky;bottom:-16px;margin:6px -18px -16px;padding:10px 18px 14px;background:linear-gradient(0deg,#172a1f 70%,rgba(23,42,31,0));display:flex;gap:8px;flex-wrap:wrap}
 @media (max-height:560px){.mfbtns{padding:6px 18px 8px}.mfbtns .btn{padding:6px 12px!important;font-size:13px}.modh{margin:10px 0 4px}}
@@ -851,6 +857,13 @@ const MAPS={
    water:[{x:200,y:140,r:66,k:'tub'},{x:70,y:330,w:330,h:220,k:'tub'},{x:650,y:470,r:40}],props:[['duck',230,440],['duck',300,480],['plant',940,60],['plant',940,560],['plant',60,40]]},
  roof:{name:'Midnight Rooftop',tier:'hard',th:'roof',path:[[-40,120],[400,120],[400,480],[1000,480]],
    water:[{x:540,y:160,w:180,h:120,k:'glass'}],props:[['chimney',200,300],['chimney',820,200],['chimney',650,580],['chimney',230,540],['antenna',900,60]]},
+ spiral:{name:'Snail Spiral',tier:'mod',th:'garden',path:[[-40,60],[900,60],[900,540],[60,540],[60,180],[760,180],[760,420],[200,420],[200,300],[600,300]],props:[]},
+ shortcut:{name:'Short Cut',tier:'mod',th:'lab',path:[[-40,150],[480,150],[480,450],[1000,450]],props:[['can',800,150],['crate',160,450]]},
+ zigzag:{name:'Zig Zag Roofs',tier:'mod',th:'roof',path:[[-40,60],[160,60],[160,540],[320,540],[320,60],[480,60],[480,540],[640,540],[640,60],[800,60],[800,540],[1000,540]],props:[]},
+ longway:{name:'The Long Way Round',tier:'mod',th:'snow',path:[[480,-40],[480,80],[60,80],[60,520],[900,520],[900,80],[640,80],[640,380],[320,380],[320,240]],props:[['bush',780,300]]},
+ cross:{name:'Crossroads',tier:'mod',th:'meadow',path:[[-40,300],[700,300],[700,80],[300,80],[300,540],[1000,540]],props:[['bush',850,200],['bush',120,120]]},
+ lavaloop:{name:'Lava Loop',tier:'mod',th:'lava',path:[[1000,500],[720,500],[720,100],[240,100],[240,500],[-40,500]],
+   water:[{x:480,y:330,r:70,k:'lava'},{x:870,y:250,r:45,k:'lava'},{x:90,y:250,r:45,k:'lava'}],props:[['lamp',480,560]]}
 };
 
 /* ================= Dogs & cats data ================= */
@@ -872,7 +885,7 @@ const DOGS={
   dire:{name:'Dire Wolf',hp:2500,spd:28,r:36,col:'#c0283a',fish:250,kids:['wolf','wolf'],boss:true},
   mecha:{name:'Mecha-Mutt',hp:6000,spd:22,r:40,col:'#8a94a8',fish:600,armor:true,boss:true,drones:true,kids:['wolf','wolf']},
 };
-for(const k in DOGS){const f=t=>DOGS[t].hp+DOGS[t].kids.reduce((a,c)=>a+f(c),0);DOGS[k].leak=f(k)}
+for(const k in DOGS){const f=t=>DOGS[t].hp+DOGS[t].kids.reduce((a,c)=>a+f(c),0);DOGS[k].leak=f(k);DOGS[k].id=k}
 
 const TOWERS={
  yarn:{name:'Yarn Cat',col:'#e86a92',cost:170,desc:'Tosses yarn balls. Cheap and reliable.',
@@ -1936,10 +1949,10 @@ const R_=k=>!!(G&&G.rules&&G.rules.includes(k));
 const costOf=c=>{const m=(G&&G.mod?G.mod.cost/100:1)*(R_('pricey')?1.25:1)*(R_('sale')?.8:1)*(G&&G.gm==='unstoppable'?1.2:1)*(G&&G.kn&&G.kn.deal?.95:1);return m===1?c:Math.round(c*m/5)*5};
 const KDISC={street:secCats('street'),gdisc:secCats('gadget'),mdisc:[...secCats('magic'),...secCats('support')]};
 function typeDisc(k){const K=G&&G.kn;if(!K)return 1;for(const p in KDISC)if(K[p]&&KDISC[p].includes(k))return .9;return 1}
-const tCost=(c,k)=>{const m=typeDisc(k);return m===1?costOf(c):Math.round(costOf(c)*m/5)*5};
+const tCost=(c,k)=>{const m=typeDisc(k)*(G&&G.mod&&G.mod.towers[k]?G.mod.towers[k].cost/100:1);return m===1?costOf(c):Math.round(costOf(c)*m/5)*5};
 const freeCat=k=>!!(G&&G.kn&&G.kn.litter&&!G.freeUsed&&TOWERS[k]);
 const buyCost=k=>freeCat(k)?0:tCost(TOWERS[k].cost,k);
-const fishFor=T=>(G&&G.mod?G.mod.popCash/100:1)*T.fish*(R_('frenzy')?2:1)*(R_('stingy')?.5:1)*(G&&G.lootT>0?3:1)*(G&&G.festT>0?2:1);
+const fishFor=T=>(G&&G.mod?G.mod.popCash/100*modDog(T.id).fish/100:1)*T.fish*(R_('frenzy')?2:1)*(R_('stingy')?.5:1)*(G&&G.lootT>0?3:1)*(G&&G.festT>0?2:1);
 function ruleXp(rs){let m=1;for(const k of rs||[])m+=RULES[k].hard?.15:-.25;return Math.max(.5,m)}
 function squadPick(r=Math.random){const pick=(arr,out)=>{let k;do k=arr[Math.floor(r()*arr.length)];while(out.includes(k));out.push(k)};const out=[];
   pick(['ninja','laser'],out);const atk=['yarn','scratch','hairball','laser','ninja','wizard','vacuum','frisbee','hose','drone','potion','star'];pick(atk,out);pick(atk,out);pick(Object.keys(TOWERS),out);return out}
@@ -2023,7 +2036,7 @@ function winStats(){st('win_'+MAPS[G.map].tier);if(G.diff==='lion')st('win_lion'
 /* ---- daily challenge ---- */
 const dayKey=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
 function dailyInfo(){const key=dayKey(new Date());let a=Math.imul(key,2654435761)>>>0;const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-  const maps=Object.keys(MAPS),map=maps[Math.floor(r()*maps.length)],diff=['kitten','alley','alley','lion'][Math.floor(r()*4)];
+  const maps=Object.keys(MAPS).filter(k=>TIERS[MAPS[k].tier]),map=maps[Math.floor(r()*maps.length)],diff=['kitten','alley','alley','lion'][Math.floor(r()*4)];
   const pool=Object.keys(RULES).filter(k=>RULES[k].hard),rules=[];while(rules.length<2){const k=pool[Math.floor(r()*pool.length)];if(!rules.includes(k))rules.push(k)}
   return{key,map,diff,rules,goal:25,allowed:rules.includes('squad')?squadPick(r):null}}
 function dailyRec(){try{return JSON.parse(localStorage.getItem('whisker-daily')||'{}')}catch(e){return{}}}
@@ -2060,11 +2073,12 @@ function makeWave(n){const R0=n;if(G&&G.gm==='mixed')n+=6;
   if(n>=50&&n%10===0)g.push({t:'dire',c:Math.floor((n-40)/10),gap:6});
   if(G&&(R0===G.goal||(R0>G.goal&&(R0-G.goal)%20===0)))g.push({t:'mecha',c:1,gap:1});
   if(G&&G.gm==='endless'&&R0%25===0)g.push({t:'mecha',c:Math.floor(R0/25),gap:4});
+  if(G&&G.mod)for(let i=g.length-1;i>=0;i--)if(!modDog(g[i].t).on)g.splice(i,1);
   const q=[];g.forEach((gr,i)=>{for(let k=0;k<gr.c;k++)q.push({t:gr.t,at:(i*2.2+k*gr.gap)*(R_('rush')?.55:1)})});
   return q.sort((a,b)=>a.at-b.at);
 }
 const hpMul=()=>(G.round>25?1+(G.round-25)*.12:1)*DIFFS[G.diff].hp*(R_('tough')?1.35:1)*(G.gm==='unstoppable'?1.2:1)*(G.gm==='endless'?10:1);
-function spawnDog(t,d=0){const T=G.mod&&G.mod.rules.allCamo?sneakyT(t):DOGS[t];const hp=Math.max(1,Math.round(T.hp*hpMul()*(T.boss&&G.gm==='bosses'?2:1)*(G.mod?(T.boss?G.mod.bossHp:G.mod.bruteHp)/100:1)));const p=posAt(d);
+function spawnDog(t,d=0){const T=G.mod&&G.mod.rules.allCamo?sneakyT(t):DOGS[t];const hp=Math.max(1,Math.round(T.hp*hpMul()*(T.boss&&G.gm==='bosses'?2:1)*(G.mod?(T.boss?G.mod.bossHp:G.mod.bruteHp)/100*modDog(t).hp/100:1)));const p=posAt(d);
   const dog={t,T,d,hp,max:hp,slowT:0,slowF:0,stunT:0,dotT:0,dotDps:0,markT:0,markF:0,revT:0,p,bob:Math.random()*6,yaw:-Math.atan2(p.dy,p.dx),obj:makeDog(t,T.sneaky),sh:T.shield||0};scene.add(dog.obj);if(G.tiny)dog.obj.scale.multiplyScalar(.55);dog.bs=dog.obj.scale.x;dog.bornT=.3;dog.obj.scale.setScalar(.01);G.dogs.push(dog);return dog}
 function startWave(){if(G.inWave||G.over)return;G.round++;G.inWave=true;G.queue=makeWave(G.round);G.qt=0;G.towers.forEach(t=>t.fishT=0);hud();sfx('wave');
   if(G.round===11||(R_('sneaky')&&G.round===4))banner('Sneaky Shibas! Only Ninja and Laser Cats can see them',4);
@@ -2085,7 +2099,7 @@ const P_=d=>d.p||(d.p=posAt(d.d));
 const dogPt=(d,h=14)=>{const p=P_(d);return new THREE.Vector3(X3(p.x),h*d.T.r/15,Z3(p.y))};
 const seeOf=t=>!!(t.s.see||t.see||t.glitch||G.night);
 const ruleRange=()=>(R_('sight')?1.2:1)*(R_('night')?.8:1)*(G&&G.kn&&G.kn.whisk?1.08:1),rangeOf=t=>(t.s.range||0)*(t.rangeMul||1)*ruleRange();
-const effSpd=d=>d.T.spd*DIFFS[G.diff].spd*(G.mod?(d.T.boss?G.mod.bossSpeed:G.mod.speed)/100:1)*(R_('fast')?1.25:1)*(R_('slowdogs')?.85:1)*(G.kn&&G.kn.lazy?.96:1)*(G.round>40?Math.min(1.5,1+(G.round-40)*.01):1)*(d.slowT>0?1-d.slowF:1)*(G.pokeT>0?.5:1);
+const effSpd=d=>d.T.spd*DIFFS[G.diff].spd*(G.mod?(d.T.boss?G.mod.bossSpeed:G.mod.speed)/100*modDog(d.t).spd/100:1)*(R_('fast')?1.25:1)*(R_('slowdogs')?.85:1)*(G.kn&&G.kn.lazy?.96:1)*(G.round>40?Math.min(1.5,1+(G.round-40)*.01):1)*(d.slowT>0?1-d.slowF:1)*(G.pokeT>0?.5:1);
 function lead(t,dog,speed){let p=P_(dog);if(dog.stunT>0)return p;for(let i=0;i<2;i++){const tt=Math.hypot(p.x-t.x,p.y-t.y)/speed;p=posAt(dog.d+effSpd(dog)*tt)}return p}
 function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let k=l?((px-ax)*dx+(py-ay)*dy)/l:0;k=Math.max(0,Math.min(1,k));return Math.hypot(px-ax-dx*k,py-ay-dy*k)}
 /* ---- dog status effects ---- */
@@ -2119,7 +2133,7 @@ function kill(dog,t){if(dog.dead)return;dog.dead=true;G.stopped=(G.stopped||0)+1
   const p=P_(dog);burst(p.x,p.y,dog.T.r*1.1,DS[dog.t].fur,DOGS[dog.t].col);
   if(G.soulT>0){G.fish+=3;if(G.soulQ.length<40)G.soulQ.push([p.x,p.y])}
   if(dog.T.boss)fx({k:'text',x:p.x,y:p.y,h:70,t:1.2,s:'+'+f,fish:1});
-  if(!dog.noKids)dog.T.kids.forEach((k,i)=>{const kid=spawnDog(k,Math.max(0,dog.d-i*12));if(dog.revealed)kid.revealed=true});if(dog.flea)spreadFleas(dog,p);sfx('pop')}
+  if(!dog.noKids)dog.T.kids.forEach((k,i)=>{if(G.mod&&!modDog(k).on)return;const kid=spawnDog(k,Math.max(0,dog.d-i*12));if(dog.revealed)kid.revealed=true});if(dog.flea)spreadFleas(dog,p);sfx('pop')}
 /* ---- targeting ---- */
 function score(t,d,dist){switch(t.mode){case'first':return d.d;case'last':return -d.d;case'strong':return d.hp*1000+d.d;default:return -dist}}
 function cands(t){const rg=rangeOf(t),see=seeOf(t),out=[];for(const d of G.dogs){if(d.dead)continue;if(d.T.sneaky&&!d.revealed&&!see)continue;const p=P_(d),dist=Math.hypot(p.x-t.x,p.y-t.y);if(dist>rg+d.T.r)continue;out.push([d,score(t,d,dist)])}return out}
@@ -2887,7 +2901,7 @@ function canPlace(x,y){if(x<22||y<36||x>W-22||y>H-22)return false;if(distToPath(
 const YARNS=['#ff6fa3','#6fc3ff','#ffd04d','#b48cff','#7fe07a'];
 const defOf=k=>TOWERS[k]||HEROES[k],isHero=k=>!!HEROES[k];
 function baseRange(k){return TOWERS[k]?TOWERS[k].base.range:heroStats(k,1).range}
-function recalc(t){if(t.hero){recalcHero(t);return}const T=TOWERS[t.type],s=Object.assign({},DEF,T.base);T.paths.forEach((P,p)=>{for(let i=0;i<t.tiers[p];i++)P.ups[i].f(s)});if(t.para)paragonify(s,t);knowMods(t,s);if(s.slow)s.slow=Math.min(.9,s.slow);if(t.glitch)glitchify(s);t.s=s}
+function recalc(t){if(t.hero){recalcHero(t);return}const T=TOWERS[t.type],s=Object.assign({},DEF,T.base);T.paths.forEach((P,p)=>{for(let i=0;i<t.tiers[p];i++)P.ups[i].f(s)});if(t.para)paragonify(s,t);knowMods(t,s);modStats(t,s);if(s.slow)s.slow=Math.min(.9,s.slow);if(t.glitch)glitchify(s);t.s=s}
 // two paths per cat, and only one of them past tier 2
 function canUp(t,p){if(t.para)return'done';const n=t.tiers[p];if(n>=5)return'done';if(G.mod&&n>=G.mod.maxTier)return'This mod stops at tier '+G.mod.maxTier;if(G.limit!=='classic'||t.glitch)return'';if(n===0&&t.tiers.filter(v=>v>0).length>=2)return'Two paths are already in use';if(n>=2&&t.tiers.some((v,i)=>i!==p&&v>2))return'Another path is past tier 2';return''}
 function upCost(t,p){const u=TOWERS[t.type].paths[p].ups[t.tiers[p]];return u?tCost(Math.round(u.c*(1-(t.disc||0))/5)*5,t.type):0}
@@ -3418,19 +3432,28 @@ const MOD_SLIDERS=[['speed','Dog speed'],['bruteHp','Dog health'],['bossHp','Bos
 const MOD_RULES=[['noSell','No selling','Cats can\'t be sold'],['allCamo','All dogs sneaky','Every dog is see-through, so only some cats can spot them'],['noBonus','No round bonus','No fish for clearing a round'],
  ['noRetry','No retry','No "Play again" if you lose'],['fastStart','Fast start','Rounds send themselves from the start']];
 const MOD_DIFF={easy:'kitten',medium:'alley',hard:'lion',kitten:'kitten',alley:'alley',lion:'lion'};
+const CAT_SL=[['dmg','Damage'],['range','Range'],['rate','Attack speed'],['cost','Price']],DOG_SL=[['hp','Health'],['spd','Speed'],['fish','Fish dropped']];
+const CAT_DEF={on:true,max:0,dmg:100,range:100,rate:100,cost:100},DOG_DEF={on:true,hp:100,spd:100,fish:100};
+const catEdited=c=>!c.on||!!c.max||CAT_SL.some(([k])=>c[k]!==100),dogEdited=d=>!d.on||DOG_SL.some(([k])=>d[k]!==100);
+const modDog=k=>(G&&G.mod&&G.mod.dogs&&G.mod.dogs[k])||DOG_DEF;
+function modStats(t,s){const c=G&&G.mod&&G.mod.towers[t.type];if(!c||t.hero)return;if(c.dmg!==100)s.dmg=(s.dmg||0)*c.dmg/100;if(c.range!==100&&s.range)s.range*=c.range/100;if(c.rate!==100&&s.cd)s.cd/=c.rate/100}
 const SNK={},sneakyT=t=>SNK[t]||(SNK[t]=Object.assign({},DOGS[t],{sneaky:true}));
 function newMod(){return{v:1,game:'whisker',name:'My Mod',desc:'',map:'meadow',diff:'alley',startRound:1,endRound:40,cash:650,lives:100,speed:100,bruteHp:100,bossHp:100,bossSpeed:100,cost:100,popCash:100,
-  rules:{noSell:false,allCamo:false,noBonus:false,noRetry:false,fastStart:false},hero:true,maxTier:5,maxTowers:0,towers:Object.fromEntries(Object.keys(TOWERS).map(k=>[k,{on:true,max:0}]))}}
+  rules:{noSell:false,allCamo:false,noBonus:false,noRetry:false,fastStart:false},hero:true,maxTier:5,maxTowers:0,towers:Object.fromEntries(Object.keys(TOWERS).map(k=>[k,{...CAT_DEF}])),dogs:Object.fromEntries(Object.keys(DOGS).map(k=>[k,{...DOG_DEF}]))}}
 // any code, ours or a REEF one, becomes a safe Whisker mod: unknown maps and towers fall back, every number is kept in range
 function cleanMod(o){const m=newMod(),num=(v,a,b,d)=>{v=Math.round(+v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};o=o&&typeof o==='object'?o:{};
   m.name=String(o.name||'My Mod').slice(0,40);m.desc=String(o.desc||'').slice(0,160);m.map=MAPS[o.map]?o.map:'meadow';m.diff=MOD_DIFF[o.diff]||'alley';
   m.startRound=num(o.startRound,1,200,1);m.endRound=num(o.endRound,m.startRound,250,Math.max(40,m.startRound));m.cash=num(o.cash,0,1e7,650);m.lives=num(o.lives,1,1e5,100);
   for(const [k] of MOD_SLIDERS)m[k]=num(o[k],10,500,100);const r=o.rules&&typeof o.rules==='object'?o.rules:{};for(const [k] of MOD_RULES)m.rules[k]=!!r[k];
   m.hero=o.hero!==false;m.maxTier=num(o.maxTier,0,5,5);m.maxTowers=num(o.maxTowers,0,500,0);
-  const tw=o.towers&&typeof o.towers==='object'?o.towers:{};for(const k in TOWERS){const x=tw[k];if(x&&typeof x==='object')m.towers[k]={on:x.on!==false,max:num(x.max,0,100,0)}}
+  const tw=o.towers&&typeof o.towers==='object'?o.towers:{};for(const k in TOWERS){const x=tw[k];if(x&&typeof x==='object')m.towers[k]={on:x.on!==false,max:num(x.max,0,100,0),dmg:num(x.dmg,10,500,100),range:num(x.range,10,500,100),rate:num(x.rate,10,500,100),cost:num(x.cost,10,500,100)}}
+  if(!Object.values(m.towers).some(v=>v.on))m.towers.yarn.on=true;
+  const dg=o.dogs&&typeof o.dogs==='object'?o.dogs:{};for(const k in DOGS){const x=dg[k];if(x&&typeof x==='object')m.dogs[k]={on:x.on!==false,hp:num(x.hp,10,500,100),spd:num(x.spd,10,500,100),fish:num(x.fish,0,500,100)}}
+  if(!Object.values(m.dogs).some(v=>v.on))m.dogs.pup.on=true;
   return m}
 const b64e=t=>{const u=new TextEncoder().encode(t);let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/=+$/,'')};
-const modCode=m=>'WHISK-'+b64e(JSON.stringify(m));
+function compactMod(m){const o={...m,towers:{},dogs:{}};const slim=(src,def,dst)=>{for(const k in src){const v={};for(const f in def)if(src[k][f]!==def[f])v[f]=src[k][f];if(Object.keys(v).length)dst[k]=v}};slim(m.towers,CAT_DEF,o.towers);slim(m.dogs||{},DOG_DEF,o.dogs);return o}
+const modCode=m=>'WHISK-'+b64e(JSON.stringify(compactMod(m)));
 function readModCode(raw){const mt=String(raw||'').replace(/\s+/g,'').match(/^(WHISK|REEF)-([A-Za-z0-9+/_-]+)=*$/i);if(!mt)return null;
   let b=mt[2].replace(/-/g,'+').replace(/_/g,'/');if(b.length%4===1)b=b.slice(0,-1);b+='='.repeat((4-b.length%4)%4);let txt='';
   try{txt=new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)))}catch(e){return null}
@@ -3445,6 +3468,8 @@ function modLimit(k){const m=G&&G.mod;if(!m||!k||isHero(k))return'';const mine=G
 function modChips(m){const c=[],d=newMod();for(const [k,l] of MOD_SLIDERS)if(m[k]!==100)c.push(`${l} ${m[k]}%`);for(const [k,l] of MOD_RULES)if(m.rules[k])c.push(l);
   if(!m.hero)c.push('No hero');if(m.maxTier<5)c.push(`Max tier ${m.maxTier}`);if(m.maxTowers)c.push(`Up to ${m.maxTowers} cats`);
   const off=Object.keys(TOWERS).filter(k=>!m.towers[k].on).length;if(off)c.push(`${Object.keys(TOWERS).length-off} of ${Object.keys(TOWERS).length} cats`);
+  const ce=Object.keys(TOWERS).filter(k=>m.towers[k].on&&(m.towers[k].max||CAT_SL.some(([f])=>m.towers[k][f]!==100))).length;if(ce)c.push(`${ce} cat${ce>1?'s':''} changed`);
+  const doff=Object.keys(DOGS).filter(k=>!m.dogs[k].on).length,de=Object.keys(DOGS).filter(k=>m.dogs[k].on&&dogEdited(m.dogs[k])).length;if(doff)c.push(`${doff} dog${doff>1?'s':''} off`);if(de)c.push(`${de} dog${de>1?'s':''} changed`);
   if(m.cash!==d.cash)c.push(`${fmt(m.cash)} fish`);if(m.lives!==d.lives)c.push(`${fmt(m.lives)} lives`);return c}
 function playMod(m){m=cleanMod(m);closePanel();$('mapScreen').hidden=true;newGame(m.diff,m.map,{});const all=Object.keys(TOWERS),on=all.filter(k=>m.towers[k].on);
   Object.assign(G,{mod:m,goal:m.endRound,round:m.startRound-1,fish:m.cash,lives:m.lives,lives0:m.lives,allowed:on.length===all.length?null:on});
@@ -3456,7 +3481,7 @@ function modsHtml(){
     return`<h2>${modEditId?'Edit mod':'New mod'}</h2><p>Change anything you like. The code at the bottom updates as you go.</p>
     <div class="mform"><label class="mf wide"><span>Name</span><input id="mfName" maxlength="40" autocomplete="off"></label>
       <label class="mf wide"><span>Description</span><input id="mfDesc" maxlength="160" placeholder="What makes it fun?" autocomplete="off"></label>
-      <label class="mf"><span>Map</span><select id="mfMap">${Object.entries(MAPS).map(([k,M])=>`<option value="${k}">${esc(M.name)}</option>`).join('')}</select></label>
+      <label class="mf"><span>Map</span><select id="mfMap"><optgroup label="Mod maps">${Object.entries(MAPS).filter(([,M])=>M.tier==='mod').map(([k,M])=>`<option value="${k}">${esc(M.name)}</option>`).join('')}</optgroup><optgroup label="Game maps">${Object.entries(MAPS).filter(([,M])=>M.tier!=='mod').map(([k,M])=>`<option value="${k}">${esc(M.name)}</option>`).join('')}</optgroup></select><img class="mfthumb" id="mfThumb" alt=""></label>
       <div class="mf"><span>Difficulty</span><div class="mseg" id="mfDiff">${['kitten','alley','lion'].map(k=>`<button type="button" data-d="${k}">${DIFFS[k].name}</button>`).join('')}</div></div>
       <label class="mf"><span>First round</span><input type="number" id="mfStart" min="1" max="200" inputmode="numeric"></label>
       <label class="mf"><span>Last round</span><input type="number" id="mfEnd" min="1" max="250" inputmode="numeric"></label>
@@ -3469,8 +3494,12 @@ function modsHtml(){
     <h3 class="modh">Limits</h3>
     <div class="mform"><label class="mf"><span>Highest upgrade tier</span><select id="mfTier">${[0,1,2,3,4,5].map(v=>`<option value="${v}">${v===0?'No upgrades':'Tier '+v}</option>`).join('')}</select></label>
       <label class="mf"><span>Most cats at once <small>(0 = no limit)</small></span><input type="number" id="mfMaxT" min="0" max="500" inputmode="numeric"></label></div>
-    <h3 class="modh">Cats <small>Tap a cat to switch it on or off. Max is how many you can place (0 = no limit).</small></h3>
-    <div class="mcats">${Object.keys(TOWERS).map(k=>`<div class="mcat" data-k="${k}"><button type="button" class="mct" data-k="${k}">${pic(k,'')}<b>${TOWERS[k].name}</b></button><label>Max <input type="number" min="0" max="100" data-max="${k}" inputmode="numeric"></label></div>`).join('')}</div>
+    <h3 class="modh">Cats <small>Tap a cat to change it.</small></h3>
+    <div class="mcats" id="mcGrid">${Object.keys(TOWERS).map(k=>`<button type="button" class="mcat" data-k="${k}">${pic(k,'')}<b>${TOWERS[k].name}</b><i class="mbadge"></i></button>`).join('')}</div>
+    <div class="mdetail" id="mcDetail"></div>
+    <h3 class="modh">Dogs <small>Tap a dog to change it.</small></h3>
+    <div class="mcats" id="mdGrid">${Object.keys(DOGS).map(k=>`<button type="button" class="mcat" data-d="${k}">${pic('dog_'+k,'')}<b>${DOGS[k].name}</b><i class="mbadge"></i></button>`).join('')}</div>
+    <div class="mdetail" id="mdDetail"></div>
     <div class="mcode"><span>Code</span><input id="mfCode" readonly><button type="button" class="btn" id="mfCopy">Copy</button></div><div class="modmsg" id="mfMsg"></div>
     <div class="row mfbtns"><button type="button" class="btn go" id="mfPlay">▶ Save and play</button><button type="button" class="btn" id="mfSave">💾 Save</button><button type="button" class="btn" id="mfBack">Back</button></div>`}
   const list=myMods();
@@ -3488,16 +3517,28 @@ function copyText(t,input,msg){const done=ok=>{if(msg){msg.textContent=ok?'Copie
 function bindMods(b){const $b=s=>b.querySelector(s),rerender=()=>{const sc=b.parentElement.scrollTop;openPanel('mods');b.parentElement.scrollTop=sc};
   if(modView==='edit'&&modDraft){const m=modDraft,code=$('mfCode');
     const refresh=()=>{code.value=modCode(m);for(const [k] of MOD_SLIDERS)$('mv_'+k).textContent=m[k]+'%';b.querySelectorAll('#mfDiff button').forEach(x=>x.classList.toggle('on',x.dataset.d===m.diff));
-      b.querySelectorAll('.mcat').forEach(x=>x.classList.toggle('off',!m.towers[x.dataset.k].on))};
-    const bindV=(id,key,num)=>{const e=$(id);e.value=m[key];e.addEventListener('input',()=>{m[key]=num?+e.value||0:e.value;refresh()});e.addEventListener('change',()=>{const c=cleanMod(m);Object.assign(m,c);e.value=m[key];refresh()})};
+      $('mfThumb').src=thumb(m.map);
+      b.querySelectorAll('#mcGrid .mcat').forEach(x=>{const c=m.towers[x.dataset.k];x.classList.toggle('off',!c.on);x.classList.toggle('sel',x.dataset.k===selC);x.querySelector('.mbadge').textContent=!c.on?'off':catEdited(c)?'changed':''});
+      b.querySelectorAll('#mdGrid .mcat').forEach(x=>{const d=m.dogs[x.dataset.d];x.classList.toggle('off',!d.on);x.classList.toggle('sel',x.dataset.d===selD);x.querySelector('.mbadge').textContent=!d.on?'off':dogEdited(d)?'changed':''})};
+    let selC=Object.keys(TOWERS)[0],selD=Object.keys(DOGS)[0];
+    const bindV=(id,key,num)=>{const e=$(id);e.value=m[key];e.addEventListener('input',()=>{m[key]=num?+e.value||0:e.value;refresh()});e.addEventListener('change',()=>{const c=cleanMod(m);m[key]=c[key];m.startRound=c.startRound;m.endRound=c.endRound;e.value=m[key];refresh()})};
+    // one cat or dog at a time: an on/off switch and its sliders
+    const detail=(box,head,obj,sls,tog,extra,reset,allOff)=>{box.innerHTML=`<div class="mdh">${head}<label class="mtog"><input type="checkbox" data-f="on"><span>${tog}</span></label>${extra}<button type="button" class="btn mreset">Reset</button></div><div class="msliders">${sls.map(([f,l])=>`<label class="msl"><span>${l}<b data-v="${f}"></b></span><input type="range" data-f="${f}" min="${f==='fish'?0:10}" max="500" step="5"></label>`).join('')}</div>`;
+      const o=obj(),on=box.querySelector('[data-f="on"]');on.checked=o.on;on.onchange=()=>{obj().on=on.checked;if(allOff()){obj().on=true;on.checked=true}sfx('toss');refresh()};
+      for(const [f] of sls){const e=box.querySelector(`input[data-f="${f}"]`),v=box.querySelector(`[data-v="${f}"]`);e.value=o[f];v.textContent=o[f]+'%';e.oninput=()=>{obj()[f]=+e.value;v.textContent=e.value+'%';refresh()}}
+      const mx=box.querySelector('[data-f="max"]');if(mx){mx.value=o.max;mx.oninput=()=>{obj().max=Math.max(0,Math.min(100,Math.round(+mx.value)||0));refresh()}}
+      box.querySelector('.mreset').onclick=()=>{reset();sfx('toss');refresh()}};
+    const drawCat=()=>detail($('mcDetail'),`${pic(selC,'')}<b>${TOWERS[selC].name}</b>`,()=>m.towers[selC],CAT_SL,'Can be used','<label class="mmax">Max <input type="number" data-f="max" min="0" max="100" inputmode="numeric"><small>0 = no limit</small></label>',()=>{m.towers[selC]={...CAT_DEF};drawCat()},()=>!Object.values(m.towers).some(v=>v.on));
+    const drawDog=()=>detail($('mdDetail'),`${pic('dog_'+selD,'')}<b>${DOGS[selD].name}</b>`,()=>m.dogs[selD],DOG_SL,'In the waves','',()=>{m.dogs[selD]={...DOG_DEF};drawDog()},()=>!Object.values(m.dogs).some(v=>v.on));
+    b.querySelectorAll('#mcGrid .mcat').forEach(x=>x.onclick=()=>{selC=x.dataset.k;sfx('place');drawCat();refresh()});
+    b.querySelectorAll('#mdGrid .mcat').forEach(x=>x.onclick=()=>{selD=x.dataset.d;sfx('place');drawDog();refresh()});
+    drawCat();drawDog();
     bindV('mfName','name');bindV('mfDesc','desc');bindV('mfMap','map');bindV('mfStart','startRound',1);bindV('mfEnd','endRound',1);bindV('mfCash','cash',1);bindV('mfLives','lives',1);bindV('mfMaxT','maxTowers',1);
     const tier=$('mfTier');tier.value=m.maxTier;tier.onchange=()=>{m.maxTier=+tier.value;refresh()};
     for(const [k] of MOD_SLIDERS){const e=$('ms_'+k);e.value=m[k];e.oninput=()=>{m[k]=+e.value;refresh()}}
     for(const [k] of MOD_RULES){const e=$('mr_'+k);e.checked=m.rules[k];e.onchange=()=>{m.rules[k]=e.checked;refresh()}}
     {const e=$('mr_hero');e.checked=m.hero;e.onchange=()=>{m.hero=e.checked;refresh()}}
     b.querySelectorAll('#mfDiff button').forEach(x=>x.onclick=()=>{m.diff=x.dataset.d;sfx('toss');refresh()});
-    b.querySelectorAll('.mct').forEach(x=>x.onclick=()=>{const t=m.towers[x.dataset.k];t.on=!t.on;if(!Object.values(m.towers).some(v=>v.on))t.on=true;sfx('toss');refresh()});
-    b.querySelectorAll('[data-max]').forEach(x=>{x.value=m.towers[x.dataset.max].max;x.addEventListener('input',()=>{m.towers[x.dataset.max].max=Math.max(0,Math.min(100,Math.round(+x.value)||0));refresh()})});
     $('mfCopy').onclick=()=>copyText(code.value,code,$('mfMsg'));
     const keep=()=>{const c=cleanMod(m);modEditId=storeMod(c,modEditId);return c};
     $('mfSave').onclick=()=>{keep();sfx('up');modView='list';rerender();const mm=$('modMsg');if(mm){mm.textContent='Saved to My mods.';mm.className='modmsg ok'}};
