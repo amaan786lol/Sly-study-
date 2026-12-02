@@ -1921,9 +1921,31 @@ function ensureParaAsync(onEach){if(paraRig)return;const todo=[];for(const k in 
   const tick=()=>{for(let n=0;n<2&&i<todo.length;n++,i++){const[k,f,d]=todo[i];paraRig.shot(k,f(),d,1);onEach(k)}if(i<todo.length)setTimeout(tick,16);else{paraRig.done();paraRig=null}};setTimeout(tick,30)}
 const ppic=k=>IMG[k]?`<img src="${IMG[k]}" alt="">`:`<img data-pk="${k}" class="ph" alt="">`;
 const fishImg=new Image();fishImg.src=IMG.fish||'';
-const fmt=n=>{n=Math.floor(n);const a=Math.abs(n);return a>=1e10?Math.round(n/1e9)+'B':a>=1e9?(n/1e9).toFixed(1)+'B':a>=1e8?Math.round(n/1e6)+'M':a>=1e7?(n/1e6).toFixed(1)+'M':n.toLocaleString('en-US')};
+/* ---- fish has no cap. Up to 1e300 it is a normal number. Past that it is kept as two separate
+   values, a mantissa m (1 to 10) and a power of ten e, so it can keep growing past 1e308. ---- */
+const BIG=1e300,SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+function normBig(m,e){if(!Number.isFinite(m)||m<=0)return{m:0,e:0};const k=Math.floor(Math.log10(m));m/=10**k;e+=k;if(m>=10){m/=10;e++}return{m,e}}
+function bigOf(v){if(v&&typeof v==='object')return normBig(+v.m||0,Math.floor(+v.e||0));
+  if(typeof v==='string'){const t=v.trim().toLowerCase().replace(/[,_\s]/g,'');const mt=t.match(/^(\d*\.?\d+)(?:e\+?(\d+))?$/);return mt?normBig(parseFloat(mt[1]),mt[2]?parseInt(mt[2],10):0):{m:0,e:0}}
+  return normBig(+v||0,0)}
+const bigStr=b=>b.e<300?String(Math.floor(b.m*10**b.e)):`${+b.m.toFixed(6)}e${b.e}`;
+// short names up to Dc (1e33), then 1.23e456
+function fmtBig(b){if(b.e<3)return String(Math.floor(b.m*10**b.e));const g=Math.floor(b.e/3);if(g<SUF.length){const v=b.m*10**(b.e-g*3);return(v>=100?Math.floor(v):v>=10?v.toFixed(1):v.toFixed(2))+SUF[g]}return b.m.toFixed(2)+'e'+b.e}
+// G.fish still reads and writes like a number everywhere; past 1e300 it reads as 1e300 (more than anything costs)
+function defFish(g){let n=+g.fish||0,big=null,last=n;delete g.fish;
+  const setBig=b=>{if(b.e<300){big=null;n=b.m*10**b.e}else big=b};
+  Object.defineProperty(g,'fish',{configurable:true,enumerable:true,
+    get(){last=big?BIG:n;return last},
+    set(v){if(typeof v==='string'||(v&&typeof v==='object')){setBig(bigOf(v));return}v=+v;if(Number.isNaN(v))return;
+      if(big){const d=v-last;if(!Number.isFinite(d))return;setBig(normBig(big.m+d*10**(-big.e),big.e));return}
+      if(v===Infinity){setBig(normBig(1.7976e308,0));return}n=v;if(n>BIG)setBig(normBig(n,0))}});
+  g.fishBig=()=>big?{...big}:normBig(n,0);g.fishIsBig=()=>!!big}
+// add or multiply fish by amounts too big for normal numbers
+function addFishBig(v){const a=G.fishBig(),b=bigOf(v);if(!b.m)return;const hi=a.e>=b.e?a:b,lo=a.e>=b.e?b:a;G.fish=normBig(hi.m+lo.m*10**(lo.e-hi.e),hi.e)}
+function mulFish(k){const a=G.fishBig();if(!a.m)return;const b=normBig(k,0);G.fish=normBig(a.m*b.m,a.e+b.e)}
+const fmt=n=>{if(n&&typeof n!=='number')return fmtBig(bigOf(n));if(Math.abs(n)>=1e12)return fmtBig(bigOf(Math.abs(n)));n=Math.floor(n);const a=Math.abs(n);return a>=1e10?Math.round(n/1e9)+'B':a>=1e9?(n/1e9).toFixed(1)+'B':a>=1e8?Math.round(n/1e6)+'M':a>=1e7?(n/1e6).toFixed(1)+'M':n.toLocaleString('en-US')};
 // short form for the small fish/lives counters: 99,999 then 123K, 1.23M, 27.0M, 4.56B
-const fmtS=n=>{n=Math.floor(n);const a=Math.abs(n);if(a<1e5)return n.toLocaleString('en-US');const u=a>=1e9?['B',1e9]:a>=1e6?['M',1e6]:['K',1e3],v=n/u[1],w=Math.abs(v);return(w>=100?Math.round(v):w>=10?v.toFixed(1):v.toFixed(2))+u[0]};
+const fmtS=n=>{if(n&&typeof n!=='number')return fmtBig(bigOf(n));n=Math.floor(n);const a=Math.abs(n);if(a>=1e12)return fmtBig(bigOf(a));if(a<1e5)return n.toLocaleString('en-US');const u=a>=1e9?['B',1e9]:a>=1e6?['M',1e6]:['K',1e3],v=n/u[1],w=Math.abs(v);return(w>=100?Math.round(v):w>=10?v.toFixed(1):v.toFixed(2))+u[0]};
 const F=(cls='sm')=>IMG.fish?`<img class="fi ${cls}" src="${IMG.fish}" alt="fish">`:'🐟';
 document.querySelectorAll('.fishicon').forEach(i=>{if(IMG.fish)i.src=IMG.fish;else i.replaceWith('🐟')});
 $('lineup').innerHTML=['ninja','wizard','royal','dog_shiba','dog_bulldog','dog_wolf'].map(k=>IMG[k]?`<img src="${IMG[k]}" alt="">`:'').join('');
@@ -2080,7 +2102,7 @@ function dailyDone(){const r=dailyRec();if(r.last===G.daily)return;const y=new D
 function recs(){try{return JSON.parse(localStorage.getItem('whisker-maps')||'{}')}catch(e){return{}}}
 function rec(id,f){const r=recs();r[id]=r[id]||{best:0,won:{}};f(r[id]);try{localStorage.setItem('whisker-maps',JSON.stringify(r))}catch(e){}}
 function newGame(diff,map,opts){clearScene();diff=diff||(G&&G.diff)||'alley';map=map||(G&&G.map)||'meadow';const D=DIFFS[diff];const o=opts||(G&&G.opts)||{},rules=o.rules||[],gm=GMODES[o.gm]?o.gm:'std',M=GMODES[gm];if(!MAP||MAP.id!==map||!!MAP.rev!==!!M.reverse)loadMap(map,M.reverse);
-  G={kn:D.sandbox||gm==='claws'?{}:knowFlags(),diff,map,opts:o,rules,gm,goal:M.goal||40,daily:o.daily||0,dailyGoal:o.goal||0,allowed:M.allowed||o.allowed||null,sold:false,types:new Set(),fish:(M.fish||D.fish)+(rules.includes('rich')?1500:0),lives:M.lives||(rules.includes('fragile')?25:D.lives),round:M.start||0,inWave:false,dogs:[],towers:[],proj:[],fx:[],queue:[],qt:0,speed:G?G.speed:1,auto:G?G.auto:false,over:false,won:false,placing:null,ghost:null,sel:null,time:0,zones:[],traps:[],pets:[],rollers:[],pops:[],sq:[],limit:D.sandbox?'free':(o.limit||limitMode),hero:null,heroId:heroSel(),rallyT:0,lootT:0,feastT:0,partyT:0,soulT:0,soulQ:[],glitched:false,midas:false,sandbox:!!D.sandbox};if(G.kn.piggy)G.fish+=200;if(G.kn.fur&&G.lives>1)G.lives+=15;if(PK()>1){G.fish*=2;if(G.lives>1)G.lives*=2}G.lives0=G.lives;if(G.sandbox){G.fish=1e12;G.lives=1e9}renderShop();buildAmbient();renderInfo();renderAbil();renderSandbox();updPwrBtn()}
+  G={kn:D.sandbox||gm==='claws'?{}:knowFlags(),diff,map,opts:o,rules,gm,goal:M.goal||40,daily:o.daily||0,dailyGoal:o.goal||0,allowed:M.allowed||o.allowed||null,sold:false,types:new Set(),fish:(M.fish||D.fish)+(rules.includes('rich')?1500:0),lives:M.lives||(rules.includes('fragile')?25:D.lives),round:M.start||0,inWave:false,dogs:[],towers:[],proj:[],fx:[],queue:[],qt:0,speed:G?G.speed:1,auto:G?G.auto:false,over:false,won:false,placing:null,ghost:null,sel:null,time:0,zones:[],traps:[],pets:[],rollers:[],pops:[],sq:[],limit:D.sandbox?'free':(o.limit||limitMode),hero:null,heroId:heroSel(),rallyT:0,lootT:0,feastT:0,partyT:0,soulT:0,soulQ:[],glitched:false,midas:false,sandbox:!!D.sandbox};defFish(G);if(G.kn.piggy)G.fish+=200;if(G.kn.fur&&G.lives>1)G.lives+=15;if(PK()>1){G.fish*=2;if(G.lives>1)G.lives*=2}G.lives0=G.lives;if(G.sandbox){G.fish=1e12;G.lives=1e9}renderShop();buildAmbient();renderInfo();renderAbil();renderSandbox();updPwrBtn()}
 let best=0;try{best=+localStorage.getItem('whisker-best')||0}catch(e){}
 
 function makeWave(n){const R0=n;if(G&&G.gm==='mixed')n+=6;
@@ -2672,7 +2694,7 @@ const saveKey=id=>'whisker-save-'+id;
 function readSave(id){try{const d=JSON.parse(localStorage.getItem(saveKey(id))||'null');return d&&MAPS[d.map]&&DIFFS[d.diff]?d:null}catch(e){return null}}
 function delSave(id){try{localStorage.removeItem(saveKey(id))}catch(e){}}
 function saveGame(){if(!G||G.sandbox||G.daily||G.over||G.round<1||(G.opts&&G.opts.story!=null))return;if(G.mod)return;
-  const d={v:1,map:G.map,diff:G.diff,gm:G.gm,rules:G.rules,limit:G.limit,allowed:G.allowed,round:G.round,fish:Math.floor(G.fish),lives:G.lives,free:!!G.free,won:!!G.won,sold:!!G.sold,freeUsed:!!G.freeUsed,windUsed:!!G.windUsed,stopped:G.stopped||0,at:Date.now(),
+  const d={v:1,map:G.map,diff:G.diff,gm:G.gm,rules:G.rules,limit:G.limit,allowed:G.allowed,round:G.round,fish:G.fishIsBig&&G.fishIsBig()?bigStr(G.fishBig()):Math.floor(G.fish),lives:G.lives,free:!!G.free,won:!!G.won,sold:!!G.sold,freeUsed:!!G.freeUsed,windUsed:!!G.windUsed,stopped:G.stopped||0,at:Date.now(),
     towers:G.towers.map(t=>({type:t.type,x:Math.round(t.hx??t.x),y:Math.round(t.hy??t.y),tiers:t.tiers,mode:t.mode,spent:Math.round(t.spent||0),glitch:!!t.glitch,para:!!t.para,degree:t.degree||0,hero:!!t.hero,hlvl:t.hlvl||0,hxp:Math.round(t.hxp||0),hpara:!!t.hpara,yarnCol:t.yarnCol,autoBelch:!!t.autoBelch,scrap:Math.floor(t.scrap||0),pops:t.pops||0}))};
   try{localStorage.setItem(saveKey(G.map),JSON.stringify(d))}catch(e){}}
 function restoreTower(o){const D=defOf(o.type);if(!D)return;const obj=o.para?makeParagonObj(o.type):o.hpara?makeHeroParagonObj(o.type):makeCat(o.type);
@@ -3102,7 +3124,7 @@ function renderAbil(){const el=$('abil'),h=G&&G.hero;if(mode!=='game'||!h){el.hi
 function updAbil(){const h=G.hero;if(!h)return;document.querySelectorAll('#abil .ab').forEach(b=>{const i=+b.dataset.i,A=HEROES[h.type].ab[i],p=h.hlvl<A.lvl?1:h.abcd[i]/((h.abmax&&h.abmax[i])||A.cd);b.style.setProperty('--p',p.toFixed(3));b.classList.toggle('ready',h.hlvl>=A.lvl&&h.abcd[i]<=0)})}
 let last={};function hud(){const fv=Math.floor(G.fish);if(G.fsh===undefined||G.fsh>fv+1e7||fv>G.fsh+1e8)G.fsh=fv;else{const df=fv-G.fsh;G.fsh+=Math.abs(df)<2?df:df*.22}
   if(last.fv!==undefined&&fv-last.fv>=100&&!G.sandbox){const ch=document.querySelector('.chip.fish');if(ch){ch.classList.remove('bump');void ch.offsetWidth;ch.classList.add('bump')}}last.fv=fv;
-  const v={fish:G.sandbox?'∞':fmtS(Math.round(G.fsh)),lives:G.sandbox?'∞':fmtS(G.lives),round:G.round};for(const k in v)if(last[k]!==v[k]){$(k).textContent=v[k];last[k]=v[k]}
+  const v={fish:G.sandbox?'∞':G.fishIsBig&&G.fishIsBig()?fmtBig(G.fishBig()):fmtS(Math.round(G.fsh)),lives:G.sandbox?'∞':fmtS(G.lives),round:G.round};for(const k in v)if(last[k]!==v[k]){$(k).textContent=v[k];last[k]=v[k]}
   const sb=$('startBtn');const dis=G.inWave||G.over;if(sb.disabled!==dis){sb.disabled=dis;sb.textContent=G.inWave?'Dogs incoming…':'▶ Send dogs'}
   const bt=MAPS[G.map].name;if(last.best!==bt){$('best').textContent=bt;last.best=bt}
   const rm=G.goal===Infinity?'/∞':G.round>G.goal||G.free?' free':'/'+G.goal;if(last.rm!==rm){$('rmax').textContent=rm;last.rm=rm}
@@ -3479,7 +3501,7 @@ function newMod(){return{v:1,game:'whisker',name:'My Mod',desc:'',map:'meadow',d
 // any code, ours or a REEF one, becomes a safe Whisker mod: unknown maps and towers fall back, every number is kept in range
 function cleanMod(o){const m=newMod(),num=(v,a,b,d)=>{v=Math.round(+v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};o=o&&typeof o==='object'?o:{};
   m.name=String(o.name||'My Mod').slice(0,40);m.desc=String(o.desc||'').slice(0,160);m.map=MAPS[o.map]?o.map:'meadow';m.diff=MOD_DIFF[o.diff]||'alley';
-  m.startRound=num(o.startRound,1,200,1);m.endRound=num(o.endRound,m.startRound,250,Math.max(40,m.startRound));m.cash=num(o.cash,0,1e7,650);m.lives=num(o.lives,1,1e5,100);
+  m.startRound=num(o.startRound,1,200,1);m.endRound=num(o.endRound,m.startRound,250,Math.max(40,m.startRound));{const cb=o.cash==null||o.cash===''?bigOf(650):bigOf(o.cash);m.cash=cb.e<300?Math.floor(cb.m*10**cb.e):bigStr(cb)}m.lives=num(o.lives,1,1e5,100);
   for(const [k] of MOD_SLIDERS)m[k]=num(o[k],10,500,100);const r=o.rules&&typeof o.rules==='object'?o.rules:{};for(const [k] of MOD_RULES)m.rules[k]=!!r[k];
   m.hero=o.hero!==false;m.maxTier=num(o.maxTier,0,5,5);m.maxTowers=num(o.maxTowers,0,500,0);
   const tw=o.towers&&typeof o.towers==='object'?o.towers:{};for(const k in TOWERS){const x=tw[k];if(x&&typeof x==='object')m.towers[k]={on:x.on!==false,max:num(x.max,0,100,0),dmg:num(x.dmg,10,500,100),range:num(x.range,10,500,100),rate:num(x.rate,10,500,100),cost:num(x.cost,10,500,100)}}
@@ -3506,7 +3528,7 @@ function modChips(m){const c=[],d=newMod();for(const [k,l] of MOD_SLIDERS)if(m[k
   const off=Object.keys(TOWERS).filter(k=>!m.towers[k].on).length;if(off)c.push(`${Object.keys(TOWERS).length-off} of ${Object.keys(TOWERS).length} cats`);
   const ce=Object.keys(TOWERS).filter(k=>m.towers[k].on&&(m.towers[k].max||CAT_SL.some(([f])=>m.towers[k][f]!==100))).length;if(ce)c.push(`${ce} cat${ce>1?'s':''} changed`);
   const doff=Object.keys(DOGS).filter(k=>!m.dogs[k].on).length,de=Object.keys(DOGS).filter(k=>m.dogs[k].on&&dogEdited(m.dogs[k])).length;if(doff)c.push(`${doff} dog${doff>1?'s':''} off`);if(de)c.push(`${de} dog${de>1?'s':''} changed`);
-  if(m.cash!==d.cash)c.push(`${fmt(m.cash)} fish`);if(m.lives!==d.lives)c.push(`${fmt(m.lives)} lives`);return c}
+  if(m.cash!==d.cash)c.push(`${fmtBig(bigOf(m.cash))} fish`);if(m.lives!==d.lives)c.push(`${fmt(m.lives)} lives`);return c}
 function playMod(m){m=cleanMod(m);closePanel();$('mapScreen').hidden=true;newGame(m.diff,m.map,{});const all=Object.keys(TOWERS),on=all.filter(k=>m.towers[k].on);
   Object.assign(G,{mod:m,goal:m.endRound,round:m.startRound-1,fish:m.cash,lives:m.lives,lives0:m.lives,allowed:on.length===all.length?null:on});
   if(m.rules.fastStart){G.auto=true;const ab=$('autoBtn');ab.textContent='Auto ✓';ab.classList.add('on')}
@@ -3521,7 +3543,7 @@ function modsHtml(){
       <div class="mf"><span>Difficulty</span><div class="mseg" id="mfDiff">${['kitten','alley','lion'].map(k=>`<button type="button" data-d="${k}">${DIFFS[k].name}</button>`).join('')}</div></div>
       <label class="mf"><span>First round</span><input type="number" id="mfStart" min="1" max="200" inputmode="numeric"></label>
       <label class="mf"><span>Last round</span><input type="number" id="mfEnd" min="1" max="250" inputmode="numeric"></label>
-      <label class="mf"><span>Starting fish</span><input type="number" id="mfCash" min="0" max="10000000" step="50" inputmode="numeric"></label>
+      <label class="mf"><span>Starting fish <small>(no limit: try 1e500)</small></span><input id="mfCash" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="650, 1e100, 1e500..."></label>
       <label class="mf"><span>Lives</span><input type="number" id="mfLives" min="1" max="100000" inputmode="numeric"></label></div>
     <h3 class="modh">Dogs and fish</h3>
     <div class="msliders">${MOD_SLIDERS.map(([k,l])=>`<label class="msl"><span>${l}<b id="mv_${k}"></b></span><input type="range" id="ms_${k}" min="10" max="500" step="5"></label>`).join('')}</div>
@@ -3569,7 +3591,7 @@ function bindMods(b){const $b=s=>b.querySelector(s),rerender=()=>{const sc=b.par
     b.querySelectorAll('#mcGrid .mcat').forEach(x=>x.onclick=()=>{selC=x.dataset.k;sfx('place');drawCat();refresh()});
     b.querySelectorAll('#mdGrid .mcat').forEach(x=>x.onclick=()=>{selD=x.dataset.d;sfx('place');drawDog();refresh()});
     drawCat();drawDog();
-    bindV('mfName','name');bindV('mfDesc','desc');bindV('mfMap','map');bindV('mfStart','startRound',1);bindV('mfEnd','endRound',1);bindV('mfCash','cash',1);bindV('mfLives','lives',1);bindV('mfMaxT','maxTowers',1);
+    bindV('mfName','name');bindV('mfDesc','desc');bindV('mfMap','map');bindV('mfStart','startRound',1);bindV('mfEnd','endRound',1);bindV('mfCash','cash');bindV('mfLives','lives',1);bindV('mfMaxT','maxTowers',1);
     const tier=$('mfTier');tier.value=m.maxTier;tier.onchange=()=>{m.maxTier=+tier.value;refresh()};
     for(const [k] of MOD_SLIDERS){const e=$('ms_'+k);e.value=m[k];e.oninput=()=>{m[k]=+e.value;refresh()}}
     for(const [k] of MOD_RULES){const e=$('mr_'+k);e.checked=m.rules[k];e.onchange=()=>{m.rules[k]=e.checked;refresh()}}
