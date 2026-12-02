@@ -1081,7 +1081,7 @@ const TOWERS={
    {name:'Treasury',ups:[
      {n:'Tax Collector',c:300,d:'+25 fish after each round',f:s=>{s.income+=25}},
      {n:'Royal Discount',c:600,d:'Upgrades for cats nearby cost 15% less',f:s=>{s.discount=.15}},
-     {n:'Treasury',c:1500,d:'+100 fish per round and 5% interest',f:s=>{s.income+=75;s.interest={p:.05,cap:500}}},
+     {n:'Treasury',c:1500,d:'+100 fish per round and 5% interest (no cap)',f:s=>{s.income+=75;s.interest={p:.05}}},
      {n:'Gold Rush',c:4000,d:'+300 fish per round, 25% discount',f:s=>{s.income+=200;s.discount=.25}},
      {n:'Midas Paw',c:15000,d:'Every dog anywhere gives +1 fish. +800 per round',f:s=>{s.income+=500;s.midas=true}}]},
    {name:'Guard',ups:[
@@ -1130,8 +1130,8 @@ const TOWERS={
      {n:'Fish Stall',c:600,d:'+60 fish after each round',f:s=>{s.income+=60}},
      {n:'Fish Market',c:1500,d:'+140 more fish per round',f:s=>{s.income+=140}},
      {n:'Sushi Chef',c:2500,d:'Feeds cats nearby: they deal +1 damage',f:s=>{s.feed={dmg:1,r:120}}},
-     {n:'Fish Bank',c:6000,d:'8% interest on your fish after each round',f:s=>{s.interest={p:.08,cap:1500}}},
-     {n:'Fish Tycoon',c:20000,d:'+1,300 fish per round, 12% interest',f:s=>{s.income+=1300;s.interest={p:.12,cap:4000}}}]}]},
+     {n:'Fish Bank',c:6000,d:'8% interest on your fish after each round, with no cap',f:s=>{s.interest={p:.08}}},
+     {n:'Fish Tycoon',c:20000,d:'+1,300 fish per round, 12% interest (no cap)',f:s=>{s.income+=1300;s.interest={p:.12}}}]}]},
  frisbee:{name:'Frisbee Cat',col:'#e8d23a',cost:320,desc:'Throws a frisbee that curves out and flies back, hitting dogs both ways.',
   base:{range:125,cd:1.15,dmg:1,pierce:5,count:1,speed:420},
   paths:[
@@ -1998,7 +1998,7 @@ const RULES={
  sale:{name:'Bargain Bin',d:'Cats and upgrades cost 20% less',hard:0},
  sight:{name:'Eagle Eyes',d:'Cats see 20% farther',hard:0},
  lucky:{name:'Lucky Paws',d:'1 in 10 hits deals triple damage',hard:0},
- bank:{name:'Piggy Bank',d:'5% interest on your fish each round, up to 1,000',hard:0},
+ bank:{name:'Piggy Bank',d:'5% interest on your fish each round, with no cap',hard:0},
  smart:{name:'Fast Learner',d:'Your hero levels up twice as fast',hard:0},
 };
 const R_=k=>!!(G&&G.rules&&G.rules.includes(k));
@@ -2827,8 +2827,10 @@ function step(dt){
     for(const t of G.towers){const s=t.s;if(s.income){inc+=s.income;fx({k:'text',x:t.x,y:t.y,h:62,t:1.4,s:'+'+fmt(s.income),fish:1})}}
     for(const t of G.towers){const s=t.s;if(s.lifeRound&&G.lives0>1){G.lives+=s.lifeRound;fx({k:'text',x:t.x,y:t.y,h:84,t:1.4,s:'+'+s.lifeRound+(s.lifeRound>1?' lives':' life')})}
       if(s.wish&&!G.sandbox&&powersOn()&&Math.random()<s.wish){const k=randPower();givePower(k);fx({k:'text',x:t.x,y:t.y,h:106,t:1.7,s:'Wish: '+POWERS[k].name})}}
-    for(const t of G.towers){const s=t.s;if(s.interest){const v=Math.min(s.interest.cap,Math.floor((G.fish+bonus+inc)*s.interest.p));inc+=v;fx({k:'text',x:t.x,y:t.y,h:84,t:1.6,s:'+'+fmt(v)+' interest',fish:1})}}
-    if(R_('bank')){const v=Math.min(1000,Math.floor((G.fish+bonus+inc)*.05));if(v>0){inc+=v;fx({k:'text',x:PILE[0],y:PILE[1],h:70,t:1.6,s:'+'+fmt(v)+' interest',fish:1})}}
+    // interest has no cap, so money towers keep making more forever; past 1e300 it multiplies the big number itself
+    for(const t of G.towers){const s=t.s;if(s.interest){if(G.fishIsBig()||G.fish>1e290){const k=s.interest.p*allowK();if(k>0){mulFish(1+k);fx({k:'text',x:t.x,y:t.y,h:84,t:1.6,s:'+'+Math.round(k*100)+'% interest',fish:1})}}
+      else{const v=Math.floor((G.fish+bonus+inc)*s.interest.p);inc+=v;fx({k:'text',x:t.x,y:t.y,h:84,t:1.6,s:'+'+fmt(v)+' interest',fish:1})}}}
+    if(R_('bank')){const v=G.fishIsBig()?0:Math.floor((G.fish+bonus+inc)*.05);if(G.fishIsBig())mulFish(1+.05*allowK());if(v>0){inc+=v;fx({k:'text',x:PILE[0],y:PILE[1],h:70,t:1.6,s:'+'+fmt(v)+' interest',fish:1})}}
     const got=Math.round((bonus+inc)*allowK());G.fish+=got;heroXp(50+G.round*15);if(PK()>1)confetti(14);banner('Round '+G.round+' cleared'+(got?'  +'+fmt(got):''),1.8,got?1:0);
     if(G.kn.band&&G.lives0>1)G.lives++;
     if(!G.sandbox&&!G.mod&&G.round%(G.kn.ldrops?7:10)===0){const k=randPower();givePower(k);banner('New power'+(PARTY?'s: 2x ':': ')+POWERS[k].name+'!',2.2)}
