@@ -57,9 +57,12 @@ rep("    if(G.round===G.goal&&!G.won){G.won=true;winStats();",
     "    if(G.round===G.goal&&!G.won){G.won=true;winStats();")
 rep("  if(G.over||txt==='Play again')newGame(G.diff);",
     "  if(G.over||txt==='Play again'){if(G.opts&&G.opts.story!=null){startChapter(G.opts.story);return}newGame(G.diff)}")
+# a chapter can bring an extra boss on a given round
+rep("  if(G&&G.gm==='endless'&&R0%25===0)g.push({t:'mecha',c:Math.floor(R0/25),gap:4});",
+    "  if(G&&G.gm==='endless'&&R0%25===0)g.push({t:'mecha',c:Math.floor(R0/25),gap:4});\n  if(G&&G.opts&&G.opts.story!=null){const sx=STORY[G.opts.story],ex=sx&&sx.extra&&sx.extra[R0];if(ex)for(const [t,c] of ex)g.push({t,c,gap:4})}")
 # the info panel says which chapter you're in
 rep("const rl=G.rules.length||G.daily?",
-    "const rl=G.opts&&G.opts.story!=null&&STORY[G.opts.story]?`<div class=\"rules\"><b style=\"color:var(--fish)\">📖 Chapter ${G.opts.story+1}: ${STORY[G.opts.story].title} · clear round ${G.goal}</b></div>`:G.rules.length||G.daily?")
+    "const rl=G.opts&&G.opts.story!=null&&STORY[G.opts.story]?`<div class=\"rules\"><b style=\"color:var(--fish)\">📖 Chapter ${G.opts.story+1}: ${STORY[G.opts.story].title} · clear round ${G.goal}${G.gm!=='std'?' · '+GM().name:''}</b></div>`:G.rules.length||G.daily?")
 
 # ---------- the story itself ----------
 STORY_JS=r"""
@@ -68,9 +71,10 @@ const CAST={
  whisker:{n:'Whisker',pic:'yarn',col:'#ffb36a'},granny:{n:'Granny Mittens',pic:'nap',col:'#bcd8ff'},hank:{n:'Hairball Hank',pic:'hairball',col:'#e8c08a'},
  pounce:{n:'Sir Pounce',pic:'pounce',col:'#8ab0ff'},shadow:{n:'Shadow',pic:'ninja',col:'#c8c8e0'},prof:{n:'Professor Paws',pic:'prof',col:'#7fe07a'},
  clawbeard:{n:'Captain Clawbeard',pic:'pirate',col:'#ff8a7a'},luna:{n:'Luna',pic:'luna',col:'#c49aff'},wolf:{n:'Big Bad Wolf',pic:'dog_wolf',col:'#ff6a5a'},
- mecha:{n:'Mecha-Mutt',pic:'dog_mecha',col:'#ff4a3a'},narr:{n:'The Story',pic:'fish',col:'#ffd34a'}};
+ mecha:{n:'Mecha-Mutt',pic:'dog_mecha',col:'#ff4a3a'},dire:{n:'Dire Wolf',pic:'dog_dire',col:'#ff5a5a'},bubbles:{n:'Bubbles',pic:'hose',col:'#6fc3ff'},
+ sparky:{n:'Sparky',pic:'laser',col:'#ff8a8a'},narr:{n:'The Story',pic:'fish',col:'#ffd34a'}};
 const STORY=[
- {title:'The Fish Pile',map:'meadow',diff:'kitten',goal:6,cats:['yarn','scratch'],hero:null,
+ {part:'Part 1: The Fish Pile Mystery',title:'The Fish Pile',map:'meadow',diff:'kitten',goal:6,cats:['yarn','scratch'],hero:null,
   intro:[['narr','In a sleepy little town, the cats guard one very important thing: the Fish Pile.'],['granny','Whisker! Wake up, sleepy whiskers!'],['whisker','Mmm... five more minutes, Granny...'],
    ['granny','No time! Dogs are running down the meadow path, straight for the Fish Pile!'],['whisker','Dogs?! What do we do?'],
    ['granny','Put cats next to the path. Every dog you stop drops fish, and fish buys more cats.'],['whisker','Got it. Nobody touches our fish!']],
@@ -113,36 +117,73 @@ const STORY=[
   beats:{s21:[['granny','Mama Dogs! Six pups pop out of each one!']],s24:[['prof','Saint Bernards heal the dogs around them. Stop them first!']],
    s25:[['mecha','BEEP BOOP. FISH. DETECTED. FETCHING. ALL. FISH.'],['whisker','That\'s the Mecha-Mutt! Everybody, NOW!']]},
   outro:[['whisker','We did it! The Mecha-Mutt is just a pile of bolts!'],['wolf','Okay, okay... We only wanted the fish because we were hungry.'],
-   ['whisker','Then you should have asked. There\'s enough fish for everybody.'],['granny','That\'s my Whisker. Tonight, everyone eats. Cats AND dogs.'],['narr','And so the cats and dogs shared one very big fish dinner. The End!']]}];
+   ['whisker','Then you should have asked. There\'s enough fish for everybody.'],['granny','That\'s my Whisker. Tonight, everyone eats. Cats AND dogs.'],['narr','And so the cats and dogs shared one very big fish dinner. But far away, on Volcano Peak, someone was watching...']]},
+ {part:'Part 2: The Dire Wolf',title:'Leaf Pile Surprise',map:'park',diff:'alley',goal:15,cats:null,hero:'pick',
+  intro:[['narr','A few weeks later, the town is peaceful. Cats and dogs share the Fish Pile now.'],['whisker','Ahh, autumn. Crunchy leaves, sunny naps, and nobody stealing our fish.'],
+   ['wolf','WHISKER! Whisker, help!'],['whisker','Big Bad Wolf? What\'s wrong?'],
+   ['wolf','My cousin, the Dire Wolf, heard about our fish dinner. He\'s coming down from Volcano Peak with his whole mountain pack!'],
+   ['wolf','His scouts are already in the park. I tried to stop them, kitty. Honest.'],['whisker','Then we stop them together. Every cat, to the park!']],
+  beats:{s10:[['wolf','Those are mountain huskies. Tough ones! Upgrade your cats!']],
+   c12:[['whisker','Why does the Dire Wolf want our fish so badly?'],['wolf','He wants ALL the fish, in every town. He has never shared anything in his life.']]},
+  outro:[['wolf','You beat the scouts! But the Dire Wolf won\'t stop there.'],['whisker','Where will he go next?'],['wolf','He hates baths. So... the Bathhouse. He wants to wreck it!']]},
+ {title:'Bubble Trouble',map:'bath',diff:'alley',goal:16,cats:null,hero:'pick',
+  intro:[['bubbles','Who tracked mud into my bathhouse?! Oh. Hi. I\'m Bubbles. Hose Cat. Professional splasher.'],['whisker','Bubbles, the Dire Wolf\'s pack is coming to wreck the bathhouse!'],
+   ['bubbles','Not on my watch! Hose Cats push dogs back with water. Put some at the corners!']],
+  beats:{s13:[['bubbles','Greyhounds! Spray them before they zoom past!']],s16:[['bubbles','Bulldogs! They do NOT like baths.']]},
+  outro:[['bubbles','Squeaky clean! The bathhouse is safe.'],['whisker','Did you see where the pack went?'],['bubbles','Toward Professor Paws\'s lab. Carrying a big bag of... bolts?'],['whisker','Bolts? Oh no. The old Mecha-Mutt parts!']]},
+ {title:'Back Door Bandits',map:'lab',diff:'alley',goal:18,cats:null,hero:'prof',gm:'backwards',
+  intro:[['prof','Whisker! Someone is stealing the old Mecha-Mutt parts from my storage room!'],['sparky','Pew pew! Hi! I\'m Sparky. Laser Cat. I zap things.'],
+   ['sparky','The pack came in through the BACK door. They\'re running the path the wrong way!'],['narr','In this chapter the dogs run the path backwards. Guard the other end!']],
+  beats:{s14:[['prof','Guard Dogs in armor! Sparky, turn the lasers up!']],c17:[['sparky','One more wave! Zap zap!']]},
+  outro:[['prof','They got away with a few bolts. Not enough for a whole Mecha-Mutt... I hope.'],['clawbeard','Arr! Whisker! The pack is raiding my docks, and there\'s a storm coming!'],['whisker','On my way, Captain!']]},
+ {title:'Storm at the Docks',map:'docks',diff:'alley',goal:18,cats:null,hero:'pirate',gm:'mixed',
+  intro:[['clawbeard','Batten down the hatches! The Dire Wolf\'s pack came in with the storm!'],['clawbeard','And they\'re all mixed up. Armored dogs, sneaky dogs, all at once!'],
+   ['whisker','Then we need every kind of cat. Ninjas for the sneaky ones, Hairball Cats for the armor!'],['narr','Mixed-Up Rounds: the waves are tougher, and armored and sneaky dogs come early.']],
+  beats:{s5:[['shadow','Sneaky Shibas already. Don\'t worry, Whisker. I\'m here.']],s14:[['clawbeard','A wolf in the storm! Fire everything!']],s18:[['prof','Saint Bernards! They heal the pack. Stop them first!']]},
+  outro:[['clawbeard','We held the docks! Arr, you\'re a fine captain yourself, Whisker.'],['granny','WHISKER! Come home, quick!'],['whisker','Granny? What happened?'],
+   ['granny','While everyone was away, the whole pack ran for the Fish Pile. And they\'re not stopping!']]},
+ {title:'No Time to Nap',map:'meadow',diff:'alley',goal:20,cats:null,hero:'pounce',gm:'stampede',
+  intro:[['granny','They come one wave right after another. No breaks, Whisker!'],['whisker','No breaks? But I always nap between waves...'],['granny','Not today, dear. Not today.'],
+   ['pounce','Sir Pounce, reporting for duty! For the Fish Pile!'],['narr','Stampede: each round starts the moment the last one is out. Build fast!']],
+  beats:{s10:[['hank','*hack* They just keep coming!']],s20:[['wolf','That\'s my cousin\'s biggest wave! Hold on!']]},
+  outro:[['granny','The Fish Pile is safe. You did it again, Whisker.'],['wolf','The Dire Wolf will be furious. He\'s waiting at Volcano Peak.'],['whisker','Then it\'s time to visit Volcano Peak.'],['luna','I\'ll guide you there by moonlight.']]},
+ {title:'The Dire Wolf\'s Den',map:'volcano',diff:'alley',goal:25,cats:null,hero:'luna',extra:{25:[['dire',1]]},
+  intro:[['luna','Volcano Peak. Hot rocks, red lava, and one very grumpy wolf.'],['whisker','Careful, everyone. Nobody can stand on the lava.'],['dire','Who dares climb MY mountain?'],
+   ['whisker','The cats of the Fish Pile. We came to stop you!'],['dire','HA! Little cats. My pack will run right over you.'],['narr','The final battle of Part 2. The Dire Wolf comes on round 25!']],
+  beats:{s20:[['wolf','Cousin, stop this! There\'s enough fish for everyone!'],['dire','SILENCE! All the fish will be MINE!']],
+   s25:[['dire','ENOUGH! I\'ll take the fish myself!'],['whisker','That\'s the Dire Wolf! Everybody, all together!']]},
+  outro:[['dire','Grrr... how? You\'re just... little cats.'],['whisker','Little cats who stick together.'],['dire','...Nobody ever shared anything with me before.'],
+   ['whisker','Then come to dinner. There\'s a seat for you too.'],['wolf','See, cousin? I told you they were nice.'],
+   ['narr','And so the Dire Wolf joined the biggest fish dinner the town had ever seen. The End!']]}];
 const storyMecha=()=>!(G&&G.opts&&G.opts.story!=null)||!!G.opts.mecha;
 function storyRec(){let r=null;try{r=JSON.parse(localStorage.getItem('whisker-story')||'null')}catch(e){}return r&&typeof r==='object'?r:{stars:{}}}
 function saveStory(r){try{localStorage.setItem('whisker-story',JSON.stringify(r))}catch(e){}}
 // someone talks: a box at the bottom, one line at a time; tap to go on
-let talking=false;const sayQ=[];
+let talking=false,talkEnd=null,introT=0;const sayQ=[];
 function say(lines,done){if(!lines||!lines.length){if(done)done();return}if(talking){sayQ.push([lines,done]);return}
   const el=$('talk');let i=0,ch=0,full='',tm=0;talking=true;el.hidden=false;
   const show=()=>{const [who,txt]=lines[i],C=CAST[who]||CAST.narr;$('tPic').innerHTML=pic(C.pic,'');$('tName').textContent=C.n;$('tName').style.color=C.col;el.classList.toggle('narr',who==='narr');
     full=txt;ch=0;$('tLine').textContent='';clearInterval(tm);tm=setInterval(()=>{ch=Math.min(full.length,ch+2);$('tLine').textContent=full.slice(0,ch);if(ch>=full.length)clearInterval(tm)},26);sfx('toss')};
-  const end=()=>{clearInterval(tm);el.hidden=true;talking=false;el.onclick=null;$('tSkip').onclick=null;removeEventListener('keydown',key,true);if(done)done();const q=sayQ.shift();if(q)say(q[0],q[1])};
+  const end=abort=>{clearInterval(tm);el.hidden=true;talking=false;talkEnd=null;el.onclick=null;$('tSkip').onclick=null;removeEventListener('keydown',key,true);if(abort===true)return;if(done)done();const q=sayQ.shift();if(q)say(q[0],q[1])};talkEnd=end;
   const next=()=>{if(ch<full.length){clearInterval(tm);ch=full.length;$('tLine').textContent=full;return}i++;if(i>=lines.length)end();else show()};
   const key=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();next()}else if(e.key==='Escape'){e.preventDefault();end()}};
   el.onclick=e=>{if(e.target.closest('#tSkip'))return;unlockAudio();next()};$('tSkip').onclick=e=>{e.stopPropagation();end()};addEventListener('keydown',key,true);show()}
 function storyBeat(k){if(!G||!G.opts||G.opts.story==null)return;const ch=STORY[G.opts.story],b=ch&&ch.beats&&ch.beats[k+G.round];if(b)say(b)}
-function startChapter(i){const ch=STORY[i];if(!ch)return;$('storyScreen').hidden=true;$('stEnd').hidden=true;$('overlay').hidden=true;
-  newGame(ch.diff,ch.map,{story:i,allowed:ch.cats||null,noHero:ch.hero===null?1:0,mecha:ch.mecha||0});G.goal=ch.goal;if(ch.hero&&ch.hero!=='pick'&&HEROES[ch.hero])G.heroId=ch.hero;
-  renderShop();renderInfo();enterGame();setTimeout(()=>say(ch.intro),400)}
+function startChapter(i){const ch=STORY[i];if(!ch)return;clearTimeout(introT);sayQ.length=0;if(talkEnd)talkEnd(true);$('storyScreen').hidden=true;$('stEnd').hidden=true;$('overlay').hidden=true;
+  newGame(ch.diff,ch.map,{story:i,gm:ch.gm||'std',allowed:ch.cats||null,noHero:ch.hero===null?1:0,mecha:ch.mecha||0});G.goal=ch.goal;if(ch.hero&&ch.hero!=='pick'&&HEROES[ch.hero])G.heroId=ch.hero;
+  renderShop();renderInfo();enterGame();introT=setTimeout(()=>{if(G&&G.opts&&G.opts.story===i&&!G.over)say(ch.intro)},400)}
 function storyWin(){const i=G.opts.story,ch=STORY[i],stars=G.lives>=G.lives0?3:G.lives>=G.lives0/2?2:1,r=storyRec();r.stars=r.stars||{};r.stars[i]=Math.max(r.stars[i]||0,stars);saveStory(r);
   st('chapters');const prize=winPrize();saveStats();G.over=true;confetti(90);sfx('paragon');say(ch.outro,()=>showStoryEnd(i,stars,prize))}
-function showStoryEnd(i,stars,prize){const ch=STORY[i],last=i>=STORY.length-1;
-  $('stB').textContent=last?'The End':`Chapter ${i+1} complete!`;$('stT').textContent=last?'Thanks for playing Whisker Story!':ch.title;
+function showStoryEnd(i,stars,prize){const ch=STORY[i],last=i>=STORY.length-1,np=!last&&STORY[i+1].part,pn=STORY.slice(0,i+1).filter(c=>c.part).length;
+  $('stB').textContent=last?'The End':np?`Part ${pn} complete!`:`Chapter ${i+1} complete!`;$('stT').textContent=last?'Thanks for playing Whisker Story!':ch.title;
   $('stS').innerHTML=[1,2,3].map(k=>`<i class="${k<=stars?'on':''}">★</i>`).join('');
   $('stX').textContent=(stars<3?'Lose fewer lives for more stars. ':'Not a single life lost! ')+`You won ${prize}.`+(last?' Free play is open: every map and every mode.':'');
-  $('stNext').textContent=last?'🗺️ Free play':`Next: ${STORY[i+1].title} ▶`;$('stNext').onclick=()=>{unlockAudio();$('stEnd').hidden=true;if(last){showMenu();openMaps()}else startChapter(i+1)};
+  $('stNext').textContent=last?'🗺️ Free play':np?`Start ${np.split(':')[0]} ▶`:`Next: ${STORY[i+1].title} ▶`;$('stNext').onclick=()=>{unlockAudio();$('stEnd').hidden=true;if(last){showMenu();openMaps()}else startChapter(i+1)};
   $('stMap').onclick=()=>{$('stEnd').hidden=true;showMenu();openStory()};$('stEnd').hidden=false;updPwrBtn()}
 function openStory(){$('mapScreen').hidden=true;closePanel();renderStory();$('storyScreen').hidden=false}
 function renderStory(){const S=storyRec().stars||{},done=STORY.filter((_,i)=>S[i]).length;$('stProg').textContent=`${done}/${STORY.length} chapters`;
   $('stGrid').innerHTML=STORY.map((ch,i)=>{const open=i===0||!!S[i-1],st=S[i]||0,isNew=open&&!st;
-    return`<button class="mapcard stc${open?'':' locked'}${isNew?' new':''}" data-i="${i}" ${open?'':'disabled'}><span class="mname"><small>Chapter ${i+1}</small>${ch.title}</span><img src="${thumb(ch.map)}" alt="">${open?'':'<span class="stlock">🔒</span>'}${isNew?'<span class="stnew">'+(i?'NEW':'START')+'</span>':''}
+    return(ch.part?`<div class="stpart">${ch.part}</div>`:'')+`<button class="mapcard stc${open?'':' locked'}${isNew?' new':''}" data-i="${i}" ${open?'':'disabled'}><span class="mname"><small>Chapter ${i+1}${ch.gm?' · '+(({mixed:'Mixed-up'})[ch.gm]||GMODES[ch.gm].name):''}</small>${ch.title}</span><img src="${thumb(ch.map)}" alt="">${open?'':'<span class="stlock">🔒</span>'}${isNew?'<span class="stnew">'+(i?'NEW':'START')+'</span>':''}
       <span class="mfoot"><span>${MAPS[ch.map].name} · ${ch.goal} rounds</span><span class="ststars">${[1,2,3].map(k=>`<i class="${k<=st?'on':''}">★</i>`).join('')}</span></span></button>`}).join('');
   $('stGrid').querySelectorAll('.stc:not(.locked)').forEach(b=>b.onclick=()=>{unlockAudio();sfx('place');startChapter(+b.dataset.i)})}
 $('stBack').onclick=()=>{$('storyScreen').hidden=true};$('stFree').onclick=()=>{$('storyScreen').hidden=true;openMaps()};
@@ -171,6 +212,8 @@ STORY_CSS="""
 .ststars i{font-style:normal;color:rgba(0,0,0,.25);font-size:15px}.ststars i.on{color:#ff9a1a;text-shadow:0 1px 0 rgba(255,255,255,.5)}
 .ststars.big i{font-size:38px;color:rgba(255,255,255,.18)}.ststars.big i.on{color:#ffd34a;text-shadow:0 0 14px rgba(255,211,74,.6)}
 .stb{padding:3px 12px;border-radius:999px;background:linear-gradient(90deg,#ff6fa3,#ffd34a);color:#3a1a04;font-weight:800;font-size:13px;letter-spacing:.4px}
+.stpart{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:6px 2px 0;font-family:var(--display);font-size:19px;color:#ffd34a;letter-spacing:.3px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.stpart::after{content:'';flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,#ffd34a,transparent);opacity:.6}.stgrid>.stpart:first-child{margin-top:0}
 .stfoot{display:flex;justify-content:center;padding:10px 0 4px;flex:none}.stfoot .btn{padding:10px 18px!important}
 @media (min-aspect-ratio:1/1) and (max-height:560px){.tpic img{width:62px;height:62px}.tbox{padding:8px 14px 10px 8px;gap:10px}.ttxt b{font-size:15px}.ttxt p{font-size:14.5px;min-height:2.7em}.tskip{top:-32px}}
 @media (max-aspect-ratio:1/1){.tpic img{width:64px;height:64px}.ttxt p{font-size:15px}}
