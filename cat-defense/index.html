@@ -1098,6 +1098,27 @@ const TOWERS={
      {n:'Sushi Chef',c:2500,d:'Feeds cats nearby: they deal +1 damage',f:s=>{s.feed={dmg:1,r:120}}},
      {n:'Fish Bank',c:6000,d:'8% interest on your fish after each round, with no cap',f:s=>{s.interest={p:.08}}},
      {n:'Fish Tycoon',c:20000,d:'+1,300 fish per round, 12% interest (no cap)',f:s=>{s.income+=1300;s.interest={p:.12}}}]}]},
+ kitty:{name:'Kitty Money',col:'#ffcc33',cost:700,desc:'A rich cat. Makes money all game: coins during rounds, cash after rounds, and interest with no cap.',
+  base:{every:5,val:25},
+  paths:[
+   {name:'Allowance',ups:[
+     {n:'Pocket Money',c:400,d:'+100 fish after each round',f:s=>{s.income+=100}},
+     {n:'Piggy Bank',c:1200,d:'5% interest on your fish each round, no cap',f:s=>{s.interest={p:.05}}},
+     {n:'Savings Account',c:3000,d:'+300 fish per round, 10% interest',f:s=>{s.income+=300;s.interest={p:.1}}},
+     {n:'Compound Interest',c:9000,d:'18% interest every round',f:s=>{s.interest={p:.18}}},
+     {n:'Infinite Vault',c:26000,d:'30% interest and +3,000 fish per round',f:s=>{s.interest={p:.3};s.income+=3000}}]},
+   {name:'Coin Mint',ups:[
+     {n:'Shiny Coins',c:450,d:'Coins are worth 50% more',f:s=>{s.val*=1.5}},
+     {n:'Coin Press',c:1000,d:'Makes coins 40% faster',f:s=>{s.every*=.6}},
+     {n:'Gold Coins',c:2500,d:'Coins are worth twice as much',f:s=>{s.val*=2}},
+     {n:'Money Printer',c:7000,d:'Twice as fast, and coins worth double',f:s=>{s.every*=.5;s.val*=2}},
+     {n:'Fish Fountain',c:21000,d:'Coins worth 5x, made 3x faster',f:s=>{s.val*=5;s.every/=3}}]},
+   {name:'Jackpot',ups:[
+     {n:'Lucky Paw',c:600,d:'10% chance a coin pays 10x',f:s=>{s.bigChance=.1;s.bigMul=10}},
+     {n:'Golden Touch',c:1800,d:'Every dog anywhere drops +1 fish',f:s=>{s.midas=true}},
+     {n:'Lucky Streak',c:4200,d:'20% jackpot chance, jackpots pay 25x',f:s=>{s.bigChance=.2;s.bigMul=25}},
+     {n:'Money Rain',c:9500,d:'A free power after every round',f:s=>{s.wish=1}},
+     {n:'Kitty Billionaire',c:30000,d:'35% jackpot chance, jackpots pay 100x',f:s=>{s.bigChance=.35;s.bigMul=100}}]}]},
  frisbee:{name:'Frisbee Cat',col:'#e8d23a',cost:320,desc:'Throws a frisbee that curves out and flies back, hitting dogs both ways.',
   base:{range:125,cd:1.15,dmg:1,pierce:5,count:1,speed:420},
   paths:[
@@ -1255,7 +1276,7 @@ const SECTIONS=[
  {id:'street',name:'Street Cats',short:'Street',col:'#a6e86a',cats:['yarn','scratch','hairball','nap','frisbee']},
  {id:'gadget',name:'Gadget Cats',short:'Gadget',col:'#4fd8c8',cats:['laser','ninja','vacuum','drone','hose']},
  {id:'magic',name:'Magic Cats',short:'Magic',col:'#c49aff',cats:['wizard','potion','star']},
- {id:'support',name:'Support Cats',short:'Support',col:'#ffd34a',cats:['royal','fisher','trap']}];
+ {id:'support',name:'Support Cats',short:'Support',col:'#ffd34a',cats:['royal','fisher','trap','kitty']}];
 const secOf=k=>SECTIONS.find(S=>S.cats.includes(k)),secCats=id=>SECTIONS.find(S=>S.id===id).cats.slice();
 const secNames=id=>{const n=secCats(id).map(k=>TOWERS[k].name.replace(/ Cat$/,''));return n.slice(0,-1).join(', ')+' and '+n[n.length-1]+' Cats'};
 const DEF={fishKill:0,bossMult:1,stun:0,knock:0,spread:.22,big:1,dmgBuff:0,income:0};
@@ -1269,6 +1290,7 @@ const PARAGONS={
  wizard:{name:'Archmage Meowlin',cost:60000,d:'Two phoenixes, and a new spell every 3s: lightning storm, meteor shower or blizzard.'},
  royal:{name:'Emperor of All Cats',cost:55000,d:'Every cat on the whole map gets his blessings, and he roars every 5s.'},
  vacuum:{name:'The Singularity',cost:55000,d:'Sucks up 12 dogs at once from far away, swallows any wolf whole, belches giant magma cubes, and fires a blast for each dog.'},
+ kitty:{name:'The Golden Kitty',cost:60000,d:'Money rains every 8s, coins pay 5x, 50% interest every round, and every dog drops extra fish.'},
  fisher:{name:'Poseidon Paws',cost:50000,d:'Every 6s, a tidal wave washes the dogs back. Every catch heals a life.'},
  frisbee:{name:'The Golden Ring',cost:45000,d:'Five golden discs circle it, and every 2s a giant golden disc sweeps the whole path.'},
  hose:{name:'The Great Flood',cost:50000,d:'Sprays all around, and every 3s a flood washes every dog on the map back.'},
@@ -1342,6 +1364,7 @@ const CS={
  potion:{fur:'#3a3440',belly:'#5a5460',eye:'#9ae03a',pupil:'slit',nose:'#ff8aa0',whisk:'#d0d0d0',tip:'#3a3440'},
  star:{fur:'#2a2a5a',belly:'#4a4a8a',eye:'#ffe14a',pupil:'round',nose:'#ff8ad0',whisk:'#ffffff',tip:'#ffe14a'},
  bday:{fur:'#2a2a30',belly:'#ffffff',paw:'#ffffff',muzzle:'#ffffff',eye:'#ffd23a',pupil:'slit',nose:'#ff8aa0',whisk:'#ffffff',tip:'#ffffff'},
+ kitty:{fur:'#ffd07a',belly:'#fff6e0',stripe:'#e0a030',eye:'#3ad06a',pupil:'round',nose:'#ff8aa0',whisk:'#ffffff',tip:'#e0a030'},
  trap:{fur:'#9a7a5a',belly:'#e8d8c0',stripe:'#6a4a2a',eye:'#6fd25a',pupil:'slit',nose:'#ff8aa0',whisk:'#ffffff',tip:'#6a4a2a'},
  pounce:{fur:'#f2a65a',belly:'#fff4e6',stripe:'#c8742a',eye:'#4fb2ff',pupil:'slit',nose:'#ff8aa0',whisk:'#ffffff',tip:'#c8742a'},
  prof:{fur:'#b8b8c4',belly:'#ffffff',eye:'#7fd77a',pupil:'round',nose:'#ff8aa0',whisk:'#6a6a78',tip:'#8a8a98'},
@@ -1406,6 +1429,7 @@ function catGeo(type,nb){
     for(const s of[-1,1]){add(CYL,'#c8ccd4',[12,1,s*12],[3.4,.6,3.4]);for(let i=0;i<3;i++)add(BOX,'#e8e8f0',[12+Math.cos(i*2.1)*4,1,s*12+Math.sin(i*2.1)*4],[6,.3,.6],[0,-i*2.1,0])}
     add(CYL,'#5a5e68',[21,6,0],[2.2,9,2.2],[0,0,Math.PI/2]);add(CONE,'#2a2d38',[27.5,6,0],[5.4,5,5.4],[0,0,Math.PI/2]);
     add(TOR,'#6a4a2a',[2,34.6,0],[8.1,8.8,9],[Math.PI/2,0,0]);for(const s of[-1,1]){add(TOR,'#8a6a40',[9.3,34.6,s*3.4],[2.2,2.2,6],[0,Math.PI/2,0]);sph('#9ad8ff',[9.5,34.6,s*3.4],[.6,1.9,1.9])}}
+  if(type==='kitty'){for(let i=0;i<3;i++)add(CYL,i%2?'#ffdd55':'#ffcc33',[1.5,37.6+i*1.4,0],[5.8-i*.6,1.3,5.8-i*.6]);sph('#3a9a4a',[-8,9,5],[4.6,5.2,4.6]);sph('#2a7a3a',[-8,14.4,5],[1.8,1.2,1.8]);sph('#ffd34a',[-4.2,9,7.4],1.3)}
   if(type==='fisher'){sph(C.p1,[1.2,34.5,-5],[4.4,3.6,3]);sph(C.p2,[1.5,33.5,5.2],[3.6,3.2,2.6]);sph(C.p1,[-8,16,4],[3,5,4]);sph(C.p2,[-7,20,-5],[3,4,3]);
     add(CYL,'#6b7b3a',[2,37.6,0],[10.5,.8,10.5]);add(CYL,'#6b7b3a',[2,40,0],[6.8,5,6.8]);add(CYL,'#4a5a28',[2,38.6,0],[6.9,1,6.9]);
     add(CYL,'#7a5230',[19.8,19.3,-5],[.55,30,.55],[0,0,-.9]);sph('#7a5230',[8,10,-5],[1.2,1.2,1.2]);
@@ -1560,7 +1584,7 @@ let PARTY=(()=>{let o=null;try{o=localStorage.getItem('whisker-bday')}catch(e){}
 const BDAY={songUntil:0};
 const PK=()=>PARTY&&!(G&&G.sandbox)?2:1;
 const HATGEO=(()=>{const k=kit();k.add(CONE,'#ff5ac8',[0,5,0],[4.2,10,4.2]);k.add(TOR,'#ffd34a',[0,2.2,0],[3.4,3.4,7],[Math.PI/2,0,0]);k.add(TOR,'#6fc3ff',[0,5.6,0],[2.2,2.2,7],[Math.PI/2,0,0]);k.sph('#ffffff',[0,10.4,0],1.7);return merge(k.parts)})();
-const NOHAT=['wizard','royal','nap','hose','trap','fisher','bday'];
+const NOHAT=['wizard','royal','nap','hose','trap','fisher','bday','kitty'];
 const CATGEO={},DOGGEO={};
 for(const t in TOWERS)CATGEO[t]={body:catGeo(t),tail:catTailGeo(t)};
 for(const t in HEROES)CATGEO[t]={body:catGeo(t),tail:catTailGeo(t)};
@@ -2344,7 +2368,11 @@ const PDES={
  trap:{lift:10,aura:'#ffd23a',
   base:({add,sph})=>{add(CYL,'#ffd23a',[0,5,0],[22,10,22]);ring(7,17,(x,z)=>sph('#e8b020',[x,10.2,z],[2.6,.6,2.6]));add(CYL,'#ffe680',[0,10.3,0],[20,.4,20])},
   cat:({add})=>{add(TOR,'#ffcc33',[0,12,0],[9.6,9.6,12],[Math.PI/2,0,0]);add(HEMI,'#ffd23a',[2,33.5,0],[9.4,7,10]);add(CYL,'#ffd23a',[2,33.6,0],[11.4,.7,11.4])},
-  orbit:[{y:20,r:34,sp:-1,parts:({add})=>ring(4,34,(x,z,a)=>{add(BOX,'#c8a070',[x,0,z],[9,1.4,5],[0,-a,0]);add(BOX,'#ffcc33',[x,1.4,z],[8,.6,.6],[0,-a,0]);add(CONE3,'#ffd23a',[x,2,z],[1.6,2,1.6])})}]}
+  orbit:[{y:20,r:34,sp:-1,parts:({add})=>ring(4,34,(x,z,a)=>{add(BOX,'#c8a070',[x,0,z],[9,1.4,5],[0,-a,0]);add(BOX,'#ffcc33',[x,1.4,z],[8,.6,.6],[0,-a,0]);add(CONE3,'#ffd23a',[x,2,z],[1.6,2,1.6])})}]},
+ kitty:{lift:10,aura:'#ffd34a',
+  base:({add})=>{add(CYL,'#ffd34a',[0,5,0],[22,10,22]);ring(10,17,(x,z)=>add(CYL,'#ffcc33',[x,10.6,z],[3.2,.9,3.2]));add(CYL,'#fff0a0',[0,10.3,0],[20,.4,20])},
+  cat:({add})=>{for(let i=0;i<4;i++)add(CYL,i%2?'#ffdd55':'#ffcc33',[1.5,38+i*1.4,0],[6-i*.5,1.3,6-i*.5])},
+  orbit:[{y:22,r:32,sp:1.2,parts:({add})=>ring(6,32,(x,z,a)=>{add(CYL,'#ffcc33',[x,0,z],[4.2,1,4.2],[Math.PI/2,-a,0]);add(CYL,'#fff0a0',[x,0,z],[3,1.1,3],[Math.PI/2,-a,0])})}]}
 };
 function makeParagonObj(type){const D=PDES[type],P=new THREE.Group(),u=P.userData;
   const base=new THREE.Mesh(pgeo(type+'_b',D.base),MAT);base.castShadow=base.receiveShadow=true;P.add(base);
@@ -2394,6 +2422,7 @@ function paragonify(s,t){const g=t.degree,m=1+g*.04;
    case'royal':s.boost=Math.max(s.boost,.75);s.dmgBuff+=5;s.apBuff=true;s.income=s.income*3+2000;s.roar={every:5,dmg:200*m,knock:40};s.global=true;break;
    case'vacuum':s.cap=9999;s.multi=12;s.range=Math.max(s.range,300);s.grind*=10*m;s.rove=null;s.saw=null;s.eatBoss=true;s.eatAt=1.01;s.eatDire=true;s.bossCap=Math.max(s.bossCap||0,8);s.bossGrind=Math.max(s.bossGrind||1,60);s.bossPull=true;s.cannon={every:1,dmg:100*m,r:90,dust:true};break;
    case'fisher':s.val*=3*m;s.every*=.5;s.lifeEvery=1;s.income*=3;break;
+   case'kitty':s.val*=5*m;s.every*=.4;s.income=Math.max(s.income*5,5000);s.interest={p:Math.max(.5,(s.interest||{}).p||0)};s.midas=true;s.bigChance=Math.max(s.bigChance||0,.3);s.bigMul=Math.max(s.bigMul||5,100);break;
    case'wizard':s.pets=2;break;
    case'frisbee':s.halo={n:5,r:74};s.tornado={every:2,dmg:80*m,knock:40,r:40};s.big=Math.max(s.big||1,1.6);break;
    case'hose':s.cone=Math.PI;s.knock=Math.max(s.knock,18);s.soak={f:.5,t:2};s.tsunami={every:4,dmg:120*m,knock:140};break;
@@ -2422,6 +2451,7 @@ function updateParagon(t,dt){const m=1+t.degree*.04,E=t.glitch?.5:1;
      if(t.spell===0){let n=0;for(const d of [...G.dogs]){if(d.dead)continue;const q=P_(d);if(n++<18)beamFx(new THREE.Vector3(X3(q.x),300,Z3(q.y)),dogPt(d),'#c8b4ff',2.2,.25);hit(d,40*m,true,t,{noFx:true})}callout(t,'Lightning storm!')}
      else if(t.spell===1){for(let i=0;i<10;i++){const d=G.dogs[Math.floor(Math.random()*G.dogs.length)];if(!d||d.dead)continue;const q=P_(d);explodeAt(q.x,q.y,60,30*m,t,{col:'#ff7a2a'});addZone(q.x,q.y,45,3,{dps:12*m,col:'#ff6a2a',src:t})}callout(t,'Meteor shower!')}
      else{for(const d of [...G.dogs]){if(d.dead)continue;d.stunT=Math.max(d.stunT,d.T.boss?.75:1.5);hit(d,20*m,true,t,{noFx:true})}ringFx(t.x,t.y,900,'#bfe8ff',1);callout(t,'Blizzard!')}}break;
+   case'kitty':if(ready(t,'rain',8*E,dt)&&G.inWave){t.tm.rain=0;const v=Math.round((800+G.round*150)*m*allowK());G.fish+=v;fx({k:'text',x:t.x,y:t.y,h:90,t:1.6,s:'MONEY RAIN +'+fmt(v),fish:1});confetti(20);callout(t,'Money rain!')}break;
    case'fisher':if(ready(t,'tide',6*E,dt)&&G.dogs.length){t.tm.tide=0;addRoller({kind:'wave',d:pathLen,dir:-1,speed:520,dmg:30*m,r:40,knock:80,slow:.6,src:t});callout(t,'Tidal wave!')}break;
    case'hose':if(ready(t,'flood',3*E,dt)&&G.dogs.length){t.tm.flood=0;for(const d of [...G.dogs]){if(d.dead)continue;knockDog(d,70);slowDog(d,d.T.boss?.3:.6,2.5);hit(d,60*m,true,t,{noFx:true})}ringFx(t.x,t.y,900,'#5ab8ff',1.2);callout(t,'The Great Flood!');sfx('boom')}break;
    case'potion':if(ready(t,'rain',3*E,dt)&&G.dogs.length){t.tm.rain=0;for(let i=0;i<12;i++){const d=G.dogs[Math.floor(Math.random()*G.dogs.length)];if(!d||d.dead)continue;const q=P_(d);
@@ -2529,11 +2559,11 @@ function updateTower(t,dt){const s=t.s,B=t.buff||1;t.cd-=dt;t.anim=Math.max(0,t.
     if(s.bash&&ready(t,'bash',s.bash.every,dt)&&G.inWave){t.tm.bash=0;G.partyT=Math.max(G.partyT||0,s.bash.t);ringFx(t.x,t.y,600,'#ff8ac8',.9);confetti(24);callout(t,'Birthday Bash!')}
     return}
   case'vacuum':return updateVacuum(t,dt);
-  case'fisher':{
+  case'kitty':case'fisher':{
     if(!G.inWave)return;t.fishT+=dt/B;
-    if(t.fishT>=s.every){t.fishT-=s.every;let v=Math.round(s.val);const big=s.bigChance&&Math.random()<s.bigChance;if(big)v*=5;v=Math.round(v*allowK());G.fish+=v;t.cAcc=(t.cAcc||0)+v;if(big)t.cBig=1;t.anim=.3;
+    if(t.fishT>=s.every){t.fishT-=s.every;let v=Math.round(s.val);const big=s.bigChance&&Math.random()<s.bigChance;if(big)v*=s.bigMul||5;v=Math.round(v*allowK());G.fish+=v;t.cAcc=(t.cAcc||0)+v;if(big)t.cBig=1;t.anim=.3;
       if(s.lifeEvery){t.catches=(t.catches||0)+1;if(t.catches%s.lifeEvery===0){G.lives++;t.lAcc=(t.lAcc||0)+1}}
-      if(G.time-(t.cTxt===undefined?-9:t.cTxt)>=.8){t.cTxt=G.time;fx({k:'text',x:t.x,y:t.y,h:50,t:1,s:(t.cBig?'BIG CATCH +':'+')+fmt(t.cAcc),fish:1});t.cAcc=0;t.cBig=0;sfx('fish');
+      if(G.time-(t.cTxt===undefined?-9:t.cTxt)>=.8){t.cTxt=G.time;fx({k:'text',x:t.x,y:t.y,h:50,t:1,s:(t.cBig?(t.type==='kitty'?'JACKPOT +':'BIG CATCH +'):'+')+fmt(t.cAcc),fish:1});t.cAcc=0;t.cBig=0;sfx('fish');
         if(t.lAcc){fx({k:'text',x:t.x,y:t.y,h:74,t:1.2,s:'+'+t.lAcc+(t.lAcc>1?' lives':' life')});t.lAcc=0}}
       if(s.net){const ds=s.net.r>5000?[...G.dogs]:inRange(t,s.net.r);for(const d of ds){if(d.dead)continue;slowDog(d,d.T.boss?s.net.slow*.5:s.net.slow,s.net.t);if(s.net.stun)stunDog(d,s.net.stun);if(s.net.dmg)hit(d,s.net.dmg,true,t,{noFx:true})}
         if(s.net.r<5000)ringFx(t.x,t.y,s.net.r,'#3cc0a0',.5)}}
@@ -2778,6 +2808,7 @@ function step(dt){
   // buffs from kings, sushi chefs and Rally Cry
   G.midas=false;for(const t of G.towers){t.buff=1;t.see=false;t.dmgAdd=0;t.feed=0;t.djb=0;t.apB=false;t.rangeMul=1;t.disc=0}
   for(const r of G.towers){const s=r.s;
+    if(r.type==='kitty'&&s.midas)G.midas=true;
     if(r.type==='royal'){if(s.midas)G.midas=true;for(const t of G.towers){if(t===r||(!s.global&&Math.hypot(t.x-r.x,t.y-r.y)>s.range))continue;t.buff=Math.min(t.buff,1-s.boost);if(s.see)t.see=true;
       if(s.dmgBuff)t.dmgAdd=Math.max(t.dmgAdd,s.dmgBuff);if(s.apBuff)t.apB=true;if(s.rangeBuff)t.rangeMul=Math.max(t.rangeMul,1+s.rangeBuff);if(s.discount)t.disc=Math.max(t.disc,s.discount)}}
     if(s.feed)for(const t of G.towers)if(t!==r&&Math.hypot(t.x-r.x,t.y-r.y)<=s.feed.r)t.feed=Math.max(t.feed,s.feed.dmg);
@@ -2830,7 +2861,7 @@ function sync(rdt){const T=G.time;
   else if(G.night||R_('night')){sun.color.set('#5566cc');hemi.color.set('#34407a');discoLit=true}
   else if(discoLit){sun.color.set('#fff3dc');hemi.color.set(THEMES[MAP.th].sky||'#eaf6ff');discoLit=false}
   snowStep(rdt);
-  for(const t of G.towers){const o=t.obj;if(t.ang!==undefined&&t.type!=='nap'&&t.type!=='fisher')t.yaw=lerpA(t.yaw,-t.ang,rdt*12);o.rotation.y=t.yaw;t.idle=t.anim>0?0:(t.idle||0)+rdt;if(t.idle>2.5&&!t.hero&&!t.para&&t.type!=='nap'&&!t.rv)o.rotation.y+=Math.sin(T*.7+t.x*.05)*.45*Math.min(1,t.idle-2.5);
+  for(const t of G.towers){const o=t.obj;if(t.ang!==undefined&&t.type!=='nap'&&t.type!=='fisher'&&t.type!=='kitty')t.yaw=lerpA(t.yaw,-t.ang,rdt*12);o.rotation.y=t.yaw;t.idle=t.anim>0?0:(t.idle||0)+rdt;if(t.idle>2.5&&!t.hero&&!t.para&&t.type!=='nap'&&!t.rv)o.rotation.y+=Math.sin(T*.7+t.x*.05)*.45*Math.min(1,t.idle-2.5);
     const a=t.anim>0?t.anim/.18:0,tot=t.hero?0:t.tiers[0]+t.tiers[1]+t.tiers[2],bs=t.para?1.7:t.hpara?1.75:(t.hero?1.42:1.25)+tot*.012,br=t.type==='nap'?Math.sin(T*2+t.x)*.03:Math.sin(T*3+t.x)*.012;
     const kt=G.kitten?.6:1,ck=(G.chonk?1.5:1)*kt,cy=(G.chonk?1.08:1)*kt;o.scale.set(bs*(1+a*.08)*ck,bs*(1-a*.12+br)*cy,bs*(1+a*.08)*ck);o.userData.tail.rotation.y=Math.sin(T*2.4+t.y)*.35;
     let px=X3(t.x),py=0,pz=Z3(t.y);
@@ -2982,12 +3013,12 @@ try{new ResizeObserver(dockFit).observe(document.querySelector('.sec'))}catch(e)
 function hudFit(){const ht=document.querySelector('.hudtop');if(!ht)return;const landNow=innerWidth>=innerHeight&&innerHeight<=560,h=landNow?Math.round(ht.getBoundingClientRect().height):0;
   if(h!==HUD_H){HUD_H=h;document.documentElement.style.setProperty('--hudH',(h||50)+'px');if(landNow&&mode==='game')resize()}}
 try{new ResizeObserver(hudFit).observe(document.querySelector('.hudtop'))}catch(e){}addEventListener('resize',hudFit);
-const hasTarget=t=>t.hero||(!['nap','fisher'].includes(t.type)&&(t.type!=='royal'||!!t.s.zap)&&(t.type!=='trap'||!!t.s.smart));
+const hasTarget=t=>t.hero||(!['nap','fisher','kitty'].includes(t.type)&&(t.type!=='royal'||!!t.s.zap)&&(t.type!=='trap'||!!t.s.smart));
 function statLine(t){const s=t.s,a=[],rate=v=>(1/(v*(t.buff||1))).toFixed(1)+'/sec',dm=Math.round((s.dmg+(t.dmgAdd||0))*10)/10;
   switch(t.hero?'hero':t.type){
    case'royal':a.push(`Cats nearby ${Math.round(s.boost*100)}% faster`);if(s.dmgBuff)a.push(`+${s.dmgBuff} damage to them`);if(s.rangeBuff)a.push(`+${Math.round(s.rangeBuff*100)}% range to them`);if(s.discount)a.push(`${Math.round(s.discount*100)}% off their upgrades`);
      if(s.income)a.push(`+${s.income} fish/round`);if(s.interest)a.push(`${Math.round(s.interest.p*100)}% interest`);if(s.midas)a.push('+1 fish per dog');if(s.zap)a.push(`Zaps ${s.zap.beams>1?s.zap.beams+' dogs ':''}for ${s.zap.dmg}`);if(s.roar)a.push(`Roar every ${s.roar.every}s`);break;
-   case'fisher':a.push(`+${Math.round(s.val)} fish every ${s.every.toFixed(1)}s`);if(s.bigChance)a.push(`${Math.round(s.bigChance*100)}% big catches`);if(s.net)a.push(s.net.r>5000?'Nets the whole map':'Nets nearby dogs');
+   case'kitty':case'fisher':a.push(`+${fmt(Math.round(s.val))} fish every ${s.every.toFixed(1)}s`);if(s.bigChance)a.push(`${Math.round(s.bigChance*100)}% ${t.type==='kitty'?`jackpots (${s.bigMul||5}x)`:'big catches'}`);if(t.type==='kitty'&&s.midas)a.push('+1 fish per dog');if(s.net)a.push(s.net.r>5000?'Nets the whole map':'Nets nearby dogs');
      if(s.income)a.push(`+${s.income} fish/round`);if(s.interest)a.push(`${Math.round(s.interest.p*100)}% interest`);if(s.feed)a.push(`+${s.feed.dmg} damage to cats nearby`);if(s.lifeEvery)a.push('Heals lives');break;
    case'vacuum':a.push(`Holds ${s.cap>=9999?'unlimited':s.cap}`,`grinds ${fmt(s.grind*2)} HP/sec each`,`${s.multi>1?s.multi+' at once, ':''}${rate(s.cd)}`);if(s.fishKill)a.push(`+${s.fishKill} fish per dog`);if(s.cannon)a.push('Hairball cannon');if(s.compact)a.push('No smaller dogs');if(s.bossPull)a.push('Drags wolves back');if(s.slowAura)a.push(`slows dogs ${Math.round(s.slowAura*100)}%`);if(s.shred)a.push('Shreds wolves');if(s.eatBoss)a.push(s.eatDire?'Swallows any wolf':'Swallows Big Bad Wolves');if(s.rove)a.push(s.saw?'Sawblade rover':'Roams the track');break;
    case'nap':a.push(`Slow ${Math.round(s.slow*100)}%`);if(s.dmg)a.push(`Damage ${dm}`);if(s.freeze)a.push(`${Math.round(s.freeze.c*100)}% freeze`);if(s.mark)a.push(`Dogs take +${Math.round(s.mark.f*100)}% damage`);if(s.knock)a.push('Pushes back');break;
