@@ -499,6 +499,11 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
 .mvp[hidden]{display:none}.mvp img{width:50px;height:50px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#4a7a58,#22392b 72%)}.mvp>div{min-width:0}
 .mvp small{display:block;font-size:11px;font-weight:800;color:#ffd34a;letter-spacing:.5px;text-transform:uppercase}.mvp b{display:block;font-family:var(--display);font-size:17px}.mvp span{font-size:12.5px;color:var(--muted);font-weight:700}
 .mvp .mvtot{margin-left:auto;text-align:right;padding-left:10px;border-left:1px solid rgba(255,255,255,.15);flex:none}.mvp .mvtot b{font-size:22px}.mvp .mvtot small{color:var(--muted);text-transform:none;letter-spacing:0}
+/* ---- border picker ---- */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.bsw{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border-radius:14px;background:rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.12);color:#fff}
+.bsw.on{border-color:#ffd34a;box-shadow:0 0 0 2px rgba(255,211,74,.35)}.bsw b{font-size:14px}.bsw small{font-size:11px;font-weight:800;color:#ffd34a}
+.bprev{display:block;width:72px;height:50px;border-radius:6px;background:linear-gradient(135deg,#5a9a4a,#3d7238);box-sizing:border-box}
 /* ---- Mod Maker ---- */
 .modload{display:flex;gap:8px;margin:4px 0 6px}.modload input{flex:1;min-width:0}
 .modload input,.mf input,.mf select,.mcode input,.mcat input{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.18);border-radius:10px;color:#fff;font:700 14px Nunito,sans-serif;padding:9px 10px;min-width:0}
@@ -733,6 +738,7 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
         <button class="mb sm" data-p="spin"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32 35)"><circle r="25" fill="#fff" stroke="#a8541c" stroke-width="4"/><path d="M0 0V-22A22 22 0 0 1 22 0Z" fill="#ff7a3a"/><path d="M0 0H22A22 22 0 0 1 0 22Z" fill="#ffd34a"/><path d="M0 0V22A22 22 0 0 1-22 0Z" fill="#ff7a3a"/><path d="M0 0H-22A22 22 0 0 1 0-22Z" fill="#4fd8c8"/><circle r="6" fill="#fff" stroke="#a8541c" stroke-width="3"/></g><path d="M32 3l7 11H25z" fill="#e8402a" stroke="#a8541c" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="dot" id="spinDot" hidden></span><b>Spin</b></button>
         <button class="mb sm" data-p="stats"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="9" fill="#fff" stroke="#a8541c" stroke-width="4"/><rect x="17" y="33" width="8" height="15" rx="2" fill="#4fd8c8"/><rect x="28" y="23" width="8" height="25" rx="2" fill="#ff7a3a"/><rect x="39" y="15" width="8" height="33" rx="2" fill="#ffd34a" stroke="#a8741c" stroke-width="1.5"/></svg></span><b>Stats</b></button>
         <button class="mb sm" data-p="mods"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 20h11a7 7 0 1 1 14 0h11v11a7 7 0 1 0 0 14v11H37a7 7 0 1 0-14 0H12V45a7 7 0 1 1 0-14z" fill="#4fd8c8" stroke="#a8541c" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 33l4 4 8-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Mods</b></button>
+        <button class="mb sm" data-p="border"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="6" fill="#ffd34a" stroke="#a8541c" stroke-width="3"/><rect x="17" y="17" width="30" height="30" rx="3" fill="#5a9a4a"/><path d="M8 8h16v6H14v10H8zM56 56H40v-6h10V40h6z" fill="#141414"/></svg></span><b>Border</b></button>
       </div>
       <div class="mbottom">
         <button class="mb" data-p="cats"><span class="ring"><img id="mbCats" alt=""></span><b>Cats</b></button>
@@ -812,7 +818,7 @@ function distToPath(x,y){return CUR.dist(x,y)}
 const X3=x=>x-W/2, Z3=y=>y-H/2;
 
 /* ================= Maps ================= */
-const TIERS={easy:{name:'Easy',xp:1,pic:'nap',d:'Long paths and lots of room.'},medium:{name:'Medium',xp:1.3,pic:'scratch',d:'Shorter paths. Watch the water.'},hard:{name:'Hard',xp:1.6,pic:'dog_wolf',d:'Short paths, little space. +60% XP.'},special:{name:'Special',xp:1.2,pic:'cake',d:"Amaan's birthday map. +20% XP."}};
+const TIERS={easy:{name:'Easy',xp:1,pic:'nap',d:'Long paths and lots of room.'},medium:{name:'Medium',xp:1.3,pic:'scratch',d:'Shorter paths. Watch the water.'},hard:{name:'Hard',xp:1.6,pic:'dog_wolf',d:'Short paths, little space. +60% XP.'},special:{name:'Special',xp:1.2,pic:'cake',d:"Amaan's birthday map and the Checkerboard. +20% XP."}};
 const THEMES={
  meadow:{bg:'#2f5a33',outer:'#3d7238',g:['#5a9a4a','#4a8a40'],pat:'mow',blades:['#3a7a35','#78b55e'],flowers:70,path:['#6b4a2b','#c99a63','#d8ad77'],speck:'rgba(107,74,43,.35)',edge:'fence',out:'trees'},
  barn:{bg:'#3a2a1e',outer:'#5a3e26',g:['#c08a52','#b07a44'],pat:'planks',path:['#5a1430','#c8406e','#e0709a'],speck:'rgba(255,255,255,.16)',pathStyle:'mat',edge:'wall',wall:'#9a4a2a',out:'none',light:[.95,.8]},
@@ -823,6 +829,7 @@ const THEMES={
  alley:{bg:'#10131c',outer:'#22252f',g:['#3a3d48','#33363f'],pat:'asphalt',path:['#4a2420','#8a4a3a','#9a5a48'],pathStyle:'bricks',speck:'rgba(0,0,0,.25)',edge:'wall',wall:'#5a3a34',out:'none',light:[.6,.55],sky:'#9ab0ff'},
  bath:{bg:'#6a8ea2',outer:'#a9c2d0',g:['#dbe7ed','#cfdde5'],pat:'checker',tile:'#a4c4d6',light:[.72,.62],path:['#2a6aa8','#4a9ae0','#6ab4f0'],pathStyle:'mat',speck:'rgba(255,255,255,.3)',edge:'wall',wall:'#9cc4d8',out:'none'},
  snow:{bg:'#8fb0c6',outer:'#d6e6ef',g:['#eef4f9','#e3edf5'],pat:'snow',path:['#2e4a66','#6f8fae','#8eaac4'],pathStyle:'stones',speck:'rgba(40,70,100,.35)',edge:'fence',out:'trees',light:[.72,.6],sky:'#f4f8ff'},
+ chess:{bg:'#0e0e0e',outer:'#1a1a1a',g:['#f4f4f4','#ececec'],pat:'checker',tile:'#1c1c1c',path:['#7a5a10','#e8b83a','#f6d36a'],pathStyle:'mat',speck:'rgba(255,215,90,.22)',edge:'none',out:'none',light:[.95,.85]},
  kitchen:{bg:'#4a2e22',outer:'#7a4e34',g:['#f7ecdc','#f0e2cc'],pat:'checker',tile:'#e6b88e',path:['#6a1616','#c4342a','#de5a4c'],pathStyle:'mat',speck:'rgba(255,255,255,.22)',edge:'wall',wall:'#c98a5a',out:'none',light:[.98,.82]},
  lava:{bg:'#160a06',outer:'#26120c',g:['#3a2622','#33211d'],pat:'asphalt',path:['#ff6a1a','#4a2216','#5a2a1a'],pathStyle:'neon',dash:'rgba(255,180,70,.65)',speck:'rgba(255,140,40,.28)',edge:'none',out:'none',light:[.72,.78],sky:'#ffb080'},
  roof:{bg:'#0c1020',outer:'#1a1e30',g:['#7a3a3a','#6a3232'],pat:'shingles',path:['#4a4e58','#8a8e98','#9aa0aa'],speck:'rgba(0,0,0,.25)',edge:'none',out:'none',light:[.6,.6],sky:'#a0b4ff'},
@@ -858,6 +865,7 @@ const MAPS={
    water:[{x:200,y:140,r:66,k:'tub'},{x:70,y:330,w:330,h:220,k:'tub'},{x:650,y:470,r:40}],props:[['duck',230,440],['duck',300,480],['plant',940,60],['plant',940,560],['plant',60,40]]},
  roof:{name:'Midnight Rooftop',tier:'hard',th:'roof',path:[[-40,120],[400,120],[400,480],[1000,480]],
    water:[{x:540,y:160,w:180,h:120,k:'glass'}],props:[['chimney',200,300],['chimney',820,200],['chimney',650,580],['chimney',230,540],['antenna',900,60]]},
+ checker:{name:'Checkerboard',tier:'special',th:'chess',noDaily:1,path:[[-40,90],[810,90],[810,270],[150,270],[150,450],[810,450],[810,640]],props:[]},
  spiral:{name:'Snail Spiral',tier:'mod',th:'garden',path:[[-40,60],[900,60],[900,540],[60,540],[60,180],[760,180],[760,420],[200,420],[200,300],[600,300]],props:[]},
  shortcut:{name:'Short Cut',tier:'mod',th:'lab',path:[[-40,150],[480,150],[480,450],[1000,450]],props:[['can',800,150],['crate',160,450]]},
  zigzag:{name:'Zig Zag Roofs',tier:'mod',th:'roof',path:[[-40,60],[160,60],[160,540],[320,540],[320,60],[480,60],[480,540],[640,540],[640,60],[800,60],[800,540],[1000,540]],props:[]},
@@ -1673,6 +1681,24 @@ const board=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMa
 const outer=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshStandardMaterial({color:'#3d7238',roughness:1}));outer.rotation.x=-Math.PI/2;outer.position.y=-.6;outer.receiveShadow=true;scene.add(outer);
 
 const mapGroup=new THREE.Group();scene.add(mapGroup);
+/* ---- borders: a frame around the board, picked from the menu ---- */
+const BORDERS={none:{n:'None'},black:{n:'Black',c:['#121212','#2c2c2c'],r:.45},gold:{n:'Gold',c:['#ffbf1a','#fff09a'],r:.3,m:.1,e:'#ff9a00',ei:.35},
+ silver:{n:'Silver',c:['#c4ccd8','#ffffff'],r:.25,m:.1,e:'#6a7a8a',ei:.2},rainbow:{n:'Rainbow',stripe:['#ff4a4a','#ff9a3c','#ffd34a','#7fe07a','#4fb2ff','#c49aff'],r:.4},
+ neon:{n:'Neon',c:['#00d8f0','#b8fbff'],r:.3,e:'#00e5ff',ei:.95},lava:{n:'Lava',stripe:['#ff4a1a','#ffb03a','#8a1a08'],r:.5,e:'#ff3a10',ei:.55},
+ ice:{n:'Ice',c:['#a8dcff','#ffffff'],r:.15,m:.2,e:'#4aa8ff',ei:.2},candy:{n:'Candy',stripe:['#ff4a7a','#ffffff'],r:.4},checker:{n:'Checker',stripe:['#111111','#f2f2f2'],r:.4},
+ wood:{n:'Wood',c:['#7a4a22','#b07a44'],r:.85},emerald:{n:'Emerald',c:['#1ab868','#8af0c0'],r:.25,m:.1,e:'#0a7a40',ei:.35},galaxy:{n:'Galaxy',stripe:['#24164e','#4a2280','#16245e'],r:.3,e:'#6a3aff',ei:.5,stars:1}};
+let borderK='none';try{borderK=localStorage.getItem('whisker-border')||'none'}catch(e){}if(!BORDERS[borderK])borderK='none';
+const borderGroup=new THREE.Group();scene.add(borderGroup);
+function buildBorder(){while(borderGroup.children.length){const m=borderGroup.children.pop();m.geometry.dispose();m.material.dispose()}
+  const B=BORDERS[borderK];if(!B||(!B.c&&!B.stripe)||!CUR)return;const k=kit(),seg=40,T=18,Hh=12,o=11;let i=0;
+  const piece=(x,y,w,d)=>{if(CUR.dist(x,y)<PW/2+14)return;const col=B.stripe?B.stripe[i%B.stripe.length]:B.c[0],top=B.stripe?col:B.c[1];i++;
+    k.add(BOX,col,[X3(x),Hh/2,Z3(y)],[w,Hh,d]);k.add(BOX,top,[X3(x),Hh+1,Z3(y)],[w*.94,2,d*.55]);if(B.stars&&i%3===0)k.sph('#ffffff',[X3(x),Hh+2.6,Z3(y)],1.5)};
+  for(let x=-o;x<W+o;x+=seg){const w=Math.min(seg,W+o-x);piece(x+w/2,-o,w,T);piece(x+w/2,H+o,w,T)}
+  for(let y=-o;y<H+o;y+=seg){const d=Math.min(seg,H+o-y);piece(-o,y+d/2,T,d);piece(W+o,y+d/2,T,d)}
+  for(const [x,y] of [[-o,-o],[W+o,-o],[-o,H+o],[W+o,H+o]])piece(x,y,T+6,T+6);
+  if(!k.parts.length)return;const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:B.r??.5,metalness:B.m||0,emissive:new THREE.Color(B.e||'#000000'),emissiveIntensity:B.ei||0});
+  const m=new THREE.Mesh(merge(k.parts),mat);m.castShadow=m.receiveShadow=true;borderGroup.add(m)}
+const bPrev=B=>B.stripe?`border:9px solid transparent;border-image:repeating-linear-gradient(45deg,${B.stripe.map((c,i)=>`${c} ${i*8}px ${(i+1)*8}px`).join(',')}) 9`:B.c?`border:9px solid ${B.c[0]};box-shadow:inset 0 0 0 2px ${B.c[1]}${B.e?`,0 0 ${Math.round((B.ei||0)*16)}px ${B.e}`:''}`:'border:9px dashed rgba(255,255,255,.25)';
 function staticMesh(build,x,y,ry=0){const k=kit();build(k);const m=new THREE.Mesh(merge(k.parts),MAT);m.position.set(X3(x),0,Z3(y));m.rotation.y=ry;m.castShadow=m.receiveShadow=true;mapGroup.add(m);return m}
 const giftB=(c1,c2)=>({add,sph})=>{add(BOX,c1,[0,13,0],[28,26,28]);add(BOX,c2,[0,13,0],[29,26.4,5]);add(BOX,c2,[0,13,0],[5,26.4,29]);add(BOX,c1,[0,27.5,0],[31,4,31]);add(BOX,c2,[0,27.5,0],[31.6,4.4,5.4]);add(BOX,c2,[0,27.5,0],[5.4,4.4,31.6]);
   for(const s of[-1,1])add(TOR,c2,[s*4.5,33,0],[4.6,4.6,10],[0,0,s*.55]);sph(c2,[0,31,0],2.6)};
@@ -1715,7 +1741,8 @@ const kennelBuild=({add,sph})=>{add(BOX,'#b5533a',[0,18,0],[52,36,58]);add(BOX,'
 const houseBuild=({add})=>{add(BOX,'#f0e3c8',[0,22,0],[54,44,66]);for(const s of[-1,1])add(BOX,'#4a6fb0',[0,52,s*17.5],[62,4,40],[s*.6,0,0]);add(BOX,'#36559a',[0,60,0],[64,3,4]);
   add(BOX,'#3a2a20',[-27.2,14,0],[1.2,26,22]);add(CYL,'#3a2a20',[-27.2,27,0],[11,1.2,11],[0,0,Math.PI/2]);
   add(BOX,'#a8d4ff',[-27.4,30,-22],[1,10,10]);add(BOX,'#a8d4ff',[-27.4,30,22],[1,10,10]);add(BOX,'#4a6fb0',[-28,38,0],[1,4,20])};
-function loadMap(id,rev){MAP=Object.assign({id,rev:!!rev},MAPS[id]);const T=THEMES[MAP.th];
+function loadMap(id,rev){loadMap0(id,rev);buildBorder()}
+function loadMap0(id,rev){MAP=Object.assign({id,rev:!!rev},MAPS[id]);const T=THEMES[MAP.th];
   CUR=makePath(rev?[...MAP.path].reverse():MAP.path);pathLen=CUR.len;const e=pathEnds(CUR);KENNEL=e.k;HOUSE=e.h;PILE=e.pile;
   BLOCKS=MAP.props.filter(q=>PROPS[q[0]].r).map(q=>[q[1],q[2],PROPS[q[0]].r]);
   const b=tc.getContext('2d');b.setTransform(2,0,0,2,0,0);drawGround(MAP,CUR,b,VIEW_TALL);tex.needsUpdate=true;
@@ -2084,7 +2111,7 @@ function winStats(){st('win_'+MAPS[G.map].tier);if(G.diff==='lion')st('win_lion'
 /* ---- daily challenge ---- */
 const dayKey=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
 function dailyInfo(){const key=dayKey(new Date());let a=Math.imul(key,2654435761)>>>0;const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-  const maps=Object.keys(MAPS).filter(k=>TIERS[MAPS[k].tier]),map=maps[Math.floor(r()*maps.length)],diff=['kitten','alley','alley','lion'][Math.floor(r()*4)];
+  const maps=Object.keys(MAPS).filter(k=>TIERS[MAPS[k].tier]&&!MAPS[k].noDaily),map=maps[Math.floor(r()*maps.length)],diff=['kitten','alley','alley','lion'][Math.floor(r()*4)];
   const pool=Object.keys(RULES).filter(k=>RULES[k].hard),rules=[];while(rules.length<2){const k=pool[Math.floor(r()*pool.length)];if(!rules.includes(k))rules.push(k)}
   return{key,map,diff,rules,goal:25,allowed:rules.includes('squad')?squadPick(r):null}}
 function dailyRec(){try{return JSON.parse(localStorage.getItem('whisker-daily')||'{}')}catch(e){return{}}}
@@ -3438,6 +3465,7 @@ function openPanel(kind,mapId){const b=$('mBody');let h='';
     h=`<h2>My Stats</h2><p>Everything your cats have done so far.</p><div class="sgrid">${tile('🐶',fmt(STATS.dogs||0),'Dogs stopped')}${tile('🐺',fmt(STATS.wolves||0),'Bosses stopped')}${tile('🐱',fmt(STATS.placed||0),'Cats placed')}${tile('🏆',fmt(wins),'Maps won')}${tile('📈',STATS.bestRound||0,'Best round')}${tile('🔁',fmt(STATS.rounds||0),'Rounds cleared')}${tile('✦',fmt(STATS.paragons||0),'Paragons made')}${tile('🔑',codesFound()+'/'+CODE_LIST.length,'Codes found')}${tile('📅',fmt(STATS.dailies||0),'Daily challenges')}${tile('🎡',fmt(STATS.spins||0),'Lucky Spins')}${tile('⭐',x.lvl,'Captain level')}${tile('🏅',gotTrophies().length+'/'+TROPHIES.length,'Trophies')}${tile('♾️',STATS.endlessBest?'Rd '+STATS.endlessBest:'—','Endless best')}</div>
       <div class="srow">${fav?`<div class="sbig">${pic(fav,'')}<div><small>Favorite cat</small><b>${TOWERS[fav].name}</b><span>Placed ${fmt(pt[fav])} time${pt[fav]===1?'':'s'}</span></div></div>`:''}${top?`<div class="sbig">${pic(top.para?paraPic(top.type):top.hp?paraPic(top.type,true):top.type,'')}<div><small>Best game by one cat</small><b>${top.para?PARAGONS[top.type].name:top.hp?HERO_PARA[top.type]:defOf(top.type).name}</b><span>${fmt(top.n)} dogs stopped</span></div></div>`:''}</div>`}
   if(kind==='mods')h=modsHtml();
+  if(kind==='border')h=`<h2>Borders</h2><p>Pick a frame for the edge of the board. It shows on every map when you play.</p><div class="bgrid">${Object.entries(BORDERS).map(([k,B])=>`<button type="button" class="bsw${k===borderK?' on':''}" data-b="${k}"><span class="bprev" style="${bPrev(B)}"></span><b>${B.n}</b>${k===borderK?'<small>On</small>':''}</button>`).join('')}</div>`;
   if(kind==='daily'){const D=dailyInfo(),done=dailyRec().last===D.key,m=MAPS[D.map],sk=streakNow();
     h=`<h2>Daily Challenge</h2><p>A new map, difficulty and set of rules every day. Clear round ${D.goal} to finish it.</p>
       <div class="daily"><img src="${thumb(D.map)}" alt=""><div><b>${m.name}</b><div><span class="tag">${TIERS[m.tier].name} map</span><span class="tag">${DIFFS[D.diff].name}</span><span class="tag">Goal: round ${D.goal}</span></div>
@@ -3470,6 +3498,7 @@ function openPanel(kind,mapId){const b=$('mBody');let h='';
   {const kr=$('kReset');if(kr)kr.onclick=()=>{if(!kr.dataset.sure){kr.dataset.sure=1;kr.textContent='Tap again to reset';return}try{localStorage.setItem('whisker-know','[]')}catch(e){}sfx('toss');updateBadge();openPanel('know')}}
   {const sg=$('spinGo');if(sg)sg.onclick=()=>doSpin(sg)}
   if(kind==='mods')bindMods(b);
+  if(kind==='border')b.querySelectorAll('.bsw').forEach(x=>x.onclick=()=>{borderK=x.dataset.b;try{localStorage.setItem('whisker-border',borderK)}catch(e){}buildBorder();sfx('place');const sc=b.parentElement.scrollTop;openPanel('border');b.parentElement.scrollTop=sc});
   const dg=$('dailyGo');if(dg)dg.onclick=()=>{unlockAudio();const D=dailyInfo();newGame(D.diff,D.map,{rules:D.rules,daily:D.key,goal:D.goal,allowed:D.allowed});enterGame();sfx('wave')};
   const c=$('mCont');if(c)c.onclick=()=>{unlockAudio();enterGame()}}
 const TROPHY_SVG=ok=>`<svg viewBox="0 0 64 64"><path d="M18 14H9c0 9 5 13 10 13M46 14h9c0 9-5 13-10 13" fill="none" stroke="${ok?'#ffcf3a':'#55705e'}" stroke-width="4"/><path d="M18 8h28v14c0 9-6 16-14 16s-14-7-14-16z" fill="${ok?'#ffcf3a':'#3a4a40'}" stroke="${ok?'#a8741c':'#55705e'}" stroke-width="3"/><rect x="28" y="38" width="8" height="10" fill="${ok?'#e8a82a':'#3a4a40'}"/><rect x="19" y="48" width="26" height="8" rx="2" fill="${ok?'#a8741c':'#3a4a40'}"/>${ok?'<ellipse cx="27" cy="18" rx="3" ry="5" fill="#fff" opacity=".55"/>':''}</svg>`;
