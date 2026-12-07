@@ -503,6 +503,18 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
 .uwrib{background:linear-gradient(90deg,#4fb2ff,#c49aff)!important;margin-right:6px}.uwrib[hidden]{display:none}
 .uw .bdname{background:linear-gradient(90deg,#7fd4ff,#c49aff,#ffd34a,#7fe07a,#7fd4ff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text}
 .uwi{display:flex;align-items:center;gap:8px;text-align:left}.uwi img{width:40px;height:40px;flex:none;border-radius:50%;background:radial-gradient(circle,#4a6a8a,#1a2a3a)}.uwi b{white-space:nowrap}
+/* ---- Cat Coins and the Shop ---- */
+.mchip.coins{cursor:pointer;margin-right:6px;border:1px solid rgba(255,211,74,.6);color:#fff;font:inherit;font-weight:800}.mchip.coins b{color:#ffd34a}
+.shbal{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(255,211,74,.18),rgba(0,0,0,.2));border:1px solid rgba(255,211,74,.45);margin-bottom:10px}
+.shbal b{font-family:var(--display);font-size:22px;color:#ffd34a}.shbal small{color:var(--muted);font-weight:700;font-size:12px}
+.shtabs{display:flex;gap:8px;margin-bottom:4px}.shtab{flex:1;padding:9px;border-radius:12px;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.12);color:#fff;font-weight:800;font-size:14px}.shtab.on{border-color:#ffd34a;background:rgba(255,211,74,.16)}
+.shgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.shc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 8px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12);text-align:center}
+.shc .shic{font-size:28px;line-height:1}.shc b{font-size:14px}.shc small{color:var(--muted);font-size:11.5px;line-height:1.3;flex:1}.shc .btn{width:100%;padding:7px 8px!important;font-size:13px;margin-top:4px}
+.shlv{display:flex;gap:3px}.shlv i{width:12px;height:6px;border-radius:3px;background:rgba(255,255,255,.18)}.shlv i.on{background:#ffd34a}
+.shc.skin img{width:64px;height:64px}.shc.skin.on{border-color:#ffd34a;box-shadow:0 0 0 2px rgba(255,211,74,.3)}
+.rbw{animation:rbw 3s linear infinite}@keyframes rbw{to{filter:hue-rotate(360deg) saturate(2)}}
+@media (prefers-reduced-motion:reduce){.rbw{animation:none}}
 /* ---- border picker ---- */
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
 .bsw{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border-radius:14px;background:rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.12);color:#fff}
@@ -728,7 +740,7 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
     <div class="menu" id="menu">
       <div class="mtop">
         <div class="badge"><div class="av"><img id="mAvatar" alt=""></div><div class="star" id="mLvl">1</div><div><b>Cat Captain</b><div class="xpbar"><i id="mXp"></i></div><small id="mXpText">0 / 100 XP</small></div></div>
-        <div class="mright"><div class="mchip">Best round <b id="mBest">0</b></div><button class="rbtn" id="mSound" aria-label="Toggle sound">🔊</button></div>
+        <div class="mright"><button class="mchip coins" id="mCoins" aria-label="Cat Coins: open the shop">🪙 <b id="mCoinN">0</b></button><div class="mchip">Best round <b id="mBest">0</b></div><button class="rbtn" id="mSound" aria-label="Toggle sound">🔊</button></div>
       </div>
       <div class="mtitle"><h1>Whisker Defense</h1><p>The dogs want the fish. The cats said no.</p><button class="bdrib uwrib" id="uwRib" hidden>🎉 Update Week <b>what's new</b></button><button class="bdrib" id="bdRib" hidden>🎂 Happy Birthday, Amaan! <b>2x everything</b></button></div>
       <div class="mside">
@@ -743,6 +755,7 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
         <button class="mb sm" data-p="stats"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="9" fill="#fff" stroke="#a8541c" stroke-width="4"/><rect x="17" y="33" width="8" height="15" rx="2" fill="#4fd8c8"/><rect x="28" y="23" width="8" height="25" rx="2" fill="#ff7a3a"/><rect x="39" y="15" width="8" height="33" rx="2" fill="#ffd34a" stroke="#a8741c" stroke-width="1.5"/></svg></span><b>Stats</b></button>
         <button class="mb sm" data-p="mods"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 20h11a7 7 0 1 1 14 0h11v11a7 7 0 1 0 0 14v11H37a7 7 0 1 0-14 0H12V45a7 7 0 1 1 0-14z" fill="#4fd8c8" stroke="#a8541c" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 33l4 4 8-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Mods</b></button>
         <button class="mb sm" data-p="border"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="6" fill="#ffd34a" stroke="#a8541c" stroke-width="3"/><rect x="17" y="17" width="30" height="30" rx="3" fill="#5a9a4a"/><path d="M8 8h16v6H14v10H8zM56 56H40v-6h10V40h6z" fill="#141414"/></svg></span><b>Border</b></button>
+        <button class="mb sm" data-p="shop"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 24h36l-3 30H17z" fill="#ff7a3a" stroke="#a8541c" stroke-width="3.5" stroke-linejoin="round"/><path d="M24 24v-4a8 8 0 0 1 16 0v4" fill="none" stroke="#a8541c" stroke-width="3.5"/><circle cx="32" cy="39" r="8" fill="#ffd34a" stroke="#a8741c" stroke-width="2.5"/></svg></span><b>Shop</b></button>
       </div>
       <div class="mbottom">
         <button class="mb" data-p="cats"><span class="ring"><img id="mbCats" alt=""></span><b>Cats</b></button>
@@ -1736,7 +1749,8 @@ const goldMat=new THREE.MeshStandardMaterial({color:'#ffcc33',roughness:.3,metal
 const COLLAR=new THREE.TorusGeometry(6.7,1.1,8,28);
 const bagMat=new THREE.MeshStandardMaterial({color:'#d8c49a',roughness:.95});
 const CATNB={};
-function makeCat(type,ghost,nb){const g=new THREE.Group();const m=ghost?GHOST:(type==='boo'?BOOMAT:MAT);
+function makeCat(type,ghost,nb){const o=makeCat0(type,ghost,nb);if(!ghost)applySkin(o);return o}
+function makeCat0(type,ghost,nb){const g=new THREE.Group();const m=ghost?GHOST:(type==='boo'?BOOMAT:MAT);
   const body=new THREE.Mesh(nb?(CATNB[type]||(CATNB[type]=catGeo(type,true))):CATGEO[type].body,m),tail=new THREE.Mesh(CATGEO[type].tail,m);tail.position.set(-7,6,0);
   body.castShadow=tail.castShadow=!ghost;g.add(body,tail);
   const collar=new THREE.Mesh(COLLAR,collarMats[0]);collar.position.set(.5,23.2,0);collar.rotation.x=Math.PI/2;collar.visible=false;
@@ -2148,7 +2162,7 @@ const RULES={
  smart:{name:'Fast Learner',d:'Your hero levels up twice as fast',hard:0},
 };
 const R_=k=>!!(G&&G.rules&&G.rules.includes(k));
-const costOf=c=>{const m=(G&&G.mod?G.mod.cost/100:1)*(R_('pricey')?1.25:1)*(R_('sale')?.8:1)*(G&&G.gm==='unstoppable'?1.2:1)*(G&&G.kn&&G.kn.deal?.95:1);return m===1?c:Math.round(c*m/5)*5};
+const costOf=c=>{const m=(G&&G.mod?G.mod.cost/100:1-.02*shopLv('disc'))*(R_('pricey')?1.25:1)*(R_('sale')?.8:1)*(G&&G.gm==='unstoppable'?1.2:1)*(G&&G.kn&&G.kn.deal?.95:1);return m===1?c:Math.round(c*m/5)*5};
 const KDISC={street:secCats('street'),gdisc:secCats('gadget'),mdisc:[...secCats('magic'),...secCats('support')]};
 function typeDisc(k){const K=G&&G.kn;if(!K)return 1;for(const p in KDISC)if(K[p]&&KDISC[p].includes(k))return .9;return 1}
 const tCost=(c,k)=>{const m=typeDisc(k)*(G&&G.mod&&G.mod.towers[k]?G.mod.towers[k].cost/100:1);return m===1?costOf(c):Math.round(costOf(c)*m/5)*5};
@@ -2243,12 +2257,12 @@ function dailyInfo(){const key=dayKey(new Date());let a=Math.imul(key,2654435761
   return{key,map,diff,rules,goal:25,allowed:rules.includes('squad')?squadPick(r):null}}
 function dailyRec(){try{return JSON.parse(localStorage.getItem('whisker-daily')||'{}')}catch(e){return{}}}
 function streakNow(){const r=dailyRec(),y=new Date();y.setDate(y.getDate()-1);return r.last===dayKey(new Date())||r.last===dayKey(y)?(r.streak||0):0}
-function dailyDone(){const r=dailyRec();if(r.last===G.daily)return;const y=new Date();y.setDate(y.getDate()-1);r.streak=r.last===dayKey(y)?(r.streak||0)+1:1;r.last=G.daily;
+function dailyDone(){const r=dailyRec();if(r.last===G.daily)return;addCoins(30,1);const y=new Date();y.setDate(y.getDate()-1);r.streak=r.last===dayKey(y)?(r.streak||0)+1:1;r.last=G.daily;
   try{localStorage.setItem('whisker-daily',JSON.stringify(r))}catch(e){}st('dailies');STATS.bestStreak=Math.max(STATS.bestStreak||0,r.streak);addXp(500);banner('Daily challenge complete!  +500 XP',3)}
 function recs(){try{return JSON.parse(localStorage.getItem('whisker-maps')||'{}')}catch(e){return{}}}
 function rec(id,f){const r=recs();r[id]=r[id]||{best:0,won:{}};f(r[id]);try{localStorage.setItem('whisker-maps',JSON.stringify(r))}catch(e){}}
 function newGame(diff,map,opts){clearScene();diff=diff||(G&&G.diff)||'alley';map=map||(G&&G.map)||'meadow';const D=DIFFS[diff];const o=opts||(G&&G.opts)||{},rules=o.rules||[],gm=GMODES[o.gm]?o.gm:'std',M=GMODES[gm];if(!MAP||MAP.id!==map||!!MAP.rev!==!!M.reverse)loadMap(map,M.reverse);
-  G={kn:D.sandbox||gm==='claws'?{}:knowFlags(),diff,map,opts:o,rules,gm,goal:M.goal||40,daily:o.daily||0,dailyGoal:o.goal||0,allowed:M.allowed||o.allowed||null,sold:false,types:new Set(),fish:(M.fish||D.fish)+(rules.includes('rich')?1500:0),lives:M.lives||(rules.includes('fragile')?25:D.lives),round:M.start||0,inWave:false,dogs:[],towers:[],proj:[],fx:[],queue:[],qt:0,speed:G?G.speed:1,auto:G?G.auto:false,over:false,won:false,placing:null,ghost:null,sel:null,time:0,zones:[],traps:[],pets:[],rollers:[],pops:[],sq:[],limit:D.sandbox?'free':(o.limit||limitMode),hero:null,heroId:heroSel(),rallyT:0,lootT:0,feastT:0,partyT:0,soulT:0,soulQ:[],glitched:false,midas:false,sandbox:!!D.sandbox};defFish(G);if(G.kn.piggy)G.fish+=200;if(G.kn.fur&&G.lives>1)G.lives+=15;if(PK()>1){G.fish*=2;if(G.lives>1)G.lives*=2}G.lives0=G.lives;if(G.sandbox){G.fish=1e12;G.lives=1e9}renderShop();buildAmbient();renderInfo();renderAbil();renderSandbox();updPwrBtn()}
+  G={kn:D.sandbox||gm==='claws'?{}:knowFlags(),diff,map,opts:o,rules,gm,goal:M.goal||40,daily:o.daily||0,dailyGoal:o.goal||0,allowed:M.allowed||o.allowed||null,sold:false,types:new Set(),fish:(M.fish||D.fish)+(rules.includes('rich')?1500:0),lives:M.lives||(rules.includes('fragile')?25:D.lives),round:M.start||0,inWave:false,dogs:[],towers:[],proj:[],fx:[],queue:[],qt:0,speed:G?G.speed:1,auto:G?G.auto:false,over:false,won:false,placing:null,ghost:null,sel:null,time:0,zones:[],traps:[],pets:[],rollers:[],pops:[],sq:[],limit:D.sandbox?'free':(o.limit||limitMode),hero:null,heroId:heroSel(),rallyT:0,lootT:0,feastT:0,partyT:0,soulT:0,soulQ:[],glitched:false,midas:false,sandbox:!!D.sandbox};defFish(G);if(G.kn.piggy)G.fish+=200;if(G.kn.fur&&G.lives>1)G.lives+=15;if(PK()>1){G.fish*=2;if(G.lives>1)G.lives*=2}if(!D.sandbox){G.fish+=shopLv('fish')*100;if(G.lives>1)G.lives+=shopLv('lives')*10}G.lives0=G.lives;if(G.sandbox){G.fish=1e12;G.lives=1e9}renderShop();buildAmbient();renderInfo();renderAbil();renderSandbox();updPwrBtn()}
 let best=0;try{best=+localStorage.getItem('whisker-best')||0}catch(e){}
 
 function makeWave(n){const R0=n;if(G&&G.gm==='mixed')n+=6;
@@ -2850,8 +2864,8 @@ function givePower(k,n=1){if(PARTY)n*=2;const v=inv();v.p[k]=(v.p[k]||0)+n;saveI
 function giveInsta(type,tiers,inf){const v=inv();if(!(inf&&v.i.some(q=>q.inf&&q.type===type&&q.tiers.join()===tiers.join()))){v.i.push(inf?{type,tiers,inf:1}:{type,tiers});if(PARTY&&!inf)v.i.push({type,tiers});while(v.i.length>40){const j=v.i.findIndex(q=>!q.inf);if(j<0)break;v.i.splice(j,1)}}saveInv(v);updPwrBtn()}
 // a random cat with legal upgrades: one main path and up to 2 tiers on another
 function randInsta(total){const ks=Object.keys(TOWERS),type=ks[Math.floor(Math.random()*ks.length)],t=[0,0,0],m=Math.floor(Math.random()*3);t[m]=Math.min(5,total);const rest=Math.min(2,total-t[m]);if(rest>0)t[(m+1+Math.floor(Math.random()*2))%3]=rest;return{type,tiers:t}}
-function winPrize(){if(G.sandbox||G.daily||G.rules.length)return'the round';addSpin(1);const tot=G.gm==='claws'||G.gm==='unstoppable'?7:{kitten:3,alley:5,lion:7}[G.diff]||4,q=randInsta(tot);giveInsta(q.type,q.tiers);
-  const a=randPower(),b=randPower();givePower(a);givePower(b);return`an Insta-Kitty (${TOWERS[q.type].name} ${q.tiers.join('-')}) plus ${POWERS[a].name} and ${POWERS[b].name}${PARTY?', all doubled for the birthday':''}, and a Lucky Spin 🎡`}
+function winPrize(){if(G.sandbox||G.daily||G.rules.length)return'the round';addSpin(1);const coins=addCoins({kitten:25,alley:40,lion:60}[G.diff]||30);const tot=G.gm==='claws'||G.gm==='unstoppable'?7:{kitten:3,alley:5,lion:7}[G.diff]||4,q=randInsta(tot);giveInsta(q.type,q.tiers);
+  const a=randPower(),b=randPower();givePower(a);givePower(b);return`an Insta-Kitty (${TOWERS[q.type].name} ${q.tiers.join('-')}) plus ${POWERS[a].name} and ${POWERS[b].name}${PARTY?', all doubled for the birthday':''}, a Lucky Spin 🎡 and ${coins} Cat Coins 🪙`}
 const powersOn=()=>!!G&&G.gm!=='claws';let infPow=false;try{infPow=localStorage.getItem('whisker-infpow')==='1'}catch(e){}const freePow=()=>!!(G&&G.sandbox)||infPow;
 function updPwrBtn(){const b=$('pwrBtn');if(!b)return;b.hidden=!powersOn()||mode!=='game';if(b.hidden)closePowers();const v=inv(),n=Object.values(v.p).reduce((a,x)=>a+x,0)+v.i.length;$('pwrN').textContent=n;$('pwrN').hidden=!n}
 function openPowers(){if(!powersOn())return;renderPowers();$('psheet').hidden=false}
@@ -3037,7 +3051,7 @@ function step(dt){
     if(G.kn.band&&G.lives0>1)G.lives++;
     if(!G.sandbox&&!G.mod&&G.round%(G.kn.ldrops?7:10)===0){const k=randPower();givePower(k);banner('New power'+(PARTY?'s: 2x ':': ')+POWERS[k].name+'!',2.2)}
     st('rounds');if(G.mod){if(G.round>=G.goal&&!G.won){G.won=true;confetti(90);sfx('paragon');showOverlay('Mod complete!',`You beat "${G.mod.name}", rounds ${G.mod.startRound} to ${G.mod.endRound}. Share its code from the Mods menu so friends can try it. Freeplay keeps going.`,'Freeplay',true);return}}
-    else if(!G.sandbox){addXp(Math.round((10+G.round*5)*TIERS[MAPS[G.map].tier].xp*ruleXp(G.rules)*GM().xp));rec(G.map,r=>r.best=Math.max(r.best,G.round));
+    else if(!G.sandbox){addCoins(G.gm==='endless'?3:1,1);addXp(Math.round((10+G.round*5)*TIERS[MAPS[G.map].tier].xp*ruleXp(G.rules)*GM().xp));rec(G.map,r=>r.best=Math.max(r.best,G.round));
     STATS.bestRound=Math.max(STATS.bestRound||0,G.round);if(G.gm==='endless'){STATS.endlessBest=Math.max(STATS.endlessBest||0,G.round);rec(G.map,r=>r.endless=Math.max(r.endless||0,G.round))}if(G.daily&&G.round===G.dailyGoal)dailyDone();saveStats();
     if(G.round>best){best=G.round;try{localStorage.setItem('whisker-best',best)}catch(e){}}
     saveGame();
@@ -3556,7 +3570,7 @@ function menuFrame(T){const asp=cssW/cssH,tall=asp<1;
 /* ---- menu UI ---- */
 let mode='menu';
 function xpInfo(){let xp=0;try{xp=+localStorage.getItem('whisker-xp')||0}catch(e){}let lvl=1,need=100,left=xp;while(left>=need){left-=need;lvl++;need=100+(lvl-1)*60}return{xp,lvl,left,need}}
-function addXp(n){n=Math.round(n*(PARTY?2:1));const before=xpInfo().lvl;try{localStorage.setItem('whisker-xp',xpInfo().xp+n)}catch(e){}const now=xpInfo().lvl;if(now>before){banner('Level up! Cat Captain level '+now,2.2);givePower(randPower())}}
+function addXp(n){n=Math.round(n*(PARTY?2:1)*(1+.1*shopLv('xp')));const before=xpInfo().lvl;try{localStorage.setItem('whisker-xp',xpInfo().xp+n)}catch(e){}const now=xpInfo().lvl;if(now>before){banner('Level up! Cat Captain level '+now,2.2);givePower(randPower())}}
 /* ---- Lucky Spin: a free spin every day, and one more for every map you win ---- */
 const SPINS=[
  {ic:'⚡',c:'#ff7a3a',n:'2 random powers',w:17,go:()=>{const a=randPower(),b=randPower();givePower(a);givePower(b);return a===b?`2 × ${POWERS[a].ic} ${POWERS[a].name}`:`${POWERS[a].ic} ${POWERS[a].name} and ${POWERS[b].ic} ${POWERS[b].name}`}},
@@ -3637,6 +3651,7 @@ function openPanel(kind,mapId){const b=$('mBody');let h='';
     h=`<h2>My Stats</h2><p>Everything your cats have done so far.</p><div class="sgrid">${tile('🐶',fmt(STATS.dogs||0),'Dogs stopped')}${tile('🐺',fmt(STATS.wolves||0),'Bosses stopped')}${tile('🐱',fmt(STATS.placed||0),'Cats placed')}${tile('🏆',fmt(wins),'Maps won')}${tile('📈',STATS.bestRound||0,'Best round')}${tile('🔁',fmt(STATS.rounds||0),'Rounds cleared')}${tile('✦',fmt(STATS.paragons||0),'Paragons made')}${tile('🔑',codesFound()+'/'+CODE_LIST.length,'Codes found')}${tile('📅',fmt(STATS.dailies||0),'Daily challenges')}${tile('🎡',fmt(STATS.spins||0),'Lucky Spins')}${tile('⭐',x.lvl,'Captain level')}${tile('🏅',gotTrophies().length+'/'+TROPHIES.length,'Trophies')}${tile('♾️',STATS.endlessBest?'Rd '+STATS.endlessBest:'—','Endless best')}</div>
       <div class="srow">${fav?`<div class="sbig">${pic(fav,'')}<div><small>Favorite cat</small><b>${TOWERS[fav].name}</b><span>Placed ${fmt(pt[fav])} time${pt[fav]===1?'':'s'}</span></div></div>`:''}${top?`<div class="sbig">${pic(top.para?paraPic(top.type):top.hp?paraPic(top.type,true):top.type,'')}<div><small>Best game by one cat</small><b>${top.para?PARAGONS[top.type].name:top.hp?HERO_PARA[top.type]:defOf(top.type).name}</b><span>${fmt(top.n)} dogs stopped</span></div></div>`:''}</div>`}
   if(kind==='mods')h=modsHtml();
+  if(kind==='shop')h=shopHtml();
   if(kind==='border')h=`<h2>Borders</h2><p>Pick a frame for the edge of the board. It shows on every map when you play.</p><div class="bgrid">${Object.entries(BORDERS).map(([k,B])=>`<button type="button" class="bsw${k===borderK?' on':''}" data-b="${k}"><span class="bprev" style="${bPrev(B)}"></span><b>${B.n}</b>${k===borderK?'<small>On</small>':''}</button>`).join('')}</div>`;
   if(kind==='daily'){const D=dailyInfo(),done=dailyRec().last===D.key,m=MAPS[D.map],sk=streakNow();
     h=`<h2>Daily Challenge</h2><p>A new map, difficulty and set of rules every day. Clear round ${D.goal} to finish it.</p>
@@ -3670,6 +3685,7 @@ function openPanel(kind,mapId){const b=$('mBody');let h='';
   {const kr=$('kReset');if(kr)kr.onclick=()=>{if(!kr.dataset.sure){kr.dataset.sure=1;kr.textContent='Tap again to reset';return}try{localStorage.setItem('whisker-know','[]')}catch(e){}sfx('toss');updateBadge();openPanel('know')}}
   {const sg=$('spinGo');if(sg)sg.onclick=()=>doSpin(sg)}
   if(kind==='mods')bindMods(b);
+  if(kind==='shop')bindShop(b);
   if(kind==='border')b.querySelectorAll('.bsw').forEach(x=>x.onclick=()=>{borderK=x.dataset.b;try{localStorage.setItem('whisker-border',borderK)}catch(e){}buildBorder();sfx('place');const sc=b.parentElement.scrollTop;openPanel('border');b.parentElement.scrollTop=sc});
   const dg=$('dailyGo');if(dg)dg.onclick=()=>{unlockAudio();const D=dailyInfo();newGame(D.diff,D.map,{rules:D.rules,daily:D.key,goal:D.goal,allowed:D.allowed});enterGame();sfx('wave')};
   const c=$('mCont');if(c)c.onclick=()=>{unlockAudio();enterGame()}}
@@ -3835,15 +3851,58 @@ function uwSplash(){if($('uwsplash'))return;const el=document.createElement('div
   document.body.appendChild(el);bdayConfetti(el.querySelector('.bdsky')||el,60);
   const close=()=>{if(el.classList.contains('out'))return;el.classList.add('out');setTimeout(()=>el.remove(),650);try{localStorage.setItem('whisker-uw',String(new Date().getFullYear()))}catch(e){}};$('uwGo').onclick=()=>{unlockAudio();sfx('up');close()}}
 function uwMaybe(){let seen='';try{seen=localStorage.getItem('whisker-uw')||''}catch(e){}if(!uwWindow()||seen===String(new Date().getFullYear()))return;if($('bday')||$('intro')){setTimeout(uwMaybe,900);return}uwSplash()}
+/* ================= Cat Coins and the Shop: earn coins by playing, spend them on boosts and looks ================= */
+const SHOP_UP={fish:{n:'Bigger Allowance',ic:'🐟',d:'+100 starting fish',max:5,cost:l=>60+l*60},lives:{n:'Extra Lives',ic:'❤️',d:'+10 starting lives',max:5,cost:l=>60+l*60},
+ disc:{n:'Cat Coupons',ic:'🏷️',d:'Cats and upgrades 2% cheaper',max:5,cost:l=>100+l*100},xp:{n:'Study Hard',ic:'⭐',d:'+10% Cat Captain XP',max:5,cost:l=>80+l*80},
+ coin2:{n:'Coin Doubler',ic:'💰',d:'Earn twice as many Cat Coins, forever',max:1,cost:()=>600}};
+const SKINS={classic:{n:'Classic',cost:0,f:'none'},shadow:{n:'Shadow',cost:150,mat:{color:'#4a4a5a'},f:'brightness(.5)'},candy:{n:'Candy',cost:150,mat:{color:'#ffb0d8'},f:'sepia(.4) hue-rotate(290deg) saturate(1.8)'},
+ neon:{n:'Neon',cost:250,mat:{emissive:'#00d8f0',ei:.45},f:'drop-shadow(0 0 6px #00e5ff) saturate(1.4)'},lava:{n:'Lava',cost:250,mat:{color:'#ffa070',emissive:'#ff3a00',ei:.4},f:'sepia(1) hue-rotate(-25deg) saturate(3) drop-shadow(0 0 5px #ff3a00)'},
+ ghost:{n:'Ghost',cost:300,mat:{opacity:.5,emissive:'#ffffff',ei:.15},f:'opacity(.55) brightness(1.3)'},gold:{n:'Golden Statue',cost:500,mat:{gold:1},f:'sepia(1) saturate(4) brightness(1.05)'},
+ rainbow:{n:'Rainbow',cost:800,mat:{rainbow:1},f:'hue-rotate(0deg) saturate(2)',anim:1}};
+let SHOP=null;function shopRec(){if(SHOP)return SHOP;let r=null;try{r=JSON.parse(localStorage.getItem('whisker-shop')||'null')}catch(e){}r=r&&typeof r==='object'?r:{};
+  r.coins=Math.max(0,+r.coins||0);r.lv=r.lv&&typeof r.lv==='object'?r.lv:{};r.own=Array.isArray(r.own)?r.own:['classic'];if(!r.own.includes('classic'))r.own.push('classic');if(!SKINS[r.skin])r.skin='classic';return SHOP=r}
+function saveShop(){try{localStorage.setItem('whisker-shop',JSON.stringify(SHOP))}catch(e){}}
+const shopLv=k=>Math.min(SHOP_UP[k].max,shopRec().lv[k]|0);
+function addCoins(n,show){if(!n||n<=0)return 0;const r=shopRec();n=Math.round(n*(shopLv('coin2')?2:1));r.coins+=n;saveShop();updCoins();
+  if(show&&G&&mode==='game'&&typeof PILE!=='undefined')fx({k:'text',x:PILE[0],y:PILE[1],h:96,t:1.4,s:'+'+n+' 🪙'});return n}
+function updCoins(){const e=$('mCoinN');if(e)e.textContent=fmt(shopRec().coins)}
+// a little free pile of coins the first time you play each day
+function coinDay(){const r=shopRec(),k=dayKey(new Date());if(r.day===k)return;r.day=k;addCoins(10);saveShop()}
+const SKINMAT={};
+function skinMat(k){const S=SKINS[k];if(!S||!S.mat)return null;if(SKINMAT[k])return SKINMAT[k];const o=S.mat;
+  return SKINMAT[k]=o.gold?new THREE.MeshStandardMaterial({color:'#ffcc33',roughness:.3,metalness:.1,emissive:new THREE.Color('#ff9a00'),emissiveIntensity:.3})
+   :new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,color:new THREE.Color(o.color||'#ffffff'),emissive:new THREE.Color(o.emissive||'#000000'),emissiveIntensity:o.ei||0,transparent:!!o.opacity,opacity:o.opacity||1})}
+const isCatMat=m=>m===MAT||Object.values(SKINMAT).includes(m);
+function applySkin(o){try{const m=skinMat(shopRec().skin)||MAT;o.traverse(x=>{if(x.isMesh&&isCatMat(x.material))x.material=m})}catch(e){/* still loading: the menu cats get their skin once the game is ready */}}
+function reskinAll(){if(G)for(const t of G.towers)if(!t.glitch)applySkin(t.obj);try{for(const c of menuCats)applySkin(c)}catch(e){}}
+function skinTick(clock){if(shopRec().skin==='rainbow'&&SKINMAT.rainbow)SKINMAT.rainbow.color.setHSL((clock*.12)%1,.85,.68)}
+let shopTab='boosts';
+function shopHtml(){const r=shopRec(),c=r.coins,cn=n=>`${fmt(n)} 🪙`;
+  const tabs=`<div class="shtabs">${[['boosts','⚡ Boosts'],['looks','🎨 Looks']].map(([k,l])=>`<button type="button" class="shtab${shopTab===k?' on':''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
+  let body='';
+  if(shopTab==='boosts'){body=`<h3 class="modh">Upgrades <small>Permanent. They help in every game except mods and Sandbox.</small></h3><div class="shgrid">${Object.entries(SHOP_UP).map(([k,U])=>{const l=shopLv(k),mx=l>=U.max,cost=mx?0:U.cost(l);
+      return`<div class="shc"><span class="shic">${U.ic}</span><b>${U.n}</b><small>${U.d}${U.max>1?' per level':''}</small><span class="shlv">${[...Array(U.max)].map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span><button type="button" class="btn${mx?'':' go'}" data-up="${k}" ${mx||c<cost?'disabled':''}>${mx?'Maxed':cn(cost)}</button></div>`}).join('')}</div>
+    <h3 class="modh">Powers and Insta-Kitties <small>They go into your ⚡ Powers.</small></h3><div class="shgrid">${Object.entries(POWERS).map(([k,P])=>`<div class="shc"><span class="shic">${P.ic}</span><b>${P.name}</b><small>${P.d}</small><button type="button" class="btn go" data-pw="${k}" ${c<40?'disabled':''}>${cn(40)}</button></div>`).join('')}
+      <div class="shc"><span class="shic">🎁</span><b>Mystery Insta-Kitty</b><small>A random cat with tier 4 or 5 upgrades</small><button type="button" class="btn go" data-ik="1" ${c<150?'disabled':''}>${cn(150)}</button></div></div>`}
+  else body=`<h3 class="modh">Cat skins <small>Changes how all your cats look. Glitched cats keep their glitch look.</small></h3><div class="shgrid">${Object.entries(SKINS).map(([k,S])=>{const own=r.own.includes(k),on=r.skin===k;
+      return`<div class="shc skin${on?' on':''}"><img src="${IMG.yarn||''}" alt="" class="${S.anim?'rbw':''}" style="filter:${S.f}"><b>${S.n}</b>${on?'<button type="button" class="btn" disabled>Wearing</button>':own?`<button type="button" class="btn go" data-eq="${k}">Wear</button>`:`<button type="button" class="btn go" data-sk="${k}" ${c<S.cost?'disabled':''}>${cn(S.cost)}</button>`}</div>`}).join('')}</div>`;
+  return`<h2>Shop</h2><div class="shbal">You have <b>${cn(c)}</b><small>Earn Cat Coins by clearing rounds (+1, or +3 in Endless), winning maps (+25 to +60), the daily challenge (+30) and playing each day (+10).${shopLv('coin2')?' Coin Doubler is on.':''}</small></div>${tabs}${body}<div class="modmsg" id="shMsg"></div>`}
+function bindShop(b){const r=shopRec(),re=msg=>{const sc=b.parentElement.scrollTop;openPanel('shop');b.parentElement.scrollTop=sc;if(msg){const m=$('shMsg');m.textContent=msg;m.className='modmsg ok'}},pay=n=>{if(r.coins<n)return false;r.coins-=n;saveShop();updCoins();return true};
+  b.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{shopTab=x.dataset.tab;sfx('toss');re()});
+  b.querySelectorAll('[data-up]').forEach(x=>x.onclick=()=>{const k=x.dataset.up,U=SHOP_UP[k],l=shopLv(k);if(l>=U.max||!pay(U.cost(l)))return;r.lv[k]=l+1;saveShop();sfx('up');re(`${U.n} is now level ${l+1}!`)});
+  b.querySelectorAll('[data-pw]').forEach(x=>x.onclick=()=>{if(!pay(40))return;givePower(x.dataset.pw);sfx('fish');re(`Bought ${POWERS[x.dataset.pw].name}. It's in your ⚡ Powers.`)});
+  b.querySelectorAll('[data-ik]').forEach(x=>x.onclick=()=>{if(!pay(150))return;const q=randInsta(Math.random()<.5?6:5);giveInsta(q.type,q.tiers);sfx('paragon');re(`You got ${TOWERS[q.type].name} ${q.tiers.join('-')}! It's in your ⚡ Powers.`)});
+  b.querySelectorAll('[data-sk]').forEach(x=>x.onclick=()=>{const k=x.dataset.sk;if(r.own.includes(k)||!pay(SKINS[k].cost))return;r.own.push(k);r.skin=k;saveShop();reskinAll();sfx('paragon');confetti(20);re(`${SKINS[k].n} skin unlocked and on!`)});
+  b.querySelectorAll('[data-eq]').forEach(x=>x.onclick=()=>{r.skin=x.dataset.eq;saveShop();reskinAll();sfx('place');re(`Wearing ${SKINS[r.skin].n}.`)})}
 function loop(now){const ft=now-prev,rdt=Math.min(.05,ft/1000);prev=now;clock+=rdt;
   if(mode==='menu'){if(cssW)menuFrame(clock)}
   else{perfTick(ft,rdt);let dt=rdt*(G.speed||1);if($('overlay').hidden&&$('codeBox').hidden&&!G.paused){while(dt>0){const s=Math.min(dt,1/60);step(s);dt-=s}}
     if(cssW){sync(rdt);renderer.render(scene,camera);drawOverlay()}hud()}
-  liveUi();requestAnimationFrame(loop)}
+  liveUi();skinTick(clock);requestAnimationFrame(loop)}
 newGame('alley','meadow');resize();updateBadge();requestAnimationFrame(loop);
 (()=>{const el=$('intro');if(!el)return;let done=false;const hide=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),500)};
   el.addEventListener('pointerdown',hide);addEventListener('keydown',hide,{once:true});setTimeout(hide,2600)})();
-$('bdRib').onclick=()=>{unlockAudio();bdaySplash(true)};$('uwRib').onclick=()=>{unlockAudio();uwSplash()};$('uwRib').hidden=!uwWindow();setTimeout(uwMaybe,1200);
+$('bdRib').onclick=()=>{unlockAudio();bdaySplash(true)};$('uwRib').onclick=()=>{unlockAudio();uwSplash()};coinDay();updCoins();reskinAll();$('mCoins').onclick=()=>{unlockAudio();sfx('place');openPanel('shop')};$('uwRib').hidden=!uwWindow();setTimeout(uwMaybe,1200);
 function goLandscape(){const el=document.documentElement,r=el.requestFullscreen||el.webkitRequestFullscreen;if(!r)return;Promise.resolve(r.call(el)).then(()=>{try{return screen.orientation.lock('landscape')}catch(e){}}).catch(()=>{})}
 {const r=document.createElement('div');r.className='rotate';r.setAttribute('role','dialog');r.setAttribute('aria-label','Turn your phone sideways');
   r.innerHTML=`<div class="rcard"><div class="rphone" aria-hidden="true">📱</div><h2>Turn your phone sideways</h2><p>Whisker Defense plays best in landscape, with the whole board on screen.</p>${document.documentElement.requestFullscreen?'<button class="btn go" id="rotFs">Full screen and turn</button>':''}<button class="btn" id="rotOk">Play in portrait</button></div>`;
