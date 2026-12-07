@@ -204,7 +204,7 @@ button:focus-visible{outline:2px solid var(--fish);outline-offset:2px}
 .mname{font-family:var(--display);font-weight:700;font-size:clamp(17px,1.8vw,22px);color:#fff;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.45),1px 1px 0 rgba(0,0,0,.45),-1px 1px 0 rgba(0,0,0,.45)}
 .mfoot{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#fff;font-size:13px;padding:0 4px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .medals{display:flex;gap:4px}.medals svg{width:24px;height:24px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
-.t-easy{--frame:linear-gradient(#f6c860,#d8962a)}.t-medium{--frame:linear-gradient(#ff9a4a,#d0582a)}.t-hard{--frame:linear-gradient(#c8506e,#6e2448)}
+.t-easy{--frame:linear-gradient(#f6c860,#d8962a)}.t-week{--frame:linear-gradient(#8fdcff,#4a8ad8)}.t-medium{--frame:linear-gradient(#ff9a4a,#d0582a)}.t-hard{--frame:linear-gradient(#c8506e,#6e2448)}
 .mstabs{display:flex;justify-content:center;align-items:flex-end;gap:clamp(12px,4vw,40px)}
 .mstabs .mb .ring{width:clamp(60px,8vw,90px);height:clamp(60px,8vw,90px)}
 .mstabs .mb.sel .ring{box-shadow:0 0 0 4px #fff,0 0 26px 8px #ffd76a,0 5px 0 #a8741c;transform:scale(1.08)}
@@ -499,6 +499,10 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
 .mvp[hidden]{display:none}.mvp img{width:50px;height:50px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#4a7a58,#22392b 72%)}.mvp>div{min-width:0}
 .mvp small{display:block;font-size:11px;font-weight:800;color:#ffd34a;letter-spacing:.5px;text-transform:uppercase}.mvp b{display:block;font-family:var(--display);font-size:17px}.mvp span{font-size:12.5px;color:var(--muted);font-weight:700}
 .mvp .mvtot{margin-left:auto;text-align:right;padding-left:10px;border-left:1px solid rgba(255,255,255,.15);flex:none}.mvp .mvtot b{font-size:22px}.mvp .mvtot small{color:var(--muted);text-transform:none;letter-spacing:0}
+/* ---- Update Week ---- */
+.uwrib{background:linear-gradient(90deg,#4fb2ff,#c49aff)!important;margin-right:6px}.uwrib[hidden]{display:none}
+.uw .bdname{background:linear-gradient(90deg,#7fd4ff,#c49aff,#ffd34a,#7fe07a,#7fd4ff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text}
+.uwi{display:flex;align-items:center;gap:8px;text-align:left}.uwi img{width:40px;height:40px;flex:none;border-radius:50%;background:radial-gradient(circle,#4a6a8a,#1a2a3a)}.uwi b{white-space:nowrap}
 /* ---- border picker ---- */
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
 .bsw{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border-radius:14px;background:rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.12);color:#fff}
@@ -753,7 +757,7 @@ body.party .chip.fish::after{content:'2x';position:absolute;top:-8px;right:-6px;
         <div class="badge"><div class="av"><img id="mAvatar" alt=""></div><div class="star" id="mLvl">1</div><div><b>Cat Captain</b><div class="xpbar"><i id="mXp"></i></div><small id="mXpText">0 / 100 XP</small></div></div>
         <div class="mright"><div class="mchip">Best round <b id="mBest">0</b></div><button class="rbtn" id="mSound" aria-label="Toggle sound">🔊</button></div>
       </div>
-      <div class="mtitle"><h1>Whisker Story</h1><p>One small cat. One big Fish Pile. A whole lot of dogs.</p><button class="bdrib" id="bdRib" hidden>🎂 Happy Birthday, Amaan! <b>2x everything</b></button></div>
+      <div class="mtitle"><h1>Whisker Story</h1><p>One small cat. One big Fish Pile. A whole lot of dogs.</p><button class="bdrib uwrib" id="uwRib" hidden>🎉 Update Week <b>what's new</b></button><button class="bdrib" id="bdRib" hidden>🎂 Happy Birthday, Amaan! <b>2x everything</b></button></div>
       <div class="mside">
         <button class="mb sm" data-p="daily"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="44" rx="7" fill="#fff" stroke="#a8541c" stroke-width="4"/><rect x="8" y="12" width="48" height="13" rx="6" fill="#ff7a3a"/><rect x="17" y="6" width="5" height="12" rx="2" fill="#a8541c"/><rect x="42" y="6" width="5" height="12" rx="2" fill="#a8541c"/><g fill="#ff8a2a"><ellipse cx="32" cy="45" rx="7" ry="6"/><ellipse cx="23" cy="36" rx="3" ry="3.8"/><ellipse cx="29" cy="31" rx="3" ry="3.8"/><ellipse cx="35" cy="31" rx="3" ry="3.8"/><ellipse cx="41" cy="36" rx="3" ry="3.8"/></g></svg></span><b>Daily</b><i class="dot" id="dailyDot"></i></button>
         <button class="mb sm" data-p="trophies"><span class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 14H9c0 9 5 13 10 13M46 14h9c0 9-5 13-10 13" fill="none" stroke="#e8a82a" stroke-width="4"/><path d="M18 8h28v14c0 9-6 16-14 16s-14-7-14-16z" fill="#ffcf3a" stroke="#a8741c" stroke-width="3"/><rect x="28" y="38" width="8" height="10" fill="#e8a82a"/><rect x="19" y="48" width="26" height="8" rx="2" fill="#a8741c"/></svg></span><b>Trophies</b></button>
@@ -852,7 +856,7 @@ function distToPath(x,y){return CUR.dist(x,y)}
 const X3=x=>x-W/2, Z3=y=>y-H/2;
 
 /* ================= Maps ================= */
-const TIERS={easy:{name:'Easy',xp:1,pic:'nap',d:'Long paths and lots of room.'},medium:{name:'Medium',xp:1.3,pic:'scratch',d:'Shorter paths. Watch the water.'},hard:{name:'Hard',xp:1.6,pic:'dog_wolf',d:'Short paths, little space. +60% XP.'},special:{name:'Special',xp:1.2,pic:'cake',d:"Amaan's birthday map and the Checkerboard. +20% XP."}};
+const TIERS={easy:{name:'Easy',xp:1,pic:'nap',d:'Long paths and lots of room.'},medium:{name:'Medium',xp:1.3,pic:'scratch',d:'Shorter paths. Watch the water.'},hard:{name:'Hard',xp:1.6,pic:'dog_wolf',d:'Short paths, little space. +60% XP.'},week:{name:'Update Week',xp:1.2,pic:'frost',d:'New maps for Update Week. +20% XP.'},special:{name:'Special',xp:1.2,pic:'cake',d:"Amaan's birthday map and the Checkerboard. +20% XP."}};
 const THEMES={
  meadow:{bg:'#2f5a33',outer:'#3d7238',g:['#5a9a4a','#4a8a40'],pat:'mow',blades:['#3a7a35','#78b55e'],flowers:70,path:['#6b4a2b','#c99a63','#d8ad77'],speck:'rgba(107,74,43,.35)',edge:'fence',out:'trees'},
  barn:{bg:'#3a2a1e',outer:'#5a3e26',g:['#c08a52','#b07a44'],pat:'planks',path:['#5a1430','#c8406e','#e0709a'],speck:'rgba(255,255,255,.16)',pathStyle:'mat',edge:'wall',wall:'#9a4a2a',out:'none',light:[.95,.8]},
@@ -863,6 +867,10 @@ const THEMES={
  alley:{bg:'#10131c',outer:'#22252f',g:['#3a3d48','#33363f'],pat:'asphalt',path:['#4a2420','#8a4a3a','#9a5a48'],pathStyle:'bricks',speck:'rgba(0,0,0,.25)',edge:'wall',wall:'#5a3a34',out:'none',light:[.6,.55],sky:'#9ab0ff'},
  bath:{bg:'#6a8ea2',outer:'#a9c2d0',g:['#dbe7ed','#cfdde5'],pat:'checker',tile:'#a4c4d6',light:[.72,.62],path:['#2a6aa8','#4a9ae0','#6ab4f0'],pathStyle:'mat',speck:'rgba(255,255,255,.3)',edge:'wall',wall:'#9cc4d8',out:'none'},
  snow:{bg:'#8fb0c6',outer:'#d6e6ef',g:['#eef4f9','#e3edf5'],pat:'snow',path:['#2e4a66','#6f8fae','#8eaac4'],pathStyle:'stones',speck:'rgba(40,70,100,.35)',edge:'fence',out:'trees',light:[.72,.6],sky:'#f4f8ff'},
+ wonder:{bg:'#7a9ab8',outer:'#c8dcef',g:['#eef4fa','#e2ecf6'],pat:'snow',path:['#7a1020','#d8283a','#ffffff'],pathStyle:'sprinkles',speck:'rgba(40,70,100,.3)',edge:'fence',out:'trees',light:[.75,.65],sky:'#f4f8ff'},
+ fireworks:{bg:'#05051a',outer:'#0c0c2a',g:['#1e1e44','#1a1a3c'],pat:'confetti',path:['#7a5a10','#ffd34a','#fff0a0'],pathStyle:'neon',dash:'rgba(255,230,140,.7)',speck:'rgba(255,220,120,.25)',edge:'bunting',out:'party',light:[.6,.65],sky:'#b8b0ff'},
+ rainbow:{bg:'#120a24',outer:'#1e1238',g:['#2a1e4a','#241a42'],pat:'tiles',tile:'#3a2a62',path:['#ff4a8a','#3a2060','#4a2a78'],pathStyle:'sprinkles',speck:'rgba(255,120,220,.25)',edge:'none',out:'none',light:[.7,.75],sky:'#ffb8f0'},
+ factory:{bg:'#3a1a12',outer:'#5a2a1a',g:['#b07a4a','#a06c40'],pat:'planks',path:['#0a4a22','#1a8a42','#3ab060'],pathStyle:'mat',speck:'rgba(255,255,255,.15)',edge:'wall',wall:'#8a2a2a',out:'none',light:[.9,.8]},
  beach:{bg:'#2a8ab0',outer:'#3ab0d8',g:['#eec272','#e2b25e'],pat:'sand',path:['#5a3a1a','#a8743e','#b8844e'],pathStyle:'planks',speck:'rgba(140,100,40,.3)',edge:'none',out:'none',light:[.85,.75],sky:'#fff4dc'},
  desert:{bg:'#8a5a2a',outer:'#c8904a',g:['#e0a058','#d4944c'],pat:'sand',path:['#5a3a1a','#8a5a32','#9a6a40'],pathStyle:'stones',speck:'rgba(120,70,20,.3)',edge:'none',out:'none',light:[.88,.8],sky:'#ffe8c0'},
  candy:{bg:'#5a2a5a',outer:'#c85a9a',g:['#ff9ccc','#ff8cc2'],pat:'checker',tile:'#ff5fa8',path:['#5a2a12','#8a4a22','#a65e30'],pathStyle:'sprinkles',speck:'rgba(255,255,255,.3)',edge:'bunting',out:'none',light:[.82,.72],sky:'#fff0fa'},
@@ -905,6 +913,10 @@ const MAPS={
    water:[{x:200,y:140,r:66,k:'tub'},{x:70,y:330,w:330,h:220,k:'tub'},{x:650,y:470,r:40}],props:[['duck',230,440],['duck',300,480],['plant',940,60],['plant',940,560],['plant',60,40]]},
  roof:{name:'Midnight Rooftop',tier:'hard',th:'roof',path:[[-40,120],[400,120],[400,480],[1000,480]],
    water:[{x:540,y:160,w:180,h:120,k:'glass'}],props:[['chimney',200,300],['chimney',820,200],['chimney',650,580],['chimney',230,540],['antenna',900,60]]},
+ winterland:{name:'Winter Wonderland',tier:'week',th:'wonder',noDaily:1,path:[[-40,80],[820,80],[820,240],[140,240],[140,400],[820,400],[820,640]],props:[['gift',60,520],['gift2',480,520],['bush',930,160]]},
+ fwnight:{name:'Fireworks Night',tier:'week',th:'fireworks',noDaily:1,path:[[-40,500],[240,500],[240,100],[480,100],[480,500],[720,500],[720,100],[1000,100]],props:[['balloons',120,250],['balloons',860,330],['lamp',600,300]]},
+ rainbowrd:{name:'Rainbow Road',tier:'week',th:'rainbow',noDaily:1,path:[[480,-40],[480,120],[120,120],[120,480],[840,480],[840,120],[640,120],[640,330],[300,330]],props:[['console',940,300],['antenna',30,300]]},
+ giftshop:{name:'Present Factory',tier:'week',th:'factory',noDaily:1,path:[[-40,300],[180,300],[180,90],[780,90],[780,510],[420,510],[420,300],[1000,300]],props:[['gift',300,200],['gift2',620,200],['gift',300,420],['crate',900,520]]},
  beach:{name:'Sunny Beach',tier:'easy',th:'beach',noDaily:1,path:[[-40,100],[300,100],[300,400],[660,400],[660,100],[1000,100]],
    water:[{x:0,y:520,w:960,h:80}],props:[['duck',480,560],['barrel',820,300],['crate',140,300]]},
  desert:{name:'Desert Dunes',tier:'easy',th:'desert',noDaily:1,path:[[-40,520],[860,520],[860,330],[100,330],[100,140],[860,140],[860,-40]],
@@ -1180,6 +1192,90 @@ const TOWERS={
      {n:'Lucky Streak',c:4200,d:'20% jackpot chance, jackpots pay 25x',f:s=>{s.bigChance=.2;s.bigMul=25}},
      {n:'Money Rain',c:9500,d:'A free power after every round',f:s=>{s.wish=1}},
      {n:'Kitty Billionaire',c:30000,d:'35% jackpot chance, jackpots pay 100x',f:s=>{s.bigChance=.35;s.bigMul=100}}]}]},
+ frost:{name:'Frost Cat',col:'#8fd8ff',cost:480,desc:'An Update Week cat. Blasts cold air that slows and chills every dog nearby.',
+  base:{range:110,cd:1.2,slow:.3,dmg:1},
+  paths:[
+   {name:'Chill',ups:[
+     {n:'Cold Snap',c:350,d:'Slows dogs more',f:s=>{s.slow=.45}},
+     {n:'Frostbite',c:700,d:'+2 damage each blast',f:s=>{s.dmg+=2}},
+     {n:'Deep Freeze',c:1800,d:'20% chance to freeze dogs solid for a moment',f:s=>{s.freeze=.2}},
+     {n:'Glacier Heart',c:5200,d:'Slows bosses fully, +6 damage',f:s=>{s.bossFull=true;s.dmg+=6}},
+     {n:'Absolute Cold',c:17000,d:'Freezes 45% of the time and blasts twice as often',f:s=>{s.freeze=.45;s.cd*=.5}}]},
+   {name:'Blizzard',ups:[
+     {n:'Wider Chill',c:300,d:'+25% range',f:s=>{s.range*=1.25}},
+     {n:'Quick Breath',c:650,d:'Blasts 35% faster',f:s=>{s.cd*=.65}},
+     {n:'Icicles',c:1600,d:'Blasts break armor',f:s=>{s.ap=true;s.dmg+=1}},
+     {n:'Whiteout',c:4800,d:'Reaches twice as far',f:s=>{s.range*=2}},
+     {n:'Endless Winter',c:15000,d:'Blasts 3x faster, +10 damage',f:s=>{s.cd/=3;s.dmg+=10}}]},
+   {name:'Avalanche',ups:[
+     {n:'Snowball',c:500,d:'Every 6s, drops a snowball on the strongest dog',f:s=>{s.avalanche={every:6,r:60,dmg:15}}},
+     {n:'Snow Pile',c:1100,d:'Bigger, harder snowballs',f:s=>{s.avalanche={every:6,r:80,dmg:40}}},
+     {n:'Avalanche',c:2600,d:'Every 4s, stuns everything it lands on',f:s=>{s.avalanche={every:4,r:100,dmg:90,stun:1}}},
+     {n:'Ice Meteor',c:7000,d:'Huge meteors of ice',f:s=>{s.avalanche={every:4,r:130,dmg:300,stun:1.5}}},
+     {n:'Snow Day',c:21000,d:'Every 2s, a giant avalanche',f:s=>{s.avalanche={every:2,r:160,dmg:900,stun:2}}}]}]},
+ launch:{name:'Rocket Cat',col:'#ff6a3a',cost:620,desc:'An Update Week cat. Fires rockets that blow up groups of dogs.',
+  base:{range:200,cd:2,dmg:3,radius:55,count:1,speed:420},
+  paths:[
+   {name:'Boom',ups:[
+     {n:'Bigger Boom',c:450,d:'+40% blast size',f:s=>{s.radius*=1.4}},
+     {n:'Hot Rockets',c:900,d:'+4 damage',f:s=>{s.dmg+=4}},
+     {n:'Bunker Buster',c:2200,d:'Breaks armor, +6 damage',f:s=>{s.ap=true;s.dmg+=6}},
+     {n:'Mega Rockets',c:6500,d:'Blasts twice as big, +20 damage',f:s=>{s.radius*=2;s.dmg+=20}},
+     {n:'Moon Shot',c:20000,d:'+120 damage, boss damage x3',f:s=>{s.dmg+=120;s.bossMult=(s.bossMult||1)*3}}]},
+   {name:'Launcher',ups:[
+     {n:'Quick Load',c:400,d:'Fires 30% faster',f:s=>{s.cd*=.7}},
+     {n:'Twin Launcher',c:1000,d:'2 rockets at a time',f:s=>{s.count=2}},
+     {n:'Long Range',c:1800,d:'+50% range',f:s=>{s.range*=1.5}},
+     {n:'Rocket Pod',c:5200,d:'5 rockets at a time',f:s=>{s.count=5}},
+     {n:'Sky Barrage',c:17000,d:'10 rockets, twice as often',f:s=>{s.count=10;s.cd*=.5}}]},
+   {name:'Fireworks',ups:[
+     {n:'Sparkler',c:550,d:'Rockets leave fire that burns dogs',f:s=>{s.burn=4}},
+     {n:'Roman Candle',c:1200,d:'Every 8s, a firework hits every dog nearby',f:s=>{s.fw={every:8,dmg:20}}},
+     {n:'Big Finale',c:2800,d:'Fireworks every 5s, and they stun',f:s=>{s.fw={every:5,dmg:60,stun:.8}}},
+     {n:'Grand Show',c:7500,d:'Fireworks reach the whole map',f:s=>{s.fw={every:5,dmg:150,stun:1,all:true}}},
+     {n:'New Year',c:22000,d:'Huge fireworks every 3s',f:s=>{s.fw={every:3,dmg:600,stun:1.2,all:true};s.burn=20}}]}]},
+ volt:{name:'Volt Cat',col:'#ffe94a',cost:560,desc:'An Update Week cat. Shoots lightning that jumps from dog to dog.',
+  base:{range:150,cd:1.1,dmg:2,chain:3,jump:110},
+  paths:[
+   {name:'Charge',ups:[
+     {n:'Static',c:400,d:'+2 damage',f:s=>{s.dmg+=2}},
+     {n:'High Voltage',c:900,d:'+4 damage, breaks armor',f:s=>{s.dmg+=4;s.ap=true}},
+     {n:'Overcharge',c:2300,d:'Bolts stun for a moment',f:s=>{s.zstun=.5}},
+     {n:'Power Plant',c:6800,d:'+25 damage',f:s=>{s.dmg+=25}},
+     {n:'Lightning God',c:21000,d:'+100 damage, bosses take triple',f:s=>{s.dmg+=100;s.bossMult=(s.bossMult||1)*3}}]},
+   {name:'Chain',ups:[
+     {n:'Arc',c:350,d:'Jumps to 2 more dogs',f:s=>{s.chain+=2}},
+     {n:'Long Arc',c:800,d:'Jumps farther',f:s=>{s.jump*=1.6}},
+     {n:'Fork',c:1900,d:'Jumps to 6 more dogs',f:s=>{s.chain+=6}},
+     {n:'Quick Bolts',c:5000,d:'Shoots twice as fast',f:s=>{s.cd*=.5}},
+     {n:'Tesla Web',c:16000,d:'Jumps to 30 more dogs, 2x faster',f:s=>{s.chain+=30;s.cd*=.5}}]},
+   {name:'Storm',ups:[
+     {n:'Cloud',c:500,d:'Every 8s, lightning hits a random dog anywhere',f:s=>{s.strike={every:8,n:1,dmg:20}}},
+     {n:'Thundercloud',c:1100,d:'Hits 3 dogs',f:s=>{s.strike={every:7,n:3,dmg:40}}},
+     {n:'Storm Front',c:2600,d:'Hits 8 dogs every 5s',f:s=>{s.strike={every:5,n:8,dmg:90}}},
+     {n:'Supercell',c:7200,d:'Hits 20 dogs every 4s',f:s=>{s.strike={every:4,n:20,dmg:250}}},
+     {n:'Eye of the Storm',c:22000,d:'Lightning hits every dog every 3s',f:s=>{s.strike={every:3,n:999,dmg:700}}}]}]},
+ disco:{name:'Disco Cat',col:'#d46aff',cost:650,desc:'An Update Week cat. Plays music that makes cats nearby faster, and drops the bass on dogs.',
+  base:{range:130,boost:.12,cd:2.5,dmg:1},
+  paths:[
+   {name:'Groove',ups:[
+     {n:'Good Beat',c:450,d:'Cats nearby 20% faster',f:s=>{s.boost=.2}},
+     {n:'Dance Floor',c:1000,d:'+30% range',f:s=>{s.range*=1.3}},
+     {n:'Hype',c:2500,d:'Cats nearby 30% faster, +1 damage',f:s=>{s.boost=.3;s.dmgBuff=1}},
+     {n:'Headliner',c:7000,d:'Cats nearby 45% faster, +3 damage',f:s=>{s.boost=.45;s.dmgBuff=3}},
+     {n:'World Tour',c:20000,d:'Every cat on the map 50% faster, +5 damage',f:s=>{s.boost=.5;s.dmgBuff=5;s.global=true}}]},
+   {name:'Bass',ups:[
+     {n:'Subwoofer',c:350,d:'Bass drops hit for +3',f:s=>{s.dmg+=3}},
+     {n:'Big Speakers',c:800,d:'Bass drops 40% more often',f:s=>{s.cd*=.6}},
+     {n:'Shockwave',c:1900,d:'Bass drops knock dogs back',f:s=>{s.knock=40;s.dmg+=4}},
+     {n:'Mosh Pit',c:5500,d:'+30 damage, bass drops stun',f:s=>{s.dmg+=30;s.bstun=.6}},
+     {n:'Drop the Bass',c:17000,d:'+150 damage, 2x as often',f:s=>{s.dmg+=150;s.cd*=.5}}]},
+   {name:'Party',ups:[
+     {n:'Tip Jar',c:400,d:'+60 fish after each round',f:s=>{s.income+=60}},
+     {n:'Glitter Ball',c:1000,d:'Lets cats nearby see sneaky dogs',f:s=>{s.see=true}},
+     {n:'VIP Room',c:2400,d:'Cats nearby get +25% range',f:s=>{s.rangeBuff=.25}},
+     {n:'Dance Off',c:6500,d:'Every 10s, every dog nearby dances in place (stun 2s)',f:s=>{s.dance={every:10,t:2}}},
+     {n:'Party Forever',c:20000,d:'+1,000 fish a round, dances every 5s',f:s=>{s.income+=1000;s.dance={every:5,t:2.5}}}]}]},
  frisbee:{name:'Frisbee Cat',col:'#e8d23a',cost:320,desc:'Throws a frisbee that curves out and flies back, hitting dogs both ways.',
   base:{range:125,cd:1.15,dmg:1,pierce:5,count:1,speed:420},
   paths:[
@@ -1334,6 +1430,7 @@ const PATH_COL=['#ff8a3a','#4aa8ff','#b06cff'];
 /* ---- shop sections: every cat belongs to exactly one ---- */
 const SECTIONS=[
  {id:'special',name:'Special Cats',short:'Special',col:'#ff8ac8',cats:['bday']},
+ {id:'week',name:'Update Week Cats',short:'Week',col:'#7fd4ff',cats:['frost','launch','volt','disco']},
  {id:'street',name:'Street Cats',short:'Street',col:'#a6e86a',cats:['yarn','scratch','hairball','nap','frisbee']},
  {id:'gadget',name:'Gadget Cats',short:'Gadget',col:'#4fd8c8',cats:['laser','ninja','vacuum','drone','hose']},
  {id:'magic',name:'Magic Cats',short:'Magic',col:'#c49aff',cats:['wizard','potion','star']},
@@ -1351,6 +1448,10 @@ const PARAGONS={
  wizard:{name:'Archmage Meowlin',cost:60000,d:'Two phoenixes, and a new spell every 3s: lightning storm, meteor shower or blizzard.'},
  royal:{name:'Emperor of All Cats',cost:55000,d:'Every cat on the whole map gets his blessings, and he roars every 5s.'},
  vacuum:{name:'The Singularity',cost:55000,d:'Sucks up 12 dogs at once from far away, swallows any wolf whole, belches giant magma cubes, and fires a blast for each dog.'},
+ frost:{name:'The Ice Age',cost:55000,d:'Every 5s, freezes every dog on the map. Slows everything nearby to a crawl.'},
+ launch:{name:'Mega Launcher',cost:60000,d:'Fires 20 rockets at once, and every 4s a rocket barrage hits 10 dogs anywhere.'},
+ volt:{name:'Thunder God',cost:60000,d:'Lightning hits every dog on the map every 2s and jumps between all of them.'},
+ disco:{name:'The Headliner',cost:55000,d:'Every cat on the map is 60% faster. Every 4s, a bass drop hits every dog on the map.'},
  kitty:{name:'The Golden Kitty',cost:60000,d:'Money rains every 8s, coins pay 5x, 50% interest every round, and every dog drops extra fish.'},
  fisher:{name:'Poseidon Paws',cost:50000,d:'Every 6s, a tidal wave washes the dogs back. Every catch heals a life.'},
  frisbee:{name:'The Golden Ring',cost:45000,d:'Five golden discs circle it, and every 2s a giant golden disc sweeps the whole path.'},
@@ -1425,6 +1526,10 @@ const CS={
  potion:{fur:'#3a3440',belly:'#5a5460',eye:'#9ae03a',pupil:'slit',nose:'#ff8aa0',whisk:'#d0d0d0',tip:'#3a3440'},
  star:{fur:'#2a2a5a',belly:'#4a4a8a',eye:'#ffe14a',pupil:'round',nose:'#ff8ad0',whisk:'#ffffff',tip:'#ffe14a'},
  bday:{fur:'#2a2a30',belly:'#ffffff',paw:'#ffffff',muzzle:'#ffffff',eye:'#ffd23a',pupil:'slit',nose:'#ff8aa0',whisk:'#ffffff',tip:'#ffffff'},
+ frost:{fur:'#dff4ff',belly:'#ffffff',stripe:'#8fc8ee',eye:'#4fb2ff',pupil:'round',nose:'#ff8aa0',whisk:'#ffffff',tip:'#8fc8ee'},
+ launch:{fur:'#f0743a',belly:'#fff0e2',stripe:'#b8401a',eye:'#ffd23a',pupil:'slit',nose:'#4a2a20',whisk:'#ffffff',tip:'#b8401a'},
+ volt:{fur:'#ffe24a',belly:'#fff8d8',stripe:'#2a2a2a',eye:'#4fb2ff',pupil:'slit',nose:'#ff8aa0',whisk:'#2a2a2a',tip:'#2a2a2a'},
+ disco:{fur:'#b86ae8',belly:'#f4e2ff',stripe:'#7a2ab8',eye:'#ffd23a',pupil:'round',nose:'#ff8aa0',whisk:'#ffffff',tip:'#7a2ab8'},
  kitty:{fur:'#ffd07a',belly:'#fff6e0',stripe:'#e0a030',eye:'#3ad06a',pupil:'round',nose:'#ff8aa0',whisk:'#ffffff',tip:'#e0a030'},
  trap:{fur:'#9a7a5a',belly:'#e8d8c0',stripe:'#6a4a2a',eye:'#6fd25a',pupil:'slit',nose:'#ff8aa0',whisk:'#ffffff',tip:'#6a4a2a'},
  pounce:{fur:'#f2a65a',belly:'#fff4e6',stripe:'#c8742a',eye:'#4fb2ff',pupil:'slit',nose:'#ff8aa0',whisk:'#ffffff',tip:'#c8742a'},
@@ -1490,6 +1595,10 @@ function catGeo(type,nb){
     for(const s of[-1,1]){add(CYL,'#c8ccd4',[12,1,s*12],[3.4,.6,3.4]);for(let i=0;i<3;i++)add(BOX,'#e8e8f0',[12+Math.cos(i*2.1)*4,1,s*12+Math.sin(i*2.1)*4],[6,.3,.6],[0,-i*2.1,0])}
     add(CYL,'#5a5e68',[21,6,0],[2.2,9,2.2],[0,0,Math.PI/2]);add(CONE,'#2a2d38',[27.5,6,0],[5.4,5,5.4],[0,0,Math.PI/2]);
     add(TOR,'#6a4a2a',[2,34.6,0],[8.1,8.8,9],[Math.PI/2,0,0]);for(const s of[-1,1]){add(TOR,'#8a6a40',[9.3,34.6,s*3.4],[2.2,2.2,6],[0,Math.PI/2,0]);sph('#9ad8ff',[9.5,34.6,s*3.4],[.6,1.9,1.9])}}
+  if(type==='frost'){for(const a of[-1,0,1])add(CONE3,'#bfe8ff',[1.5,39.5,a*3.2],[1.4,4.6-Math.abs(a),1.4]);add(CYL,'#e8f8ff',[1.5,37.4,0],[6,1,6])}
+  if(type==='launch'){add(CYL,'#d8dce4',[-9,22,0],[2.8,15,2.8]);add(CONE3,'#ff4a2a',[-9,31.5,0],[2.8,4.2,2.8]);add(CONE3,'#ffb03a',[-9,13.4,0],[2.2,3,2.2],[Math.PI,0,0]);add(BOX,'#2a2a2a',[4.5,33.6,0],[2,2.4,9])}
+  if(type==='volt'){add(CYL,'#8a8a90',[1.5,40,0],[.7,6,.7]);sph('#ffe94a',[1.5,43.8,0],1.9);sph('#ffffff',[1.5,43.8,0],1)}
+  if(type==='disco'){add(TOR,'#2a2a30',[1.5,36.4,0],[7.2,7.2,2.6],[0,0,0]);for(const z of[-1,1])sph('#ff4aff',[1.5,32.5,z*6.6],[2.4,2.8,1.6]);sph('#e8e8f0',[-7,30,0],2.6)}
   if(type==='kitty'){for(let i=0;i<3;i++)add(CYL,i%2?'#ffdd55':'#ffcc33',[1.5,37.6+i*1.4,0],[5.8-i*.6,1.3,5.8-i*.6]);sph('#3a9a4a',[-8,9,5],[4.6,5.2,4.6]);sph('#2a7a3a',[-8,14.4,5],[1.8,1.2,1.8]);sph('#ffd34a',[-4.2,9,7.4],1.3)}
   if(type==='fisher'){sph(C.p1,[1.2,34.5,-5],[4.4,3.6,3]);sph(C.p2,[1.5,33.5,5.2],[3.6,3.2,2.6]);sph(C.p1,[-8,16,4],[3,5,4]);sph(C.p2,[-7,20,-5],[3,4,3]);
     add(CYL,'#6b7b3a',[2,37.6,0],[10.5,.8,10.5]);add(CYL,'#6b7b3a',[2,40,0],[6.8,5,6.8]);add(CYL,'#4a5a28',[2,38.6,0],[6.9,1,6.9]);
@@ -1645,7 +1754,7 @@ let PARTY=(()=>{let o=null;try{o=localStorage.getItem('whisker-bday')}catch(e){}
 const BDAY={songUntil:0};
 const PK=()=>PARTY&&!(G&&G.sandbox)?2:1;
 const HATGEO=(()=>{const k=kit();k.add(CONE,'#ff5ac8',[0,5,0],[4.2,10,4.2]);k.add(TOR,'#ffd34a',[0,2.2,0],[3.4,3.4,7],[Math.PI/2,0,0]);k.add(TOR,'#6fc3ff',[0,5.6,0],[2.2,2.2,7],[Math.PI/2,0,0]);k.sph('#ffffff',[0,10.4,0],1.7);return merge(k.parts)})();
-const NOHAT=['wizard','royal','nap','hose','trap','fisher','bday','kitty'];
+const NOHAT=['wizard','royal','nap','hose','trap','fisher','bday','kitty','frost','launch','volt','disco'];
 const CATGEO={},DOGGEO={};
 for(const t in TOWERS)CATGEO[t]={body:catGeo(t),tail:catTailGeo(t)};
 for(const t in HEROES)CATGEO[t]={body:catGeo(t),tail:catTailGeo(t)};
@@ -2451,6 +2560,22 @@ const PDES={
   base:({add,sph})=>{add(CYL,'#ffd23a',[0,5,0],[22,10,22]);ring(7,17,(x,z)=>sph('#e8b020',[x,10.2,z],[2.6,.6,2.6]));add(CYL,'#ffe680',[0,10.3,0],[20,.4,20])},
   cat:({add})=>{add(TOR,'#ffcc33',[0,12,0],[9.6,9.6,12],[Math.PI/2,0,0]);add(HEMI,'#ffd23a',[2,33.5,0],[9.4,7,10]);add(CYL,'#ffd23a',[2,33.6,0],[11.4,.7,11.4])},
   orbit:[{y:20,r:34,sp:-1,parts:({add})=>ring(4,34,(x,z,a)=>{add(BOX,'#c8a070',[x,0,z],[9,1.4,5],[0,-a,0]);add(BOX,'#ffcc33',[x,1.4,z],[8,.6,.6],[0,-a,0]);add(CONE3,'#ffd23a',[x,2,z],[1.6,2,1.6])})}]},
+ frost:{lift:10,aura:'#bfe8ff',
+  base:({add})=>{add(CYL,'#cfeeff',[0,5,0],[22,10,22]);ring(8,17,(x,z)=>add(CONE3,'#ffffff',[x,13,z],[2.4,6,2.4]));add(CYL,'#ffffff',[0,10.3,0],[20,.4,20])},
+  cat:({add})=>{for(const a of[-2,-1,0,1,2])add(CONE3,'#bfe8ff',[1.5,40,a*2.6],[1.3,6-Math.abs(a),1.3])},
+  orbit:[{y:24,r:32,sp:.8,parts:({add})=>ring(6,32,(x,z)=>add(ICO,'#dff4ff',[x,0,z],[3.4,3.4,3.4]))}]},
+ launch:{lift:10,aura:'#ff6a3a',
+  base:({add})=>{add(CYL,'#4a4e58',[0,5,0],[22,10,22]);ring(8,17,(x,z)=>add(CYL,'#ff6a3a',[x,10.6,z],[2.2,1.2,2.2]));add(CYL,'#ff9a3a',[0,10.3,0],[20,.4,20])},
+  cat:({add})=>{add(CYL,'#d8dce4',[-9,24,0],[3.4,18,3.4]);add(CONE3,'#ff4a2a',[-9,35,0],[3.4,5,3.4])},
+  orbit:[{y:26,r:34,sp:1.4,parts:({add})=>ring(5,34,(x,z,a)=>{add(CYL,'#d8dce4',[x,0,z],[1.6,8,1.6],[Math.PI/2,-a,0]);add(CONE3,'#ff4a2a',[x,0,z],[1.6,2,1.6],[Math.PI/2,-a,0])})}]},
+ volt:{lift:10,aura:'#ffe94a',
+  base:({add})=>{add(CYL,'#3a3a42',[0,5,0],[22,10,22]);ring(10,17,(x,z)=>add(BOX,'#ffe94a',[x,10.6,z],[2,1,5]));add(CYL,'#ffe94a',[0,10.3,0],[20,.4,20])},
+  cat:({add,sph})=>{add(CYL,'#8a8a90',[1.5,41,0],[.9,8,.9]);sph('#ffe94a',[1.5,46,0],2.6)},
+  orbit:[{y:22,r:30,sp:2,parts:({add})=>ring(4,30,(x,z)=>add(ICO,'#fff6a0',[x,0,z],[3,3,3]))}]},
+ disco:{lift:10,aura:'#d46aff',
+  base:({add})=>{add(CYL,'#2a1a3a',[0,5,0],[22,10,22]);ring(12,17,(x,z,a,i)=>add(BOX,['#ff4aff','#4affff','#ffd34a'][i%3],[x,10.5,z],[4,1,4]));add(CYL,'#d46aff',[0,10.3,0],[20,.4,20])},
+  cat:({add,sph})=>{add(TOR,'#2a2a30',[1.5,37,0],[7.6,7.6,2.8],[0,0,0]);sph('#e8e8f0',[1.5,50,0],5)},
+  orbit:[{y:30,r:30,sp:1,parts:({add})=>ring(6,30,(x,z,a,i)=>add(ICO,['#ff4aff','#4affff','#ffd34a'][i%3],[x,0,z],[3,3,3]))}]},
  kitty:{lift:10,aura:'#ffd34a',
   base:({add})=>{add(CYL,'#ffd34a',[0,5,0],[22,10,22]);ring(10,17,(x,z)=>add(CYL,'#ffcc33',[x,10.6,z],[3.2,.9,3.2]));add(CYL,'#fff0a0',[0,10.3,0],[20,.4,20])},
   cat:({add})=>{for(let i=0;i<4;i++)add(CYL,i%2?'#ffdd55':'#ffcc33',[1.5,38+i*1.4,0],[6-i*.5,1.3,6-i*.5])},
@@ -2504,6 +2629,10 @@ function paragonify(s,t){const g=t.degree,m=1+g*.04;
    case'royal':s.boost=Math.max(s.boost,.75);s.dmgBuff+=5;s.apBuff=true;s.income=s.income*3+2000;s.roar={every:5,dmg:200*m,knock:40};s.global=true;break;
    case'vacuum':s.cap=9999;s.multi=12;s.range=Math.max(s.range,300);s.grind*=10*m;s.rove=null;s.saw=null;s.eatBoss=true;s.eatAt=1.01;s.eatDire=true;s.bossCap=Math.max(s.bossCap||0,8);s.bossGrind=Math.max(s.bossGrind||1,60);s.bossPull=true;s.cannon={every:1,dmg:100*m,r:90,dust:true};break;
    case'fisher':s.val*=3*m;s.every*=.5;s.lifeEvery=1;s.income*=3;break;
+   case'frost':s.slow=.9;s.freeze=Math.max(s.freeze||0,.5);s.range=Math.max(s.range,240);s.avalanche={every:3,r:180,dmg:1500*m,stun:2};break;
+   case'launch':s.count=20;s.radius=Math.max(s.radius,140);s.fw={every:3,dmg:800*m,stun:1.2,all:true};break;
+   case'volt':s.chain=Math.max(s.chain,60);s.strike={every:2,n:999,dmg:1200*m};break;
+   case'disco':s.boost=.6;s.global=true;s.dmgBuff=(s.dmgBuff||0)+8;break;
    case'kitty':s.val*=5*m;s.every*=.4;s.income=Math.max(s.income*5,5000);s.interest={p:Math.max(.5,(s.interest||{}).p||0)};s.midas=true;s.bigChance=Math.max(s.bigChance||0,.3);s.bigMul=Math.max(s.bigMul||5,100);break;
    case'wizard':s.pets=2;break;
    case'frisbee':s.halo={n:5,r:74};s.tornado={every:2,dmg:80*m,knock:40,r:40};s.big=Math.max(s.big||1,1.6);break;
@@ -2533,6 +2662,9 @@ function updateParagon(t,dt){const m=1+t.degree*.04,E=t.glitch?.5:1;
      if(t.spell===0){let n=0;for(const d of [...G.dogs]){if(d.dead)continue;const q=P_(d);if(n++<18)beamFx(new THREE.Vector3(X3(q.x),300,Z3(q.y)),dogPt(d),'#c8b4ff',2.2,.25);hit(d,40*m,true,t,{noFx:true})}callout(t,'Lightning storm!')}
      else if(t.spell===1){for(let i=0;i<10;i++){const d=G.dogs[Math.floor(Math.random()*G.dogs.length)];if(!d||d.dead)continue;const q=P_(d);explodeAt(q.x,q.y,60,30*m,t,{col:'#ff7a2a'});addZone(q.x,q.y,45,3,{dps:12*m,col:'#ff6a2a',src:t})}callout(t,'Meteor shower!')}
      else{for(const d of [...G.dogs]){if(d.dead)continue;d.stunT=Math.max(d.stunT,d.T.boss?.75:1.5);hit(d,20*m,true,t,{noFx:true})}ringFx(t.x,t.y,900,'#bfe8ff',1);callout(t,'Blizzard!')}}break;
+   case'launch':if(ready(t,'barr',4*E,dt)&&G.dogs.length){t.tm.barr=0;const ds=G.dogs.filter(d=>!d.dead).sort((a,b)=>b.hp-a.hp).slice(0,10);for(const d of ds){const p=P_(d);explodeAt(p.x,p.y,90,500*m,t,{col:'#ff7a2a'})}if(ds.length)callout(t,'Barrage!')}break;
+   case'disco':if(ready(t,'drop',4*E,dt)&&G.dogs.length){t.tm.drop=0;for(const d of G.dogs.slice(0,200))if(!d.dead)hit(d,400*m,true,t,{noFx:true});ringFx(480,300,700,'#ff4aff',.8);callout(t,'Bass drop!')}break;
+   case'frost':if(ready(t,'ice',5*E,dt)&&G.dogs.length){t.tm.ice=0;for(const d of G.dogs)if(!d.dead)stunDog(d,d.T.boss?1:3);ringFx(480,300,700,'#bfe8ff',1);callout(t,'Ice age!')}break;
    case'kitty':if(ready(t,'rain',8*E,dt)&&G.inWave){t.tm.rain=0;const v=Math.round((800+G.round*150)*m*allowK());G.fish+=v;fx({k:'text',x:t.x,y:t.y,h:90,t:1.6,s:'MONEY RAIN +'+fmt(v),fish:1});confetti(20);callout(t,'Money rain!')}break;
    case'fisher':if(ready(t,'tide',6*E,dt)&&G.dogs.length){t.tm.tide=0;addRoller({kind:'wave',d:pathLen,dir:-1,speed:520,dmg:30*m,r:40,knock:80,slow:.6,src:t});callout(t,'Tidal wave!')}break;
    case'hose':if(ready(t,'flood',3*E,dt)&&G.dogs.length){t.tm.flood=0;for(const d of [...G.dogs]){if(d.dead)continue;knockDog(d,70);slowDog(d,d.T.boss?.3:.6,2.5);hit(d,60*m,true,t,{noFx:true})}ringFx(t.x,t.y,900,'#5ab8ff',1.2);callout(t,'The Great Flood!');sfx('boom')}break;
@@ -2641,6 +2773,23 @@ function updateTower(t,dt){const s=t.s,B=t.buff||1;t.cd-=dt;t.anim=Math.max(0,t.
     if(s.bash&&ready(t,'bash',s.bash.every,dt)&&G.inWave){t.tm.bash=0;G.partyT=Math.max(G.partyT||0,s.bash.t);ringFx(t.x,t.y,600,'#ff8ac8',.9);confetti(24);callout(t,'Birthday Bash!')}
     return}
   case'vacuum':return updateVacuum(t,dt);
+  case'frost':{
+    if(t.cd<=0){const ds=inRange(t);if(ds.length){t.cd=s.cd*B;t.anim=.25;for(const d of ds){slowDog(d,d.T.boss&&!s.bossFull?s.slow*.5:s.slow,1.5);if(s.dmg)hit(d,s.dmg,!!s.ap,t,{noFx:true});if(s.freeze&&Math.random()<s.freeze)stunDog(d,d.T.boss?.4:1.1)}ringFx(t.x,t.y,rangeOf(t),'#bfe8ff',.35)}}
+    if(s.avalanche&&ready(t,'aval',s.avalanche.every,dt)){let b=null;for(const d of G.dogs)if(!d.dead&&(!b||d.hp>b.hp))b=d;if(b){t.tm.aval=0;const p=P_(b);explodeAt(p.x,p.y,s.avalanche.r,s.avalanche.dmg,t,{col:'#e8f6ff'});if(s.avalanche.stun)for(const d of G.dogs){if(d.dead)continue;const q=P_(d);if(Math.hypot(q.x-p.x,q.y-p.y)<=s.avalanche.r)stunDog(d,d.T.boss?s.avalanche.stun*.3:s.avalanche.stun)}}}
+    return}
+  case'launch':{
+    if(t.cd<=0){const tgs=pickTargets(t,s.count);if(tgs.length){t.cd=s.cd*B;t.anim=.2;for(let i=0;i<s.count;i++)lob(t,tgs[i%tgs.length],{geo:FIREGEO,k:'fire',dmg:s.dmg,splash:s.radius,burn:s.burn||0,col:'#ff7a2a',speed:s.speed});sfx('boom')}}
+    if(s.fw&&ready(t,'fw',s.fw.every,dt)){const ds=s.fw.all?G.dogs.filter(d=>!d.dead):inRange(t,rangeOf(t)*1.5);if(ds.length){t.tm.fw=0;for(const d of ds.slice(0,60)){hit(d,s.fw.dmg,true,t,{noFx:true});if(s.fw.stun)stunDog(d,d.T.boss?s.fw.stun*.3:s.fw.stun)}ringFx(t.x,t.y,s.fw.all?700:rangeOf(t)*1.5,'#ffd34a',.6);if(G.fx.length<300)burst(t.x,t.y,30,'#ff4aff','#ffd34a');callout(t,'Fireworks!')}}
+    return}
+  case'volt':{
+    if(t.cd<=0){const tg=pickTarget(t);if(tg){t.cd=s.cd*B;t.anim=.18;const q=P_(tg);t.ang=Math.atan2(q.y-t.y,q.x-t.x);chain(t,tg,s.chain,s.jump,s.dmg,['#ffe94a','#ffffff']);if(s.zstun)stunDog(tg,s.zstun);sfx('zap')}}
+    if(s.strike&&ready(t,'strike',s.strike.every,dt)){const ds=G.dogs.filter(d=>!d.dead&&(!d.T.sneaky||d.revealed||seeOf(t)));if(ds.length){t.tm.strike=0;ds.sort(()=>Math.random()-.5);
+      for(const d of ds.slice(0,Math.min(s.strike.n,60))){if(G.fx.length<320)beamFx(new THREE.Vector3(X3(P_(d).x),420,Z3(P_(d).y)),dogPt(d,0),'#ffe94a',4,.25);hit(d,s.strike.dmg,true,t,{noFx:true})}sfx('zap')}}
+    return}
+  case'disco':{
+    if(t.cd<=0){const ds=inRange(t);if(ds.length){t.cd=s.cd*B;t.anim=.3;for(const d of ds){hit(d,s.dmg,true,t,{noFx:true});if(s.knock)knockDog(d,s.knock);if(s.bstun)stunDog(d,d.T.boss?s.bstun*.3:s.bstun)}ringFx(t.x,t.y,rangeOf(t),['#ff4aff','#4affff','#ffd34a'][Math.floor(G.time*3)%3],.4)}}
+    if(s.dance&&ready(t,'dance',s.dance.every,dt)){const ds=inRange(t,rangeOf(t)*1.4);if(ds.length){t.tm.dance=0;for(const d of ds)stunDog(d,d.T.boss?s.dance.t*.3:s.dance.t);callout(t,'Dance off!');if(G.fx.length<300)confetti(10)}}
+    return}
   case'kitty':case'fisher':{
     if(!G.inWave)return;t.fishT+=dt/B;
     if(t.fishT>=s.every){t.fishT-=s.every;let v=Math.round(s.val);const big=s.bigChance&&Math.random()<s.bigChance;if(big)v*=s.bigMul||5;v=Math.round(v*allowK());G.fish+=v;t.cAcc=(t.cAcc||0)+v;if(big)t.cBig=1;t.anim=.3;
@@ -2900,6 +3049,7 @@ function step(dt){
   G.midas=false;for(const t of G.towers){t.buff=1;t.see=false;t.dmgAdd=0;t.feed=0;t.djb=0;t.apB=false;t.rangeMul=1;t.disc=0}
   for(const r of G.towers){const s=r.s;
     if(r.type==='kitty'&&s.midas)G.midas=true;
+    if(r.type==='disco'&&!r.hero)for(const t of G.towers){if(t===r||(!s.global&&Math.hypot(t.x-r.x,t.y-r.y)>rangeOf(r)))continue;t.buff=Math.min(t.buff,1-s.boost);if(s.dmgBuff)t.dmgAdd=Math.max(t.dmgAdd,s.dmgBuff);if(s.see)t.see=true;if(s.rangeBuff)t.rangeMul=Math.max(t.rangeMul,1+s.rangeBuff)}
     if(r.type==='royal'){if(s.midas)G.midas=true;for(const t of G.towers){if(t===r||(!s.global&&Math.hypot(t.x-r.x,t.y-r.y)>s.range))continue;t.buff=Math.min(t.buff,1-s.boost);if(s.see)t.see=true;
       if(s.dmgBuff)t.dmgAdd=Math.max(t.dmgAdd,s.dmgBuff);if(s.apBuff)t.apB=true;if(s.rangeBuff)t.rangeMul=Math.max(t.rangeMul,1+s.rangeBuff);if(s.discount)t.disc=Math.max(t.disc,s.discount)}}
     if(s.feed)for(const t of G.towers)if(t!==r&&Math.hypot(t.x-r.x,t.y-r.y)<=s.feed.r)t.feed=Math.max(t.feed,s.feed.dmg);
@@ -3106,9 +3256,13 @@ try{new ResizeObserver(dockFit).observe(document.querySelector('.sec'))}catch(e)
 function hudFit(){const ht=document.querySelector('.hudtop');if(!ht)return;const landNow=innerWidth>=innerHeight&&innerHeight<=560,h=landNow?Math.round(ht.getBoundingClientRect().height):0;
   if(h!==HUD_H){HUD_H=h;document.documentElement.style.setProperty('--hudH',(h||50)+'px');if(landNow&&mode==='game')resize()}}
 try{new ResizeObserver(hudFit).observe(document.querySelector('.hudtop'))}catch(e){}addEventListener('resize',hudFit);
-const hasTarget=t=>t.hero||(!['nap','fisher','kitty'].includes(t.type)&&(t.type!=='royal'||!!t.s.zap)&&(t.type!=='trap'||!!t.s.smart));
+const hasTarget=t=>t.hero||(!['nap','fisher','kitty','frost','disco'].includes(t.type)&&(t.type!=='royal'||!!t.s.zap)&&(t.type!=='trap'||!!t.s.smart));
 function statLine(t){const s=t.s,a=[],rate=v=>(1/(v*(t.buff||1))).toFixed(1)+'/sec',dm=Math.round((s.dmg+(t.dmgAdd||0))*10)/10;
   switch(t.hero?'hero':t.type){
+   case'frost':a.push(`Slows ${Math.round(s.slow*100)}%`,`${Math.round(s.dmg*10)/10} damage`,`${rate(s.cd)}`);if(s.freeze)a.push(`${Math.round(s.freeze*100)}% freeze`);if(s.avalanche)a.push(`Avalanche every ${s.avalanche.every}s`);break;
+   case'launch':a.push(`${s.count} rocket${s.count>1?'s':''}`,`Damage ${dm}`,`Blast ${Math.round(s.radius)}`,rate(s.cd));if(s.fw)a.push(`Fireworks every ${s.fw.every}s`);break;
+   case'volt':a.push(`Damage ${dm}`,`Jumps ${s.chain} dogs`,rate(s.cd));if(s.strike)a.push(`Lightning on ${s.strike.n>100?'every dog':s.strike.n+' dog'+(s.strike.n>1?'s':'')} every ${s.strike.every}s`);break;
+   case'disco':a.push(`Cats nearby ${Math.round(s.boost*100)}% faster`,`Bass drop ${dm}`);if(s.dmgBuff)a.push(`+${s.dmgBuff} damage to them`);if(s.income)a.push(`+${s.income} fish/round`);if(s.dance)a.push(`Dance off every ${s.dance.every}s`);break;
    case'royal':a.push(`Cats nearby ${Math.round(s.boost*100)}% faster`);if(s.dmgBuff)a.push(`+${s.dmgBuff} damage to them`);if(s.rangeBuff)a.push(`+${Math.round(s.rangeBuff*100)}% range to them`);if(s.discount)a.push(`${Math.round(s.discount*100)}% off their upgrades`);
      if(s.income)a.push(`+${s.income} fish/round`);if(s.interest)a.push(`${Math.round(s.interest.p*100)}% interest`);if(s.midas)a.push('+1 fish per dog');if(s.zap)a.push(`Zaps ${s.zap.beams>1?s.zap.beams+' dogs ':''}for ${s.zap.dmg}`);if(s.roar)a.push(`Roar every ${s.roar.every}s`);break;
    case'kitty':case'fisher':a.push(`+${fmt(Math.round(s.val))} fish every ${s.every.toFixed(1)}s`);if(s.bigChance)a.push(`${Math.round(s.bigChance*100)}% ${t.type==='kitty'?`jackpots (${s.bigMul||5}x)`:'big catches'}`);if(t.type==='kitty'&&s.midas)a.push('+1 fish per dog');if(s.net)a.push(s.net.r>5000?'Nets the whole map':'Nets nearby dogs');
@@ -3705,6 +3859,18 @@ function bindMods(b){const $b=s=>b.querySelector(s),rerender=()=>{const sc=b.par
       else if(a==='keep'){storeMod(cleanMod(m));modLoaded=null;sfx('up');rerender();const mm=$('modMsg');mm.textContent='Saved to My mods.';mm.className='modmsg ok'}
       else if(a==='copy'){copyText(modCode(m),null,$('modMsg'))}
       else if(a==='del'){if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Delete?';return}saveMyMods(myMods().filter(y=>y.id!==id));sfx('toss');rerender()}})})}
+/* ---- Update Week: Dec 7 to 13, every year. New cats and maps stay after it ends ---- */
+const UW_NEW={cats:['frost','launch','volt','disco'],maps:['winterland','fwnight','rainbowrd','giftshop']};
+function uwWindow(){const d=new Date(),k=(d.getMonth()+1)*100+d.getDate();return k>=1207&&k<=1213}
+function uwSplash(){if($('uwsplash'))return;const el=document.createElement('div');el.id='uwsplash';el.className='bday bwish uw';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Update Week');
+  el.innerHTML=`<div class="bdsky" aria-hidden="true">${[...Array(10)].map((_,i)=>`<i style="left:${((i*10.3+5)%94).toFixed(1)}%;--c:${['#7fd4ff','#ffd34a','#ff8ac8','#7fe07a','#c49aff'][i%5]};animation-delay:${(-i*1.2).toFixed(1)}s;animation-duration:${(8+i%4*1.3).toFixed(1)}s"></i>`).join('')}</div>
+   <div class="bdcard"><div class="bdhey">It's</div><h1 class="bdname">Update Week!</h1><p class="bdsub">A whole week of new stuff for Whisker Defense.</p>
+   <div class="bdgifts"><b>🐱 New cats · Update Week section</b>${UW_NEW.cats.map(k=>`<span class="uwi">${pic(k,'')}<b>${TOWERS[k].name}</b> ${TOWERS[k].desc.replace('An Update Week cat. ','')}</span>`).join('')}
+   <b>🗺️ New maps · Update Week tab</b><span>${UW_NEW.maps.map(k=>MAPS[k].name).join(' · ')}</span></div>
+   <button class="btn go bdgo" id="uwGo">🎉 Let's go!</button><small class="bdwhen">${uwWindow()?'Update Week runs until the end of December 13. The new cats and maps stay after.':'The new cats and maps are here to stay.'}</small></div>`;
+  document.body.appendChild(el);bdayConfetti(el.querySelector('.bdsky')||el,60);
+  const close=()=>{if(el.classList.contains('out'))return;el.classList.add('out');setTimeout(()=>el.remove(),650);try{localStorage.setItem('whisker-uw',String(new Date().getFullYear()))}catch(e){}};$('uwGo').onclick=()=>{unlockAudio();sfx('up');close()}}
+function uwMaybe(){let seen='';try{seen=localStorage.getItem('whisker-uw')||''}catch(e){}if(!uwWindow()||seen===String(new Date().getFullYear()))return;if($('bday')||$('intro')){setTimeout(uwMaybe,900);return}uwSplash()}
 /* ================= Whisker Story: chapters, talking, progress ================= */
 const CAST={
  whisker:{n:'Whisker',pic:'yarn',col:'#ffb36a'},granny:{n:'Granny Mittens',pic:'nap',col:'#bcd8ff'},hank:{n:'Hairball Hank',pic:'hairball',col:'#e8c08a'},
@@ -3834,7 +4000,7 @@ function loop(now){const ft=now-prev,rdt=Math.min(.05,ft/1000);prev=now;clock+=r
 newGame('alley','meadow');resize();updateBadge();requestAnimationFrame(loop);
 (()=>{const el=$('intro');if(!el)return;let done=false;const hide=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),500)};
   el.addEventListener('pointerdown',hide);addEventListener('keydown',hide,{once:true});setTimeout(hide,2600)})();
-$('bdRib').onclick=()=>{unlockAudio();bdaySplash(true)};
+$('bdRib').onclick=()=>{unlockAudio();bdaySplash(true)};$('uwRib').onclick=()=>{unlockAudio();uwSplash()};$('uwRib').hidden=!uwWindow();setTimeout(uwMaybe,1200);
 function goLandscape(){const el=document.documentElement,r=el.requestFullscreen||el.webkitRequestFullscreen;if(!r)return;Promise.resolve(r.call(el)).then(()=>{try{return screen.orientation.lock('landscape')}catch(e){}}).catch(()=>{})}
 {const r=document.createElement('div');r.className='rotate';r.setAttribute('role','dialog');r.setAttribute('aria-label','Turn your phone sideways');
   r.innerHTML=`<div class="rcard"><div class="rphone" aria-hidden="true">📱</div><h2>Turn your phone sideways</h2><p>Whisker Defense plays best in landscape, with the whole board on screen.</p>${document.documentElement.requestFullscreen?'<button class="btn go" id="rotFs">Full screen and turn</button>':''}<button class="btn" id="rotOk">Play in portrait</button></div>`;
