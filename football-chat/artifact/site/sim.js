@@ -135,7 +135,7 @@ function playMatch(me, opp, home) {
     <canvas id="cv"></canvas>
     <div class="pad"><div class="joy" id="joy"><div class="knob"></div></div>
       <div class="acts"><button id="bp">PASS</button><button id="bs">SHOOT</button></div></div>
-    <div class="help muted">Move: arrows or WASD · Pass: Space or J · Shoot: K or Enter · You attack upward.</div>`;
+    <div class="help muted">Move: arrows / WASD · Space or J: pass, or tackle when defending · K or Enter: shoot, or slide when defending · You attack upward.</div>`;
   document.body.appendChild(ov); document.body.style.overflow = 'hidden';
   const cv = ov.querySelector('#cv'), ctx = cv.getContext('2d');
   const A = TEAMS[me], B = TEAMS[opp];
@@ -195,14 +195,39 @@ function playMatch(me, opp, home) {
     const own = ball.owner, possTeam = own ? own.team : null;
     // choose human-controlled player
     if (own && own.team === 0) ctrl = own;
-    else if (!ctrl || ctrl.gk || (ctrl.cool <= 0 && players.filter(p => p.team === 0 && !p.gk).some(p => dist(p, ball) < dist(ctrl, ball) - 4))) {
-      ctrl = players.filter(p => p.team === 0 && !p.gk).sort((a, b) => dist(a, ball) - dist(b, ball))[0]; ctrl.cool = .5;
+    else if (!ctrl || ctrl.gk || (ctrl.cool <= 0 && !(ctrl.slide > 0) && players.filter(p => p.team === 0 && !p.gk).some(p => dist(p, ball) < dist(ctrl, ball) - 2.5))) {
+      ctrl = players.filter(p => p.team === 0 && !p.gk).sort((a, b) => dist(a, ball) - dist(b, ball))[0]; ctrl.cool = .3;
     }
     for (const p of players) {
-      p.cool -= dt; p.think -= dt;
+      p.cool -= dt; p.think -= dt; p.protect = (p.protect || 0) - dt;
       const sp = (p.team ? 20 : 20) * skill[p.team] * (ball.owner === p ? .88 : 1);
+      if (p === ctrl && p.slide > 0) { // sliding: fixed direction, fast
+        p.slide -= dt; p.vx = p.sdx * 34; p.vy = p.sdy * 34;
+        const o = ball.owner;
+        if (o && o.team === 1 && !p.slideHit && dist(p, o) < 2.8) {
+          p.slideHit = true;
+          if (Math.random() < .68 * (2 - skill[1])) { ball.owner = null; ball.vx = p.sdx * 16; ball.vy = p.sdy * 16; ball.lastKick = o; ball.noPick = .4; o.stun = .7; flash('SLIDE TACKLE!'); }
+          else flash('Missed!');
+        } else if (!o && dist(p, ball) < 2.4) { ball.owner = p; p.protect = .6; lastTouch = p; }
+        if (p.slide <= 0) p.stun = p.slideHit ? .25 : .55;
+        input.pass = input.shoot = false; continue;
+      }
+      if (p.stun > 0) { p.stun -= dt; p.vx *= .85; p.vy *= .85; if (p === ctrl) input.pass = input.shoot = false; continue; }
       if (p === ctrl) {
         const m = Math.hypot(input.x, input.y);
+        if (ball.owner !== p && input.pass) { // standing tackle
+          const o = ball.owner;
+          if (o && o.team === 1 && dist(p, o) < 3.4) {
+            if (Math.random() < (o.gk ? .25 : .5 * (2 - skill[1]))) { ball.owner = p; p.protect = .7; o.stun = .5; lastTouch = p; flash('Tackle!'); } else { p.stun = .3; flash('Missed!'); }
+          } else if (!o && dist(p, ball) < 3.4) { ball.owner = p; p.protect = .4; lastTouch = p; }
+          else { const d = m ? m : 1; p.vx += (m ? input.x / d : 0) * 18; p.vy += (m ? input.y / d : 0) * 18; } // lunge
+        }
+        if (ball.owner !== p && input.shoot) { // slide
+          let dx = input.x, dy = input.y;
+          if (!dx && !dy) { dx = ball.x - p.x; dy = ball.y - p.y; }
+          const d = Math.hypot(dx, dy) || 1; p.sdx = dx / d; p.sdy = dy / d; p.slide = .35; p.slideHit = false;
+          input.pass = input.shoot = false; continue;
+        }
         p.vx += ((m ? input.x / Math.max(1, m) : 0) * sp - p.vx) * Math.min(1, dt * 10);
         p.vy += ((m ? input.y / Math.max(1, m) : 0) * sp - p.vy) * Math.min(1, dt * 10);
         if (ball.owner === p && input.pass) { const q = bestPass(p, input.x, input.y); if (q) kick(p, q.x + q.vx * .3, q.y + q.vy * .3, 46); else kick(p, p.x + input.x * 20, p.y + (input.y || -1) * 20, 40); }
@@ -211,8 +236,8 @@ function playMatch(me, opp, home) {
         continue;
       }
       if (p.gk) { // keeper: hold line, track ball
-        const gy = p.team ? H - 3 : 3, gx = Math.max(GOAL[0] + 1, Math.min(GOAL[1] - 1, ball.x));
-        const rush = dist(p, ball) < 12 && !ball.owner && (p.team ? ball.y > H - 16 : ball.y < 16);
+        const gy = p.team ? 3 : H - 3, gx = Math.max(GOAL[0] + 1, Math.min(GOAL[1] - 1, ball.x));
+        const rush = dist(p, ball) < 12 && !ball.owner && (p.team ? ball.y < 16 : ball.y > H - 16);
         moveTo(p, rush ? ball.x : gx, rush ? ball.y : gy, 17 * skill[p.team], dt);
         if (ball.owner === p && p.think <= 0) { const q = bestPass(p); q ? kick(p, q.x, q.y, 48) : kick(p, W / 2, H / 2, 45, .4); }
         continue;
@@ -231,6 +256,11 @@ function playMatch(me, opp, home) {
       }
       // off the ball
       const mates = players.filter(q => q.team === p.team && !q.gk && q !== ctrl);
+      if (p.team === 0 && possTeam === 1) { // press: nearest closes down the ball, next covers goal-side
+        const rank = mates.sort((a, b) => dist(a, ball) - dist(b, ball)).indexOf(p);
+        if (rank === 0) { moveTo(p, ball.x, ball.y, sp * .92, dt); continue; }
+        if (rank === 1) { moveTo(p, ball.x + (W / 2 - ball.x) * .35, Math.min(H - 6, ball.y + 9), sp * .9, dt); continue; }
+      }
       const chaser = possTeam !== p.team && mates.sort((a, b) => dist(a, ball) - dist(b, ball))[0] === p && (p.team === 1 || (possTeam === 1 && dist(p, ball) < 16));
       if (chaser) { moveTo(p, ball.x + ball.vx * .2, ball.y + ball.vy * .2, sp * (p.team ? .95 : .85), dt); continue; }
       const push = possTeam === p.team ? 12 : possTeam === null ? 4 : -4; // move up in attack, drop when defending
@@ -249,10 +279,10 @@ function playMatch(me, opp, home) {
       const p = ball.owner, sp = Math.hypot(p.vx, p.vy) || 1, g = goalOf(p.team);
       const dx = sp > 1 ? p.vx / sp : (g.x - p.x) / 50, dy = sp > 1 ? p.vy / sp : Math.sign(g.y - p.y);
       ball.x = p.x + dx * 1.6; ball.y = p.y + dy * 1.6; ball.vx = p.vx; ball.vy = p.vy;
-      for (const o of players) { // tackles
-        if (o.team === p.team || dist(o, p) > 2.2) continue;
-        const rate = (o === ctrl ? 2.6 : o.team === 1 ? 1.7 * skill[1] : 1.3) / (p.gk ? 4 : 1);
-        if (Math.random() < rate * dt) { ball.owner = o; o.cool = .4; lastTouch = o; break; }
+      if (p.protect <= 0) for (const o of players) { // tackles
+        if (o.team === p.team || o.stun > 0 || o.slide > 0 || dist(o, p) > 2.2) continue;
+        const rate = (o === ctrl ? 2.4 : o.team === 1 ? 2.0 * skill[1] : 1.3) / (p.gk ? 4 : 1);
+        if (Math.random() < rate * dt) { ball.owner = o; o.cool = .4; o.protect = .5; lastTouch = o; break; }
       }
     } else {
       ball.x += ball.vx * dt; ball.y += ball.vy * dt;
@@ -267,10 +297,13 @@ function playMatch(me, opp, home) {
         if (ball.noPick > 0 && p === ball.lastKick) continue;
         const d = dist(p, ball);
         if (p.gk && d < 2.8 && spd > 20) { if (Math.random() < (p.team ? .78 : .62) * skill[p.team] - spd / 400) { ball.owner = p; p.think = .8; lastTouch = p; break; } else { ball.vx *= -.4; ball.vy *= -.4; ball.noPick = .2; ball.lastKick = p; break; } }
-        if (d < 1.9 && spd < 42) { ball.owner = p; p.cool = .3; p.think = .2 + Math.random() * .3; lastTouch = p; break; }
+        if (p.stun > 0) continue;
+        if (d < (p === ctrl ? 2.4 : 1.9) && spd < 42) { ball.owner = p; p.cool = .3; p.think = .2 + Math.random() * .3; lastTouch = p; break; }
       }
     }
   }
+  let flashMsg = '', flashT = 0;
+  function flash(m) { flashMsg = m; flashT = .8; }
   function goal(team) {
     score[team]++;
     const who = lastTouch && lastTouch.team === team ? lastTouch.name : (team === 0 ? 'Own goal' : '');
@@ -306,17 +339,22 @@ function playMatch(me, opp, home) {
     for (const p of players) {
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(p.x + .3, p.y + .5, 1.5, 1, 0, 0, 7); ctx.fill();
       ctx.fillStyle = p.gk ? (p.team ? '#f5a623' : '#3fd0ff') : (p.team ? colB : colA);
-      ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, 7); ctx.fill();
+      ctx.beginPath(); if (p.slide > 0) ctx.ellipse(p.x, p.y, 2.4, 1.2, Math.atan2(p.sdy, p.sdx), 0, 7); else ctx.arc(p.x, p.y, 1.5, 0, 7); ctx.fill();
+      if (p.stun > 0) { ctx.globalAlpha = .5; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
       ctx.strokeStyle = p.team ? 'rgba(0,0,0,.6)' : '#fff'; ctx.lineWidth = .3; ctx.stroke();
       if (p === ctrl) { ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = .45; ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, 7); ctx.stroke();
         ctx.fillStyle = '#fff'; ctx.font = '2.4px system-ui'; ctx.textAlign = 'center'; ctx.fillText(p.name.split(' ').pop(), p.x, p.y - 3.4); }
     }
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(ball.x + .3, ball.y + .4, .8, 0, 7); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ball.x, ball.y, .8, 0, 7); ctx.fill();
+    if (flashT > 0 && !msg) { flashT -= 1 / 60; ctx.fillStyle = '#ffeb3b'; ctx.font = 'bold 3.2px system-ui'; ctx.textAlign = 'center'; ctx.fillText(flashMsg, W / 2, 8); }
+    const has = ball.owner && ball.owner.team === 0, lab = has ? ['PASS', 'SHOOT'] : ['TACKLE', 'SLIDE'];
+    if (bp.textContent !== lab[0]) { bp.textContent = lab[0]; bs.textContent = lab[1]; bp.style.background = has ? '#1f6feb' : '#8957e5'; bs.style.background = has ? '#da3633' : '#d29922'; }
     if (msg) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, H / 2 - 6, W, 12); ctx.fillStyle = '#fff'; ctx.font = 'bold 4px system-ui'; ctx.textAlign = 'center'; ctx.fillText(msg, W / 2, H / 2 + 1.5); }
     ov.querySelector('#hs').textContent = `${A.short} ${score[0]} – ${score[1]} ${B.short}`;
     ov.querySelector('#ht').textContent = Math.min(90, Math.floor(t / MATCH_SECONDS * 90)) + "'";
   }
+  const bp = ov.querySelector('#bp'), bs = ov.querySelector('#bs');
   let raf, last = performance.now();
   function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); if (!over) { draw(); raf = requestAnimationFrame(loop); } }
   raf = requestAnimationFrame(loop);
