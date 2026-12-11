@@ -181,7 +181,7 @@ function playMatch(me, opp, home) {
     return best;
   }
   function segDist(o, a, b) { const vx = b.x - a.x, vy = b.y - a.y, l = vx * vx + vy * vy || 1; const u = Math.max(0, Math.min(1, ((o.x - a.x) * vx + (o.y - a.y) * vy) / l)); return Math.hypot(a.x + u * vx - o.x, a.y + u * vy - o.y); }
-  function shoot(p) { const g = goalOf(p.team), d = Math.hypot(g.x - p.x, g.y - p.y); kick(p, GOAL[0] + 2 + Math.random() * (GOAL[1] - GOAL[0] - 4), g.y, 62 + Math.random() * 10, .1 + d / 400 / skill[p.team]); }
+  function shoot(p) { const g = goalOf(p.team), d = Math.hypot(g.x - p.x, g.y - p.y); kick(p, GOAL[0] + 2 + Math.random() * (GOAL[1] - GOAL[0] - 4), g.y, 62 + Math.random() * 10, .12 + d / 300 / skill[p.team]); }
   function moveTo(p, tx, ty, speed, dt) {
     const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
     const tvx = d > .5 ? dx / d * Math.min(speed, d * 4) : 0, tvy = d > .5 ? dy / d * Math.min(speed, d * 4) : 0;
@@ -238,7 +238,11 @@ function playMatch(me, opp, home) {
       if (p.gk) { // keeper: hold line, track ball
         const gy = p.team ? 3 : H - 3, gx = Math.max(GOAL[0] + 1, Math.min(GOAL[1] - 1, ball.x));
         const rush = dist(p, ball) < 12 && !ball.owner && (p.team ? ball.y < 16 : ball.y > H - 16);
-        moveTo(p, rush ? ball.x : gx, rush ? ball.y : gy, 17 * skill[p.team], dt);
+        const toward = !ball.owner && (p.team ? ball.vy < -20 : ball.vy > 20) && Math.abs(ball.y - gy) < 40;
+        if (toward) { // dive: head for where the shot will cross the line
+          const px = ball.x + ball.vx * (gy - ball.y) / ball.vy;
+          moveTo(p, Math.max(GOAL[0] - 1, Math.min(GOAL[1] + 1, px)), gy, 26 * skill[p.team], dt);
+        } else moveTo(p, rush ? ball.x : gx, rush ? ball.y : gy, 17 * skill[p.team], dt);
         if (ball.owner === p && p.think <= 0) { const q = bestPass(p); q ? kick(p, q.x, q.y, 48) : kick(p, W / 2, H / 2, 45, .4); }
         continue;
       }
@@ -279,6 +283,7 @@ function playMatch(me, opp, home) {
       const p = ball.owner, sp = Math.hypot(p.vx, p.vy) || 1, g = goalOf(p.team);
       const dx = sp > 1 ? p.vx / sp : (g.x - p.x) / 50, dy = sp > 1 ? p.vy / sp : Math.sign(g.y - p.y);
       ball.x = p.x + dx * 1.6; ball.y = p.y + dy * 1.6; ball.vx = p.vx; ball.vy = p.vy;
+      if (ball.x > GOAL[0] && ball.x < GOAL[1]) { if (ball.y < 0 && p.team === 0) return goal(0); if (ball.y > H && p.team === 1) return goal(1); } // dribbled in
       if (p.protect <= 0) for (const o of players) { // tackles
         if (o.team === p.team || o.stun > 0 || o.slide > 0 || dist(o, p) > 2.2) continue;
         const rate = (o === ctrl ? 2.4 : o.team === 1 ? 2.0 * skill[1] : 1.3) / (p.gk ? 4 : 1);
@@ -291,12 +296,12 @@ function playMatch(me, opp, home) {
       const inMouth = ball.x > GOAL[0] && ball.x < GOAL[1];
       if (ball.y < 0 && inMouth) return goal(0);
       if (ball.y > H && inMouth) return goal(1);
-      if (ball.y < .5 || ball.y > H - .5) { ball.vy *= -.6; ball.y = Math.max(.5, Math.min(H - .5, ball.y)); }
+      if (!inMouth && (ball.y < .5 || ball.y > H - .5)) { ball.vy *= -.6; ball.y = Math.max(.5, Math.min(H - .5, ball.y)); }
       const spd = Math.hypot(ball.vx, ball.vy);
       for (const p of players) {
         if (ball.noPick > 0 && p === ball.lastKick) continue;
         const d = dist(p, ball);
-        if (p.gk && d < 2.8 && spd > 20) { if (Math.random() < (p.team ? .78 : .62) * skill[p.team] - spd / 400) { ball.owner = p; p.think = .8; lastTouch = p; break; } else { ball.vx *= -.4; ball.vy *= -.4; ball.noPick = .2; ball.lastKick = p; break; } }
+        if (p.gk && d < 2.8 && spd > 20) { if (Math.random() < (p.team ? .74 : .66) * skill[p.team] - spd / 400) { ball.owner = p; p.think = .8; lastTouch = p; break; } else { ball.vx += (Math.random() - .5) * 12; ball.vx *= .9; ball.vy *= .9; ball.noPick = .4; ball.lastKick = p; break; } } // beaten keeper: fingertip, ball carries on
         if (p.stun > 0) continue;
         if (d < (p === ctrl ? 2.4 : 1.9) && spd < 42) { ball.owner = p; p.cool = .3; p.think = .2 + Math.random() * .3; lastTouch = p; break; }
       }
