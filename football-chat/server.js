@@ -68,7 +68,7 @@ function findTeam(q) {
 
 // ---------- data builders ----------
 const statVal = (cats, name) => { for (const c of cats || []) for (const s of c.stats) if (s.name === name) return +s.value || 0; return 0; };
-const INJURY_RE = /injur|hamstring|ruled out|sidelined|knee|ankle|groin|calf|fitness|doubt|surgery|setback|out for|absence|return(s|ing)? from|knock|muscle|ACL/i;
+const INJURY_RE = /injur|hamstring|ruled out|sidelined|knee|ankle|groin|calf|fitness|doubt|surgery|setback|out for|absence|return(s|ing)? from|\bknock\b|muscle|\bACL\b/i;
 
 function mapEvent(e, teamId) {
   const c = e.competitions[0];
@@ -168,6 +168,9 @@ function intent(q) {
   return 'all';
 }
 
+module.exports = { loadTeams, buildTeam, intent, findTeam, norm, ALIASES, getTeams: () => teams };
+
+if (require.main === module) {
 // ---------- http ----------
 const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
   '/sw.js': ['sw.js', 'text/javascript'], '/icon.svg': ['icon.svg', 'image/svg+xml'], '/icon-180.png': ['icon-180.png', 'image/png'],
@@ -190,3 +193,4 @@ http.createServer(async (req, res) => {
   const f = STATIC[u.pathname] || STATIC['/'];
   res.setHeader('Content-Type', f[1]); fs.createReadStream(path.join(__dirname, f[0])).pipe(res);
 }).listen(PORT, () => { console.log(`Football Chat on http://localhost:${PORT}`); loadTeams(); });
+}
