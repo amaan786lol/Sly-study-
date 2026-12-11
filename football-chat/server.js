@@ -169,7 +169,9 @@ function intent(q) {
 }
 
 // ---------- http ----------
-const html = fs.readFileSync(path.join(__dirname, 'index.html'));
+const STATIC = { '/': ['index.html', 'text/html; charset=utf-8'], '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
+  '/sw.js': ['sw.js', 'text/javascript'], '/icon.svg': ['icon.svg', 'image/svg+xml'], '/icon-180.png': ['icon-180.png', 'image/png'],
+  '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'] };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/api/ask') {
@@ -185,5 +187,6 @@ http.createServer(async (req, res) => {
     }
     return;
   }
-  res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(html);
+  const f = STATIC[u.pathname] || STATIC['/'];
+  res.setHeader('Content-Type', f[1]); fs.createReadStream(path.join(__dirname, f[0])).pipe(res);
 }).listen(PORT, () => { console.log(`Football Chat on http://localhost:${PORT}`); loadTeams(); });
