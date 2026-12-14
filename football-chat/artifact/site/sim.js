@@ -1,5 +1,5 @@
 // Season Challenge: pick a club, finish above the five rivals. Simulate matchdays or play them as a 5-a-side game.
-{
+(() => {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'fc-season-v1';
@@ -131,13 +131,14 @@ function renderPick() {
 const W = 60, H = 100, GOAL = [22, 38], MATCH_SECONDS = 120;
 function playMatch(me, opp, home) {
   const ov = document.createElement('div'); ov.className = 'matchov';
-  ov.innerHTML = `<div class="hud"><span id="hs"></span><span id="ht"></span><button id="hq" class="link">Quit</button></div>
-    <canvas id="cv"></canvas>
+  ov.innerHTML = `<div class="stage" id="stage"></div>
+    <div class="bug"><span class="bt" id="hsA"></span><span class="bsc" id="hs"></span><span class="bt" id="hsB"></span><span class="bclock" id="ht"></span></div>
+    <button id="hq" class="quit" aria-label="Quit match">✕</button>
+    <div class="banner" id="fl"></div>
     <div class="pad"><div class="joy" id="joy"><div class="knob"></div></div>
       <div class="acts"><button id="bp">PASS</button><button id="bs">SHOOT</button></div></div>
     <div class="help muted">Move: arrows / WASD · Space or J: pass, or tackle when defending · K or Enter: shoot, or slide when defending · You attack upward.</div>`;
   document.body.appendChild(ov); document.body.style.overflow = 'hidden';
-  const cv = ov.querySelector('#cv'), ctx = cv.getContext('2d');
   const A = TEAMS[me], B = TEAMS[opp];
   const colA = A.color, colB = Math.abs(lum(A.color) - lum(B.color)) < 0.25 ? (lum(A.color) > 0.5 ? '#222' : '#f2f2f2') : B.color;
   const skill = [1 + (A.rating - 75) / 150, 1 + (B.rating - 75) / 150];
@@ -313,7 +314,7 @@ function playMatch(me, opp, home) {
     score[team]++;
     const who = lastTouch && lastTouch.team === team ? lastTouch.name : (team === 0 ? 'Own goal' : '');
     if (team === 0) scorers.push(who && who !== 'Own goal' ? who : (A.scorers[0]?.[0] || A.players[3]));
-    msg = `GOAL! ${who ? who + ' · ' : ''}${team === 0 ? A.short : B.short}`; pause = 1.8; kickoff(1 - team);
+    msg = `GOAL!  ${who ? who + ' · ' : ''}${team === 0 ? A.short : B.short}`; pause = 1.8; kickoff(1 - team);
   }
   function end() {
     over = true; cancelAnimationFrame(raf);
@@ -322,19 +323,24 @@ function playMatch(me, opp, home) {
     ov.querySelector('#cont').onclick = () => { close(); finishWeek({ hg: home ? mg : og, ag: home ? og : mg, scorers }); };
   }
 
-  // drawing
-  let scale = 1, ox = 0, oy = 0;
+  // drawing: 3D when three.js loaded, otherwise flat 2D
+  const stage = ov.querySelector('#stage');
+  let R3 = null;
+  try { if (window.THREE && window.Match3D) R3 = Match3D.create(stage, { W, H, GOAL, colA, colB, gkA: '#3fd0ff', gkB: '#f5a623', players }); } catch (e) { R3 = null; }
+  let cv, ctx;
+  if (!R3) { cv = document.createElement('canvas'); stage.appendChild(cv); ctx = cv.getContext('2d'); }
+  ov.querySelector('#hsA').textContent = A.short; ov.querySelector('#hsB').textContent = B.short;
+  ov.querySelector('#hsA').style.borderColor = colA; ov.querySelector('#hsB').style.borderColor = colB;
   function fit() {
-    const hud = 44, pad = ov.querySelector('.pad').offsetHeight + 30;
-    const availW = Math.min(innerWidth - 16, 700), availH = innerHeight - hud - pad;
-    scale = Math.max(2, Math.min(availW / (W + 6), availH / (H + 6)));
-    const dpr = devicePixelRatio || 1;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (R3) return R3.resize(w, h);
+    const scale = Math.max(2, Math.min(w / (W + 6), h / (H + 6))), dpr = devicePixelRatio || 1;
     cv.style.width = (W + 6) * scale + 'px'; cv.style.height = (H + 6) * scale + 'px';
     cv.width = (W + 6) * scale * dpr; cv.height = (H + 6) * scale * dpr;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 3 * dpr * scale, 3 * dpr * scale);
   }
-  const ro = new ResizeObserver(fit); ro.observe(ov); fit();
-  function draw() {
+  const ro = new ResizeObserver(fit); ro.observe(stage); fit();
+  function draw2d() {
     for (let i = 0; i < 10; i++) { ctx.fillStyle = i % 2 ? '#2f8a3a' : '#2a7f35'; ctx.fillRect(-3, i * H / 10 - (i ? 0 : 3), W + 6, H / 10 + (i === 0 || i === 9 ? 3 : 0)); }
     ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = .35;
     ctx.strokeRect(0, 0, W, H); ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
@@ -342,22 +348,25 @@ function playMatch(me, opp, home) {
     for (const y of [0, H]) { const s = y ? -1 : 1; ctx.strokeRect(14, y, 32, 14 * s); ctx.strokeRect(GOAL[0], y, GOAL[1] - GOAL[0], 5 * s);
       ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(GOAL[0], y, GOAL[1] - GOAL[0], -2.5 * s); }
     for (const p of players) {
-      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(p.x + .3, p.y + .5, 1.5, 1, 0, 0, 7); ctx.fill();
       ctx.fillStyle = p.gk ? (p.team ? '#f5a623' : '#3fd0ff') : (p.team ? colB : colA);
       ctx.beginPath(); if (p.slide > 0) ctx.ellipse(p.x, p.y, 2.4, 1.2, Math.atan2(p.sdy, p.sdx), 0, 7); else ctx.arc(p.x, p.y, 1.5, 0, 7); ctx.fill();
-      if (p.stun > 0) { ctx.globalAlpha = .5; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
       ctx.strokeStyle = p.team ? 'rgba(0,0,0,.6)' : '#fff'; ctx.lineWidth = .3; ctx.stroke();
-      if (p === ctrl) { ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = .45; ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, 7); ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '2.4px system-ui'; ctx.textAlign = 'center'; ctx.fillText(p.name.split(' ').pop(), p.x, p.y - 3.4); }
+      if (p === ctrl) { ctx.strokeStyle = '#ffe14d'; ctx.lineWidth = .45; ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, 7); ctx.stroke(); }
     }
-    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(ball.x + .3, ball.y + .4, .8, 0, 7); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ball.x, ball.y, .8, 0, 7); ctx.fill();
-    if (flashT > 0 && !msg) { flashT -= 1 / 60; ctx.fillStyle = '#ffeb3b'; ctx.font = 'bold 3.2px system-ui'; ctx.textAlign = 'center'; ctx.fillText(flashMsg, W / 2, 8); }
+  }
+  const fl = ov.querySelector('#fl'), hsEl = ov.querySelector('#hs'), htEl = ov.querySelector('#ht');
+  let lastDraw = performance.now();
+  function draw() {
+    const now = performance.now(), dt = Math.min(.05, (now - lastDraw) / 1000); lastDraw = now;
+    if (R3) R3.render({ ball, ctrl }, dt); else draw2d();
+    if (flashT > 0) flashT -= dt;
+    const banner = msg || (flashT > 0 ? flashMsg : '');
+    if (fl.textContent !== banner) { fl.textContent = banner; fl.className = 'banner' + (banner ? ' on' : '') + (msg ? ' goal' : ''); }
     const has = ball.owner && ball.owner.team === 0, lab = has ? ['PASS', 'SHOOT'] : ['TACKLE', 'SLIDE'];
-    if (bp.textContent !== lab[0]) { bp.textContent = lab[0]; bs.textContent = lab[1]; bp.style.background = has ? '#1f6feb' : '#8957e5'; bs.style.background = has ? '#da3633' : '#d29922'; }
-    if (msg) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, H / 2 - 6, W, 12); ctx.fillStyle = '#fff'; ctx.font = 'bold 4px system-ui'; ctx.textAlign = 'center'; ctx.fillText(msg, W / 2, H / 2 + 1.5); }
-    ov.querySelector('#hs').textContent = `${A.short} ${score[0]} – ${score[1]} ${B.short}`;
-    ov.querySelector('#ht').textContent = Math.min(90, Math.floor(t / MATCH_SECONDS * 90)) + "'";
+    if (bp.textContent !== lab[0]) { bp.textContent = lab[0]; bs.textContent = lab[1]; bp.classList.toggle('def', !has); bs.classList.toggle('def', !has); }
+    hsEl.textContent = `${score[0]} – ${score[1]}`;
+    htEl.textContent = Math.min(90, Math.floor(t / MATCH_SECONDS * 90)) + "'";
   }
   const bp = ov.querySelector('#bp'), bs = ov.querySelector('#bs');
   let raf, last = performance.now();
@@ -384,7 +393,7 @@ function playMatch(me, opp, home) {
   ov.querySelector('#bp').onpointerdown = e => { e.preventDefault(); input.pass = true; };
   ov.querySelector('#bs').onpointerdown = e => { e.preventDefault(); input.shoot = true; };
   ov.querySelector('#hq').onclick = () => { over = true; cancelAnimationFrame(raf); close(); };
-  function close() { ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); ov.remove(); document.body.style.overflow = ''; }
+  function close() { ro.disconnect(); if (R3) R3.dispose(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); ov.remove(); document.body.style.overflow = ''; }
 }
 
 fetch('data/sim-teams.json').then(r => r.json()).then(d => {
@@ -393,4 +402,4 @@ fetch('data/sim-teams.json').then(r => r.json()).then(d => {
   render();
 }).catch(() => { root.innerHTML = '<p class="muted">Could not load the clubs.</p>'; });
 render();
-}
+})();
