@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Coach</title>
+<meta name="claude:search" content="A prompt coach that turns a rough idea or draft prompt into a polished, copy-ready prompt. Paste an idea, get a quick take, answer a few multiple-choice questions by tapping, and receive a final prompt with role, context, task, constraints and format. Clean black-and-white tool with a mint accent, like a prompt builder or prompt improver.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f2f2f2);--mute:light-dark(#5b5b5b,#a6a6a6);--line:light-dark(#e2e2e2,#2a2a2a);--mint:#b8f5d0;--mintInk:light-dark(#0c0c0c,#b8f5d0);--card:light-dark(#f6f6f6,#161616)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;line-height:1.05}
+pre{overflow-x:auto}
+header{background:var(--mint);color:#0c0c0c}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+header .wrap{padding-block:28px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,6vw,48px)}
+header p{margin:0;max-width:44ch}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 0;padding:0;list-style:none}
+.steps li{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
+.steps li.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps li.done{color:var(--ink)}
+main .wrap{padding-block:20px 60px}
+section{margin-top:26px}
+h2{font-size:24px;margin-bottom:12px}
+textarea,input[type=text]{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.take div{background:var(--card);border-radius:12px;padding:16px}
+.take b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:4px}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q h3{font-size:18px;margin-bottom:10px;line-height:1.3}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500;text-align:left;line-height:1.3;padding:10px 14px}
+.opt[aria-pressed=true]{background:var(--mint);color:#0c0c0c;border-color:var(--mint)}
+.opt span{font-weight:700;margin-right:6px}
+.q input{margin-top:10px;padding:10px 14px}
+.ideas{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.ideas li{display:flex;gap:10px;align-items:start;background:var(--card);border-radius:12px;padding:12px 14px}
+.ideas input{width:20px;height:20px;margin-top:2px;accent-color:#0c0c0c;flex:none}
+.final{position:relative;background:#0c0c0c;color:#f2f2f2;border-radius:14px;padding:18px;margin:0;white-space:pre-wrap;font:14.5px/1.6 ui-monospace,Menlo,monospace;max-height:70vh;overflow:auto}
+.copy{position:sticky;float:right;top:0;background:var(--mint);color:#0c0c0c;border-color:var(--mint);min-height:36px;padding:0 12px;font-size:14px}
+.why{color:var(--mute);margin-top:10px}
+.status{color:var(--mute);font-size:15px}
+.err{color:light-dark(#b00020,#ff8a8a)}
+.hide{display:none}
+.note{font-size:13px;color:var(--mute);margin-top:30px}
+@media (prefers-reduced-motion:no-preference){.fade{animation:f .25s ease-out}@keyframes f{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Prompt Coach</h1>
+  <p>Paste a messy idea. Tap a few answers. Get a prompt you can copy.</p>
+</div></header>
+<main><div class="wrap">
+  <ol class="steps" id="steps"><li>1 Idea</li><li>2 Questions</li><li>3 Final prompt</li></ol>
+
+  <section id="s1">
+    <h2>Your idea or draft</h2>
+    <textarea id="idea" placeholder="e.g. help me write a youtube script about what if animals could talk, for kids, funny"></textarea>
+    <div class="row">
+      <button id="go">Coach me</button>
+      <button id="skip" class="ghost">Skip questions</button>
+      <span class="status" id="st1"></span>
+    </div>
+  </section>
+
+  <section id="s2" class="hide">
+    <h2>Quick take</h2>
+    <div class="take" id="take"></div>
+    <section><h2>Questions</h2><div id="qs"></div></section>
+    <section><h2>Bonus ideas</h2><p class="status" style="margin-top:-6px">Tick any you want included.</p><ul class="ideas" id="ideas"></ul></section>
+    <div class="row">
+      <button id="build">Build final prompt</button>
+      <span class="status" id="st2"></span>
+    </div>
+  </section>
+
+  <section id="s3" class="hide">
+    <h2>Final prompt</h2>
+    <pre class="final"><button class="copy" id="copy">Copy</button><code id="out"></code></pre>
+    <p class="why" id="why"></p>
+    <p><b>Want a shorter version or a different angle?</b></p>
+    <div class="row">
+      <button id="shorter" class="ghost">Shorter version</button>
+      <button id="angle" class="ghost">Different angle</button>
+      <button id="restart" class="ghost">New idea</button>
+      <span class="status" id="st3"></span>
+    </div>
+  </section>
+
+  <p class="note" id="na"></p>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sample=null, coach=null, picks={}, other={}, final='';
+const KEY='promptCoachDraft';
+try{$('idea').value=localStorage.getItem(KEY)||''}catch(e){}
+$('idea').addEventListener('input',()=>{try{localStorage.setItem(KEY,$('idea').value)}catch(e){}});
+
+function step(n){[...$('steps').children].forEach((li,i)=>{li.className=i+1===n?'on':i+1<n?'done':''})}
+step(1);
+
+function busy(on,st,msg){document.querySelectorAll('button').forEach(b=>b.disabled=on);$(st).className='status';$(st).textContent=on?msg:''}
+function fail(st,e){busy(false,st);$(st).className='status err';$(st).textContent=e?.code==='rate_limited'?'Too many requests. Wait a minute and try again.':'Something went wrong. Try again.'}
+
+const RULES=`You are an expert Prompt Coach. Keep everything short and skimmable. Never lecture.`;
+
+async function coachMe(){
+  const idea=$('idea').value.trim(); if(!idea){$('idea').focus();return}
+  if(!sample)return;
+  busy(true,'st1','Reading your idea…');
+  try{
+    coach=await sample.json(`${RULES}
+The user pasted this rough idea or draft prompt:
+"""${idea}"""
+
+Return JSON only, shaped exactly:
+{"goal":"one line: what the prompt is trying to do","gap":"one line: the biggest thing missing or unclear","questions":[{"q":"short question","options":["short answer","short answer","short answer"]}],"ideas":["one-line idea","one-line idea","one-line idea"]}
+Rules: 3 to 5 questions, only ones that matter (goal/done, audience, format, tone, length, things to avoid). Skip anything the idea already answers. Each question has 2 to 4 short options. Exactly 3 ideas: angles, features or twists they didn't think of, each under 15 words.`,{modelTier:'default'});
+    picks={};other={};
+    renderCoach();
+    busy(false,'st1');step(2);
+    $('s2').classList.remove('hide');$('s3').classList.add('hide');
+    $('s2').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){fail('st1',e)}
+}
+
+function renderCoach(){
+  $('take').innerHTML=`<div class="fade"><b>What it's trying to do</b>${esc(coach.goal)}</div><div class="fade"><b>Biggest gap</b>${esc(coach.gap)}</div>`;
+  $('qs').innerHTML=(coach.questions||[]).map((q,i)=>`<div class="q fade"><h3>${i+1}. ${esc(q.q)}</h3><div class="opts">${(q.options||[]).map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}" aria-pressed="false"><span>${'ABCD'[j]}</span>${esc(o)}</button>`).join('')}</div><input type="text" data-other="${i}" placeholder="Or type your own answer"></div>`).join('');
+  $('ideas').innerHTML=(coach.ideas||[]).map((t,i)=>`<li class="fade"><input type="checkbox" id="idea${i}"><label for="idea${i}">${esc(t)}</label></li>`).join('');
+}
+
+$('qs').addEventListener('click',e=>{
+  const b=e.target.closest('.opt'); if(!b)return;
+  const q=b.dataset.q, o=+b.dataset.o;
+  picks[q]=picks[q]===o?undefined:o;
+  $('qs').querySelectorAll(`.opt[data-q="${q}"]`).forEach(x=>x.setAttribute('aria-pressed',+x.dataset.o===picks[q]));
+});
+$('qs').addEventListener('input',e=>{if(e.target.dataset.other!=null)other[e.target.dataset.other]=e.target.value});
+
+function answers(){
+  if(!coach)return 'User chose to skip questions. Use smart defaults.';
+  const qa=(coach.questions||[]).map((q,i)=>{
+    const a=(other[i]||'').trim()||(picks[i]!=null?q.options[picks[i]]:'(no answer — use a smart default)');
+    return `- ${q.q} → ${a}`}).join('\n');
+  const ideas=(coach.ideas||[]).filter((_,i)=>$('idea'+i)?.checked);
+  return `Answers:\n${qa}\n\nBonus ideas to include:\n${ideas.length?ideas.map(x=>'- '+x).join('\n'):'- none'}`;
+}
+
+async function build(st,extra){
+  if(!sample)return;
+  busy(true,st,'Writing your prompt…');
+  try{
+    const r=await sample.json(`${RULES}
+Rough idea or draft prompt:
+"""${$('idea').value.trim()}"""
+
+${answers()}
+${extra?`\nPrevious final prompt:\n"""${final}"""\n\nNow: ${extra}`:''}
+
+Write the improved prompt. It must include, as clear labelled sections: Role (who Claude should act as), Context, Task, Constraints (length, tone, things to avoid), Output format.
+Return JSON only: {"prompt":"the full prompt text, plain text with line breaks","changes":"1 to 2 short lines on what you changed and why"}`,{modelTier:'default'});
+    final=String(r.prompt||'');
+    $('out').textContent=final;
+    $('why').textContent=r.changes||'';
+    busy(false,st);step(3);
+    $('s3').classList.remove('hide');
+    $('s3').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){fail(st,e)}
+}
+
+$('go').addEventListener('click',coachMe);
+$('skip').addEventListener('click',()=>{if(!$('idea').value.trim()){$('idea').focus();return}coach=null;$('s2').classList.add('hide');build('st1')});
+$('build').addEventListener('click',()=>build('st2'));
+$('shorter').addEventListener('click',()=>build('st3','Make a much shorter version of the previous final prompt. Keep the same sections but trim hard.'));
+$('angle').addEventListener('click',()=>build('st3','Rewrite the prompt from a clearly different angle or approach, still meeting the answers.'));
+$('restart').addEventListener('click',()=>{coach=null;final='';$('idea').value='';try{localStorage.removeItem(KEY)}catch(e){};$('s2').classList.add('hide');$('s3').classList.add('hide');step(1);$('idea').focus()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(final);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select & copy'}setTimeout(()=>$('copy').textContent='Copy',1600)});
+
+if(window.claude?.use){
+  claude.use('sample').then(s=>{sample=s;if(!s)$('na').textContent='The coach needs Claude to run. Open this page on claude.ai to use it.'});
+}else{$('na').textContent='The coach needs Claude to run. Open this page on claude.ai to use it.'}
+}
+</script>
+</body>
+</html>
