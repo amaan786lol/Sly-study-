@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AZAC Football</title>
-<meta name="claude:search" content="AZAC Football is a mobile-first 3D five-a-side football game you play in the browser. Pick two of 20 fictional clubs with their own crests, then play a night match with a touch joystick, passes, through balls, shots and tackles against AI. Dark stadium with neon boards, floodlights and a broadcast-style scoreboard; an arcade soccer game. You can create your own club with a name, colours and crest. Includes a career mode where you create one player, play or sim a 19-match league season, earn XP to raise five attributes and take transfer offers.">
+<meta name="claude:search" content="AZAC Football is a mobile-first 3D five-a-side football game you play in the browser. Pick two of 20 fictional clubs with their own crests, then play a night match with a touch joystick, passes, through balls, shots and tackles against AI. Dark stadium with neon boards, floodlights and a broadcast-style scoreboard; an arcade soccer game. Create your own club, manage a squad with tactics and transfers, or play a career where you create one player, play or sim a 19-match league season, earn XP to raise five attributes and take transfer offers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap">
 <style>
@@ -81,7 +81,7 @@ button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .stats .l{grid-column:1 / -1;color:var(--mut);font-size:12px;margin-bottom:-4px}
 .scorers{color:var(--mut);font-size:13px;margin-top:6px}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:120px;justify-content:flex-end}
 .tile:hover,.tile:focus-visible{border-color:var(--cy)}
 .tile b{font-size:24px;line-height:1.1}.tile small{color:var(--mut);font-size:14px}
@@ -115,6 +115,15 @@ button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 input.txt{width:100%;height:46px;border-radius:8px;border:1px solid var(--line);background:#ffffff08;color:var(--ink);font:600 16px var(--f);padding:0 12px;user-select:text;-webkit-user-select:text}
 .offer{display:flex;align-items:center;gap:10px;margin:8px 0}.offer svg{width:36px;height:36px;flex:none}.offer span{flex:1}
 .up{color:var(--lime);font-weight:600}
+.bad{color:#ff5a6a;font-weight:600}
+select.sel{width:100%;height:44px;border-radius:8px;border:1px solid var(--line);background:#0e1426;color:var(--ink);font:600 15px var(--f);padding:0 8px}
+.lu{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:8px;margin:6px 0;font-size:13px;color:var(--mut)}
+.mb{min-height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:#ffffff08;font-size:13px;font-weight:600;white-space:nowrap}
+.mb.arm{border-color:#ff5a6a;color:#ff5a6a}.mb:disabled{opacity:.4}
+.fb{display:inline-block;width:40px;height:6px;border-radius:3px;background:#ffffff14;overflow:hidden;vertical-align:middle}.fb i{display:block;height:100%;background:var(--lime)}
+.tbl td small{color:var(--mut)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-top:12px}
+.segw{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:6px}
 .ed{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:14px;text-align:left;margin-top:12px}
 .ed .prev{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;position:sticky;top:0}
 .ed .prev svg{width:150px;height:150px;filter:drop-shadow(0 0 16px var(--pc))}
@@ -153,18 +162,22 @@ input.txt{width:100%;height:46px;border-radius:8px;border:1px solid var(--line);
 <div id="stick"><div id="knob"></div></div>
 
 <div class="ov" id="home">
-  <div class="card">
+  <div class="card" style="max-width:1000px">
     <h1 class="logo">AZAC <b>Football</b></h1>
     <p class="sub">5-a-side under the lights</p>
     <div class="tiles">
       <button class="tile" id="goQuick"><b>Quick match</b><small>Any two of 20 clubs</small></button>
       <button class="tile" id="goClubs"><b>Create a club</b><small id="clubSub">Design your own name, colours and crest</small></button>
+      <button class="tile" id="goMgr"><b>Manager</b><small id="mgrSub">Pick a club, set tactics, buy and sell</small></button>
       <button class="tile" id="goCareer"><b>Career</b><small id="carSub">Create a player and rise through the league</small></button>
     </div>
   </div>
 </div>
 <div class="ov" id="clubs" hidden><div class="card" id="clubsC"></div></div>
 <div class="ov" id="cedit" hidden><div class="card" id="ceditC"></div></div>
+<div class="ov" id="mnew" hidden><div class="card" id="mnewC"></div></div>
+<div class="ov" id="mhub" hidden></div>
+<div class="ov" id="mpost" hidden></div>
 <div class="ov" id="cnew" hidden><div class="card" id="cnewC"></div></div>
 <div class="ov" id="chub" hidden></div>
 <div class="ov" id="cpost" hidden></div>
@@ -456,7 +469,8 @@ function setupKits(h,a){
   }
   for(const p of players){
     const M=mats[p.team],isMe=S.mode==='career'&&C&&p.team===0&&p.role===POS[C.pos].role;
-    const sq=isMe?{num:POS[C.pos].num,name:C.name,skin:C.skin,hair:C.hair}:T[p.team].sq[p.idx];p.info=sq;p.T=T[p.team];
+    const mgP=S.mode==='manager'&&MG&&p.team===0?MG.squad.find(x=>x.id===MG.lineup[p.role]):null;
+    const sq=isMe?{num:POS[C.pos].num,name:C.name,skin:C.skin,hair:C.hair}:mgP?{num:mgP.num,name:mgP.name.split(' ').pop(),skin:mgP.skin,hair:mgP.hair}:T[p.team].sq[p.idx];p.info=sq;p.T=T[p.team];
     const km=p.gk?M.gk:M.kit;
     p.m.parts.kit.forEach(m=>m.material=km);p.m.parts.socks.forEach(m=>m.material=km);
     p.m.parts.shorts.forEach(m=>m.material=p.gk?M.gks:M.shorts);
@@ -471,7 +485,8 @@ function setupKits(h,a){
     p.tk=(0.3+(r-70)*0.006)*(p.team===1?d.tk:1);
     p.save=(r-78)*0.01+(p.team===1?d.save:0);
     p.thinkT=p.team===1?d.think:0.3;
-    p.shoMul=p.tkMul=p.staMul=1;
+    p.shoMul=p.tkMul=p.staMul=1;p.sid=null;
+    if(mgP){const er=eff(mgP,p.role);p.spd=0.95+(er-70)/16*0.08;p.err=(0.16-(er-70)*0.006)*0.8;p.tk=0.3+(er-70)*0.006;p.save=(er-78)*0.01;p.sid=mgP.id}
   }
 }
 
@@ -503,16 +518,17 @@ function applyQuality(){
 }
 
 // ================= match state =================
-const S={state:'menu',clock:0,score:[0,0],dead:0,after:null,ctrl:null,paused:false,half:false,stats:{shots:[0,0],on:[0,0],poss:[0,0]},scorers:[],cele:null,len:300,mode:'quick',me:null,ms:{goals:0,assists:0,shots:0,onT:0,passes:0,comp:0,tackles:0,dist:0},lastArgs:[0,1]};
+const S={state:'menu',clock:0,score:[0,0],dead:0,after:null,ctrl:null,paused:false,half:false,stats:{shots:[0,0],on:[0,0],poss:[0,0]},scorers:[],cele:null,len:300,mode:'quick',tac:null,mgGoals:[],me:null,ms:{goals:0,assists:0,shots:0,onT:0,passes:0,comp:0,tackles:0,dist:0},lastArgs:[0,1]};
 
 function attacking(ti){return ball.owner?ball.owner.team===ti:(ball.last&&ball.last.team===ti)}
 function shapeSpot(p){
-  const s=p.T.dir, b=SHAPE[p.role][attacking(p.team)?1:0];
+  const s=p.T.dir,F=p.team===0&&S.tac&&FORMS[S.tac.form].sh;
+  const b=(F&&F[p.role]?F[p.role]:SHAPE[p.role])[attacking(p.team)?1:0];
   if(p.gk){
     const gx=-s*(HX-1)+s*clamp((ball.p.x*s+HX)*0.05,0,2.5);
     return new V(gx,0,clamp(ball.p.z*0.3,-GW+0.6,GW-0.6));
   }
-  const x=s*b[0]+ball.p.x*0.5, z=b[1]*s+ball.p.z*0.3;
+  const x=s*(b[0]+(p.team===0&&S.tac?S.tac.ment*3:0))+ball.p.x*0.5, z=b[1]*s+ball.p.z*0.3;
   return new V(clamp(x,-HX+2,HX-2),0,clamp(z,-HZ+2,HZ-2));
 }
 function seek(p,t,spd){
@@ -707,6 +723,7 @@ function goal(ti){
   banner('GOAL',`${T[ti].n} — ${name}`,T[ti].kit,2.8);
   if(sc){sc.cele=3;S.cele=sc;
     if(sc===S.me)S.ms.goals++;
+    if(S.mode==='manager'&&sc.team===0&&sc.sid)S.mgGoals.push({sid:sc.sid,min:minute()});
     if(sc.assistBy&&sc.assistBy!==sc&&sc.assistBy.team===ti&&S.clock-sc.assistT<8&&sc.assistBy===S.me)S.ms.assists++;}
   for(const p of teamOf(ti))if(p!==sc&&!p.gk)p.cele=3;
   deadBall(3.2,()=>placeKickoff(1-ti));
@@ -808,6 +825,7 @@ function teamAI(ti,dt){
     // humans already pressing? then AI chaser drops to cover
     if(human&&owner&&S.ctrl&&distXZ(S.ctrl.pos,owner.pos)<distXZ(chaser.pos,owner.pos)+2){cover=chaser;chaser=null}
     else if(owner)cover=sorted[1];
+    if(ti===0&&S.tac&&S.tac.press===0&&owner&&chaser&&owner.pos.x*T[ti].dir>4){cover=chaser;chaser=null} // low block
     if(owner){ // man-mark remaining attackers goal-side
       const rest=free.filter(p=>p!==chaser&&p!==cover);
       const targets=opp.filter(o=>o!==owner);
@@ -830,6 +848,7 @@ function teamAI(ti,dt){
       continue;
     }
     if(p===cover){
+      if(ti===0&&S.tac&&S.tac.press===2){seek(p,owner.pos,7.2);continue} // high press: two men on the ball
       const tgt=owner.pos.clone().add(ownGoal.clone().sub(owner.pos).setY(0).normalize().multiplyScalar(6));
       seek(p,tgt,6.8);continue;
     }
@@ -1073,10 +1092,11 @@ function setScoreboard(){
 function startMatch(h,a){
   S.lastArgs=[h,a];
   setupKits(h,a);applyCareerPlayer();buildBoards(h,a);setScoreboard();
+  S.tac=S.mode==='manager'&&MG?MG.tac:null;S.mgGoals=[];
   S.ms={goals:0,assists:0,shots:0,onT:0,passes:0,comp:0,tackles:0,dist:0};
   for(const p of players){p.call=p.callThru=0;p.assistBy=null}
   Object.assign(S,{score:[0,0],clock:0,half:false,dead:0,paused:false,stats:{shots:[0,0],on:[0,0],poss:[0,0]},scorers:[],len:LEN[SET.len],cele:null});
-  for(const p of players)p.sta=1;
+  for(const p of players){const sp=p.sid&&S.mode==='manager'?MG.squad.find(x=>x.id===p.sid):null;p.sta=sp?clamp(sp.fit/100,0.35,1):1}
   renderScore();$('clk').textContent="0'";
   placeKickoff(0);S.state='play';
   showOv(null);$('hud').hidden=false;$('hint').hidden=false;
@@ -1085,6 +1105,7 @@ function startMatch(h,a){
 function endMatch(){
   S.state='end';const [a,b]=S.score;$('hud').hidden=true;ring.visible=arrow.visible=false;
   if(S.mode==='career'&&C){finishRound(a,b,S.ms);renderPost();return}
+  if(S.mode==='manager'&&MG){finishMgRound(a,b,S.mgGoals,false);mgPost();return}
   const pt=S.stats.poss[0]+S.stats.poss[1]||1,pos=[Math.round(S.stats.poss[0]/pt*100),0];pos[1]=100-pos[0];
   const row=(l,x,y)=>{const t=(x+y)||1;return`<div class="r"><span class="l">${l}</span><b>${x}</b><div class="bar"><span style="width:${x/t*100}%"></span><span style="width:${y/t*100}%"></span></div><b>${y}</b></div>`};
   const sc=ti=>S.scorers.filter(s=>s.ti===ti).map(s=>`${s.name} ${s.min}'`).join(', ')||'—';
@@ -1098,14 +1119,14 @@ function endMatch(){
   $('again').onclick=()=>startMatch(...S.lastArgs);$('toMenu').onclick=toMenu;
   $('end').hidden=false;
 }
-function toMenu(){S.state='menu';S.paused=false;$('hud').hidden=true;placeKickoff(0);if(S.mode==='career'&&C)showHub();else showOv('menu')}
+function toMenu(){S.state='menu';S.paused=false;$('hud').hidden=true;placeKickoff(0);if(S.mode==='manager'&&MG)mgHub();else if(S.mode==='career'&&C)showHub();else showOv('menu')}
 $('play').onclick=()=>{S.mode='quick';startMatch(SET.home,SET.away)};$('pause').onclick=togglePause;$('resume').onclick=togglePause;
 $('restart').onclick=()=>startMatch(...S.lastArgs);$('quit').onclick=toMenu;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.state==='play'&&!S.paused)togglePause()});
 
 
 // ================= career =================
-const OVS=['home','menu','teams','end','paused','cnew','chub','cpost','clubs','cedit'];
+const OVS=['home','menu','teams','end','paused','cnew','chub','cpost','clubs','cedit','mnew','mhub','mpost'];
 function showOv(id){OVS.forEach(o=>$(o).hidden=o!==id)}
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ordinal=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
@@ -1120,8 +1141,9 @@ function loadC(){try{C=JSON.parse(localStorage.getItem('azac.career')||'null')}c
 function saveC(){try{if(C)localStorage.setItem('azac.career',JSON.stringify(C));else localStorage.removeItem('azac.career')}catch(e){}}
 const ovr=c=>Math.round(Object.entries(POS[c.pos].w).reduce((s,[k,w])=>s+c.st[k]*w,0));
 const need=v=>60+Math.max(0,v-50)*4;
-function fixtures(){
-  const ids=C.ids.slice().sort(()=>Math.random()-0.5),n=ids.length,rounds=[];
+function fixtures(){return fixturesOf(C.ids)}
+function fixturesOf(list){
+  const ids=list.slice().sort(()=>Math.random()-0.5),n=ids.length,rounds=[];
   for(let r=0;r<n-1;r++){const m=[];for(let i=0;i<n/2;i++){const a=ids[i],b=ids[n-1-i];m.push((r+i)%2?[b,a]:[a,b])}rounds.push(m);ids.splice(1,0,ids.pop())}
   return rounds;
 }
@@ -1131,8 +1153,10 @@ function newSeason(){
 }
 function poisson(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 function simScore(h,a){const rh=TEAMS[h].r,ra=TEAMS[a].r;return[poisson(clamp(1.45+(rh-ra)*0.07,0.25,3.6)),poisson(clamp(1.15+(ra-rh)*0.07,0.2,3.4))]}
-function record(h,a,gh,ga){const H=C.table[h],A=C.table[a];H.p++;A.p++;H.gf+=gh;H.ga+=ga;A.gf+=ga;A.ga+=gh;if(gh>ga){H.w++;A.l++}else if(gh<ga){A.w++;H.l++}else{H.d++;A.d++}}
-function standings(){return Object.entries(C.table).map(([i,t])=>({i:+i,...t,pts:t.w*3+t.d,gd:t.gf-t.ga})).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf)}
+function record(h,a,gh,ga){recordIn(C.table,h,a,gh,ga)}
+function recordIn(tb,h,a,gh,ga){const H=tb[h],A=tb[a];H.p++;A.p++;H.gf+=gh;H.ga+=ga;A.gf+=ga;A.ga+=gh;if(gh>ga){H.w++;A.l++}else if(gh<ga){A.w++;H.l++}else{H.d++;A.d++}}
+function standings(){return standingsOf(C.table)}
+function standingsOf(tb){return Object.entries(tb).map(([i,t])=>({i:+i,...t,pts:t.w*3+t.d,gd:t.gf-t.ga})).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf)}
 function myFixture(){const m=C.fx[C.round].find(f=>f.includes(C.club));return{home:m[0]===C.club,opp:m[0]===C.club?m[1]:m[0],m}}
 function simPerf(gf){
   const o=ovr(C),share={st:0.45,lw:0.3,cb:0.08}[C.pos]*(0.7+(o-60)/60);
@@ -1170,6 +1194,7 @@ function nextSeason(join){if(join!=null)C.club=join;C.season++;C.age++;C.last=nu
 function showHome(){
   S.mode='quick';showOv('home');
   $('clubSub').textContent=TEAMS.length>BASE_N?`${TEAMS.length-BASE_N} of ${MAX_CLUBS} made · edit or add more`:'Design your own name, colours and crest';
+  $('mgrSub').textContent=MG?`Continue: ${TEAMS[MG.club].n} · Season ${MG.season}`:'Pick a club, set tactics, buy and sell';
   $('carSub').textContent=C?`Continue: ${C.name} · Season ${C.season}`:'Create a player and rise through the league';
 }
 let draft={name:'',pos:'st',club:null};
@@ -1304,6 +1329,7 @@ function renderEditor(){
   $('eBack').onclick=renderClubs;
   $('eSave').onclick=saveClub;
   if($('eDel'))$('eDel').onclick=()=>{
+    if(MG&&MG.ids.some(i=>i>=ed.idx)){$('eErr').textContent='Your Manager save uses this club or a newer one, so it can’t be deleted.';return}
     if(inCareer(ed.idx)){$('eErr').textContent='This club is in your career league, so it can’t be deleted. Retire that career first.';return}
     if(C&&C.ids.some(i=>i>ed.idx)){$('eErr').textContent='Delete your newer clubs first: your career league uses them.';return}
     $('eErr').innerHTML='Delete this club for good? <button class="lnk" id="eDy">Yes, delete</button>';
@@ -1323,6 +1349,191 @@ function saveClub(){
   saveClubs();teamCard(0);teamCard(1);renderClubs();
 }
 $('goClubs').onclick=renderClubs;
+
+// ================= manager mode =================
+let MG=null;
+const FORMS={
+  diamond:{n:'1-2-1',slots:{gk:'GK',cb:'DEF',lw:'WNG',rw:'WNG',st:'ST'},sh:null},
+  box:{n:'2-2',slots:{gk:'GK',cb:'DEF',rw:'DEF',lw:'WNG',st:'ST'},sh:{cb:[[-19,-5],[-6,-5]],rw:[[-19,5],[-6,5]],lw:[[-7,-6],[12,-9]],st:[[-4,5],[16,4]]}},
+  attack:{n:'1-1-2',slots:{gk:'GK',cb:'DEF',lw:'WNG',rw:'ST',st:'ST'},sh:{cb:[[-18,0],[-4,0]],lw:[[-9,0],[7,0]],rw:[[-4,7],[16,7]],st:[[-3,-6],[17,-7]]}},
+};
+const SLOTS=['gk','cb','lw','rw','st'],SLOT_N={gk:'Keeper',cb:'Back',lw:'Left',rw:'Right',st:'Front'};
+function loadMG(){try{MG=JSON.parse(localStorage.getItem('azac.manager')||'null')}catch(e){MG=null}if(!MG||MG.v!==1||!TEAMS[MG.club])MG=null}
+function saveMG(){try{if(MG)localStorage.setItem('azac.manager',JSON.stringify(MG));else localStorage.removeItem('azac.manager')}catch(e){}}
+const money=v=>v.toFixed(1)+'M';
+function eff(p,slot){
+  const want=FORMS[MG.tac.form].slots[slot];
+  let r=p.r-(p.fit<70?(70-p.fit)*0.3:0);
+  if(p.pos!==want)r-=(p.pos==='GK'||want==='GK')?25:8;
+  return r;
+}
+const teamRating=()=>Math.round(SLOTS.reduce((s,k)=>{const p=MG.squad.find(x=>x.id===MG.lineup[k]);return s+(p?eff(p,k):50)},0)/5);
+function value(p){const af=p.age<23?1.3:p.age>30?0.6:1;return Math.max(0.2,Math.round(Math.max(0,p.r-60)**2*0.012*af*10)/10)}
+function uniqName(){const taken=new Set([...(MG.squad||[]),...(MG.market||[])].map(p=>p.name));let n;
+  for(let i=0;i<50;i++){n='ABCDEFGHJKLMNOPRSTVZ'[Math.floor(Math.random()*20)]+'. '+SURN[Math.floor(Math.random()*SURN.length)];if(!taken.has(n))break}return n}
+function genPlayer(pos,base){
+  return{id:MG.nid++,name:uniqName(),pos,
+    r:Math.round(clamp(base+rnd(-6,5),58,92)),age:Math.floor(rnd(18,34)),fit:100,g:0,apps:0,num:0,skin:Math.floor(Math.random()*4),hair:Math.floor(Math.random()*4)};
+}
+function freeNum(){for(let n=2;n<100;n++)if(!MG.squad.some(p=>p.num===n))return n;return 99}
+function autoLineup(){
+  const used=new Set();MG.lineup={};
+  for(const k of SLOTS){
+    const pool=MG.squad.filter(p=>!used.has(p.id)).sort((a,b)=>eff(b,k)-eff(a,k));
+    if(pool[0]){MG.lineup[k]=pool[0].id;used.add(pool[0].id)}
+  }
+}
+function genMarket(){
+  const pos=['GK','DEF','DEF','WNG','WNG','WNG','ST','ST'];
+  const others=MG.ids.filter(i=>i!==MG.club);
+  MG.market=[];pos.forEach(ps=>{const p=genPlayer(ps,rnd(68,86));p.from=others[Math.floor(Math.random()*others.length)];MG.market.push(p)});
+}
+function objective(){
+  const rank=MG.ids.slice().sort((a,b)=>TEAMS[b].r-TEAMS[a].r).indexOf(MG.club)+1;
+  return rank<=2?{pos:1,n:'Win the league'}:rank<=6?{pos:4,n:'Finish in the top 4'}:rank<=12?{pos:10,n:'Finish in the top half'}:{pos:17,n:'Avoid the bottom 3'};
+}
+function newMgSeason(){
+  MG.fx=fixturesOf(MG.ids);MG.round=0;MG.table={};MG.ids.forEach(i=>MG.table[i]={p:0,w:0,d:0,l:0,gf:0,ga:0});
+  MG.target=objective();MG.done=false;MG.review=null;genMarket();saveMG();
+}
+function newManager(club){
+  const r=TEAMS[club].r;
+  MG={v:1,club,ids:leagueFor(club),season:1,nid:1,budget:Math.round((2+(r-70)*0.6)*10)/10,tac:{form:'diamond',ment:0,press:1},squad:[],lineup:{},hist:[],last:null,sacked:false};
+  const nums=[1,13,4,5,3,7,11,17,9,10];
+  ['GK','GK','DEF','DEF','DEF','WNG','WNG','WNG','ST','ST'].forEach((ps,i)=>{const p=genPlayer(ps,i===1?r-6:r);p.num=nums[i];MG.squad.push(p)});
+  autoLineup();newMgSeason();
+}
+function mgFixture(){const m=MG.fx[MG.round].find(f=>f.includes(MG.club));return{home:m[0]===MG.club,opp:m[0]===MG.club?m[1]:m[0],m}}
+function finishMgRound(gf,ga,goals,sim){
+  const f=mgFixture();
+  for(const m of MG.fx[MG.round]){if(m===f.m)continue;const [x,y]=simScore(m[0],m[1]);recordIn(MG.table,m[0],m[1],x,y)}
+  if(f.home)recordIn(MG.table,MG.club,f.opp,gf,ga);else recordIn(MG.table,f.opp,MG.club,ga,gf);
+  const starters=SLOTS.map(k=>MG.lineup[k]);
+  for(const p of MG.squad){p.fit=Math.min(100,p.fit+18);if(starters.includes(p.id)){p.apps++;p.fit=Math.max(30,p.fit-Math.round(rnd(13,21)+(MG.tac.press===2?5:0)))}}
+  const sc=[];for(const g of goals){const p=MG.squad.find(x=>x.id===g.sid);if(p){p.g++;sc.push({n:p.name,min:g.min})}}
+  sc.sort((a,b)=>a.min-b.min);
+  MG.last={opp:f.opp,home:f.home,gf,ga,sc,sim};
+  MG.round++;
+  if(MG.round%4===0)genMarket();
+  if(MG.round>=MG.fx.length)endMgSeason();
+  saveMG();
+}
+function simMine(){
+  const f=mgFixture(),my=teamRating(),op=TEAMS[f.opp].r,t=MG.tac;
+  const aMy=t.ment*0.22+(t.press===2?0.1:0),aOp=t.ment>0?0.15:t.ment<0?-0.25:0;
+  const gf=poisson(clamp(1.3+(my-op)*0.07+(f.home?0.15:0)+aMy,0.2,3.8)),ga=poisson(clamp(1.3+(op-my)*0.07+(f.home?0:0.15)+aOp,0.2,3.8));
+  const w={GK:0,DEF:0.08,WNG:0.22,ST:0.4},pool=SLOTS.filter(k=>k!=='gk').map(k=>({id:MG.lineup[k],w:w[FORMS[t.form].slots[k]]}));
+  const goals=[];for(let i=0;i<gf;i++){let x=Math.random()*pool.reduce((s,q)=>s+q.w,0);for(const q of pool){x-=q.w;if(x<=0){goals.push({sid:q.id,min:Math.floor(rnd(1,91))});break}}}
+  finishMgRound(gf,ga,goals,true);mgPost();
+}
+function endMgSeason(){
+  const pos=standingsOf(MG.table).findIndex(x=>x.i===MG.club)+1,met=pos<=MG.target.pos,sacked=!met&&pos>MG.target.pos+3;
+  const prize=Math.round(((21-pos)*0.25+(met?2:0))*10)/10;
+  MG.budget=Math.round((MG.budget+prize)*10)/10;
+  MG.hist.push({s:MG.season,pos,target:MG.target.n,met});
+  MG.done=true;MG.review={pos,met,prize};MG.sacked=sacked;
+}
+function nextMgSeason(){
+  for(const p of MG.squad){
+    p.age++;const d=p.age<=21?rnd(2,5):p.age<=25?rnd(0,3):p.age<=29?rnd(-1,2):p.age<=32?rnd(-3,0):rnd(-5,-1);
+    p.r=Math.round(clamp(p.r+d,50,95));p.fit=100;p.g=0;p.apps=0;
+  }
+  MG.season++;MG.last=null;newMgSeason();mgHub();
+}
+function mgNew(){
+  let pick=MG?MG.club:0;
+  const draw=()=>{
+    $('mnewC').innerHTML=`<h2 class="logo" style="font-size:30px">New manager job</h2><p class="sub">Pick the club you'll manage. Stronger clubs come with a tougher board objective.</p>
+    <div class="grid" id="mclub">${TEAMS.map((t,i)=>`<button data-i="${i}" class="${pick===i?'on':''}">${crest(t)}<span>${esc(t.n)}<br><small style="color:var(--mut)">${t.r}</small></span></button>`).join('')}</div>
+    <div class="btns" style="margin-top:12px"><button class="btn alt" id="mback">Back</button><button class="btn" id="mstart">Take the job</button></div>`;
+    $('mclub').querySelectorAll('button').forEach(b=>b.onclick=()=>{pick=+b.dataset.i;draw()});
+    $('mback').onclick=showHome;$('mstart').onclick=()=>{newManager(pick);mgHub()};
+  };
+  draw();showOv('mnew');
+}
+function mgHub(){
+  S.mode='manager';
+  const t=TEAMS[MG.club],st=standingsOf(MG.table),pos=st.findIndex(x=>x.i===MG.club)+1,F=FORMS[MG.tac.form];
+  if(MG.sacked){
+    $('mhub').innerHTML=`<div class="card"><h2 class="logo">You've been sacked</h2><p class="sub">${esc(t.n)} finished ${ordinal(MG.review.pos)}. The board wanted: ${esc(MG.target.n)}.</p>
+    <div class="row"><button class="go" id="mre">Find a new job</button><button class="go alt" id="mhm">Menu</button></div></div>`;
+    $('mre').onclick=()=>{MG=null;saveMG();mgNew()};$('mhm').onclick=showHome;showOv('mhub');return;
+  }
+  let main;
+  if(!MG.done){
+    const f=mgFixture(),o=TEAMS[f.opp];
+    main=`<h3>Season ${MG.season} · match ${MG.round+1} of ${MG.fx.length}</h3>
+    <div class="fx"><div>${crest(t)}<br>${esc(t.s)} · ${teamRating()}</div><span class="v">${f.home?'HOME':'AWAY'}<br>vs</span><div>${crest(o)}<br>${esc(o.s)} · ${o.r}</div></div>
+    <div class="btns"><button class="btn" id="mplay">Play match</button><button class="btn alt" id="msim">Sim match</button></div>
+    <p class="small">Board objective: <b style="color:var(--ink)">${esc(MG.target.n)}</b></p><p class="small">${MG.last?`Last: ${MG.last.home?'vs':'at'} ${esc(TEAMS[MG.last.opp].n)} ${MG.last.gf}–${MG.last.ga}`:'In a played match you control the whole team.'}</p>`;
+  } else {
+    const rv=MG.review;
+    main=`<h3>Season ${MG.season} complete</h3><p style="margin:0;font-size:22px;font-weight:700">${rv.pos===1?'Champions!':'Finished '+ordinal(rv.pos)}</p>
+    <p class="${rv.met?'up':'bad'}">${rv.met?'Board objective met':'Board objective missed'} · ${esc(MG.target.n)}</p>
+    <p class="small">Prize money +${money(rv.prize)}. Young players will improve and older ones decline over the summer.</p>
+    <div class="btns" style="margin-top:10px"><button class="btn" id="mnext">Start season ${MG.season+1}</button></div>`;
+  }
+  const seg=(k,opts)=>`<div class="seg"><div data-tac="${k}">${opts.map(([v,n])=>`<button data-v="${v}" class="${MG.tac[k]==v?'on':''}">${n}</button>`).join('')}</div></div>`;
+  const lineup=SLOTS.map(k=>`<div class="lu"><span>${SLOT_N[k]} · ${F.slots[k]}</span><select class="sel" data-slot="${k}" aria-label="${SLOT_N[k]} player">${MG.squad.map(p=>`<option value="${p.id}" ${MG.lineup[k]===p.id?'selected':''}>${esc(p.name)} · ${p.pos} · ${Math.round(eff(p,k))}${p.fit<80?' · fit '+p.fit:''}</option>`).join('')}</select></div>`).join('');
+  const squad=MG.squad.slice().sort((a,b)=>['GK','DEF','WNG','ST'].indexOf(a.pos)-['GK','DEF','WNG','ST'].indexOf(b.pos)||b.r-a.r).map(p=>`<tr><td>${p.num}</td><td>${esc(p.name)}<br><small>${p.pos} · ${p.age}y · ${p.g}g</small></td><td><b>${p.r}</b></td><td><span class="fb"><i style="width:${p.fit}%"></i></span></td><td><button class="mb" data-sell="${p.id}">Sell ${money(value(p)*0.9)}</button></td></tr>`).join('');
+  const market=MG.market.map(p=>`<tr><td>${crest(TEAMS[p.from])}</td><td>${esc(p.name)}<br><small>${p.pos} · ${p.age}y</small></td><td><b>${p.r}</b></td><td><button class="mb" data-buy="${p.id}" ${value(p)>MG.budget||MG.squad.length>=12?'disabled':''}>Buy ${money(value(p))}</button></td></tr>`).join('');
+  $('mhub').innerHTML=`<div class="hub">
+   <div class="hh">${crest(t)}<div class="nm"><b>${esc(t.n)}</b><small>Manager · season ${MG.season}</small></div><div class="ovr">${money(MG.budget)}<small>BUDGET</small></div><button class="btn alt" id="mhome" style="flex:none">Menu</button></div>
+   <div class="mgrid">
+    <section class="pnl">${main}</section>
+    <section class="pnl"><h3>Tactics · team rating ${teamRating()}</h3>
+     <div class="segw">${seg('form',Object.entries(FORMS).map(([k,f])=>[k,f.n]))}${seg('ment',[[-1,'Defend'],[0,'Balanced'],[1,'Attack']])}${seg('press',[[0,'Low press'],[1,'Normal'],[2,'High press']])}</div>
+     ${lineup}<div class="btns" style="margin-top:8px"><button class="btn alt" id="mbest">Pick best lineup</button></div>
+     <p class="small">Out-of-position players lose rating. Tired players (low fitness) play worse; rest them on the bench.</p></section>
+    <section class="pnl"><h3>Squad · ${MG.squad.length}/12</h3><div class="tw"><table class="tbl"><thead><tr><th>#</th><th>Player</th><th>OVR</th><th>Fit</th><th></th></tr></thead><tbody>${squad}</tbody></table></div><p class="small" id="mmsg" role="status"></p></section>
+    <section class="pnl"><h3>Transfer market</h3><div class="tw"><table class="tbl"><thead><tr><th></th><th>Player</th><th>OVR</th><th></th></tr></thead><tbody>${market}</tbody></table></div><p class="small">New names every 4 matches.</p></section>
+    <section class="pnl"><h3>League · you're ${ordinal(pos)}</h3><div class="tw"><table class="tbl"><thead><tr><th>#</th><th>Club</th><th>P</th><th>GD</th><th>Pts</th></tr></thead><tbody>${st.map((r,i)=>`<tr class="${r.i===MG.club?'me':''}"><td>${i+1}</td><td>${crest(TEAMS[r.i])}${esc(TEAMS[r.i].s)}</td><td>${r.p}</td><td>${r.gd>0?'+':''}${r.gd}</td><td>${r.pts}</td></tr>`).join('')}</tbody></table></div></section>
+   </div>
+   <p class="small" style="text-align:center" id="mdelw">Saved in this browser only. <button class="lnk" id="mdel">Resign (delete save)</button></p>
+  </div>`;
+  const H=$('mhub'),msg=t=>{$('mmsg').textContent=t};
+  $('mhome').onclick=showHome;
+  if(!MG.done){
+    $('mplay').onclick=()=>{const f=mgFixture();S.mode='manager';startMatch(MG.club,f.opp)};
+    $('msim').onclick=simMine;
+  } else $('mnext').onclick=nextMgSeason;
+  H.querySelectorAll('[data-tac]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=g.dataset.tac;MG.tac[k]=k==='form'?b.dataset.v:+b.dataset.v;saveMG();mgHub()}));
+  H.querySelectorAll('[data-slot]').forEach(sel=>sel.onchange=()=>{
+    const k=sel.dataset.slot,id=+sel.value,other=SLOTS.find(x=>x!==k&&MG.lineup[x]===id);
+    if(other)MG.lineup[other]=MG.lineup[k];MG.lineup[k]=id;saveMG();mgHub();
+  });
+  $('mbest').onclick=()=>{autoLineup();saveMG();mgHub()};
+  H.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{
+    const p=MG.squad.find(x=>x.id===+b.dataset.sell);
+    if(MG.squad.length<=7){msg('You need at least 7 players.');return}
+    if(p.pos==='GK'&&MG.squad.filter(x=>x.pos==='GK').length<=1){msg('You can’t sell your only keeper.');return}
+    if(!b.classList.contains('arm')){H.querySelectorAll('.mb.arm').forEach(x=>{x.classList.remove('arm');x.textContent=x.dataset.t});b.dataset.t=b.textContent;b.classList.add('arm');b.textContent='Confirm sale';return}
+    MG.budget=Math.round((MG.budget+value(p)*0.9)*10)/10;MG.squad=MG.squad.filter(x=>x!==p);
+    if(SLOTS.some(k=>MG.lineup[k]===p.id))autoLineup();saveMG();mgHub();
+  });
+  H.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
+    const p=MG.market.find(x=>x.id===+b.dataset.buy),v=value(p);
+    if(v>MG.budget||MG.squad.length>=12)return;
+    MG.budget=Math.round((MG.budget-v)*10)/10;p.num=freeNum();delete p.from;MG.squad.push(p);MG.market=MG.market.filter(x=>x!==p);saveMG();mgHub();
+  });
+  $('mdel').onclick=()=>{$('mdelw').innerHTML='Delete this manager save for good? <button class="lnk" id="mdy">Yes, delete</button> <button class="lnk" id="mdn">Keep it</button>';
+    $('mdy').onclick=()=>{MG=null;saveMG();showHome()};$('mdn').onclick=mgHub};
+  showOv('mhub');
+}
+function mgPost(){
+  const L=MG.last,me=TEAMS[MG.club],o=TEAMS[L.opp],tired=MG.squad.filter(p=>p.fit<65).length;
+  $('mpost').innerHTML=`<div class="card"><p class="sub">Full time${L.sim?' · simulated':''}</p>
+  <div class="ft">${crest(L.home?me:o)}<span class="big">${L.home?L.gf:L.ga} – ${L.home?L.ga:L.gf}</span>${crest(L.home?o:me)}</div>
+  <p style="margin:0;font-weight:700">${L.gf>L.ga?'Win':L.gf<L.ga?'Defeat':'Draw'}</p>
+  <p class="small" id="mps"></p>
+  ${tired?`<p class="small">${tired} player${tired>1?'s are':' is'} tired. Consider rotating.</p>`:''}
+  <button class="go" id="mpc">${MG.done?'See season review':'Continue'}</button></div>`;
+  $('mps').textContent=L.sc.length?'Scorers: '+L.sc.map(x=>`${x.n} ${x.min}'`).join(', '):'No goals for you this time.';
+  $('mpc').onclick=mgHub;showOv('mpost');
+}
+$('goMgr').onclick=()=>{if(MG)mgHub();else mgNew()};
+loadMG();
+
 
 $('goQuick').onclick=()=>{S.mode='quick';showOv('menu')};
 $('goCareer').onclick=()=>{if(C)showHub();else renderNew()};
