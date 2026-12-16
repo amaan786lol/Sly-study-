@@ -387,16 +387,55 @@ const LINES={DEF:{f:0.5,push:11,min:-HX+5,max:8},MID:{f:0.6,push:13,min:-HX+12,m
 // ================= players =================
 const SKIN=[0xf0c8a8,0xc98d64,0x8d5a3b,0x5a3825],HAIR=[0x1a1410,0x3b2614,0x7a5a2a,0x0b0b0b];
 const mats=[0,1].map(()=>({kit:new THREE.MeshLambertMaterial(),shorts:new THREE.MeshLambertMaterial(),gk:new THREE.MeshLambertMaterial(),gks:new THREE.MeshLambertMaterial()}));
-const skinM=SKIN.map(c=>new THREE.MeshLambertMaterial({color:c})),hairM=HAIR.map(c=>new THREE.MeshLambertMaterial({color:c}));
+const skinM=SKIN.map(c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()})),hairM=HAIR.map(c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()}));
 const G={torso:new THREE.CylinderGeometry(0.27,0.21,0.62,10),head:new THREE.SphereGeometry(0.15,12,10),hair:new THREE.SphereGeometry(0.158,12,6,0,Math.PI*2,0,Math.PI*0.5),
   shorts:new THREE.CylinderGeometry(0.24,0.26,0.28,10),thigh:new THREE.CylinderGeometry(0.085,0.07,0.38,8),shin:new THREE.CylinderGeometry(0.07,0.05,0.36,8),
   sleeve:new THREE.CylinderGeometry(0.075,0.065,0.26,8),fore:new THREE.CylinderGeometry(0.055,0.045,0.3,8),num:new THREE.PlaneGeometry(0.3,0.3),blob:new THREE.CircleGeometry(0.42,16)};
+// ---- faces: nose + ears merged into one head mesh, features painted on a thin front shell (1 extra draw per player)
+function mergeGeo(parts){ // [geometry, matrix] pairs -> one indexed geometry (position/normal/uv)
+  const pos=[],nor=[],uv=[],idx=[];let off=0;const nm=new THREE.Matrix3(),v=new V();
+  for(const [g0,m] of parts){const g=g0.clone().applyMatrix4(m),P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv;
+    for(let i=0;i<P.count;i++){pos.push(P.getX(i),P.getY(i),P.getZ(i));nor.push(N.getX(i),N.getY(i),N.getZ(i));uv.push(U.getX(i),U.getY(i))}
+    const I=g.index;for(let i=0;i<I.count;i++)idx.push(I.getX(i)+off);off+=P.count}
+  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  out.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));out.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));out.setIndex(idx);return out;
+}
+const HEAD_S=new THREE.Matrix4().makeScale(1,1.1,1.03); // slightly egg-shaped skull with a jaw
+{
+  const M=(x,y,z,sx,sy,sz,rx=0)=>new THREE.Matrix4().compose(new V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,0,0)),new V(sx,sy,sz));
+  const nose=new THREE.SphereGeometry(0.03,8,6),ear=new THREE.SphereGeometry(0.035,8,6);
+  G.head=mergeGeo([[new THREE.SphereGeometry(0.15,16,12),HEAD_S],[nose,M(0,-0.014,0.147,0.45,0.95,0.55,-0.3)],[new THREE.CylinderGeometry(0.058,0.07,0.14,10),M(0,-0.17,-0.01,1,1,1)],
+    [ear,M(-0.147,0.0,-0.005,0.35,1,0.7)],[ear,M(0.147,0.0,-0.005,0.35,1,0.7)]]);
+  G.hair=new THREE.SphereGeometry(0.168,16,8,0,Math.PI*2,0,Math.PI*0.5).applyMatrix4(HEAD_S); // matches the skull, tilted back below
+  G.face=new THREE.SphereGeometry(0.1515,20,14,Math.PI/2-0.95,1.9,0.75,1.32).applyMatrix4(HEAD_S);
+}
+function faceTex(k){ // four face types; dark translucent paint so they read on every skin tone
+  const r=seeded('face'+k);
+  return canvasTex(128,128,(g)=>{
+    const ex=22+r()*4,ey=67+r()*3,bTilt=(r()-0.5)*5,bW=3.5+r()*2.5,mW=14+r()*7,smile=r()*4-1;
+    g.lineCap='round';
+    for(const sx of[-1,1]){const x=64+sx*ex;
+      g.fillStyle='rgba(60,25,15,0.18)';g.beginPath();g.ellipse(x,ey+1,13,9,0,0,7);g.fill();      // eye socket shade
+      g.fillStyle='#f4efe8';g.beginPath();g.ellipse(x,ey,8.5,5,0,0,7);g.fill();                   // eye white
+      g.fillStyle='#3a2516';g.beginPath();g.arc(x+sx*-0.5,ey+0.5,4.4,0,7);g.fill();               // iris
+      g.fillStyle='#000';g.beginPath();g.arc(x+sx*-0.5,ey+0.5,2,0,7);g.fill();
+      g.fillStyle='#fff';g.beginPath();g.arc(x+sx*-0.5+1.5,ey-1.2,1.1,0,7);g.fill();             // catch-light
+      g.strokeStyle='rgba(20,10,5,0.75)';g.lineWidth=1.6;g.beginPath();g.ellipse(x,ey,8.5,5,0,Math.PI*1.05,Math.PI*1.95);g.stroke(); // upper lid
+      g.strokeStyle='rgba(18,10,6,0.9)';g.lineWidth=bW;g.beginPath();g.moveTo(x-sx*9,ey-11+bTilt*0.3);g.quadraticCurveTo(x,ey-15,x+sx*11,ey-11-bTilt);g.stroke(); // brow
+    }
+    g.strokeStyle='rgba(70,30,20,0.35)';g.lineWidth=2;g.beginPath();g.moveTo(58,98);g.quadraticCurveTo(64,102,70,98);g.stroke(); // nostrils
+    g.strokeStyle='rgba(90,30,30,0.85)';g.lineWidth=3;g.beginPath();g.moveTo(64-mW/2,113);g.quadraticCurveTo(64,113+smile*2,64+mW/2,113);g.stroke(); // mouth
+    g.strokeStyle='rgba(90,30,30,0.25)';g.lineWidth=2;g.beginPath();g.moveTo(64-mW/3,118);g.quadraticCurveTo(64,120,64+mW/3,118);g.stroke(); // lower lip shade
+  });
+}
+const faceM=[0,1,2,3].map(k=>new THREE.MeshLambertMaterial({map:faceTex(k),transparent:true,alphaTest:0.04,depthWrite:false}));
 const blobM=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0.32,depthWrite:false});
 function mesh(geo,x,y,z,par){const m=new THREE.Mesh(geo,skinM[0]);m.position.set(x,y,z);m.castShadow=true;par.add(m);return m}
 function buildPlayer(){
   const g=new THREE.Group(),body=new THREE.Group();g.add(body);
   const kit=[mesh(G.torso,0,1.21,0,body)],skin=[mesh(G.head,0,1.69,0,body)],socks=[],legs=[],arms=[];
-  const hair=mesh(G.hair,0,1.71,-0.01,body),shorts=mesh(G.shorts,0,0.82,0,body);
+  const face=new THREE.Mesh(G.face,faceM[0]);face.position.set(0,1.69,0);body.add(face);
+  const hair=mesh(G.hair,0,1.69,-0.004,body);hair.rotation.x=-0.5;const shorts=mesh(G.shorts,0,0.82,0,body);
   for(const x of[-0.12,0.12]){
     const hip=new THREE.Group();hip.position.set(x,0.72,0);body.add(hip);
     skin.push(mesh(G.thigh,0,-0.19,0,hip));
@@ -413,7 +452,7 @@ function buildPlayer(){
   const num=new THREE.Mesh(G.num,numMat);num.position.set(0,1.27,-0.245);num.rotation.y=Math.PI;body.add(num);
   const blob=new THREE.Mesh(G.blob,blobM);blob.rotation.x=-Math.PI/2;blob.position.y=0.02;g.add(blob);
   scene.add(g);
-  return{g,body,legs,arms,kit,skin,socks,shorts,hair,numMat};
+  return{g,body,legs,arms,kit,skin,socks,shorts,hair,face,numMat};
 }
 const ALL=[]; // all 22; `players` and SIDES drop anyone sent off
 for(let ti=0;ti<2;ti++)for(let i=0;i<11;i++)ALL.push({team:ti,idx:i,pos:new V(),vel:new V(),tv:new V(),face:0,m:buildPlayer(),phase:Math.random()*6,
@@ -451,7 +490,7 @@ function setupMatch(h,a){
     p.info=info;
     const km=p.gk?M.gk:M.kit;
     p.m.kit.forEach(m=>m.material=km);p.m.socks.forEach(m=>m.material=km);p.m.shorts.material=p.gk?M.gks:M.shorts;
-    p.m.skin.forEach(m=>m.material=skinM[info.skin]);p.m.hair.material=hairM[info.hair];
+    p.m.skin.forEach(m=>m.material=skinM[info.skin]);p.m.hair.material=hairM[info.hair];p.m.face.material=faceM[(info.num*7+info.name.length)%4];
     const base=p.gk?'#'+M.gk.color.clone().convertLinearToSRGB().getHexString():kit[p.team][0];
     if(p.m.numMat.map)p.m.numMat.map.dispose();
     p.m.numMat.map=numTex(info.num,lum(base)>0.55?'#111':'#fff');p.m.numMat.needsUpdate=true;
