@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deepwood Embers</title>
+<meta name="claude:search" content="A pixel art survival and incremental browser game set in a deep, dark forest. Gather wood, stone and berries by day, protect your campfire from packs of glowing-eyed animals at night, and upgrade your camp. Includes a prestige system with unlockable forest zones, idle earnings while away, and autosave, in the style of cozy idle survival games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a110f;--panel:#121c18;--panel2:#1a2822;--line:#2c4238;--ink:#ece4cc;--dim:#a3b2a2;--accent:#ffb347;--accent2:#ff7b29;--bad:#ff6b5a;--good:#a6e37f;--moon:#9fdcff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Pixelify Sans',ui-monospace,monospace;font-variant-ligatures:none;font-feature-settings:'liga' 0,'clig' 0;overflow-x:clip}
+button{font-variant-ligatures:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{max-width:1240px;margin:0 auto;padding:12px 16px 28px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.05;margin:0;color:var(--accent);font-weight:700;text-shadow:3px 3px 0 #5a2a10}
+.hud{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:2px solid var(--line);padding:6px 12px;font-size:15px;min-height:38px}
+.dot{width:12px;height:12px;background:#ffd36a;box-shadow:0 0 8px #ffd36a}
+.night .dot{background:#cfe3ff;box-shadow:0 0 8px #9fdcff;clip-path:polygon(0 0,70% 0,40% 30%,40% 70%,70% 100%,0 100%)}
+.bar{display:inline-block;width:110px;height:12px;background:#2a1410;border:2px solid #000;position:relative}
+.bar i{position:absolute;inset:0;width:100%;background:linear-gradient(#ffd36a,#ff7b29);transition:width .2s}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(min-width:901px){aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border:4px solid #2c4238;box-shadow:0 0 0 4px #050807,0 10px 40px #000;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#game{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#fx,#toasts{position:absolute;inset:0;pointer-events:none}
+.pop{position:absolute;transform:translate(-50%,-100%);animation:rise 1s ease-out forwards;font-weight:700;font-size:clamp(13px,1.7vw,19px);text-shadow:2px 2px 0 #000,-1px -1px 0 #000;white-space:nowrap;color:#fff}
+.pop.wood{color:#e9b878}.pop.stone{color:#cfd5de}.pop.berries{color:#ff9aae}.pop.fur{color:#ffd9a0}.pop.moon{color:var(--moon)}
+.pop.dmg{color:#fff6c8}.pop.bad{color:var(--bad)}.pop.small{font-size:clamp(13px,1.3vw,15px);opacity:.9}
+@keyframes rise{to{transform:translate(-50%,-260%);opacity:0}}
+#toasts{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px}
+.toast{background:rgba(10,14,12,.82);border:2px solid var(--line);border-left:6px solid var(--accent);padding:5px 10px;font-size:clamp(13px,1.4vw,15px);animation:tin .3s ease-out,tout .5s ease-in 3.2s forwards;max-width:80%}
+.toast.unlock{border-left-color:var(--good)}.toast.danger{border-left-color:var(--bad)}.toast.moon{border-left-color:var(--moon)}
+@keyframes tin{from{transform:translateX(-20px);opacity:0}}@keyframes tout{to{opacity:0;transform:translateY(-8px)}}
+#banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .6s;width:90%}
+#banner.show{opacity:1}
+#banner b{display:block;font-size:clamp(24px,4.6vw,50px);line-height:1.05;color:var(--accent);text-shadow:3px 3px 0 #000,0 0 20px rgba(255,140,40,.5)}
+#banner span{display:block;margin-top:6px;font-size:clamp(13px,1.8vw,18px);text-shadow:2px 2px 0 #000}
+.hint{color:var(--dim);font-size:15px;margin:10px 2px 0}
+.card{background:var(--panel);border:2px solid var(--line);padding:12px;margin-bottom:12px}
+.card h2{font-size:20px;margin:0 0 8px;color:var(--accent);font-weight:600}
+.ic{width:16px;height:16px;image-rendering:pixelated;flex:none}
+.res{display:grid;grid-template-columns:20px 1fr auto auto;gap:4px 8px;align-items:center;font-size:16px}
+.res .rt{color:var(--good);font-size:13px;min-width:56px;text-align:right}
+.res .hide{display:none}
+.big{width:100%;margin-top:10px;min-height:46px;background:#7a3a14;border:2px solid #000;box-shadow:inset -3px -3px 0 rgba(0,0,0,.35),inset 3px 3px 0 rgba(255,220,160,.2);font-weight:700;font-size:17px;color:#fff1d6}
+.big:hover:not(:disabled){background:#934a1c}
+.big:disabled{background:#2a2f2c;color:#7d8a80;cursor:default}
+.big.alt{background:#2c4a6e}.big.alt:hover:not(:disabled){background:#365a86}
+.up{display:block;width:100%;text-align:left;background:var(--panel2);border:2px solid var(--line);padding:8px 10px;margin-bottom:6px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.3)}
+.up:hover{border-color:#4a6a5a}
+.up.can{border-color:#8a6a2a;background:#262a1c}
+.up.can:hover{border-color:var(--accent)}
+.up.max{opacity:.6}
+.up[hidden]{display:none}
+.uh{display:flex;justify-content:space-between;gap:8px}
+.uh b{font-weight:600}.uh em{font-style:normal;color:var(--accent)}
+.ds{display:block;color:var(--dim);font-size:14px}
+.cost{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:4px}
+.chip.no{color:var(--bad)}
+#teaser,#pInfo{color:var(--dim);font-size:14px;margin:6px 0 0}
+#pInfo b{color:var(--ink)}
+.foot{display:flex;gap:8px}
+.foot button{flex:1;min-height:44px;background:var(--panel2);border:2px solid var(--line);font-size:14px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px;z-index:10}
+#modal[hidden]{display:none}
+.box{background:var(--panel);border:4px solid var(--line);box-shadow:0 0 0 4px #000;max-width:480px;width:100%;padding:20px;max-height:90vh;overflow:auto}
+.box h2{margin:0 0 8px;color:var(--accent);font-size:28px;line-height:1.1}
+.box p{margin:6px 0}
+.gains{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.gains li{display:flex;align-items:center;gap:8px;background:var(--panel2);padding:6px 10px;font-size:17px}
+.gains b{color:var(--good)}
+.zones{display:grid;gap:8px;margin:12px 0}
+.zone{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--panel2);border:2px solid var(--line);padding:10px;min-height:44px}
+.zone:hover:not(:disabled){border-color:var(--accent)}
+.zone:disabled{opacity:.45;cursor:default}
+.zone small{color:var(--dim);font-size:14px}
+.sw{display:flex;gap:3px;margin-top:4px}.sw i{width:14px;height:10px}
+@media(prefers-reduced-motion:reduce){.pop,.toast{animation-duration:.01s}#banner{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Deepwood Embers</h1>
+    <div class="hud">
+      <span class="pill" id="phase"><i class="dot"></i><span id="phaseTxt">Day</span></span>
+      <span class="pill" id="zonePill">Whispering Pines</span>
+      <span class="pill">Fire <span class="bar"><i id="fireBar"></i></span><span id="fireTxt">100</span></span>
+    </div>
+  </header>
+  <main>
+    <section>
+      <div id="stage">
+        <canvas id="game" width="320" height="180" aria-label="Forest camp game"></canvas>
+        <div id="fx"></div>
+        <div id="toasts"></div>
+        <div id="banner"><b></b><span></span></div>
+      </div>
+      <p class="hint">Day: click trees, rocks and berry bushes to gather. Night: click animals to scare them off before they reach your fire. Keys: N starts the night, M mutes sound.</p>
+    </section>
+    <aside>
+      <div class="card"><h2>Supplies</h2><div class="res" id="res"></div><button class="big" id="nightBtn">Start night now</button></div>
+      <div class="card"><h2>Camp upgrades</h2><div id="ups"></div><p id="teaser"></p></div>
+      <div class="card"><h2>Rekindle</h2><p id="pInfo"></p><button class="big alt" id="pBtn">Rekindle</button></div>
+      <div class="foot"><button id="muteBtn">Sound: on</button><button id="resetBtn">Reset save</button></div>
+    </aside>
+  </main>
+</div>
+<div id="modal" hidden><div class="box" id="modalBox"></div></div>
+
+<script>
+{
+'use strict';
+/* =====================================================================
+   BALANCE — tweak these numbers to change how the game feels
+   ===================================================================== */
+const CONFIG = {
+  dayLength: 45,          // seconds of daylight before night falls
+  clickGather: 1,         // resources per click at the start
+  baseClickDamage: 3,     // damage per click on an animal at the start
+  fireBaseHP: 100,        // campfire health at the start
+  fireLightBase: 52,      // radius of the firelight (pixels)
+  hpGrowth: 1.16,         // animals get this much tougher every night
+  dmgGrowth: 1.07,        // animals hit the fire this much harder every night
+  packsBase: 2,           // packs of animals on night 1...
+  packsPerNight: 0.5,     // ...plus this many more per night
+  packSizeBase: 2,        // animals per pack on night 1...
+  packSizePerNight: 0.25, // ...plus this many per night
+  packSizeMax: 7,
+  furPerKill: 1,          // multiplier on fur dropped by animals
+  failLoss: 0.2,          // share of wood/stone/berries lost if the fire goes out
+  bossEvery: 5,           // the Elder Stag appears every N nights
+  offlineCapHours: 8,     // idle earnings stop counting after this long
+  offlineRate: 0.5,       // idle earnings are this share of normal speed
+  prestigeNight: 10,      // best night needed before you can Rekindle
+  prestigeBase: 3,        // embers gained = prestigeBase * (bestNight/10)^2
+  emberGather: 0.10,      // each Spirit Ember: +10% gathering and production
+  emberDamage: 0.05,      // each Spirit Ember: +5% damage
+  autosaveSeconds: 5
+};
+
+// Animals: hp, speed (pixels/sec), damage to the fire, fur dropped, first night they appear
+const ANIMALS = {
+  wolf: { name:'wolves', hp:8,   spd:16, dmg:3,  fur:1,  from:1 },
+  boar: { name:'boars',  hp:16,  spd:11, dmg:5,  fur:2,  from:3 },
+  bear: { name:'bears',  hp:40,  spd:7,  dmg:10, fur:4,  from:6 },
+  stag: { name:'Elder Stag', hp:120, spd:6, dmg:14, fur:10, moon:1, boss:true }
+};
+
+// Upgrades: cost is multiplied by "growth" for every level you own. "night" = best night needed to unlock.
+const UPGRADES = [
+  { id:'axe',     name:'Sharp Axe',     desc:'+1 to every gather click',                 cost:{wood:10},                     growth:1.5,  night:0 },
+  { id:'hut',     name:'Lumber Hut',    desc:'+0.5 wood per second, even while away',     cost:{wood:20},                     growth:1.4,  night:0 },
+  { id:'quarry',  name:'Quarry',        desc:'+0.3 stone per second',                     cost:{wood:30, stone:10},           growth:1.45, night:0 },
+  { id:'garden',  name:'Berry Garden',  desc:'+0.4 berries per second',                   cost:{wood:25, berries:10},         growth:1.45, night:0 },
+  { id:'spear',   name:'Hunting Spear', desc:'+2 damage per click',                       cost:{wood:25, stone:15},           growth:1.55, night:0 },
+  { id:'fire',    name:'Bigger Fire',   desc:'+30 fire health and a wider glow',          cost:{wood:40, stone:15},           growth:1.6,  night:0 },
+  { id:'stew',    name:'Berry Stew',    desc:'The fire heals 1 health per second at night', cost:{berries:40, fur:3},         growth:1.5,  night:2 },
+  { id:'tower',   name:'Archer Tower',  desc:'Shoots the nearest animal. Faster and stronger each level', cost:{wood:80, stone:40, fur:5}, growth:1.6, night:3 },
+  { id:'spikes',  name:'Spike Ring',    desc:'Hurts animals that get close to the fire',  cost:{wood:60, fur:8},              growth:1.6,  night:5 },
+  { id:'lantern', name:'Moon Lanterns', desc:'+15% night loot, animals move 5% slower',   cost:{stone:50, fur:10, moon:1},    growth:1.7,  night:6, max:8 },
+  { id:'totem',   name:'Spirit Totem',  desc:'+20% to all production',                    cost:{berries:100, fur:20, moon:2}, growth:1.8,  night:8 }
+];
+
+// Forest zones: unlocked by Rekindling. Stronger animals, richer loot.
+const ZONES = [
+  { id:'pines',  name:'Whispering Pines', need:0, loot:1,   enemy:1,
+    pal:{ground:'#2b4529',light:'#3a5e34',gdark:'#223a22',grass:'#5c8a45',t1:'#10241a',t2:'#1c3a27',t3:'#2f5a38',far:'#0b1a15',fog:'#b4c9c4',night:'#060a1a',flower:'#e8d38a'} },
+  { id:'hollow', name:'Mossy Hollow',     need:1, loot:1.6, enemy:1.5,
+    pal:{ground:'#24443e',light:'#336256',gdark:'#1b3530',grass:'#6aa58a',t1:'#0d2422',t2:'#1a3d38',t3:'#2e6156',far:'#081816',fog:'#c2ddd5',night:'#04101a',flower:'#a8f0d0'} },
+  { id:'fen',    name:'Shadowfen',        need:2, loot:2.5, enemy:2.2,
+    pal:{ground:'#2b2a3c',light:'#3b3d55',gdark:'#211f2f',grass:'#6c7690',t1:'#141225',t2:'#252243',t3:'#3c3868',far:'#0c0a18',fog:'#cbbfe6',night:'#080414',flower:'#c9a0ff'} },
+  { id:'grove',  name:'Elder Grove',      need:4, loot:4,   enemy:3.4,
+    pal:{ground:'#45351f',light:'#65502c',gdark:'#382a18',grass:'#b48c3e',t1:'#2a1a12',t2:'#5a2e1a',t3:'#9a4a22',far:'#180f0a',fog:'#e6d5b2',night:'#0e0705',flower:'#ffcf6a'} }
+];
+
+/* ===================================================================== */
+const W = 320, H = 180, FX = 160, FY = 104;
+const RES = ['wood','stone','berries','fur','moon'];
+const RES_NAME = { wood:'Wood', stone:'Stone', berries:'Berries', fur:'Fur', moon:'Moonstone' };
+const $ = id => document.getElementById(id);
+const rand = (a,b) => a + Math.random()*(b-a);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const SAVE_KEY = 'deepwood-embers-v1';
+
+/* ---------- pixel sprites ---------- */
+function makeSprite(rows, pal){
+  const h = rows.length, w = Math.max(...rows.map(r => r.length));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  rows.forEach((r,y) => [...r].forEach((ch,i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i,y,1,1); } }));
+  return c;
+}
+function whiteOf(src){
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const x = c.getContext('2d'); x.drawImage(src,0,0);
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height);
+  return c;
+}
+const SPR_DEF = {
+  wolf: { legAt:8, eye:[13,2], eyeCol:'#ffe36e', pal:{a:'#2c2f3a',b:'#4d5363',c:'#8a91a3',e:'#ffe36e'},
+    rows:['..........a..a..','..........aaaa..','..........abbeb.','a........abbbbcc','.a..aaaaaabbbbb.','..abbbbbbbbbbba.','..bcccbbbbbbbb..','...bb.......bb..','...a.a.....a.a..','...a.a.....a.a..'],
+    alt:['....a.a...a.a...','....a.a...a.a...'] },
+  boar: { legAt:7, eye:[12,2], eyeCol:'#ff8a5a', pal:{a:'#3b241a',b:'#6b4330',c:'#c99a7a',e:'#ff8a5a',w:'#efe6d2'},
+    rows:['.........a.a..','....aaaaaaaaa.','..aabbbbbbbbea','.abbbbbbbbbbcc','.abbbbbbbbbbbw','.abbbbbbbbbbb.','..bbbbbbbbbb..','..a.a....a.a..','..a.a....a.a..'],
+    alt:['...a.a..a.a...','...a.a..a.a...'] },
+  bear: { legAt:9, eye:[17,3], eyeCol:'#ff6a4a', pal:{a:'#24160f',b:'#4a3020',c:'#7a5a40',d:'#111111',e:'#ff6a4a'},
+    rows:['..............a..a..','.......aaaaaa.aaaa..','.....aabbbbbbaabbbb.','....abbbbbbbbbbbbebb','...abbbbbbbbbbbbbbcc','..abbbbbbbbbbbbbbbcd','..abbbbbbbbbbbbbbb..','..abbbbbbbbbbbbbb...','..abbbbbbbbbbbbbb...','...bbbb.....bbbb....','...bbb.......bbb....','...aa.........aa....'],
+    alt:['....bbbb...bbbb.....','.....bbb...bbb......','.....aa.....aa......'] },
+  stag: { legAt:12, eye:[16,5], eyeCol:'#b8f7ff', pal:{a:'#2a2550',b:'#463e7a',c:'#8d83c9',e:'#b8f7ff',g:'#d9f2ff'},
+    rows:['..............g.g.g.','...............ggg..','............g...g...','.............g.g....','..............aa....','.............abbe...','.............abbbcc.','..a..........abbb...','...aaaaaaaaaabbb....','..abbbbbbbbbbbbb....','..abbbbbbbbbbbb.....','..bcccccccccbbb.....','...b.b......b.b.....','...b.b......b.b.....','...a.a......a.a.....'],
+    alt:['....b.b....b.b......','....b.b....b.b......','....a.a....a.a......'] }
+};
+const SPR = {};
+for (const k in SPR_DEF){
+  const d = SPR_DEF[k];
+  const frames = [makeSprite(d.rows,d.pal), makeSprite(d.rows.slice(0,d.legAt).concat(d.alt), d.pal)];
+  SPR[k] = { frames, white: frames.map(whiteOf), w: frames[0].width, h: frames[0].height, eye: d.eye, eyeCol: d.eyeCol };
+}
+const CAMPER = makeSprite(['..aa..','.aaaa.','.asss.','.aaaa.','abbbba','abbbba','.bbbb.','.c..c.'],{a:'#7a3b2e',s:'#f0c09a',b:'#9a5a3a',c:'#3a2a22'});
+const ICON_DEF = {
+  wood:   [['........','aaaaaac.','bbbbbcdc','aaaaaac.','........','..aaaaac','..bbbbcd','..aaaaac'],{a:'#6b4226',b:'#8a5a34',c:'#e0b070',d:'#a8743e'}],
+  stone:  [['........','...aa...','..abba..','.abbbba.','.abbbbba','abbbbbba','aaaaaaaa','........'],{a:'#4e535e',b:'#8b919c'}],
+  berries:[['....c...','...c....','..a..a..','.aba.aba','.aaa.aaa','...a....','..aba...','..aaa...'],{a:'#b02a46',b:'#ff9aae',c:'#5f9a3a'}],
+  fur:    [['........','.a....a.','.aaaaaa.','abbbbbba','abbbbbba','.abbbba.','..a..a..','........'],{a:'#6b5a4a',b:'#b59a7a'}],
+  moon:   [['...aa...','..abba..','.abccba.','abccccba','abccccba','.abccba.','..abba..','...aa...'],{a:'#3d6f9e',b:'#8fd3ff',c:'#e6fbff'}],
+  ember:  [['...a....','..aa....','..aba.a.','.abbaaa.','.abcbba.','abcccba.','.abccba.','..aaaa..'],{a:'#c2410c',b:'#ff8a3d',c:'#ffe08a'}]
+};
+const ICON = {}; for (const k in ICON_DEF) ICON[k] = makeSprite(...ICON_DEF[k]);
+function iconEl(k){ const c = document.createElement('canvas'); c.width = 8; c.height = 8; c.className = 'ic'; c.getContext('2d').drawImage(ICON[k],0,0); return c; }
+
+/* ---------- save / load ---------- */
+const freshRes = () => ({ wood:0, stone:0, berries:0, fur:0, moon:0 });
+const fresh = () => ({ res:freshRes(), up:{}, night:1, maxNight:0, embers:0, prestiges:0, zone:'pines', lastSeen:Date.now(), muted:false, kills:0 });
+function load(){
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw){ const d = JSON.parse(raw); const s = Object.assign(fresh(), d); s.res = Object.assign(freshRes(), d.res); s.up = d.up || {}; return s; }
+  } catch(e){}
+  return fresh();
+}
+function save(){ S.lastSeen = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} }
+let S = load();
+
+/* ---------- derived numbers ---------- */
+const lv = id => S.up[id] || 0;
+const zone = () => ZONES.find(z => z.id === S.zone) || ZONES[0];
+function stats(){
+  const em = 1 + S.embers*CONFIG.emberGather, dm = 1 + S.embers*CONFIG.emberDamage, tot = 1 + 0.2*lv('totem');
+  return {
+    click: (CONFIG.clickGather + lv('axe')) * em,
+    rate: { wood:0.5*lv('hut')*em*tot, stone:0.3*lv('quarry')*em*tot, berries:0.4*lv('garden')*em*tot },
+    dmg: (CONFIG.baseClickDamage + 2*lv('spear')) * dm,
+    fireMax: CONFIG.fireBaseHP + 30*lv('fire'),
+    light: CONFIG.fireLightBase + Math.min(44, 4*lv('fire')),
+    regen: lv('stew'),
+    towerDmg: (2 + 1.5*lv('tower')) * dm,
+    towerCd: Math.max(0.3, 1.3 - 0.08*lv('tower')),
+    spikes: 3*lv('spikes')*dm,
+    loot: (1 + 0.15*lv('lantern')) * zone().loot * em,
+    slow: Math.max(0.6, 1 - 0.05*lv('lantern'))
+  };
+}
+function cost(u){ const o = {}; for (const k in u.cost) o[k] = Math.ceil(u.cost[k]*Math.pow(u.growth, lv(u.id))); return o; }
+const afford = c => Object.keys(c).every(k => S.res[k] >= c[k]);
+const unlocked = u => S.maxNight >= (u.night || 0);
+const prestigeGain = () => S.maxNight >= CONFIG.prestigeNight ? Math.floor(CONFIG.prestigeBase*Math.pow(S.maxNight/10, 2)) : 0;
+function fmt(n){
+  if (n < 10) return String(Math.floor(n*10)/10);
+  if (n < 1000) return String(Math.floor(n));
+  const u = ['K','M','B','T','Qa','Qi']; let i = -1;
+  while (n >= 1000 && i < u.length-1){ n /= 1000; i++; }
+  return n.toFixed(n < 100 ? 1 : 0) + u[i];
+}
+
+/* ---------- sound (tiny synth, no files needed) ---------- */
+let AC = null;
+function audio(){
+  if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } }
+  if (AC.state === 'suspended') AC.resume().catch(()=>{});
+  return AC;
+}
+function tone(f, dur, type='square', vol=0.05, slide=0, delay=0){
+  if (S.muted) return; const ac = audio(); if (!ac) return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f+slide), t+dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+0.02);
+}
+function noise(dur, vol, freq){
+  if (S.muted) return; const ac = audio(); if (!ac) return;
+  const len = Math.floor(ac.sampleRate*dur), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i=0;i<len;i++) d[i] = (Math.random()*2-1)*(1-i/len);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f).connect(g).connect(ac.destination); s.start();
+}
+const SFX = {
+  wood(){ noise(.08,.25,1400); tone(170,.07,'square',.03,-60); },
+  stone(){ tone(520,.05,'square',.03,-250); noise(.05,.15,4000); },
+  berries(){ tone(780,.08,'sine',.06,320); },
+  hit(){ tone(240,.08,'square',.04,-130); noise(.06,.15,900); },
+  poof(){ tone(620,.2,'triangle',.05,-420); noise(.2,.08,2500); },
+  bow(){ tone(900,.05,'triangle',.025,-500); },
+  buy(){ [523,659,784].forEach((f,i)=>tone(f,.12,'square',.035,0,i*.06)); },
+  no(){ tone(140,.12,'square',.04,-40); },
+  howl(){ tone(300,.55,'sine',.045,170); tone(470,.8,'sine',.04,-220,.5); },
+  roar(){ tone(110,.6,'sawtooth',.04,-50); noise(.5,.1,500); },
+  firehit(){ noise(.15,.2,500); },
+  dusk(){ [392,349,311,262].forEach((f,i)=>tone(f,.4,'triangle',.04,0,i*.15)); },
+  dawn(){ [392,523,659,784,1047].forEach((f,i)=>tone(f,.35,'triangle',.04,0,i*.1)); },
+  fail(){ [392,330,262,196].forEach((f,i)=>tone(f,.35,'triangle',.05,0,i*.16)); },
+  unlock(){ [659,880,1175,1568].forEach((f,i)=>tone(f,.14,'square',.03,0,i*.07)); }
+};
+
+/* ---------- canvas setup ---------- */
+const cv = $('game'), ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+const mk = (w,h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const BG = mk(W,H), FG = mk(W,H), LC = mk(W,H), VIG = mk(W,H), FOGS = mk(96,28);
+const lx = LC.getContext('2d');
+{ const v = VIG.getContext('2d'), g = v.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,W*0.62);
+  g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,0.55)'); v.fillStyle = g; v.fillRect(0,0,W,H); }
+
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function pine(c, x, y, h, dark, mid, light){
+  x = Math.round(x); y = Math.round(y);
+  const tr = Math.max(2, Math.round(h*0.16));
+  c.fillStyle = '#2e2019'; c.fillRect(x-1, y-tr, 2, tr);
+  const body = h - tr, tiers = 3, th = body/tiers;
+  for (let t=0; t<tiers; t++){
+    const rowsN = Math.round(th*1.35), maxW = Math.round(h*0.14 + t*h*0.07);
+    const top = Math.round(y - tr - body + t*th*0.82);
+    for (let r=0; r<rowsN; r++){
+      const w = Math.max(1, Math.round((r+1)/rowsN*maxW)), yy = top + r;
+      c.fillStyle = dark; c.fillRect(x-w, yy, w*2, 1);
+      c.fillStyle = mid; c.fillRect(x-w, yy, w, 1);
+      if (r % 3 === 1){ c.fillStyle = light; c.fillRect(x-w, yy, Math.max(1, w>>1), 1); }
+    }
+  }
+}
+
+function buildBG(){
+  const z = zone(), p = z.pal, c = BG.getContext('2d'), r = rng(11 + ZONES.indexOf(z)*97);
+  c.fillStyle = p.ground; c.fillRect(0,0,W,H);
+  for (let y=0; y<H; y++) for (let x=0; x<W; x++){
+    const dx = (x-160)/150, dy = (y-114)/72, d = dx*dx + dy*dy;
+    let col = null;
+    if (d < 0.55 || (d < 0.78 && (x+y)%2 === 0)) col = p.light;
+    if (d > 1.1 && (x+y)%2 === 0) col = p.gdark;
+    const n = r();
+    if (n < 0.05) col = p.gdark; else if (n < 0.08) col = p.grass;
+    if (col){ c.fillStyle = col; c.fillRect(x,y,1,1); }
+  }
+  // grass tufts and flowers
+  for (let i=0; i<170; i++){
+    const x = Math.floor(r()*W), y = Math.floor(40 + r()*140);
+    c.fillStyle = p.grass; c.fillRect(x,y,1,1); c.fillRect(x-1,y-1,1,1); c.fillRect(x+1,y-1,1,1); c.fillRect(x,y-2,1,1);
+  }
+  for (let i=0; i<26; i++){ c.fillStyle = r() < 0.5 ? p.flower : '#f2efe6'; c.fillRect(Math.floor(40+r()*240), Math.floor(60+r()*110), 1, 1); }
+  // worn dirt around the fire
+  c.fillStyle = 'rgba(60,40,24,0.35)';
+  for (let y=-14; y<=14; y++) for (let x=-26; x<=26; x++) if ((x*x)/676 + (y*y)/196 < 1 && (x+y)%2 === 0) c.fillRect(FX+x, FY+y, 1, 1);
+  // forest wall
+  const trees = [];
+  for (let i=0; i<80; i++) trees.push([r()*340-10, 6 + r()*40, 30 + r()*22]);
+  for (let i=0; i<46; i++){ const left = r() < 0.5; trees.push([left ? r()*34-12 : 288 + r()*44, 40 + r()*140, 28 + r()*22]); }
+  trees.sort((a,b) => a[1]-b[1]);
+  for (const [x,y,h] of trees){ const far = y < 24; pine(c, x, y, h, far ? p.far : p.t1, far ? p.t1 : p.t2, far ? p.t2 : p.t3); }
+  const g = c.createLinearGradient(0,0,0,34); g.addColorStop(0, p.far); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.fillRect(0,0,W,34);
+  // foreground silhouettes (drawn over animals for depth)
+  const f = FG.getContext('2d'); f.clearRect(0,0,W,H);
+  for (const [x,y,h] of [[6,196,58],[22,204,48],[300,198,60],[316,190,44],[-4,186,40]]) pine(f, x, y, h, '#050806', '#0a110d', '#111c16');
+  // fog sprite in zone colour
+  const fg = FOGS.getContext('2d'); fg.clearRect(0,0,96,28);
+  fg.save(); fg.translate(48,14); fg.scale(1,0.3);
+  const fgr = fg.createRadialGradient(0,0,0,0,0,46); fgr.addColorStop(0, p.fog); fgr.addColorStop(1, 'rgba(0,0,0,0)');
+  fg.fillStyle = fgr; fg.beginPath(); fg.arc(0,0,46,0,Math.PI*2); fg.fill(); fg.restore();
+}
+
+/* ---------- world objects ---------- */
+const NODES = [
+  {type:'tree',x:38,y:80},{type:'tree',x:66,y:148},{type:'tree',x:284,y:78},{type:'tree',x:262,y:152},
+  {type:'rock',x:100,y:156},{type:'rock',x:232,y:164},{type:'bush',x:52,y:118},{type:'bush',x:290,y:116}
+];
+const NODE_RES = { tree:'wood', rock:'stone', bush:'berries' };
+const TOWER = { x:210, y:98 };
+const LANTERNS = [[140,84],[182,80],[134,126],[196,110]];
+const PACK_MSG = {
+  wolf:'Wolves are circling in the dark...', boar:'A sounder of boars crashes through the brush!',
+  bear:'Heavy footsteps... bears are coming.', stag:'The Elder Stag steps out of the mist. Its antlers glow.'
+};
+const FIREFLIES = Array.from({length:30}, () => ({ x:rand(0,W), y:rand(20,H), ph:rand(0,6.28) }));
+const FOG = Array.from({length:7}, (_,i) => ({ x:rand(-60,W), y:30 + i*22 + rand(-6,6), sp:rand(2,5) }));
+
+const R = { phase:'day', t:CONFIG.dayLength, fire:0, animals:[], fled:[], proj:[], parts:[], queue:[],
+  nightTime:0, towerCd:0, shake:0, dark:0, time:0, mouse:null, furNight:0, uiT:0, saveT:0 };
+R.fire = stats().fireMax;
+
+/* ---------- feedback helpers ---------- */
+function pop(x, y, text, cls=''){
+  const fx = $('fx'); if (fx.childElementCount > 40) fx.firstChild.remove();
+  const e = document.createElement('div'); e.className = 'pop ' + cls; e.textContent = text;
+  e.style.left = (x/W*100) + '%'; e.style.top = (y/H*100) + '%';
+  fx.appendChild(e); setTimeout(() => e.remove(), 1000);
+}
+function toast(text, cls=''){
+  const t = $('toasts'); if (t.childElementCount > 4) t.firstChild.remove();
+  const e = document.createElement('div'); e.className = 'toast ' + cls; e.textContent = text;
+  t.appendChild(e); setTimeout(() => e.remove(), 3800);
+}
+let bannerTimer = 0;
+function banner(title, sub){
+  const b = $('banner'); b.querySelector('b').textContent = title; b.querySelector('span').textContent = sub || '';
+  b.classList.add('show'); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.remove('show'), 3200);
+}
+function part(x, y, o){ if (R.parts.length < 400) R.parts.push(Object.assign({ x, y, vx:0, vy:0, life:0.6, max:0.6, col:'#fff', s:1, g:0, glow:false }, o)); }
+function burst(x, y, cols, n, spd=40, o={}){
+  for (let i=0; i<n; i++){ const a = rand(0,6.28), v = rand(spd*0.3, spd), l = rand(0.4,0.9);
+    part(x, y, Object.assign({ vx:Math.cos(a)*v, vy:Math.sin(a)*v - 15, life:l, max:l, col:cols[i%cols.length], g:80 }, o)); }
+}
+
+/* ---------- actions ---------- */
+function gather(n){
+  const k = NODE_RES[n.type], amt = stats().click;
+  S.res[k] += amt; n.shake = 0.25;
+  pop(n.x, n.y - (n.type === 'tree' ? 38 : 14), '+' + fmt(amt) + ' ' + RES_NAME[k].toLowerCase(), k);
+  const cols = { wood:['#3f7a3a','#5fa04a','#8a5a34'], stone:['#9aa0aa','#d5d9df','#6b707a'], berries:['#d8344f','#ff9aae','#4f8a3a'] }[k];
+  burst(n.x, n.y - (n.type === 'tree' ? 20 : 6), cols, 7, 45);
+  SFX[k]();
+}
+function hurt(a, dmg, show){
+  if (a.dead) return;
+  a.hp -= dmg; a.flash = 0.1;
+  if (show) pop(a.x, a.y - SPR[a.type].h - 2, fmt(dmg), 'dmg' + (show === 'small' ? ' small' : ''));
+  if (a.hp <= 0){
+    a.dead = true;
+    const d = ANIMALS[a.type], st = stats(), fur = d.fur*CONFIG.furPerKill*st.loot;
+    S.res.fur += fur; R.furNight += fur; S.kills++;
+    pop(a.x, a.y - SPR[a.type].h - 10, '+' + fmt(fur) + ' fur', 'fur');
+    if (d.moon){ const m = Math.max(1, Math.floor(d.moon*zone().loot)); S.res.moon += m; pop(a.x, a.y - SPR[a.type].h - 22, '+' + m + ' moonstone', 'moon'); toast('The Elder Stag fades away, leaving moonstone behind.', 'moon'); }
+    burst(a.x, a.y - SPR[a.type].h/2, ['#9aa3a8','#c9d0d4','#6d757a'], 12, 30, { g:-20 });
+    burst(a.x, a.y - SPR[a.type].h/2, ['#fff3b0','#ffd36a'], 5, 50, { glow:true, g:0 });
+    SFX.poof();
+  }
+}
+function attackAt(px, py){
+  let best = null;
+  for (const a of R.animals){
+    const sp = SPR[a.type], pad = 5;
+    if (px > a.x - sp.w/2 - pad && px < a.x + sp.w/2 + pad && py > a.y - sp.h - pad && py < a.y + pad){
+      if (!best || a.y > best.y) best = a;
+    }
+  }
+  if (best){
+    const dx = best.x - FX, dy = best.y - FY, d = Math.hypot(dx,dy) || 1;
+    best.x += dx/d*3; best.y += dy/d*2;
+    hurt(best, stats().dmg, true);
+    burst(px, py, ['#fff6c8','#ffffff','#ffd36a'], 6, 40, { glow:true, g:0 });
+    SFX.hit();
+  } else {
+    burst(px, py, ['#8a8f80'], 3, 15);
+  }
+}
+function buy(u){
+  if (!unlocked(u) || (u.max && lv(u.id) >= u.max)) return;
+  const c = cost(u);
+  if (!afford(c)){ SFX.no(); return; }
+  for (const k in c) S.res[k] -= c[k];
+  S.up[u.id] = lv(u.id) + 1;
+  if (u.id === 'fire') R.fire = Math.min(stats().fireMax, R.fire + 30);
+  SFX.buy(); toast(u.name + ' is now level ' + lv(u.id), 'unlock');
+  burst(FX, FY - 10, ['#ffd36a','#fff3b0','#ff8a3d'], 14, 60, { glow:true, g:20 });
+  updateUI(); save();
+}
+
+/* ---------- night ---------- */
+function startNight(){
+  if (R.phase !== 'day') return;
+  const n = S.night, packs = Math.floor(CONFIG.packsBase + n*CONFIG.packsPerNight), gap = Math.max(3.5, 9 - n*0.2);
+  R.phase = 'night'; R.nightTime = 0; R.furNight = 0; R.fire = stats().fireMax; R.queue = [];
+  for (let i=0; i<packs; i++) R.queue.push({ at:2 + i*gap, boss:false });
+  if (n % CONFIG.bossEvery === 0) R.queue.push({ at:2 + packs*gap, boss:true });
+  banner('Night ' + n, 'Keep the fire burning until dawn');
+  SFX.dusk(); updateUI();
+}
+function spawnPack(boss){
+  const n = S.night, z = zone();
+  let type = 'stag';
+  if (!boss){
+    const pool = [];
+    if (n >= ANIMALS.wolf.from) pool.push('wolf','wolf','wolf');
+    if (n >= ANIMALS.boar.from) pool.push('boar','boar');
+    if (n >= ANIMALS.bear.from) pool.push('bear');
+    type = pool[Math.floor(Math.random()*pool.length)];
+  }
+  const sz = Math.min(CONFIG.packSizeMax, Math.floor(CONFIG.packSizeBase + n*CONFIG.packSizePerNight));
+  const size = boss ? 1 : type === 'bear' ? Math.max(1, Math.ceil(sz/3)) : type === 'boar' ? Math.max(2, Math.ceil(sz*0.7)) : sz;
+  const ang = Math.random()*Math.PI*2;
+  const sx = clamp(FX + Math.cos(ang)*190, 8, 312), sy = clamp(FY + Math.sin(ang)*120, 24, 176);
+  const d = ANIMALS[type];
+  for (let i=0; i<size; i++){
+    const hp = d.hp*Math.pow(CONFIG.hpGrowth, n-1)*z.enemy;
+    R.animals.push({ type, x:clamp(sx + rand(-14,14), 6, 314), y:clamp(sy + rand(-10,10), 22, 178), hp, max:hp,
+      spd:d.spd*rand(0.85,1.15), dmg:d.dmg*Math.pow(CONFIG.dmgGrowth, n-1)*Math.sqrt(z.enemy),
+      lurk:rand(1.2,2.8), atk:0.6, flash:0, blink:rand(1,4), step:rand(0,10), flip:false });
+  }
+  toast(PACK_MSG[type], boss ? 'moon' : 'danger');
+  if (type === 'bear' || boss) SFX.roar(); else SFX.howl();
+}
+function updateNight(dt){
+  const st = stats();
+  R.nightTime += dt;
+  while (R.queue.length && R.queue[0].at <= R.nightTime) spawnPack(R.queue.shift().boss);
+  R.fire = Math.min(st.fireMax, R.fire + st.regen*dt);
+  for (const a of R.animals){
+    a.flash = Math.max(0, a.flash - dt);
+    a.blink -= dt; if (a.blink < -0.15) a.blink = rand(2,5);
+    const dx = FX - a.x, dy = FY - a.y, d = Math.hypot(dx,dy) || 1;
+    a.flip = dx < 0;
+    if (a.lurk > 0){ a.lurk -= dt; continue; }
+    const stop = 10 + SPR[a.type].w*0.35;
+    if (d > stop){
+      const v = a.spd*st.slow*dt; a.x += dx/d*v; a.y += dy/d*v; a.step += dt*a.spd*0.3;
+    } else {
+      a.atk -= dt;
+      if (a.atk <= 0){
+        a.atk = 1.2; R.fire -= a.dmg; R.shake = 0.2;
+        pop(FX, FY - 16, '-' + fmt(a.dmg), 'bad small');
+        burst(FX, FY - 4, ['#ff8a2a','#ffd36a'], 6, 40, { glow:true });
+        SFX.firehit();
+      }
+    }
+    if (st.spikes > 0 && d < 32) hurt(a, st.spikes*dt, false);
+  }
+  // archer tower
+  if (lv('tower') > 0){
+    R.towerCd -= dt;
+    if (R.towerCd <= 0){
+      let t = null, td = 150;
+      for (const a of R.animals){ const d = Math.hypot(a.x - TOWER.x, a.y - TOWER.y); if (!a.dead && d < td){ td = d; t = a; } }
+      if (t){ R.proj.push({ x:TOWER.x, y:TOWER.y - 30, t, dmg:st.towerDmg }); R.towerCd = st.towerCd; SFX.bow(); }
+    }
+  }
+  for (const p of R.proj){
+    const a = p.t;
+    if (a.dead){ p.gone = true; continue; }
+    const tx = a.x, ty = a.y - SPR[a.type].h/2, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx,dy);
+    p.ang = Math.atan2(dy,dx);
+    if (d < 4){ hurt(a, p.dmg, 'small'); p.gone = true; }
+    else { p.x += dx/d*200*dt; p.y += dy/d*200*dt; }
+  }
+  R.proj = R.proj.filter(p => !p.gone);
+  R.animals = R.animals.filter(a => !a.dead);
+  if (R.fire <= 0) return failNight();
+  if (!R.queue.length && !R.animals.length) surviveNight();
+}
+function surviveNight(){
+  const n = S.night, st = stats(), prev = S.maxNight;
+  const bonusFur = Math.ceil(n*0.5*st.loot);
+  const moon = n >= 5 ? Math.floor((1 + Math.floor(n/10))*zone().loot) : 0;
+  S.res.fur += bonusFur; S.res.moon += moon;
+  S.night++; S.maxNight = Math.max(S.maxNight, n);
+  R.phase = 'day'; R.t = CONFIG.dayLength; R.fire = st.fireMax; R.proj = [];
+  banner('Night ' + n + ' survived', 'Dawn gifts: +' + bonusFur + ' fur' + (moon ? ', +' + moon + ' moonstone' : '') + '  ·  ' + fmt(R.furNight) + ' fur from the night');
+  SFX.dawn();
+  for (const u of UPGRADES) if (u.night > prev && u.night <= S.maxNight){ toast('New upgrade unlocked: ' + u.name, 'unlock'); setTimeout(() => SFX.unlock(), 700); }
+  if (prev < CONFIG.prestigeNight && S.maxNight >= CONFIG.prestigeNight) toast('Rekindling unlocked! Reset for Spirit Embers and new forests.', 'moon');
+  updateUI(); save();
+}
+function failNight(){
+  for (const a of R.animals){ a.flee = 2; R.fled.push(a); }
+  R.animals = []; R.proj = []; R.queue = [];
+  for (const k of ['wood','stone','berries']) S.res[k] *= 1 - CONFIG.failLoss;
+  R.phase = 'day'; R.t = CONFIG.dayLength; R.fire = stats().fireMax;
+  banner('The fire went out', 'The animals scattered some supplies. Upgrade and try night ' + S.night + ' again.');
+  SFX.fail(); updateUI(); save();
+}
+
+/* ---------- prestige ---------- */
+function openPrestige(){
+  const g = prestigeGain(); if (!g) return;
+  const next = S.prestiges + 1;
+  const box = $('modalBox');
+  box.innerHTML = '<h2>Rekindle the fire?</h2><p>You start again at night 1 with an empty camp, but keep <b></b> Spirit Embers forever. Each one gives +10% gathering and +5% damage.</p><p>Choose where to set up your new camp:</p><div class="zones"></div><button class="big" id="pCancel">Not yet</button>';
+  box.querySelector('b').textContent = String(S.embers + g);
+  const zl = box.querySelector('.zones');
+  for (const z of ZONES){
+    const b = document.createElement('button'); b.className = 'zone'; b.disabled = z.need > next;
+    const t = document.createElement('strong'); t.textContent = z.name;
+    const s = document.createElement('small'); s.textContent = z.need > next ? 'Unlocks after ' + z.need + ' rekindles' : 'Loot x' + z.loot + '  ·  Animals x' + z.enemy + (z.id === S.zone ? '  ·  current forest' : '');
+    const sw = document.createElement('span'); sw.className = 'sw';
+    for (const c of [z.pal.light, z.pal.t2, z.pal.t3, z.pal.fog]){ const i = document.createElement('i'); i.style.background = c; sw.appendChild(i); }
+    b.append(t, s, sw); b.onclick = () => doPrestige(z.id); zl.appendChild(b);
+  }
+  $('pCancel').onclick = closeModal;
+  $('modal').hidden = false;
+}
+function doPrestige(zid){
+  const g = prestigeGain(); if (!g) return;
+  S.embers += g; S.prestiges++; S.zone = zid; S.res = freshRes(); S.up = {}; S.night = 1; S.maxNight = 0;
+  Object.assign(R, { phase:'day', t:CONFIG.dayLength, animals:[], fled:[], proj:[], queue:[] });
+  R.fire = stats().fireMax;
+  buildBG(); closeModal();
+  banner('A new fire is lit', zone().name + '  ·  ' + S.embers + ' Spirit Embers');
+  for (const z of ZONES) if (z.need === S.prestiges) toast('New forest discovered: ' + z.name, 'moon');
+  SFX.unlock(); updateUI(true); save();
+}
+function closeModal(){ $('modal').hidden = true; }
+
+/* ---------- idle earnings ---------- */
+function fmtTime(s){ const h = Math.floor(s/3600), m = Math.floor(s%3600/60); return h ? h + 'h ' + m + 'm' : m ? m + 'm' : Math.floor(s) + 's'; }
+function offline(){
+  const away = (Date.now() - S.lastSeen)/1000;
+  if (away < 60) return;
+  const secs = Math.min(away, CONFIG.offlineCapHours*3600), st = stats(), k = secs*CONFIG.offlineRate;
+  const gains = { wood:st.rate.wood*k, stone:st.rate.stone*k, berries:st.rate.berries*k,
+    fur: lv('tower') ? lv('tower')*secs/180*CONFIG.offlineRate*zone().loot : 0 };
+  for (const r in gains) S.res[r] += gains[r];
+  const box = $('modalBox');
+  box.innerHTML = '<h2>Welcome back!</h2><p id="wbAway"></p><ul class="gains"></ul><button class="big" id="wbOk">Back to the fire</button>';
+  $('wbAway').textContent = 'You were away for ' + fmtTime(away) + (away > secs ? ' (idle earnings count up to ' + CONFIG.offlineCapHours + 'h)' : '') + '. Your camp kept working:';
+  const ul = box.querySelector('.gains'); let any = false;
+  for (const r in gains){
+    if (gains[r] < 0.1) continue; any = true;
+    const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = '+' + fmt(gains[r]);
+    li.append(iconEl(r), b, ' ' + RES_NAME[r] + (r === 'fur' ? ' (your archers kept watch)' : '')); ul.appendChild(li);
+  }
+  if (!any){ const li = document.createElement('li'); li.textContent = 'Nothing yet. Build a Lumber Hut, Quarry or Berry Garden to earn while you are away.'; ul.appendChild(li); }
+  $('wbOk').onclick = closeModal;
+  $('modal').hidden = false;
+  S.lastSeen = Date.now();
+}
+
+/* ---------- UI ---------- */
+const UI = { res:{}, ups:{} };
+function buildUI(){
+  const rl = $('res'); rl.innerHTML = '';
+  for (const k of RES){
+    const ic = iconEl(k), nm = document.createElement('span'), am = document.createElement('b'), rt = document.createElement('span');
+    nm.textContent = RES_NAME[k]; rt.className = 'rt';
+    rl.append(ic, nm, am, rt); UI.res[k] = { els:[ic,nm,am,rt], am, rt };
+  }
+  const ul = $('ups'); ul.innerHTML = '';
+  for (const u of UPGRADES){
+    const b = document.createElement('button'); b.className = 'up';
+    b.innerHTML = '<span class="uh"><b></b><em></em></span><span class="ds"></span><span class="cost"></span>';
+    b.querySelector('b').textContent = u.name; b.querySelector('.ds').textContent = u.desc;
+    const chips = {};
+    for (const k in u.cost){ const ch = document.createElement('span'); ch.className = 'chip'; const t = document.createElement('span'); ch.append(iconEl(k), t); b.querySelector('.cost').appendChild(ch); chips[k] = { ch, t }; }
+    b.onclick = () => buy(u);
+    ul.appendChild(b); UI.ups[u.id] = { b, lv:b.querySelector('em'), chips };
+  }
+}
+function updateUI(){
+  const st = stats(), z = zone();
+  for (const k of RES){
+    const r = UI.res[k], show = S.res[k] > 0 || ['wood','stone','berries'].includes(k);
+    r.els.forEach(e => e.classList.toggle('hide', !show));
+    r.am.textContent = fmt(S.res[k]);
+    r.rt.textContent = st.rate[k] ? '+' + fmt(st.rate[k]) + '/s' : '';
+  }
+  for (const u of UPGRADES){
+    const ui = UI.ups[u.id], open = unlocked(u), maxed = u.max && lv(u.id) >= u.max, c = cost(u);
+    ui.b.hidden = !open;
+    ui.lv.textContent = maxed ? 'MAX' : 'Lv ' + lv(u.id);
+    ui.b.classList.toggle('can', !maxed && afford(c));
+    ui.b.classList.toggle('max', !!maxed);
+    for (const k in c){ ui.chips[k].t.textContent = maxed ? '-' : fmt(c[k]); ui.chips[k].ch.classList.toggle('no', !maxed && S.res[k] < c[k]); }
+  }
+  const locked = UPGRADES.filter(u => !unlocked(u)).sort((a,b) => a.night - b.night)[0];
+  $('teaser').textContent = locked ? 'Survive night ' + locked.night + ' to unlock a new upgrade.' : 'Every upgrade is unlocked. Keep growing your camp!';
+  const g = prestigeGain();
+  $('pInfo').innerHTML = 'Spirit Embers: <b></b> (+' + Math.round(S.embers*CONFIG.emberGather*100) + '% gathering). Best night this run: <b></b>. ' + (g ? 'Rekindle now for <b></b> more embers.' : 'Reach night ' + CONFIG.prestigeNight + ' to Rekindle.');
+  const bs = $('pInfo').querySelectorAll('b'); bs[0].textContent = S.embers; bs[1].textContent = S.maxNight; if (bs[2]) bs[2].textContent = g;
+  $('pBtn').disabled = !g; $('pBtn').textContent = g ? 'Rekindle (+' + g + ' embers)' : 'Rekindle (locked)';
+  const night = R.phase === 'night';
+  $('phase').classList.toggle('night', night);
+  $('phaseTxt').textContent = night ? 'Night ' + S.night + ' · ' + (R.queue.length ? R.queue.length + ' packs to come' : R.animals.length + ' animals left') : 'Day ' + S.night + ' · dusk in ' + Math.ceil(R.t) + 's';
+  $('zonePill').textContent = z.name + (z.loot > 1 ? ' · loot x' + z.loot : '');
+  $('fireBar').style.width = clamp(R.fire/st.fireMax*100, 0, 100) + '%';
+  $('fireTxt').textContent = Math.ceil(Math.max(0, R.fire)) + '/' + st.fireMax;
+  $('nightBtn').disabled = night; $('nightBtn').textContent = night ? 'Night in progress...' : 'Start night now';
+  $('muteBtn').textContent = 'Sound: ' + (S.muted ? 'off' : 'on');
+}
+
+/* ---------- drawing ---------- */
+function rock(x, y, p){
+  const rows = [4,8,10,12,12,12,10];
+  rows.forEach((w,i) => {
+    const yy = y - rows.length + i, x0 = Math.round(x - w/2);
+    ctx.fillStyle = '#1a1c22'; ctx.fillRect(x0 - 1, yy - (i ? 0 : 1), w + 2, i ? 1 : 2);
+    ctx.fillStyle = '#555a65'; ctx.fillRect(x0, yy, w, 1);
+    ctx.fillStyle = '#7d838e'; ctx.fillRect(x0, yy, Math.ceil(w*0.55), 1);
+    if (i < 3){ ctx.fillStyle = '#b3b8c2'; ctx.fillRect(x0 + 1, yy, Math.ceil(w*0.3), 1); }
+  });
+  ctx.fillStyle = p.grass; ctx.fillRect(x + 2, y - 7, 2, 1); ctx.fillRect(x + 3, y - 8, 1, 1);
+}
+function bush(x, y, p){
+  const rows = [6,10,12,12,10];
+  rows.forEach((w,i) => {
+    const yy = y - rows.length + i, x0 = Math.round(x - w/2);
+    ctx.fillStyle = '#07100a'; ctx.fillRect(x0 - 1, yy - (i ? 0 : 1), w + 2, i ? 1 : 2);
+    ctx.fillStyle = p.t3; ctx.fillRect(x0, yy, w, 1);
+    ctx.fillStyle = p.grass; ctx.fillRect(x0 + 1, yy, Math.ceil(w*0.4), 1);
+  });
+  for (const [bx,by] of [[-3,-4],[2,-3],[0,-5],[4,-4],[-4,-2],[1,-1]]){
+    ctx.fillStyle = '#c8304a'; ctx.fillRect(x + bx, y + by, 1, 1);
+  }
+  ctx.fillStyle = '#ff9aae'; ctx.fillRect(x, y - 5, 1, 1);
+}
+function drawNode(n, p){
+  const sh = n.shake > 0 ? Math.round(Math.sin(R.time*70)*2*n.shake/0.25) : 0;
+  ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(n.x - 7, n.y - 1, 14, 2);
+  if (n.type === 'tree'){ pine(ctx, n.x + sh, n.y + 1, 40, '#050a07', '#050a07', '#050a07'); pine(ctx, n.x + sh, n.y, 38, p.t2, p.t3, p.grass); }
+  else if (n.type === 'rock') rock(n.x + sh, n.y, p);
+  else bush(n.x + sh, n.y, p);
+}
+function drawCamp(p){
+  // tent
+  for (let r=0; r<16; r++){
+    const w = Math.round(r*1.05) + 1, y = 76 + r;
+    ctx.fillStyle = '#9a7344'; ctx.fillRect(120 - w, y, w*2, 1);
+    ctx.fillStyle = '#d4a866'; ctx.fillRect(120 - w, y, w, 1);
+    if (r > 6){ const e = Math.round((r-6)*0.5); ctx.fillStyle = '#2a1c14'; ctx.fillRect(120 - e, y, e*2 + 1, 1); }
+  }
+  ctx.fillStyle = '#4a3226'; ctx.fillRect(120, 73, 1, 4);
+  // spirit totem
+  if (lv('totem')){
+    ctx.fillStyle = '#3a2a22'; ctx.fillRect(90, 90, 5, 14);
+    ctx.fillStyle = '#6a4a32'; ctx.fillRect(90, 90, 2, 14);
+    ctx.fillStyle = '#8a5a34'; ctx.fillRect(89, 89, 7, 2); ctx.fillRect(89, 96, 7, 1);
+  }
+  // log pile
+  for (let i=0; i<Math.min(6, lv('hut')); i++){
+    const x = 104 + (i%3)*6 + (i>2 ? 3 : 0), y = 120 - (i>2 ? 3 : 0);
+    ctx.fillStyle = '#6b4226'; ctx.fillRect(x, y, 6, 3); ctx.fillStyle = '#e0b070'; ctx.fillRect(x + 5, y, 1, 3); ctx.fillStyle = '#8a5a34'; ctx.fillRect(x, y, 5, 1);
+  }
+  // stone pile
+  for (let i=0; i<Math.min(6, lv('quarry')); i++){
+    const x = 176 + (i%3)*4 + (i>2 ? 2 : 0), y = 126 - (i>2 ? 3 : 0);
+    ctx.fillStyle = '#6b707a'; ctx.fillRect(x, y, 4, 3); ctx.fillStyle = '#a9aeb7'; ctx.fillRect(x, y, 2, 1);
+  }
+  // garden
+  if (lv('garden')){
+    ctx.fillStyle = '#3e2a1c'; ctx.fillRect(204, 115, 22, 10);
+    ctx.fillStyle = '#4e3524'; for (let r=0; r<3; r++) ctx.fillRect(205, 116 + r*3, 20, 1);
+    for (let i=0; i<Math.min(9, lv('garden')*2); i++){
+      const x = 206 + (i%5)*4, y = 117 + Math.floor(i/5)*4;
+      ctx.fillStyle = p.t3; ctx.fillRect(x, y - 1, 3, 2); ctx.fillStyle = '#d8344f'; ctx.fillRect(x + 1, y - 1, 1, 1);
+    }
+  }
+  // spike ring
+  if (lv('spikes')){
+    for (let i=0; i<16; i++){
+      const a = i/16*Math.PI*2, x = Math.round(FX + Math.cos(a)*30), y = Math.round(FY + Math.sin(a)*16);
+      ctx.fillStyle = '#7a5a3a'; ctx.fillRect(x, y - 4, 1, 4); ctx.fillStyle = '#d9c9a0'; ctx.fillRect(x, y - 5, 1, 1);
+    }
+  }
+  // tower
+  if (lv('tower')){
+    const x = TOWER.x, y = TOWER.y;
+    ctx.fillStyle = '#4a3226'; ctx.fillRect(x - 6, y - 26, 2, 26); ctx.fillRect(x + 4, y - 26, 2, 26);
+    ctx.fillStyle = '#6b4a30'; for (let i=0; i<4; i++) ctx.fillRect(x - 5, y - 4 - i*7, 10, 1);
+    ctx.fillStyle = '#8a6040'; ctx.fillRect(x - 8, y - 28, 16, 3);
+    for (let r=0; r<6; r++){ ctx.fillStyle = r%2 ? '#5a2e1a' : '#7a3e22'; ctx.fillRect(x - 2 - r, y - 38 + r, 4 + r*2, 1); }
+    ctx.fillStyle = '#2f4a6a'; ctx.fillRect(x - 1, y - 32, 3, 4); ctx.fillStyle = '#f0c09a'; ctx.fillRect(x, y - 33, 2, 1);
+  }
+  // lanterns
+  for (let i=0; i<Math.min(4, lv('lantern')); i++){
+    const [x,y] = LANTERNS[i];
+    ctx.fillStyle = '#3a2a22'; ctx.fillRect(x, y - 8, 1, 8); ctx.fillRect(x, y - 8, 3, 1);
+    ctx.fillStyle = '#bfe9ff'; ctx.fillRect(x + 2, y - 7, 2, 3); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 2, y - 6, 1, 1);
+  }
+}
+function drawFire(){
+  const st = stats(), sc = 1 + Math.min(0.8, lv('fire')*0.08);
+  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(FX - 9, FY, 18, 2);
+  for (let i=0; i<9; i++){ const a = i/9*Math.PI*2; ctx.fillStyle = i%2 ? '#5a5e67' : '#7a7f89'; ctx.fillRect(Math.round(FX + Math.cos(a)*8) - 1, Math.round(FY + Math.sin(a)*3) - 1, 3, 2); }
+  ctx.fillStyle = '#4a2e1c'; ctx.fillRect(FX - 6, FY - 1, 12, 2); ctx.fillStyle = '#7a5030'; ctx.fillRect(FX - 4, FY - 2, 8, 1);
+  const hpF = R.phase === 'night' ? clamp(R.fire/st.fireMax, 0.3, 1) : 1;
+  const col = (c, h, color) => { const hh = Math.round(h); if (hh > 0){ ctx.fillStyle = color; ctx.fillRect(FX + c, FY - 1 - hh, 1, hh); } };
+  for (let c=-4; c<=4; c++){
+    const base = (7 - Math.abs(c)*1.35)*sc*hpF; if (base <= 0) continue;
+    const h = base*(0.78 + 0.22*Math.sin(R.time*11 + c*1.9) + 0.12*Math.sin(R.time*23 + c*3));
+    col(c, h, '#d9481c'); col(c, h*0.75, '#ff8a2a'); col(c, h*0.48, '#ffd36a'); col(c, h*0.22, '#fff4c8');
+  }
+}
+function drawAnimal(a, alpha=1){
+  const sp = SPR[a.type], moving = a.lurk <= 0 && !a.flee;
+  const img = (a.flash > 0 ? sp.white : sp.frames)[moving ? Math.floor(a.step)%2 : 0];
+  const x = Math.round(a.x - sp.w/2), y = Math.round(a.y - sp.h);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x + 2, Math.round(a.y) - 1, sp.w - 4, 2);
+  if (a.flip){ ctx.save(); ctx.translate(x + sp.w, y); ctx.scale(-1,1); ctx.drawImage(img,0,0); ctx.restore(); }
+  else ctx.drawImage(img, x, y);
+  ctx.globalAlpha = 1;
+}
+function drawAnimalOverlay(a){
+  const sp = SPR[a.type], x = Math.round(a.x - sp.w/2), y = Math.round(a.y - sp.h);
+  if (a.blink > 0 && R.dark > 0.25){
+    const ex = x + (a.flip ? sp.w - 1 - sp.eye[0] : sp.eye[0]), ey = y + sp.eye[1];
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.35; ctx.fillStyle = sp.eyeCol; ctx.fillRect(ex - 1, ey - 1, 3, 3);
+    ctx.globalAlpha = 0.15; ctx.fillRect(ex - 2, ey - 2, 5, 5);
+    const ex2 = ex + (a.flip ? 2 : -2);
+    ctx.globalAlpha = 0.35; ctx.fillRect(ex2 - 1, ey - 1, 3, 3);
+    ctx.globalAlpha = 1; ctx.fillRect(ex, ey, 1, 1); ctx.fillRect(ex2, ey, 1, 1);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  if (ANIMALS[a.type].boss){
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.1*Math.sin(R.time*3);
+    ctx.fillStyle = '#9fdcff'; ctx.fillRect(x + 12, y - 1, 7, 5);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+  if (a.hp < a.max){
+    ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(x, y - 4, sp.w, 2);
+    ctx.fillStyle = ANIMALS[a.type].boss ? '#b8f7ff' : '#ffb347'; ctx.fillRect(x, y - 4, Math.max(1, Math.round(sp.w*a.hp/a.max)), 2);
+  }
+}
+function hole(x, y, r){
+  lx.save(); lx.translate(x, y); lx.scale(1, 0.75);
+  const g = lx.createRadialGradient(0,0,0,0,0,r);
+  g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(0.5,'rgba(0,0,0,1)');
+  g.addColorStop(0.5,'rgba(0,0,0,0.72)'); g.addColorStop(0.72,'rgba(0,0,0,0.72)');
+  g.addColorStop(0.72,'rgba(0,0,0,0.4)'); g.addColorStop(0.88,'rgba(0,0,0,0.4)');
+  g.addColorStop(0.88,'rgba(0,0,0,0.15)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  lx.fillStyle = g; lx.beginPath(); lx.arc(0,0,r,0,Math.PI*2); lx.fill(); lx.restore();
+}
+function draw(){
+  const z = zone(), p = z.pal, st = stats(), night = R.dark/0.86;
+  ctx.save();
+  if (R.shake > 0) ctx.translate(Math.random() < 0.5 ? -1 : 1, Math.random() < 0.5 ? -1 : 0);
+  ctx.drawImage(BG, 0, 0);
+  drawCamp(p);
+  for (const n of NODES) drawNode(n, p);
+  ctx.drawImage(CAMPER, 143, 96 + (Math.sin(R.time*2) > 0.9 ? 1 : 0));
+  drawFire();
+  const all = R.animals.concat(R.fled).sort((a,b) => a.y - b.y);
+  for (const a of all) drawAnimal(a, a.flee ? clamp(a.flee/2, 0, 1) : 1);
+  ctx.fillStyle = '#e9e2cc';
+  for (const pr of R.proj){ ctx.fillRect(Math.round(pr.x), Math.round(pr.y), 1, 1); ctx.fillRect(Math.round(pr.x - Math.cos(pr.ang)*2), Math.round(pr.y - Math.sin(pr.ang)*2), 1, 1); }
+  for (const q of R.parts) if (!q.glow){ ctx.globalAlpha = clamp(q.life/q.max*1.5, 0, 1); ctx.fillStyle = q.col; ctx.fillRect(Math.round(q.x), Math.round(q.y), q.s, q.s); }
+  ctx.globalAlpha = 1;
+  ctx.drawImage(FG, 0, 0);
+  // daylight: warm sun rays
+  if (night < 0.99){
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(255,225,160,' + (0.045*(1 - night)) + ')';
+    for (let i=0; i<4; i++){
+      const x0 = 50 + i*85 + Math.sin(R.time*0.25 + i)*8;
+      ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + 16 + i*3, 0); ctx.lineTo(x0 - 50, H); ctx.lineTo(x0 - 78, H); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(255,210,140,' + (0.06*(1 - night)) + ')'; ctx.fillRect(0, 0, W, H);
+  }
+  // darkness with light holes
+  if (R.dark > 0.01){
+    lx.globalCompositeOperation = 'source-over'; lx.clearRect(0,0,W,H);
+    lx.globalAlpha = R.dark; lx.fillStyle = p.night; lx.fillRect(0,0,W,H); lx.globalAlpha = 1;
+    lx.globalCompositeOperation = 'destination-out';
+    const fl = 1 + 0.04*Math.sin(R.time*9) + 0.03*Math.sin(R.time*23);
+    const fr = st.light*fl*(R.phase === 'night' ? Math.max(0.55, R.fire/st.fireMax) : 1);
+    hole(FX, FY - 4, fr);
+    if (lv('tower')) hole(TOWER.x, TOWER.y - 30, 20);
+    for (let i=0; i<Math.min(4, lv('lantern')); i++) hole(LANTERNS[i][0] + 3, LANTERNS[i][1] - 6, 18);
+    if (lv('totem')) hole(92, 92, 12);
+    ctx.drawImage(LC, 0, 0);
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(FX, FY - 4, 0, FX, FY - 4, fr*0.85);
+    g.addColorStop(0, 'rgba(255,150,60,' + (0.3*night) + ')'); g.addColorStop(1, 'rgba(255,110,40,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  // glowing things on top of the dark
+  for (const a of all) drawAnimalOverlay(a);
+  ctx.globalCompositeOperation = 'lighter';
+  for (const q of R.parts) if (q.glow){
+    const al = clamp(q.life/q.max, 0, 1);
+    ctx.globalAlpha = al*0.3; ctx.fillStyle = q.col; ctx.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 1, 3, 3);
+    ctx.globalAlpha = al; ctx.fillRect(Math.round(q.x), Math.round(q.y), 1, 1);
+  }
+  const nf = Math.round(6 + 24*night);
+  for (let i=0; i<nf; i++){
+    const f = FIREFLIES[i], b = (Math.sin(R.time*2.2 + f.ph) + 1)/2;
+    const col = night > 0.3 ? '#b8ff7a' : '#fff0c0';
+    ctx.fillStyle = col; ctx.globalAlpha = b*(0.08 + 0.14*night);
+    ctx.fillRect(Math.round(f.x) - 1, Math.round(f.y) - 1, 3, 3);
+    ctx.globalAlpha = b*(0.35 + 0.65*night); ctx.fillRect(Math.round(f.x), Math.round(f.y), 1, 1);
+  }
+  if (lv('lantern') && night > 0.2) for (let i=0; i<Math.min(4, lv('lantern')); i++){ ctx.globalAlpha = 0.5*night; ctx.fillStyle = '#bfe9ff'; ctx.fillRect(LANTERNS[i][0] + 1, LANTERNS[i][1] - 8, 4, 5); }
+  if (lv('tower') && night > 0.2){ ctx.globalAlpha = 0.6*night; ctx.fillStyle = '#ffb347'; ctx.fillRect(TOWER.x + 6, TOWER.y - 34 + (Math.sin(R.time*12) > 0 ? 0 : 1), 2, 3); }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  // fog
+  for (const f of FOG){ ctx.globalAlpha = 0.08 + 0.16*night; ctx.drawImage(FOGS, Math.round(f.x), Math.round(f.y)); }
+  ctx.globalAlpha = 1;
+  ctx.drawImage(VIG, 0, 0);
+  // twinkles on things you can gather
+  if (night < 0.5) NODES.forEach((n,i) => {
+    const t = (R.time*0.6 + i*0.37) % 2.4; if (t > 0.35) return;
+    const gx = n.x + ((i*7)%9) - 4, gy = n.y - (n.type === 'tree' ? 22 + (i*5)%12 : 7), a = 1 - Math.abs(t - 0.175)/0.175;
+    ctx.globalAlpha = a*(1 - night*2); ctx.fillStyle = '#fff8d8';
+    ctx.fillRect(gx, gy, 1, 1); if (a > 0.5){ ctx.fillRect(gx - 1, gy, 3, 1); ctx.fillRect(gx, gy - 1, 1, 3); }
+    ctx.globalAlpha = 1;
+  });
+  // hover hint during the day
+  if (R.phase === 'day' && R.mouse){
+    const n = nodeAt(R.mouse.x, R.mouse.y);
+    if (n){ const top = n.type === 'tree' ? n.y - 50 : n.y - 20; ctx.drawImage(ICON[NODE_RES[n.type]], n.x - 4, top + Math.round(Math.sin(R.time*5))); }
+  }
+  ctx.restore();
+}
+
+/* ---------- loop ---------- */
+function update(dt){
+  const st = stats();
+  for (const k in st.rate) S.res[k] += st.rate[k]*dt;
+  if (R.phase === 'day'){
+    const before = R.t; R.t -= dt;
+    if (before > 10 && R.t <= 10) toast('Dusk is coming in 10 seconds...', 'danger');
+    if (R.t <= 0) startNight();
+  } else updateNight(dt);
+  R.dark += ((R.phase === 'night' ? 0.86 : 0) - R.dark)*Math.min(1, dt*1.1);
+  R.shake = Math.max(0, R.shake - dt);
+  for (const n of NODES) if (n.shake > 0) n.shake -= dt;
+  for (const a of R.fled){ const dx = a.x - FX, dy = a.y - FY, d = Math.hypot(dx,dy) || 1; a.x += dx/d*45*dt; a.y += dy/d*45*dt; a.flip = dx < 0; a.step += dt*8; a.flee -= dt; }
+  R.fled = R.fled.filter(a => a.flee > 0);
+  if (Math.random() < dt*10) part(FX + rand(-3,3), FY - 6, { vx:rand(-4,4), vy:rand(-22,-12), life:1.2, max:1.2, col:Math.random() < 0.5 ? '#ffb347' : '#ffd36a', glow:true });
+  for (const q of R.parts){ q.life -= dt; q.vy += q.g*dt; q.x += q.vx*dt; q.y += q.vy*dt; }
+  R.parts = R.parts.filter(q => q.life > 0);
+  for (const f of FIREFLIES){ f.x += Math.sin(R.time*0.7 + f.ph)*8*dt + 2*dt; f.y += Math.cos(R.time*0.9 + f.ph*1.3)*6*dt; if (f.x > W + 4) f.x = -4; if (f.y < 16) f.y = H - 4; if (f.y > H + 4) f.y = 20; }
+  for (const f of FOG){ f.x += f.sp*dt; if (f.x > W + 10) f.x = -100; }
+  R.uiT += dt; if (R.uiT > 0.2){ R.uiT = 0; updateUI(); }
+  R.saveT += dt; if (R.saveT > CONFIG.autosaveSeconds){ R.saveT = 0; save(); }
+}
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - last)/1000); last = now; R.time += dt;
+  update(dt); draw();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- input ---------- */
+function toWorld(e){ const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left)/r.width*W, y:(e.clientY - r.top)/r.height*H }; }
+function nodeAt(px, py){
+  return NODES.find(n => n.type === 'tree' ? Math.abs(px - n.x) < 12 && py < n.y + 3 && py > n.y - 40 : Math.abs(px - n.x) < 11 && py < n.y + 4 && py > n.y - 12);
+}
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); audio();
+  const m = toWorld(e);
+  if (R.phase === 'day'){ const n = nodeAt(m.x, m.y); if (n) gather(n); }
+  else attackAt(m.x, m.y);
+});
+cv.addEventListener('pointermove', e => {
+  R.mouse = toWorld(e);
+  const hot = R.phase === 'day' ? !!nodeAt(R.mouse.x, R.mouse.y) : true;
+  cv.style.cursor = hot ? (R.phase === 'day' ? 'pointer' : 'crosshair') : 'default';
+});
+cv.addEventListener('pointerleave', () => { R.mouse = null; });
+$('nightBtn').onclick = () => { audio(); startNight(); };
+$('pBtn').onclick = openPrestige;
+$('muteBtn').onclick = () => { S.muted = !S.muted; updateUI(); save(); };
+let resetArmed = 0;
+$('resetBtn').onclick = () => {
+  if (Date.now() - resetArmed > 3000){ resetArmed = Date.now(); $('resetBtn').textContent = 'Click again to erase'; setTimeout(() => { $('resetBtn').textContent = 'Reset save'; }, 3000); return; }
+  try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+  S = fresh();
+  Object.assign(R, { phase:'day', t:CONFIG.dayLength, animals:[], fled:[], proj:[], queue:[] }); R.fire = stats().fireMax;
+  buildBG(); updateUI(); $('resetBtn').textContent = 'Reset save'; toast('A fresh start in the woods.');
+};
+document.addEventListener('keydown', e => {
+  if (!$('modal').hidden){ if (e.key === 'Escape') closeModal(); return; }
+  if (e.key === 'n' || e.key === 'N'){ audio(); startNight(); }
+  if (e.key === 'm' || e.key === 'M'){ S.muted = !S.muted; updateUI(); }
+});
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else offline(); });
+window.addEventListener('pagehide', save);
+
+/* ---------- start ---------- */
+buildBG(); buildUI(); offline(); updateUI();
+if (S.kills === 0 && S.maxNight === 0 && !S.up.axe) setTimeout(() => toast('Gather supplies before dark. Click the trees, rocks and bushes.'), 800);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
