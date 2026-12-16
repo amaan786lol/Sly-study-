@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bix: Stop Time Run</title>
+<meta name="claude:search" content="A rooftop endless runner game starring Bix, a smug teen in an orange jacket who can stop time. Jump across city rooftops at sunset, dodge drones, and freeze time to turn drones into stepping stones. Collect clocks to refill the time meter and beat your best score. Plays with keyboard or touch buttons, like a side-scrolling platform runner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14111f;--ink:#f6f1ea;--mute:#b7aec4;--orange:#ff7a1a;--ice:#8fe3ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 16px 40px}
+h1{font:700 clamp(30px,5.5vw,46px)/1.05 "Space Grotesk",sans-serif;margin:0}
+h1 span{color:var(--orange)}
+.sub{color:var(--mute);margin:6px 0 14px}
+.box{position:relative;border-radius:18px;overflow:hidden;border:3px solid #2c2540;background:#000;touch-action:none}
+canvas{display:block;width:100%;height:auto}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px;background:#14111fb8}
+.ov h2{font:700 clamp(26px,5vw,42px)/1.05 "Space Grotesk",sans-serif;margin:0}
+.ov p{margin:0;color:var(--mute);max-width:40ch}
+.ov q{font-style:italic;color:var(--orange)}
+.big{font:700 18px Inter,sans-serif;min-height:52px;padding:0 26px;border-radius:14px;border:0;background:var(--orange);color:#14111f;cursor:pointer}
+.big:focus-visible,.pad button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+.hide{display:none}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pad button{min-height:64px;border-radius:14px;border:2px solid #3a3152;background:#211b31;color:var(--ink);font:700 18px "Space Grotesk",sans-serif;touch-action:none;cursor:pointer}
+.pad button.on{background:var(--ice);color:#14111f;border-color:var(--ice)}
+.keys{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--mute);font-size:15px;margin-top:14px}
+kbd{font:600 13px Inter,sans-serif;background:#2c2540;border-radius:6px;padding:2px 7px;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Bix: <span>Stop Time</span> Run</h1>
+  <p class="sub">Run the rooftops. Freeze time. Stand on frozen drones.</p>
+
+  <div class="box" id="box">
+    <canvas id="c" width="960" height="400" aria-label="Game screen"></canvas>
+    <div class="ov" id="ov">
+      <h2 id="ovT">What if you could stop time?</h2>
+      <p id="ovP"><q>How hard can it be?</q> — Bix</p>
+      <button class="big" id="start">Start run</button>
+      <p id="ovS" style="font-size:14px">Jump: Space · Stop time: hold F</p>
+    </div>
+  </div>
+
+  <div class="pad">
+    <button id="bJump">Jump</button>
+    <button id="bTime">Hold: stop time</button>
+  </div>
+
+  <div class="keys">
+    <span><kbd>Space</kbd> / <kbd>↑</kbd> jump (twice for double jump)</span>
+    <span><kbd>F</kbd> / <kbd>Shift</kbd> hold to stop time</span>
+    <span><kbd>P</kbd> pause</span>
+  </div>
+</div>
+
+<script>
+{
+const cv=document.getElementById('c'), cx=cv.getContext('2d');
+const H=400; let W=960, scale=1;
+const BX=150, G=1750, BW=26, BH=54;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let best=0; try{best=+localStorage.getItem('bixRunBest')||0}catch(e){}
+
+function resize(){
+  const r=cv.parentElement.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2);
+  const aspect=Math.max(1.25,Math.min(2.4,r.width/ (r.width<600?r.width*0.8:400)));
+  W=Math.round(H*aspect);
+  cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.width/aspect*dpr);
+  scale=cv.width/W;
+}
+const ro=new ResizeObserver(()=>{resize();if(mode!=='play')draw()}); ro.observe(cv.parentElement);
+
+let mode='title', S;
+function reset(){
+  S={cam:0,speed:270,by:260,vy:0,ground:true,jumps:2,frozen:false,meter:1,clocks:0,t:0,
+     roofs:[{x:-200,w:900,top:260}],boxes:[],drones:[],pick:[],nextDrone:2.2,step:0,msg:'',msgT:0};
+  genTo(W+400);
+}
+function genTo(xEnd){
+  let last=S.roofs[S.roofs.length-1];
+  while(last.x+last.w<xEnd){
+    const gap=rnd(70,80+S.speed*0.28), w=rnd(280,640);
+    const top=Math.max(190,Math.min(300,last.top+rnd(-55,55)));
+    const r={x:last.x+last.w+gap,w,top}; S.roofs.push(r);
+    if(w>360&&Math.random()<0.65){const bw=rnd(30,44),bh=rnd(24,36);S.boxes.push({x:r.x+rnd(120,w-80),w:bw,top:top-bh,h:bh})}
+    if(Math.random()<0.7){const n=Math.random()<0.4?3:1;for(let i=0;i<n;i++)S.pick.push({x:r.x+rnd(60,w-60)+i*34,y:top-rnd(70,120),got:false})}
+    last=r;
+  }
+  const c=S.cam-300; // cleanup
+  S.roofs=S.roofs.filter(o=>o.x+o.w>c);S.boxes=S.boxes.filter(o=>o.x+o.w>c);
+  S.drones=S.drones.filter(o=>o.x+o.w>c);S.pick=S.pick.filter(o=>o.x>c&&!o.got);
+}
+function roofAt(x){return S.roofs.find(r=>x>=r.x&&x<=r.x+r.w)}
+
+// input
+let holdTime=false, paused=false;
+function jump(){
+  if(mode!=='play'||paused)return;
+  if(S.jumps>0){S.vy=S.jumps===2?-640:-560;S.jumps--;S.ground=false}
+}
+function jumpRelease(){if(mode==='play'&&S.vy<-200)S.vy*=0.55}
+const bJ=document.getElementById('bJump'), bT=document.getElementById('bTime');
+addEventListener('keydown',e=>{
+  if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(!e.repeat){if(mode!=='play')start();else jump()}}
+  if(['KeyF','ShiftLeft','ShiftRight'].includes(e.code)){holdTime=true;bT.classList.add('on')}
+  if(e.code==='KeyP'&&mode==='play'){paused=!paused;if(!paused){last=performance.now();loop(last)}else draw()}
+});
+addEventListener('keyup',e=>{
+  if(['Space','ArrowUp','KeyW'].includes(e.code))jumpRelease();
+  if(['KeyF','ShiftLeft','ShiftRight'].includes(e.code)){holdTime=false;bT.classList.remove('on')}
+});
+bJ.addEventListener('pointerdown',e=>{e.preventDefault();if(mode!=='play')start();else jump()});
+bJ.addEventListener('pointerup',jumpRelease);
+bT.addEventListener('pointerdown',e=>{e.preventDefault();holdTime=true;bT.classList.add('on')});
+['pointerup','pointercancel','pointerleave'].forEach(t=>bT.addEventListener(t,()=>{holdTime=false;bT.classList.remove('on')}));
+cv.addEventListener('pointerdown',e=>{if(mode==='play'){e.preventDefault();jump()}});
+cv.addEventListener('pointerup',jumpRelease);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!paused){paused=true;draw()}});
+
+const ov=document.getElementById('ov'), ovT=document.getElementById('ovT'), ovP=document.getElementById('ovP'), ovS=document.getElementById('ovS');
+document.getElementById('start').addEventListener('click',start);
+function start(){reset();mode='play';paused=false;ov.classList.add('hide');S.msg='How hard can it be?';S.msgT=1.8;last=performance.now();requestAnimationFrame(loop)}
+function over(why){
+  mode='over';const sc=score();
+  const nb=sc>best;if(nb){best=sc;try{localStorage.setItem('bixRunBest',best)}catch(e){}}
+  ovT.textContent=nb?`New best: ${sc}`:`Score: ${sc}`;
+  ovP.textContent=why;
+  ovS.textContent=`Best ${best} · ${S.clocks} clocks · Space or tap to retry`;
+  document.getElementById('start').textContent='Run again';
+  ov.classList.remove('hide');draw();
+}
+const score=()=>Math.floor(S.cam/12)+S.clocks*25;
+
+let last=0;
+function loop(now){
+  if(mode!=='play'||paused)return;
+  const dt=Math.min(0.033,(now-last)/1000);last=now;
+  update(dt);draw();
+  if(mode==='play')requestAnimationFrame(loop);
+}
+
+function update(dt){
+  S.t+=dt;S.msgT-=dt;
+  S.speed=Math.min(560,S.speed+7*dt);
+  S.frozen=holdTime&&S.meter>0;
+  S.meter=Math.max(0,Math.min(1,S.meter+(S.frozen?-0.42:0.035)*dt));
+  if(holdTime&&S.meter<=0&&S.msgT<0){S.msg='Out of time!';S.msgT=0.8}
+
+  const prevFeet=S.by;
+  S.cam+=S.speed*dt; S.vy+=G*dt; S.by+=S.vy*dt; S.step+=S.speed*dt*(S.ground?1:0);
+  genTo(S.cam+W+400);
+
+  // drones
+  S.nextDrone-=dt;
+  if(S.nextDrone<=0){
+    const sx=S.cam+W+60, r=roofAt(sx)||S.roofs[S.roofs.length-1];
+    S.drones.push({x:sx,w:50,h:16,top:r.top-rnd(38,64),vx:-rnd(120,200),bob:rnd(0,6)});
+    S.nextDrone=rnd(1.6,3.2)*Math.max(0.55,300/S.speed);
+  }
+  for(const d of S.drones)if(!S.frozen){d.x+=d.vx*dt;d.bob+=dt*4}
+
+  const bx=S.cam+BX, L=bx-BW/2, R=bx+BW/2;
+  S.ground=false;
+  const solids=[...S.roofs,...S.boxes,...(S.frozen?S.drones:[])];
+  for(const s of solids){
+    if(R>s.x&&L<s.x+s.w&&prevFeet<=s.top+2&&S.by>=s.top&&S.vy>=0){S.by=s.top;S.vy=0;S.ground=true;S.jumps=2}
+  }
+  // standing on a drone that unfreezes: drop off
+  for(const s of [...S.roofs,...S.boxes]){
+    const bottom=s.h?s.top+s.h:9999;
+    if(R>s.x+4&&L<s.x+s.w-4&&S.by>s.top+6&&S.by-BH<bottom)return over(s.h?'Bix ran straight into an air-con unit.':'Bix hit the side of a building.');
+  }
+  if(!S.frozen)for(const d of S.drones){
+    if(R>d.x+4&&L<d.x+d.w-4&&S.by>d.top+4&&S.by-BH<d.top+d.h)return over('Zapped by a drone. Should have stopped time.');
+  }
+  for(const p of S.pick){
+    if(!p.got&&Math.abs(p.x-bx)<22&&p.y>S.by-BH-12&&p.y<S.by+8){p.got=true;S.clocks++;S.meter=Math.min(1,S.meter+0.3)}
+  }
+  if(S.by>H+80)return over('Bix missed the jump. Gravity still works.');
+}
+
+// ---------- drawing ----------
+function hash(n){return Math.abs(Math.sin(n*127.1)*43758.5)%1}
+function draw(){
+  if(!S)reset();
+  cx.setTransform(scale,0,0,scale,0,0);
+  const f=S.frozen;
+  // sky
+  const g=cx.createLinearGradient(0,0,0,H);
+  if(f){g.addColorStop(0,'#1b2c4a');g.addColorStop(1,'#5a7fa8')}else{g.addColorStop(0,'#2b1b4a');g.addColorStop(.55,'#c4456b');g.addColorStop(1,'#ffb35c')}
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  // sun
+  cx.fillStyle=f?'#cfe9ff':'#ffd27a';cx.beginPath();cx.arc(W*0.72,250,70,0,7);cx.fill();
+  // far skyline
+  for(const [par,col,base,hm] of [[0.15,f?'#2d4163':'#5a2b5e',300,150],[0.35,f?'#22324d':'#3d1f4a',330,120]]){
+    cx.fillStyle=col;const off=S.cam*par, bw=60;
+    for(let i=Math.floor(off/bw)-1;i<(off+W)/bw+1;i++){const h=40+hash(i+par*99)*hm;cx.fillRect(i*bw-off,base-h,bw-6,H)}
+  }
+  cx.save();cx.translate(-S.cam,0);
+  // roofs
+  for(const r of S.roofs){
+    cx.fillStyle=f?'#263247':'#24192f';cx.fillRect(r.x,r.top,r.w,H-r.top);
+    cx.fillStyle=f?'#7fa3c9':'#ff9a4d';cx.fillRect(r.x,r.top,r.w,4);
+    cx.fillStyle=f?'#3e5878':'#ffcf6e';
+    for(let wx=r.x+20;wx<r.x+r.w-24;wx+=38)for(let wy=r.top+26;wy<H;wy+=36)if(hash(wx*7+wy)>0.45)cx.fillRect(wx,wy,14,18);
+  }
+  // boxes (AC units)
+  for(const b of S.boxes){
+    cx.fillStyle=f?'#8796a8':'#9a93a6';cx.fillRect(b.x,b.top,b.w,b.h);
+    cx.strokeStyle='#4b4458';cx.lineWidth=2;cx.strokeRect(b.x+1,b.top+1,b.w-2,b.h-2);
+    cx.beginPath();cx.arc(b.x+b.w/2,b.top+b.h/2,Math.min(b.w,b.h)/3,0,7);cx.stroke();
+  }
+  // clocks
+  for(const p of S.pick){if(p.got)continue;
+    const y=p.y+Math.sin(S.t*4+p.x)*3;
+    cx.fillStyle='#ffe066';cx.beginPath();cx.arc(p.x,y,10,0,7);cx.fill();
+    cx.strokeStyle='#7a4b00';cx.lineWidth=2;cx.stroke();
+    cx.beginPath();cx.moveTo(p.x,y);cx.lineTo(p.x,y-6);cx.moveTo(p.x,y);cx.lineTo(p.x+5,y);cx.stroke();
+  }
+  // drones
+  for(const d of S.drones){
+    const y=d.top+(f?0:Math.sin(d.bob)*3);
+    cx.fillStyle=f?'#b9d4e6':'#3b3550';cx.fillRect(d.x,y,d.w,d.h);
+    cx.fillStyle=f?'#8fe3ff':'#ff3355';cx.beginPath();cx.arc(d.x+10,y+d.h/2,4,0,7);cx.fill();
+    cx.strokeStyle=f?'#8fe3ff':'#d9d2e6';cx.lineWidth=2;
+    const sp=f?8:8*Math.abs(Math.sin(S.t*30));
+    for(const rx of [d.x+8,d.x+d.w-8]){cx.beginPath();cx.moveTo(rx-sp,y-4);cx.lineTo(rx+sp,y-4);cx.stroke();cx.beginPath();cx.moveTo(rx,y);cx.lineTo(rx,y-4);cx.stroke()}
+    if(f){cx.strokeStyle='#8fe3ff';cx.strokeRect(d.x-2,y-2,d.w+4,d.h+4)}
+  }
+  drawBix(S.cam+BX,S.by);
+  cx.restore();
+
+  if(f){cx.fillStyle='#8fe3ff18';cx.fillRect(0,0,W,H)}
+  // HUD
+  cx.fillStyle='#000a';cx.fillRect(10,10,190,52);cx.fillRect(W-200,10,190,52);
+  cx.fillStyle='#fff';cx.font='700 22px "Space Grotesk",sans-serif';cx.fillText(score(),22,38);
+  cx.font='600 12px Inter,sans-serif';cx.fillStyle='#cfc7dc';cx.fillText(`Best ${best} · Clocks ${S.clocks}`,22,54);
+  cx.fillText('Time meter',W-188,28);
+  cx.fillStyle='#ffffff30';cx.fillRect(W-188,36,166,14);
+  cx.fillStyle=S.meter<0.2?'#ff5a6e':'#8fe3ff';cx.fillRect(W-188,36,166*S.meter,14);
+  if(S.msgT>0){cx.globalAlpha=Math.min(1,S.msgT*2);cx.fillStyle='#fff';cx.font='700 26px "Space Grotesk",sans-serif';cx.textAlign='center';cx.fillText(S.msg,W/2,110);cx.textAlign='start';cx.globalAlpha=1}
+  if(f){cx.fillStyle='#8fe3ff';cx.font='700 16px "Space Grotesk",sans-serif';cx.textAlign='center';cx.fillText('TIME STOPPED',W/2,32);cx.textAlign='start'}
+  if(paused&&mode==='play'){cx.fillStyle='#000a';cx.fillRect(0,0,W,H);cx.fillStyle='#fff';cx.font='700 32px "Space Grotesk",sans-serif';cx.textAlign='center';cx.fillText('Paused — press P',W/2,H/2);cx.textAlign='start'}
+}
+
+function drawBix(x,feet){
+  const t=S.step/22, air=!S.ground&&mode==='play', top=feet-BH;
+  const l1=air?-0.5:Math.sin(t)*0.7, l2=air?0.6:-Math.sin(t)*0.7;
+  cx.lineCap='round';
+  // legs
+  cx.strokeStyle='#2b3a67';cx.lineWidth=7;
+  for(const a of [l1,l2]){cx.beginPath();cx.moveTo(x,feet-20);cx.lineTo(x+Math.sin(a)*14,feet-2);cx.stroke()}
+  cx.fillStyle='#1d1d1d';for(const a of [l1,l2])cx.fillRect(x+Math.sin(a)*14-4,feet-4,10,4);
+  // jacket
+  cx.fillStyle='#ff7a1a';cx.beginPath();cx.roundRect(x-12,top+20,24,22,5);cx.fill();
+  cx.fillStyle='#e05e00';cx.beginPath();cx.moveTo(x-12,top+20);cx.lineTo(x-6,top+14);cx.lineTo(x-2,top+22);cx.fill();
+  cx.beginPath();cx.moveTo(x+12,top+20);cx.lineTo(x+6,top+14);cx.lineTo(x+2,top+22);cx.fill();
+  // arm
+  cx.strokeStyle='#ff7a1a';cx.lineWidth=6;cx.beginPath();cx.moveTo(x+2,top+24);cx.lineTo(x+(air?14:6+Math.sin(t+1)*8),top+(air?18:36));cx.stroke();
+  // head
+  cx.fillStyle='#f1c39a';cx.beginPath();cx.arc(x+2,top+9,10,0,7);cx.fill();
+  // hair
+  cx.fillStyle='#6b3f1f';cx.beginPath();cx.arc(x+1,top+5,10,Math.PI,0);cx.fill();cx.fillRect(x-9,top+3,6,7);
+  // sunglasses pushed up
+  cx.fillStyle='#111';cx.fillRect(x-4,top-1,7,4);cx.fillRect(x+5,top-1,7,4);cx.fillRect(x+3,top,2,2);
+  // smug eye + smirk
+  cx.fillStyle='#111';cx.fillRect(x+6,top+8,4,2);
+  cx.strokeStyle='#7a3b2a';cx.lineWidth=1.6;cx.beginPath();cx.moveTo(x+3,top+14);cx.quadraticCurveTo(x+8,top+15,x+10,top+11);cx.stroke();
+}
+
+resize();reset();draw();
+}
+</script>
+</body>
+</html>
