@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Lab</title>
+<meta name="claude:search" content="A game feedback lab: add your game's link, upload screenshots, and write playtest notes, then get Claude's quick take, what's working, and ranked ideas to improve the game. Tick the ideas you like to get a ready-to-paste build prompt for a Claude chat. Black-and-white tool with a mint accent, like a game jam feedback board or playtest notebook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f2f2f2);--mute:light-dark(#5b5b5b,#a6a6a6);--line:light-dark(#e2e2e2,#2a2a2a);--mint:#b8f5d0;--card:light-dark(#f6f6f6,#161616)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;line-height:1.1}
+header{background:var(--mint);color:#0c0c0c}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header .wrap{padding-block:28px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,6vw,48px)}
+header p{margin:0;max-width:46ch}
+main .wrap{padding-block:24px 60px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}#right{position:sticky;top:16px}}
+h2{font-size:22px;margin-bottom:12px}
+label.l{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=url],textarea{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,a.btn:focus-visible,.drop:focus-within{outline:3px solid var(--mint);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button,a.btn{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button.ghost,a.btn.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+a.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mute);cursor:pointer}
+.drop.over{border-color:var(--ink);background:var(--card)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}
+.shot{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.shot img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.shot button{position:absolute;top:6px;right:6px;min-height:30px;width:30px;padding:0;justify-content:center;border-radius:999px;background:#0c0c0cd0;color:#fff;border:0;font-size:16px}
+.status{color:var(--mute);font-size:15px}
+.err{color:light-dark(#b00020,#ff8a8a)}
+.empty{background:var(--card);border-radius:14px;padding:28px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-family:"Space Grotesk",sans-serif;font-size:20px;margin-bottom:6px}
+.take{background:var(--card);border-radius:14px;padding:16px 18px}
+.take b,.next b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:4px}
+.next{background:var(--mint);color:#0c0c0c;border-radius:14px;padding:16px 18px;margin-top:12px}
+.next b{color:#0c0c0c;opacity:.7}
+.good{margin:12px 0 0;padding-left:20px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 10px}
+.chip{min-height:36px;padding:0 14px;font-size:14px;font-weight:500;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ideas{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.idea{display:flex;gap:12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.idea input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#0c0c0c}
+.idea h3{font-size:17px;line-height:1.3}
+.idea p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.tag{display:inline-block;font:500 12.5px Inter,sans-serif;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tag.quick{background:var(--mint);color:#0c0c0c;border-color:var(--mint)}
+.final{background:#0c0c0c;color:#f2f2f2;border-radius:14px;padding:18px;margin:12px 0 0;white-space:pre-wrap;font:14px/1.6 ui-monospace,Menlo,monospace;max-height:50vh;overflow:auto}
+.hide{display:none!important}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(96vw,1100px);background:#000}
+dialog img{display:block;max-width:100%;max-height:85vh}
+dialog::backdrop{background:#000c}
+dialog button{position:absolute;top:8px;right:8px;background:#fff;color:#000;border:0}
+.note{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:no-preference){.fade{animation:f .25s ease-out}@keyframes f{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Game Lab</h1>
+  <p>Post your game, drop in screenshots, play it, and get ideas to make it better.</p>
+</div></header>
+
+<main><div class="wrap">
+  <section id="left">
+    <h2>Your game</h2>
+    <label class="l" for="name">Name</label>
+    <input type="text" id="name" placeholder="Bix Run">
+    <label class="l" for="link">Link (a Claude artifact link or any web link)</label>
+    <input type="url" id="link" placeholder="https://claude.ai/artifact/…">
+    <div class="row">
+      <a class="btn ghost" id="play" target="_blank" rel="noopener" aria-disabled="true">Open game to play ↗</a>
+    </div>
+    <label class="l" for="about">What is it? (genre, controls, goal)</label>
+    <textarea id="about" placeholder="Side-scroller. Arrow keys to jump over rocks. Collect stars. 3 lives."></textarea>
+
+    <label class="l">Screenshots</label>
+    <label class="drop" id="drop">
+      <input type="file" id="files" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+      <b>Drop screenshots here</b> or tap to pick
+    </label>
+    <div class="shots" id="shots"></div>
+    <p class="note" id="imgNote"></p>
+
+    <label class="l" for="notes">Playtest notes (what felt fun, boring, buggy)</label>
+    <textarea id="notes" placeholder="Jumping feels floaty. Got bored after level 2. Score didn't reset."></textarea>
+
+    <div class="row">
+      <button id="go">Get ideas</button>
+      <span class="status" id="st"></span>
+    </div>
+  </section>
+
+  <section id="right">
+    <div class="empty" id="empty"><b>Ideas show up here</b>Add a name and either screenshots or a few lines about the game, then tap <i>Get ideas</i>.</div>
+    <div id="res" class="hide">
+      <h2>Quick take</h2>
+      <div class="take fade" id="take"></div>
+      <ul class="good" id="good"></ul>
+      <div class="next fade" id="next"></div>
+
+      <div class="filters" id="filters"></div>
+      <ul class="ideas" id="ideas"></ul>
+      <div class="row">
+        <button id="more" class="ghost">More ideas</button>
+        <button id="build">Make build prompt</button>
+        <span class="status" id="st2"></span>
+      </div>
+
+      <div id="bp" class="hide">
+        <h2 style="margin-top:22px">Build prompt</h2>
+        <p class="note">Paste this into the Claude chat where you made the game. Then open the game again to test it.</p>
+        <pre class="final" id="out"></pre>
+        <div class="row">
+          <button id="copy">Copy prompt</button>
+          <a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Open a new Claude chat ↗</a>
+        </div>
+      </div>
+    </div>
+    <p class="note" id="na"></p>
+  </section>
+</div></main>
+
+<dialog id="zoom"><img id="zimg" alt="Screenshot, full size"><button id="zclose" aria-label="Close">✕</button></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='gameLab.v1';
+let sample=null, imgLimits=null, shots=[], result=null, filter='all', kept=new Set(), prompt='';
+
+// remember text fields between visits (screenshots stay only for this visit)
+const fields=['name','link','about','notes'];
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');fields.forEach(f=>{if(s[f])$(f).value=s[f]})}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(fields.map(f=>[f,$(f).value]))))}catch(e){}}
+fields.forEach(f=>$(f).addEventListener('input',()=>{save();if(f==='link')syncPlay()}));
+
+function syncPlay(){
+  const u=$('link').value.trim(), ok=/^https:\/\//i.test(u);
+  if(ok){$('play').href=u;$('play').removeAttribute('aria-disabled')}else{$('play').removeAttribute('href');$('play').setAttribute('aria-disabled','true')}
+}
+syncPlay();
+
+// screenshots
+function addFiles(list){
+  const max=imgLimits?.maxCount||8;
+  for(const f of list){
+    if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type))continue;
+    if(shots.length>=max){$('imgNote').textContent=`Max ${max} screenshots at once.`;break}
+    shots.push({file:f,url:URL.createObjectURL(f)});
+  }
+  drawShots();
+}
+function drawShots(){
+  $('shots').innerHTML=shots.map((s,i)=>`<div class="shot"><img src="${s.url}" data-i="${i}" alt="Screenshot ${i+1}"><button data-x="${i}" aria-label="Remove screenshot ${i+1}">✕</button></div>`).join('');
+}
+$('files').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+const drop=$('drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+$('shots').addEventListener('click',e=>{
+  const x=e.target.dataset.x, i=e.target.dataset.i;
+  if(x!=null){URL.revokeObjectURL(shots[x].url);shots.splice(+x,1);drawShots()}
+  else if(i!=null){$('zimg').src=shots[i].url;$('zoom').showModal()}
+});
+$('zclose').addEventListener('click',()=>$('zoom').close());
+$('zoom').addEventListener('click',e=>{if(e.target===$('zoom'))$('zoom').close()});
+
+function busy(on,st,msg){document.querySelectorAll('button').forEach(b=>b.disabled=on);$(st).className='status';$(st).textContent=on?msg:''}
+function fail(st,e){
+  busy(false,st);$(st).className='status err';
+  $(st).textContent=({rate_limited:'Too many requests. Wait a minute and try again.',not_granted:'Claude access was not allowed for this page.',image_rejected:'One screenshot could not be read. Try a different file.',images_unavailable:'Screenshots can\'t be sent here. Remove them and try again.'})[e?.code]||'Something went wrong. Try again.';
+}
+
+function gameInfo(){
+  return `Game name: ${$('name').value.trim()||'(unnamed)'}
+Link: ${$('link').value.trim()||'(none)'}
+What it is: ${$('about').value.trim()||'(not given)'}
+Playtest notes: ${$('notes').value.trim()||'(none)'}
+Screenshots attached: ${canSendImgs()?shots.length:0}`;
+}
+const canSendImgs=()=>!!imgLimits&&shots.length>0;
+
+const SHAPE=`{"take":"2 lines max: what the game is and how it comes across","working":["short point","short point"],"ideas":[{"title":"short idea name","why":"one line: what it adds for the player","effort":"quick|medium|big","area":"fun|look|feel|bugs|content"}],"next":"the ONE smallest change to do next, one line"}`;
+
+async function getIdeas(more){
+  if(!sample)return;
+  if(!$('about').value.trim()&&!shots.length&&!$('notes').value.trim()){$('about').focus();return}
+  busy(true,more?'st2':'st',canSendImgs()?'Looking at your screenshots…':'Thinking…');
+  try{
+    const prev=more&&result?`\nIdeas already given (don't repeat these):\n${result.ideas.map(i=>'- '+i.title).join('\n')}\n`:'';
+    const r=await sample.json(`You are a friendly, sharp game designer giving feedback to a young indie game maker who builds games with Claude.
+${canSendImgs()?'The attached images are screenshots of their game. Look closely at layout, readability, colours, UI, and what the player sees.':''}
+
+${gameInfo()}
+${prev}
+Give practical, specific feedback. Be encouraging but honest, never cheesy. Short and skimmable.
+${more?'Give 6 NEW ideas only. Keep take, working and next short.':'Give 2 to 4 "working" points and 8 ideas, mixed across areas and effort, best first.'}
+Return JSON only, exactly this shape:
+${SHAPE}`,{images:canSendImgs()?shots.map(s=>s.file):undefined,cache:more?false:undefined});
+    if(!r||!Array.isArray(r.ideas))throw{code:'invalid_json'};
+    if(more&&result){result.ideas.push(...r.ideas)}else{result=r;kept=new Set()}
+    render();
+    busy(false,more?'st2':'st');
+    if(!more)$('right').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){fail(more?'st2':'st',e)}
+}
+
+function render(){
+  $('empty').classList.add('hide');$('res').classList.remove('hide');
+  $('take').textContent=result.take||'';
+  $('good').innerHTML=(result.working||[]).map(w=>`<li>${esc(w)}</li>`).join('');
+  $('next').innerHTML=`<b>Do this next</b>${esc(result.next)}`;
+  const areas=['all',...new Set(result.ideas.map(i=>i.area).filter(Boolean))];
+  $('filters').innerHTML=areas.map(a=>`<button class="chip" data-f="${esc(a)}" aria-pressed="${a===filter}">${a==='all'?'All ideas':esc(a)}</button>`).join('');
+  $('ideas').innerHTML=result.ideas.map((d,i)=>(filter==='all'||d.area===filter)?`<li class="idea fade"><input type="checkbox" id="k${i}" data-k="${i}" ${kept.has(i)?'checked':''}><label for="k${i}"><h3>${esc(d.title)}<span class="tag ${d.effort==='quick'?'quick':''}">${esc(d.effort||'')}</span></h3><p>${esc(d.why)}</p></label></li>`:'').join('');
+  $('build').textContent=kept.size?`Make build prompt (${kept.size})`:'Make build prompt';
+}
+$('filters').addEventListener('click',e=>{const f=e.target.dataset.f;if(f){filter=f;render()}});
+$('ideas').addEventListener('change',e=>{const k=e.target.dataset.k;if(k==null)return;e.target.checked?kept.add(+k):kept.delete(+k);$('build').textContent=kept.size?`Make build prompt (${kept.size})`:'Make build prompt'});
+
+function buildPrompt(){
+  const picked=[...kept].map(i=>result.ideas[i]);
+  const list=(picked.length?picked:[{title:result.next,why:'smallest next step'}]).map((d,n)=>`${n+1}. ${d.title} — ${d.why}`).join('\n');
+  prompt=`You are helping me improve my game${$('name').value.trim()?` "${$('name').value.trim()}"`:''}.
+${$('link').value.trim()?`It's here: ${$('link').value.trim()}\n`:''}${$('about').value.trim()?`What it is: ${$('about').value.trim()}\n`:''}
+Make these changes, one at a time, keeping everything else that already works:
+${list}
+
+Rules:
+- Don't redesign the whole game. Small, focused edits only.
+- After each change, tell me in one line what changed and how to test it.
+- If something is unclear, make a sensible choice and tell me what you picked.
+
+When you're done, republish the game and give me the link so I can play it.`;
+  $('out').textContent=prompt;$('bp').classList.remove('hide');
+  $('bp').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+$('go').addEventListener('click',()=>getIdeas(false));
+$('more').addEventListener('click',()=>getIdeas(true));
+$('build').addEventListener('click',buildPrompt);
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(prompt);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select the text to copy'}setTimeout(()=>$('copy').textContent='Copy prompt',1600)});
+
+const NA='Getting ideas needs Claude. Open this page on claude.ai to use it. You can still add screenshots and open your game.';
+if(window.claude?.use){
+  claude.use('sample').then(async s=>{
+    sample=s;
+    if(!s){$('na').textContent=NA;return}
+    try{imgLimits=(await s.limits())?.images||null}catch(e){imgLimits=null}
+    if(!imgLimits)$('imgNote').textContent='Claude can\'t see screenshots here, so ideas will come from your text only.';
+  });
+}else{$('na').textContent=NA}
+}
+</script>
+</body>
+</html>
