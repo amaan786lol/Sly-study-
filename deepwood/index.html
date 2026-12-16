@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deepwood Embers</title>
-<meta name="claude:search" content="A pixel art survival and incremental browser game set in a deep, dark forest. Gather wood, stone and berries by day, protect your campfire from packs of glowing-eyed animals at night, and upgrade your camp. Includes a prestige system with unlockable forest zones, idle earnings while away, and autosave, in the style of cozy idle survival games.">
+<meta name="claude:search" content="A pixel art survival and incremental browser game set in a deep, dark forest. Gather wood, stone and berries by day, protect your campfire from packs of glowing-eyed animals at night, upgrade your camp, sell supplies to hire idle helpers, and collect rare animals in a journal. Includes a prestige system with unlockable forest zones, idle earnings while away, and autosave, in the style of cozy idle survival games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -83,6 +83,28 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items
 .zone:disabled{opacity:.45;cursor:default}
 .zone small{color:var(--dim);font-size:14px}
 .sw{display:flex;gap:3px;margin-top:4px}.sw i{width:14px;height:10px}
+.pop.coins{color:#ffcf4a}
+.sub{color:var(--dim);font-size:14px;margin:0 0 8px}
+.mk{display:grid;grid-template-columns:20px 1fr auto;gap:6px 8px;align-items:center}
+.mk small{color:var(--dim);font-size:13px;display:block}
+.sm{min-height:38px;padding:4px 12px;background:#5a4a14;border:2px solid #000;font-size:14px;color:#fff1d6;box-shadow:inset -2px -2px 0 rgba(0,0,0,.35)}
+.sm:hover{background:#7a6418}
+.jbar{height:12px;background:#0c1411;border:2px solid #000;margin:6px 0 0;position:relative}
+.jbar i{position:absolute;inset:0;width:0;background:linear-gradient(#bfe9ff,#6fb8ff)}
+.jgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.jc{background:var(--panel2);border:2px solid var(--line);padding:6px 4px;text-align:center;font-size:13px;line-height:1.2}
+.jc canvas{display:block;margin:0 auto 4px;height:30px;width:auto;max-width:100%;image-rendering:pixelated}
+.jc em{display:block;font-style:normal;font-size:12px}
+.fld{display:block;margin:8px 0;font-size:15px}
+.fld input{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:8px 10px;background:#0c1411;color:var(--ink);border:2px solid var(--line)}
+.fld input:focus{outline:3px solid var(--accent);outline-offset:0}
+.err{color:var(--bad);min-height:1.4em;margin:4px 0;font-size:14px}
+.q{font-size:18px;color:var(--ink);background:var(--panel2);padding:8px 10px}
+.dev{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.dev button,.row2 button{min-height:44px;background:var(--panel2);border:2px solid var(--line);font-size:14px;padding:6px}
+.dev button:hover,.row2 button:hover{border-color:var(--accent)}
+.row2{display:flex;gap:6px;margin-top:10px}.row2 button{flex:1}
+.jrow{display:flex;gap:8px;align-items:end}.jrow .fld{flex:1;margin:0}.jrow .big{width:auto;margin:0;padding:0 18px}
 @media(prefers-reduced-motion:reduce){.pop,.toast{animation-duration:.01s}#banner{transition:none}}
 </style>
 </head>
@@ -108,7 +130,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items
     </section>
     <aside>
       <div class="card"><h2>Supplies</h2><div class="res" id="res"></div><button class="big" id="nightBtn">Start night now</button></div>
+      <div class="card"><h2>Trading post</h2><p class="sub">Sell supplies for coins, then hire helpers. Helpers keep working while you are away.</p><div class="mk" id="market"></div></div>
+      <div class="card"><h2>Helpers</h2><div id="helps"></div><p class="sub" id="idleInfo" style="margin:6px 0 0"></p></div>
       <div class="card"><h2>Camp upgrades</h2><div id="ups"></div><p id="teaser"></p></div>
+      <div class="card"><h2>Forest journal</h2><p class="sub" id="jInfo" style="margin:0"></p><div class="jbar"><i id="jBar"></i></div><button class="big alt" id="jBtn">Open journal</button></div>
       <div class="card"><h2>Rekindle</h2><p id="pInfo"></p><button class="big alt" id="pBtn">Rekindle</button></div>
       <div class="foot"><button id="muteBtn">Sound: on</button><button id="resetBtn">Reset save</button></div>
     </aside>
@@ -144,7 +169,11 @@ const CONFIG = {
   prestigeBase: 3,        // embers gained = prestigeBase * (bestNight/10)^2
   emberGather: 0.10,      // each Spirit Ember: +10% gathering and production
   emberDamage: 0.05,      // each Spirit Ember: +5% damage
-  autosaveSeconds: 5
+  autosaveSeconds: 5,
+  sellPrice: { wood:1, stone:2, berries:1.5, fur:8 }, // coins per item at the Trading post
+  journalBonus: 0.03,     // each journal entry: +3% coins forever
+  bedrollSpeed: 0.1,      // each Cozy Bedroll: +10% idle speed...
+  bedrollHours: 2         // ...and +2 hours of idle time
 };
 
 // Animals: hp, speed (pixels/sec), damage to the fire, fur dropped, first night they appear
@@ -167,7 +196,15 @@ const UPGRADES = [
   { id:'tower',   name:'Archer Tower',  desc:'Shoots the nearest animal. Faster and stronger each level', cost:{wood:80, stone:40, fur:5}, growth:1.6, night:3 },
   { id:'spikes',  name:'Spike Ring',    desc:'Hurts animals that get close to the fire',  cost:{wood:60, fur:8},              growth:1.6,  night:5 },
   { id:'lantern', name:'Moon Lanterns', desc:'+15% night loot, animals move 5% slower',   cost:{stone:50, fur:10, moon:1},    growth:1.7,  night:6, max:8 },
-  { id:'totem',   name:'Spirit Totem',  desc:'+20% to all production',                    cost:{berries:100, fur:20, moon:2}, growth:1.8,  night:8 }
+  { id:'totem',   name:'Spirit Totem',  desc:'+20% to all production',                    cost:{berries:100, fur:20, moon:2}, growth:1.8,  night:8 },
+  // helpers: bought with coins, shown in the Helpers card
+  { id:'woodcutter', group:'help', name:'Woodcutter',    desc:'Chops 1 wood per second for you',      cost:{coins:25},  growth:1.35, night:0 },
+  { id:'mason',      group:'help', name:'Stonemason',    desc:'Mines 0.6 stone per second',           cost:{coins:40},  growth:1.38, night:0 },
+  { id:'forager',    group:'help', name:'Forager',       desc:'Picks 0.8 berries per second',         cost:{coins:35},  growth:1.36, night:0 },
+  { id:'trader',     group:'help', name:'Trader',        desc:'Earns 0.5 coins per second',           cost:{coins:60},  growth:1.42, night:0 },
+  { id:'trapper',    group:'help', name:'Trapper',       desc:'Brings back 0.1 fur per second',       cost:{coins:120}, growth:1.45, night:2 },
+  { id:'bedroll',    group:'help', name:'Cozy Bedroll',  desc:'Idle earnings: +10% speed, +2 hours',  cost:{coins:150, fur:5},  growth:1.9, night:0, max:5 },
+  { id:'charm',      group:'help', name:"Tracker's Charm", desc:'Rare animals show up more often',    cost:{coins:200, fur:10}, growth:1.7, night:3, max:10 }
 ];
 
 // Forest zones: unlocked by Rekindling. Stronger animals, richer loot.
@@ -182,10 +219,33 @@ const ZONES = [
     pal:{ground:'#45351f',light:'#65502c',gdark:'#382a18',grass:'#b48c3e',t1:'#2a1a12',t2:'#5a2e1a',t3:'#9a4a22',far:'#180f0a',fog:'#e6d5b2',night:'#0e0705',flower:'#ffcf6a'} }
 ];
 
+// Rarity: chance weight, health multiplier, loot multiplier, text colour, sprite tint
+const RARITY = [
+  { name:'Common',    w:70, mult:1,   loot:1,  col:'#c9d0c4' },
+  { name:'Uncommon',  w:22, mult:1.4, loot:2,  col:'#a6e37f', tint:'#5fbf4a', ta:0.3 },
+  { name:'Rare',      w:7,  mult:2,   loot:4,  col:'#7fc8ff', tint:'#6fb8ff', ta:0.4 },
+  { name:'Legendary', w:1,  mult:3.5, loot:10, col:'#ffcf4a', tint:'#ffcf4a', ta:0.45 }
+];
+const ANIMAL_ORDER = ['wolf','boar','bear','stag'];
+const VARIANTS = {
+  wolf:['Grey Wolf','Mossback Wolf','Frost Wolf','Starfang Wolf'],
+  boar:['Wild Boar','Thornback Boar','Ember Boar','Golden Boar'],
+  bear:['Brown Bear','Mossy Bear','Moon Bear','Ancient Bear'],
+  stag:['Elder Stag','Bramble Stag','Aurora Stag','Spirit Stag']
+};
+// Helpers (bought with coins): what they bring back per level per second
+const HELP = {
+  woodcutter:{ res:'wood',    per:1,   node:'tree', col:'#5a8a3a' },
+  mason:     { res:'stone',   per:0.6, node:'rock', col:'#8a8f99' },
+  forager:   { res:'berries', per:0.8, node:'bush', col:'#c0506e' },
+  trader:    { res:'coins',   per:0.5, node:'tent', col:'#d9a83a' },
+  trapper:   { res:'fur',     per:0.1, node:'edge', col:'#8a6a44' }
+};
+
 /* ===================================================================== */
 const W = 320, H = 180, FX = 160, FY = 104;
-const RES = ['wood','stone','berries','fur','moon'];
-const RES_NAME = { wood:'Wood', stone:'Stone', berries:'Berries', fur:'Fur', moon:'Moonstone' };
+const RES = ['coins','wood','stone','berries','fur','moon'];
+const RES_NAME = { coins:'Coins', wood:'Wood', stone:'Stone', berries:'Berries', fur:'Fur', moon:'Moonstone' };
 const $ = id => document.getElementById(id);
 const rand = (a,b) => a + Math.random()*(b-a);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
@@ -203,6 +263,12 @@ function whiteOf(src){
   const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
   const x = c.getContext('2d'); x.drawImage(src,0,0);
   x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height);
+  return c;
+}
+function tintOf(src, col, a){
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const x = c.getContext('2d'); x.drawImage(src,0,0);
+  x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = col; x.fillRect(0,0,c.width,c.height);
   return c;
 }
 const SPR_DEF = {
@@ -223,10 +289,16 @@ const SPR = {};
 for (const k in SPR_DEF){
   const d = SPR_DEF[k];
   const frames = [makeSprite(d.rows,d.pal), makeSprite(d.rows.slice(0,d.legAt).concat(d.alt), d.pal)];
-  SPR[k] = { frames, white: frames.map(whiteOf), w: frames[0].width, h: frames[0].height, eye: d.eye, eyeCol: d.eyeCol };
+  SPR[k] = { frames, tint: RARITY.map(r => r.tint ? frames.map(f => tintOf(f, r.tint, r.ta)) : frames), white: frames.map(whiteOf), w: frames[0].width, h: frames[0].height, eye: d.eye, eyeCol: d.eyeCol };
 }
 const CAMPER = makeSprite(['..aa..','.aaaa.','.asss.','.aaaa.','abbbba','abbbba','.bbbb.','.c..c.'],{a:'#7a3b2e',s:'#f0c09a',b:'#9a5a3a',c:'#3a2a22'});
+const VILLAGER = {};
+for (const k in HELP){
+  const pal = { h:'#3a2a22', s:'#f0c09a', b:HELP[k].col, c:'#2a1c14' };
+  VILLAGER[k] = [makeSprite(['.hhh.','.sss.','.bbb.','bbbbb','.bbb.','.c.c.','.c.c.'], pal), makeSprite(['.hhh.','.sss.','.bbb.','bbbbb','.bbb.','..c..','.c..c'], pal)];
+}
 const ICON_DEF = {
+  coins:  [['..aaaa..','.abbbba.','abcbbbba','abcbbbba','abcbbbba','abbbbbba','.abbbba.','..aaaa..'],{a:'#8a5a10',b:'#ffcf4a',c:'#fff3b0'}],
   wood:   [['........','aaaaaac.','bbbbbcdc','aaaaaac.','........','..aaaaac','..bbbbcd','..aaaaac'],{a:'#6b4226',b:'#8a5a34',c:'#e0b070',d:'#a8743e'}],
   stone:  [['........','...aa...','..abba..','.abbbba.','.abbbbba','abbbbbba','aaaaaaaa','........'],{a:'#4e535e',b:'#8b919c'}],
   berries:[['....c...','...c....','..a..a..','.aba.aba','.aaa.aaa','...a....','..aba...','..aaa...'],{a:'#b02a46',b:'#ff9aae',c:'#5f9a3a'}],
@@ -238,12 +310,12 @@ const ICON = {}; for (const k in ICON_DEF) ICON[k] = makeSprite(...ICON_DEF[k]);
 function iconEl(k){ const c = document.createElement('canvas'); c.width = 8; c.height = 8; c.className = 'ic'; c.getContext('2d').drawImage(ICON[k],0,0); return c; }
 
 /* ---------- save / load ---------- */
-const freshRes = () => ({ wood:0, stone:0, berries:0, fur:0, moon:0 });
-const fresh = () => ({ res:freshRes(), up:{}, night:1, maxNight:0, embers:0, prestiges:0, zone:'pines', lastSeen:Date.now(), muted:false, kills:0 });
+const freshRes = () => ({ coins:0, wood:0, stone:0, berries:0, fur:0, moon:0 });
+const fresh = () => ({ res:freshRes(), up:{}, night:1, maxNight:0, embers:0, prestiges:0, zone:'pines', lastSeen:Date.now(), muted:false, kills:0, journal:{} });
 function load(){
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (raw){ const d = JSON.parse(raw); const s = Object.assign(fresh(), d); s.res = Object.assign(freshRes(), d.res); s.up = d.up || {}; return s; }
+    if (raw){ const d = JSON.parse(raw); const s = Object.assign(fresh(), d); s.res = Object.assign(freshRes(), d.res); s.up = d.up || {}; s.journal = d.journal || {}; return s; }
   } catch(e){}
   return fresh();
 }
@@ -255,9 +327,13 @@ const lv = id => S.up[id] || 0;
 const zone = () => ZONES.find(z => z.id === S.zone) || ZONES[0];
 function stats(){
   const em = 1 + S.embers*CONFIG.emberGather, dm = 1 + S.embers*CONFIG.emberDamage, tot = 1 + 0.2*lv('totem');
+  const mult = { wood:em*tot, stone:em*tot, berries:em*tot, fur:zone().loot*tot, coins:coinMult()*tot };
+  const rate = { wood:0.5*lv('hut'), stone:0.3*lv('quarry'), berries:0.4*lv('garden'), fur:0, coins:0 };
+  for (const k in HELP) rate[HELP[k].res] += HELP[k].per*lv(k);
+  for (const k in rate) rate[k] *= mult[k];
   return {
     click: (CONFIG.clickGather + lv('axe')) * em,
-    rate: { wood:0.5*lv('hut')*em*tot, stone:0.3*lv('quarry')*em*tot, berries:0.4*lv('garden')*em*tot },
+    rate, mult,
     dmg: (CONFIG.baseClickDamage + 2*lv('spear')) * dm,
     fireMax: CONFIG.fireBaseHP + 30*lv('fire'),
     light: CONFIG.fireLightBase + Math.min(44, 4*lv('fire')),
@@ -268,6 +344,15 @@ function stats(){
     loot: (1 + 0.15*lv('lantern')) * zone().loot * em,
     slow: Math.max(0.6, 1 - 0.05*lv('lantern'))
   };
+}
+function coinMult(){ return 1 + CONFIG.journalBonus*Object.keys(S.journal || {}).length; }
+function idleRate(){ return CONFIG.offlineRate + CONFIG.bedrollSpeed*lv('bedroll'); }
+function idleHours(){ return CONFIG.offlineCapHours + CONFIG.bedrollHours*lv('bedroll'); }
+function rollRarity(){
+  const luck = 1 + 0.25*lv('charm'), ws = RARITY.map((r,i) => i ? r.w*luck : r.w);
+  let t = Math.random()*ws.reduce((a,b) => a + b, 0);
+  for (let i=0; i<ws.length; i++){ t -= ws[i]; if (t < 0) return i; }
+  return 0;
 }
 function cost(u){ const o = {}; for (const k in u.cost) o[k] = Math.ceil(u.cost[k]*Math.pow(u.growth, lv(u.id))); return o; }
 const afford = c => Object.keys(c).every(k => S.res[k] >= c[k]);
@@ -319,6 +404,7 @@ const SFX = {
   dusk(){ [392,349,311,262].forEach((f,i)=>tone(f,.4,'triangle',.04,0,i*.15)); },
   dawn(){ [392,523,659,784,1047].forEach((f,i)=>tone(f,.35,'triangle',.04,0,i*.1)); },
   fail(){ [392,330,262,196].forEach((f,i)=>tone(f,.35,'triangle',.05,0,i*.16)); },
+  coin(){ tone(988,.06,'square',.03); tone(1319,.12,'square',.03,0,.06); },
   unlock(){ [659,880,1175,1568].forEach((f,i)=>tone(f,.14,'square',.03,0,i*.07)); }
 };
 
@@ -405,7 +491,8 @@ const FIREFLIES = Array.from({length:30}, () => ({ x:rand(0,W), y:rand(20,H), ph
 const FOG = Array.from({length:7}, (_,i) => ({ x:rand(-60,W), y:30 + i*22 + rand(-6,6), sp:rand(2,5) }));
 
 const R = { phase:'day', t:CONFIG.dayLength, fire:0, animals:[], fled:[], proj:[], parts:[], queue:[],
-  nightTime:0, towerCd:0, shake:0, dark:0, time:0, mouse:null, furNight:0, uiT:0, saveT:0 };
+  nightTime:0, towerCd:0, shake:0, dark:0, time:0, mouse:null, furNight:0, uiT:0, saveT:0,
+  walkers:[], speed:1, god:false, dev:false, taps:[] };
 R.fire = stats().fireMax;
 
 /* ---------- feedback helpers ---------- */
@@ -446,9 +533,17 @@ function hurt(a, dmg, show){
   if (show) pop(a.x, a.y - SPR[a.type].h - 2, fmt(dmg), 'dmg' + (show === 'small' ? ' small' : ''));
   if (a.hp <= 0){
     a.dead = true;
-    const d = ANIMALS[a.type], st = stats(), fur = d.fur*CONFIG.furPerKill*st.loot;
+    const d = ANIMALS[a.type], st = stats(), r = a.r || 0, fur = d.fur*CONFIG.furPerKill*st.loot*RARITY[r].loot;
     S.res.fur += fur; R.furNight += fur; S.kills++;
     pop(a.x, a.y - SPR[a.type].h - 10, '+' + fmt(fur) + ' fur', 'fur');
+    const key = a.type + ':' + r, isNew = !S.journal[key];
+    S.journal[key] = (S.journal[key] || 0) + 1;
+    if (isNew){
+      const bonus = Math.round(20*Math.pow(3, r)*(1 + ANIMAL_ORDER.indexOf(a.type)));
+      S.res.coins += bonus;
+      toast('New journal entry: ' + VARIANTS[a.type][r] + ' (' + RARITY[r].name + ')! +' + bonus + ' coins', 'unlock');
+      setTimeout(() => SFX.unlock(), 300);
+    }
     if (d.moon){ const m = Math.max(1, Math.floor(d.moon*zone().loot)); S.res.moon += m; pop(a.x, a.y - SPR[a.type].h - 22, '+' + m + ' moonstone', 'moon'); toast('The Elder Stag fades away, leaving moonstone behind.', 'moon'); }
     burst(a.x, a.y - SPR[a.type].h/2, ['#9aa3a8','#c9d0d4','#6d757a'], 12, 30, { g:-20 });
     burst(a.x, a.y - SPR[a.type].h/2, ['#fff3b0','#ffd36a'], 5, 50, { glow:true, g:0 });
@@ -495,7 +590,7 @@ function startNight(){
   banner('Night ' + n, 'Keep the fire burning until dawn');
   SFX.dusk(); updateUI();
 }
-function spawnPack(boss){
+function spawnPack(boss, forceR){
   const n = S.night, z = zone();
   let type = 'stag';
   if (!boss){
@@ -509,14 +604,16 @@ function spawnPack(boss){
   const size = boss ? 1 : type === 'bear' ? Math.max(1, Math.ceil(sz/3)) : type === 'boar' ? Math.max(2, Math.ceil(sz*0.7)) : sz;
   const ang = Math.random()*Math.PI*2;
   const sx = clamp(FX + Math.cos(ang)*190, 8, 312), sy = clamp(FY + Math.sin(ang)*120, 24, 176);
-  const d = ANIMALS[type];
+  const d = ANIMALS[type]; let best = 0;
   for (let i=0; i<size; i++){
-    const hp = d.hp*Math.pow(CONFIG.hpGrowth, n-1)*z.enemy;
-    R.animals.push({ type, x:clamp(sx + rand(-14,14), 6, 314), y:clamp(sy + rand(-10,10), 22, 178), hp, max:hp,
+    const r = forceR ?? rollRarity(); best = Math.max(best, r);
+    const hp = d.hp*Math.pow(CONFIG.hpGrowth, n-1)*z.enemy*RARITY[r].mult;
+    R.animals.push({ type, r, x:clamp(sx + rand(-14,14), 6, 314), y:clamp(sy + rand(-10,10), 22, 178), hp, max:hp,
       spd:d.spd*rand(0.85,1.15), dmg:d.dmg*Math.pow(CONFIG.dmgGrowth, n-1)*Math.sqrt(z.enemy),
       lurk:rand(1.2,2.8), atk:0.6, flash:0, blink:rand(1,4), step:rand(0,10), flip:false });
   }
   toast(PACK_MSG[type], boss ? 'moon' : 'danger');
+  if (best >= 2) setTimeout(() => toast('A ' + RARITY[best].name.toLowerCase() + ' ' + VARIANTS[type][best] + ' is among them!', 'moon'), 600);
   if (type === 'bear' || boss) SFX.roar(); else SFX.howl();
 }
 function updateNight(dt){
@@ -563,6 +660,7 @@ function updateNight(dt){
   }
   R.proj = R.proj.filter(p => !p.gone);
   R.animals = R.animals.filter(a => !a.dead);
+  if (R.god && R.fire < 1) R.fire = 1;
   if (R.fire <= 0) return failNight();
   if (!R.queue.length && !R.animals.length) surviveNight();
 }
@@ -593,7 +691,7 @@ function openPrestige(){
   const g = prestigeGain(); if (!g) return;
   const next = S.prestiges + 1;
   const box = $('modalBox');
-  box.innerHTML = '<h2>Rekindle the fire?</h2><p>You start again at night 1 with an empty camp, but keep <b></b> Spirit Embers forever. Each one gives +10% gathering and +5% damage.</p><p>Choose where to set up your new camp:</p><div class="zones"></div><button class="big" id="pCancel">Not yet</button>';
+  box.innerHTML = '<h2>Rekindle the fire?</h2><p>You start again at night 1 with an empty camp, but keep <b></b> Spirit Embers forever. Each one gives +10% gathering and +5% damage. Your forest journal stays too.</p><p>Choose where to set up your new camp:</p><div class="zones"></div><button class="big" id="pCancel">Not yet</button>';
   box.querySelector('b').textContent = String(S.embers + g);
   const zl = box.querySelector('.zones');
   for (const z of ZONES){
@@ -610,7 +708,7 @@ function openPrestige(){
 function doPrestige(zid){
   const g = prestigeGain(); if (!g) return;
   S.embers += g; S.prestiges++; S.zone = zid; S.res = freshRes(); S.up = {}; S.night = 1; S.maxNight = 0;
-  Object.assign(R, { phase:'day', t:CONFIG.dayLength, animals:[], fled:[], proj:[], queue:[] });
+  Object.assign(R, { phase:'day', t:CONFIG.dayLength, animals:[], fled:[], proj:[], queue:[], walkers:[] });
   R.fire = stats().fireMax;
   buildBG(); closeModal();
   banner('A new fire is lit', zone().name + '  ·  ' + S.embers + ' Spirit Embers');
@@ -624,27 +722,29 @@ function fmtTime(s){ const h = Math.floor(s/3600), m = Math.floor(s%3600/60); re
 function offline(){
   const away = (Date.now() - S.lastSeen)/1000;
   if (away < 60) return;
-  const secs = Math.min(away, CONFIG.offlineCapHours*3600), st = stats(), k = secs*CONFIG.offlineRate;
-  const gains = { wood:st.rate.wood*k, stone:st.rate.stone*k, berries:st.rate.berries*k,
-    fur: lv('tower') ? lv('tower')*secs/180*CONFIG.offlineRate*zone().loot : 0 };
+  const cap = idleHours()*3600, secs = Math.min(away, cap), st = stats(), k = secs*idleRate();
+  const gains = {};
+  for (const r of ['coins','wood','stone','berries','fur']) gains[r] = (st.rate[r] || 0)*k;
+  if (lv('tower')) gains.fur += lv('tower')*secs/180*idleRate()*zone().loot;
   for (const r in gains) S.res[r] += gains[r];
   const box = $('modalBox');
-  box.innerHTML = '<h2>Welcome back!</h2><p id="wbAway"></p><ul class="gains"></ul><button class="big" id="wbOk">Back to the fire</button>';
-  $('wbAway').textContent = 'You were away for ' + fmtTime(away) + (away > secs ? ' (idle earnings count up to ' + CONFIG.offlineCapHours + 'h)' : '') + '. Your camp kept working:';
+  box.innerHTML = '<h2>Welcome back!</h2><p id="wbAway"></p><ul class="gains"></ul><p class="sub" id="wbIdle"></p><button class="big" id="wbOk">Back to the fire</button>';
+  $('wbAway').textContent = 'You were away for ' + fmtTime(away) + '. While you were gone, your camp kept working:';
   const ul = box.querySelector('.gains'); let any = false;
   for (const r in gains){
     if (gains[r] < 0.1) continue; any = true;
     const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = '+' + fmt(gains[r]);
-    li.append(iconEl(r), b, ' ' + RES_NAME[r] + (r === 'fur' ? ' (your archers kept watch)' : '')); ul.appendChild(li);
+    li.append(iconEl(r), b, ' ' + RES_NAME[r]); ul.appendChild(li);
   }
-  if (!any){ const li = document.createElement('li'); li.textContent = 'Nothing yet. Build a Lumber Hut, Quarry or Berry Garden to earn while you are away.'; ul.appendChild(li); }
+  if (!any){ const li = document.createElement('li'); li.textContent = 'Nothing yet. Sell supplies at the Trading post and hire helpers to earn while you are away.'; ul.appendChild(li); }
+  $('wbIdle').textContent = 'Idle speed ' + Math.round(idleRate()*100) + '%, counted up to ' + idleHours() + ' hours' + (away > cap ? ' (you hit the limit!)' : '') + (lv('bedroll') < 5 ? '. A Cozy Bedroll raises both.' : '.');
   $('wbOk').onclick = closeModal;
   $('modal').hidden = false;
   S.lastSeen = Date.now();
 }
 
 /* ---------- UI ---------- */
-const UI = { res:{}, ups:{} };
+const UI = { res:{}, ups:{}, mk:{} };
 function buildUI(){
   const rl = $('res'); rl.innerHTML = '';
   for (const k of RES){
@@ -652,7 +752,13 @@ function buildUI(){
     nm.textContent = RES_NAME[k]; rt.className = 'rt';
     rl.append(ic, nm, am, rt); UI.res[k] = { els:[ic,nm,am,rt], am, rt };
   }
-  const ul = $('ups'); ul.innerHTML = '';
+  const mk = $('market'); mk.innerHTML = '';
+  for (const k in CONFIG.sellPrice){
+    const nm = document.createElement('span'), pr = document.createElement('small'), b = document.createElement('button');
+    nm.textContent = RES_NAME[k]; nm.appendChild(pr); b.className = 'sm'; b.textContent = 'Sell all'; b.onclick = () => sell(k);
+    mk.append(iconEl(k), nm, b); UI.mk[k] = pr;
+  }
+  const ul = $('ups'); ul.innerHTML = ''; $('helps').innerHTML = '';
   for (const u of UPGRADES){
     const b = document.createElement('button'); b.className = 'up';
     b.innerHTML = '<span class="uh"><b></b><em></em></span><span class="ds"></span><span class="cost"></span>';
@@ -660,13 +766,13 @@ function buildUI(){
     const chips = {};
     for (const k in u.cost){ const ch = document.createElement('span'); ch.className = 'chip'; const t = document.createElement('span'); ch.append(iconEl(k), t); b.querySelector('.cost').appendChild(ch); chips[k] = { ch, t }; }
     b.onclick = () => buy(u);
-    ul.appendChild(b); UI.ups[u.id] = { b, lv:b.querySelector('em'), chips };
+    (u.group === 'help' ? $('helps') : ul).appendChild(b); UI.ups[u.id] = { b, lv:b.querySelector('em'), chips };
   }
 }
 function updateUI(){
   const st = stats(), z = zone();
   for (const k of RES){
-    const r = UI.res[k], show = S.res[k] > 0 || ['wood','stone','berries'].includes(k);
+    const r = UI.res[k], show = S.res[k] > 0 || ['coins','wood','stone','berries'].includes(k);
     r.els.forEach(e => e.classList.toggle('hide', !show));
     r.am.textContent = fmt(S.res[k]);
     r.rt.textContent = st.rate[k] ? '+' + fmt(st.rate[k]) + '/s' : '';
@@ -693,6 +799,12 @@ function updateUI(){
   $('fireTxt').textContent = Math.ceil(Math.max(0, R.fire)) + '/' + st.fireMax;
   $('nightBtn').disabled = night; $('nightBtn').textContent = night ? 'Night in progress...' : 'Start night now';
   $('muteBtn').textContent = 'Sound: ' + (S.muted ? 'off' : 'on');
+  for (const k in UI.mk) UI.mk[k].textContent = fmt(CONFIG.sellPrice[k]*coinMult()) + ' coins each';
+  const jn = Object.keys(S.journal).length;
+  $('jInfo').textContent = jn + ' of 16 animals found · +' + Math.round(jn*CONFIG.journalBonus*100) + '% coins';
+  $('jBar').style.width = (jn/16*100) + '%';
+  $('idleInfo').textContent = 'While you are away: ' + Math.round(idleRate()*100) + '% speed, up to ' + idleHours() + ' hours.';
+  syncWalkers();
 }
 
 /* ---------- drawing ---------- */
@@ -799,7 +911,7 @@ function drawFire(){
 }
 function drawAnimal(a, alpha=1){
   const sp = SPR[a.type], moving = a.lurk <= 0 && !a.flee;
-  const img = (a.flash > 0 ? sp.white : sp.frames)[moving ? Math.floor(a.step)%2 : 0];
+  const img = (a.flash > 0 ? sp.white : sp.tint[a.r || 0])[moving ? Math.floor(a.step)%2 : 0];
   const x = Math.round(a.x - sp.w/2), y = Math.round(a.y - sp.h);
   ctx.globalAlpha = alpha;
   ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x + 2, Math.round(a.y) - 1, sp.w - 4, 2);
@@ -812,7 +924,7 @@ function drawAnimalOverlay(a){
   if (a.blink > 0 && R.dark > 0.25){
     const ex = x + (a.flip ? sp.w - 1 - sp.eye[0] : sp.eye[0]), ey = y + sp.eye[1];
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.35; ctx.fillStyle = sp.eyeCol; ctx.fillRect(ex - 1, ey - 1, 3, 3);
+    ctx.globalAlpha = 0.35; ctx.fillStyle = a.r === 3 ? '#fff3b0' : sp.eyeCol; ctx.fillRect(ex - 1, ey - 1, 3, 3);
     ctx.globalAlpha = 0.15; ctx.fillRect(ex - 2, ey - 2, 5, 5);
     const ex2 = ex + (a.flip ? 2 : -2);
     ctx.globalAlpha = 0.35; ctx.fillRect(ex2 - 1, ey - 1, 3, 3);
@@ -846,6 +958,7 @@ function draw(){
   drawCamp(p);
   for (const n of NODES) drawNode(n, p);
   ctx.drawImage(CAMPER, 143, 96 + (Math.sin(R.time*2) > 0.9 ? 1 : 0));
+  if (R.phase === 'day') drawWalkers();
   drawFire();
   const all = R.animals.concat(R.fled).sort((a,b) => a.y - b.y);
   for (const a of all) drawAnimal(a, a.flee ? clamp(a.flee/2, 0, 1) : 1);
@@ -922,8 +1035,178 @@ function draw(){
   ctx.restore();
 }
 
+/* ---------- helpers walking around camp ---------- */
+function walkerTarget(w){
+  const h = HELP[w.kind];
+  if (h.node === 'edge') return { x:rand(40,280), y:rand(42,48) };
+  if (h.node === 'tent') return { x:rand(108,132), y:rand(96,100) };
+  const opts = NODES.filter(n => n.type === h.node), n = opts[Math.floor(Math.random()*opts.length)];
+  return { x:n.x + (Math.random() < 0.5 ? -9 : 9), y:n.y + 1 };
+}
+function syncWalkers(){
+  Object.keys(HELP).forEach((k,i) => {
+    if (lv(k) > 0 && !R.walkers.some(w => w.kind === k)){
+      const home = { x:FX - 26 + i*11, y:FY + 20 };
+      const w = { kind:k, home, x:home.x, y:home.y, state:'out', t:0, trip:0, step:0, flip:false };
+      const t = walkerTarget(w); w.tx = t.x; w.ty = t.y; R.walkers.push(w);
+    }
+  });
+  R.walkers = R.walkers.filter(w => lv(w.kind) > 0);
+}
+function updateWalkers(dt, st){
+  if (R.phase !== 'day') return;
+  for (const w of R.walkers){
+    w.trip += dt;
+    if (w.state === 'work'){
+      w.t -= dt;
+      if (Math.random() < dt*4){
+        const c = { wood:'#8a5a34', stone:'#cfd5de', berries:'#d8344f', coins:'#ffcf4a', fur:'#b59a7a' }[HELP[w.kind].res];
+        part(w.x + (w.flip ? -3 : 3), w.y - 4, { vx:rand(-15,15), vy:rand(-25,-10), life:0.5, max:0.5, col:c, g:80 });
+      }
+      if (w.t <= 0){ w.state = 'home'; w.tx = w.home.x; w.ty = w.home.y; }
+      continue;
+    }
+    const dx = w.tx - w.x, dy = w.ty - w.y, d = Math.hypot(dx,dy);
+    if (d < 1.5){
+      if (w.state === 'out'){ w.state = 'work'; w.t = rand(1.5,3); }
+      else {
+        const h = HELP[w.kind], amt = h.per*lv(w.kind)*st.mult[h.res]*w.trip;
+        if (amt >= 0.1) pop(w.x, w.y - 10, '+' + fmt(amt) + ' ' + RES_NAME[h.res].toLowerCase(), h.res + ' small');
+        w.trip = 0; w.state = 'out'; const t = walkerTarget(w); w.tx = t.x; w.ty = t.y;
+      }
+    } else { const v = Math.min(18*dt, d); w.x += dx/d*v; w.y += dy/d*v; w.flip = dx < 0; w.step += dt*6; }
+  }
+}
+function drawWalkers(){
+  for (const w of R.walkers){
+    const img = VILLAGER[w.kind][w.state === 'work' ? 0 : Math.floor(w.step)%2];
+    const x = Math.round(w.x - 2), y = Math.round(w.y - 7) + (w.state === 'work' && Math.sin(R.time*14) > 0 ? 1 : 0);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x, Math.round(w.y) - 1, 5, 1);
+    if (w.flip){ ctx.save(); ctx.translate(x + 5, y); ctx.scale(-1,1); ctx.drawImage(img,0,0); ctx.restore(); }
+    else ctx.drawImage(img, x, y);
+  }
+}
+
+/* ---------- trading post and journal ---------- */
+function sell(k){
+  const amt = Math.floor(S.res[k]);
+  if (amt < 1){ SFX.no(); return; }
+  const c = amt*CONFIG.sellPrice[k]*coinMult();
+  S.res[k] -= amt; S.res.coins += c;
+  pop(FX, 30, '+' + fmt(c) + ' coins', 'coins');
+  burst(FX, 34, ['#ffcf4a','#fff3b0'], 8, 40, { glow:true, g:30 });
+  SFX.coin(); updateUI(); save();
+}
+function spriteCanvas(img, dark){
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  if (dark){ x.globalCompositeOperation = 'source-in'; x.fillStyle = '#05080a'; x.fillRect(0,0,c.width,c.height); }
+  return c;
+}
+function openJournal(){
+  const box = $('modalBox'), n = Object.keys(S.journal).length;
+  box.innerHTML = '<h2>Forest journal</h2><p class="sub"></p><div class="jgrid"></div><button class="big" id="jOk">Close</button>';
+  box.querySelector('.sub').textContent = n + ' of 16 found. Each new animal gives coins right away and +3% coins forever. Rarer animals glow and drop much more fur.';
+  const g = box.querySelector('.jgrid');
+  for (const t of ANIMAL_ORDER) RARITY.forEach((ra, r) => {
+    const cnt = S.journal[t + ':' + r] || 0, el = document.createElement('div'), nm = document.createElement('span'), em = document.createElement('em');
+    el.className = 'jc'; nm.textContent = cnt ? VARIANTS[t][r] : '???';
+    em.textContent = ra.name + (cnt ? ' · x' + cnt : ''); em.style.color = ra.col;
+    el.append(spriteCanvas(SPR[t].tint[r][0], !cnt), nm, em); g.appendChild(el);
+  });
+  $('jOk').onclick = closeModal; $('modal').hidden = false;
+}
+
+/* ---------- the hidden ember ---------- */
+const KEEPER = 'deepwood-embers-keeper';
+function getKeeper(){ try { return JSON.parse(localStorage.getItem(KEEPER)); } catch(e){ return null; } }
+function setKeeper(v){ try { if (v) localStorage.setItem(KEEPER, JSON.stringify(v)); else localStorage.removeItem(KEEPER); } catch(e){} }
+function cyrb(str, seed){
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i=0; i<str.length; i++){ const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8,'0') + (h1 >>> 0).toString(16).padStart(8,'0');
+}
+const norm = t => t.trim().toLowerCase().replace(/\s+/g, ' ');
+function secretHash(ans, salt){ let h = salt + '|' + norm(ans); for (let i=0; i<20000; i++) h = cyrb(h + salt, i); return h; }
+function openGate(){
+  if (R.dev) return openDev();
+  const k = getKeeper(), box = $('modalBox');
+  const err = t => { $('gErr').textContent = t; };
+  if (!k){
+    box.innerHTML = '<h2>A hidden ember</h2><p class="sub">Set a question only you can answer. You will need the answer every time you open this.</p><label class="fld">Your question<input id="gQ" maxlength="120" autocomplete="off"></label><label class="fld">Answer<input id="gA" type="password" autocomplete="off"></label><label class="fld">Answer again<input id="gA2" type="password" autocomplete="off"></label><p class="err" id="gErr"></p><button class="big" id="gGo">Seal it</button>';
+    $('gGo').onclick = () => {
+      const q = $('gQ').value.trim(), a = $('gA').value, a2 = $('gA2').value;
+      if (q.length < 3) return err('Write a question first.');
+      if (norm(a).length < 2) return err('The answer needs at least 2 letters.');
+      if (norm(a) !== norm(a2)) return err('The two answers do not match.');
+      const s = Math.random().toString(36).slice(2, 10);
+      setKeeper({ q, s, h:secretHash(a, s) }); R.dev = true; SFX.unlock(); openDev();
+    };
+  } else {
+    box.innerHTML = '<h2>A hidden ember</h2><p class="q"></p><label class="fld">Answer<input id="gA" type="password" autocomplete="off"></label><p class="err" id="gErr"></p><button class="big" id="gGo">Open</button>';
+    box.querySelector('.q').textContent = k.q;
+    $('gGo').onclick = () => {
+      const kk = getKeeper() || k;
+      if (kk.until && Date.now() < kk.until) return err('The ember is cold. Try again in ' + Math.ceil((kk.until - Date.now())/1000) + 's.');
+      if (secretHash($('gA').value, kk.s) === kk.h){ kk.fails = 0; kk.until = 0; setKeeper(kk); R.dev = true; SFX.unlock(); openDev(); }
+      else {
+        kk.fails = (kk.fails || 0) + 1;
+        if (kk.fails >= 3){ kk.fails = 0; kk.until = Date.now() + 60000; }
+        setKeeper(kk); $('gA').value = ''; err('The ember stays dark.'); SFX.no();
+      }
+    };
+  }
+  box.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') $('gGo').click(); }));
+  $('modal').hidden = false;
+  const first = box.querySelector('input'); if (first) first.focus();
+}
+const DEV_ACTIONS = {
+  res(){ for (const k of ['wood','stone','berries','fur']) S.res[k] += 1000; S.res.moon += 20; },
+  coins(){ S.res.coins += 100000; },
+  embers(){ S.embers += 10; },
+  unlock(){ S.maxNight = Math.max(S.maxNight, CONFIG.prestigeNight); },
+  journal(){ for (const t of ANIMAL_ORDER) for (let r=0; r<RARITY.length; r++) S.journal[t + ':' + r] = Math.max(1, S.journal[t + ':' + r] || 0); },
+  night(){ closeModal(); startNight(); },
+  win(){ if (R.phase !== 'night') return toast('No night is running.'); R.queue = []; for (const a of R.animals) a.dead = true; R.animals = []; closeModal(); },
+  legend(){ if (R.phase !== 'night') return toast('Start a night first.'); spawnPack(false, 3); closeModal(); },
+  god(){ R.god = !R.god; },
+  speed(){ R.speed = R.speed === 1 ? 3 : R.speed === 3 ? 10 : 1; },
+  away1(){ S.lastSeen = Date.now() - 3600e3; offline(); },
+  away8(){ S.lastSeen = Date.now() - 8*3600e3; offline(); }
+};
+function openDev(){
+  const box = $('modalBox');
+  box.innerHTML = '<h2>Dev panel</h2><p class="sub">Opens only with your answer. Changes save right away.</p><div class="dev" id="devBtns"></div><p class="sub">Move camp to</p><div class="dev" id="devZones"></div><div class="jrow"><label class="fld">Jump to night<input id="dN" type="number" min="1" max="999"></label><button class="big" id="dGo">Go</button></div><div class="row2"><button id="dSecret">Change my secret</button><button id="dLock">Lock</button><button id="dClose">Close</button></div>';
+  const labels = { res:'+1,000 of everything', coins:'+100K coins', embers:'+10 Spirit Embers', unlock:'Unlock all upgrades', journal:'Fill the journal',
+    night:'Start night now', win:'Win this night', legend:'Spawn legendary pack', god:'Fire can’t go out: ' + (R.god ? 'ON' : 'OFF'),
+    speed:'Game speed: ' + R.speed + 'x', away1:'Pretend I was away 1h', away8:'Pretend I was away 8h' };
+  for (const k in DEV_ACTIONS){
+    const b = document.createElement('button'); b.textContent = labels[k];
+    b.onclick = () => { DEV_ACTIONS[k](); updateUI(); save(); if (!$('modal').hidden && $('devBtns')) openDev(); };
+    $('devBtns').appendChild(b);
+  }
+  for (const z of ZONES){
+    const b = document.createElement('button'); b.textContent = z.name + (z.id === S.zone ? ' (here)' : '');
+    b.onclick = () => { S.zone = z.id; S.prestiges = Math.max(S.prestiges, z.need); buildBG(); updateUI(); save(); openDev(); };
+    $('devZones').appendChild(b);
+  }
+  $('dN').value = S.night;
+  $('dGo').onclick = () => {
+    if (R.phase === 'night') return toast('Finish this night first.');
+    const n = clamp(Math.floor(+$('dN').value || 1), 1, 999);
+    S.night = n; S.maxNight = Math.max(S.maxNight, n - 1); updateUI(); save(); openDev();
+  };
+  $('dSecret').onclick = () => { setKeeper(null); R.dev = false; openGate(); };
+  $('dLock').onclick = () => { R.dev = false; closeModal(); };
+  $('dClose').onclick = closeModal;
+  $('modal').hidden = false;
+}
+
 /* ---------- loop ---------- */
 function update(dt){
+  R.time += dt;
   const st = stats();
   for (const k in st.rate) S.res[k] += st.rate[k]*dt;
   if (R.phase === 'day'){
@@ -941,13 +1224,16 @@ function update(dt){
   R.parts = R.parts.filter(q => q.life > 0);
   for (const f of FIREFLIES){ f.x += Math.sin(R.time*0.7 + f.ph)*8*dt + 2*dt; f.y += Math.cos(R.time*0.9 + f.ph*1.3)*6*dt; if (f.x > W + 4) f.x = -4; if (f.y < 16) f.y = H - 4; if (f.y > H + 4) f.y = 20; }
   for (const f of FOG){ f.x += f.sp*dt; if (f.x > W + 10) f.x = -100; }
+  updateWalkers(dt, st);
+  for (const a of R.animals) if (a.r >= 2 && Math.random() < dt*(a.r === 3 ? 8 : 3)) part(a.x + rand(-6,6), a.y - rand(2, SPR[a.type].h), { vy:-8, life:0.8, max:0.8, col:RARITY[a.r].col, glow:true });
   R.uiT += dt; if (R.uiT > 0.2){ R.uiT = 0; updateUI(); }
   R.saveT += dt; if (R.saveT > CONFIG.autosaveSeconds){ R.saveT = 0; save(); }
 }
 let last = performance.now();
 function frame(now){
-  const dt = Math.min(0.05, (now - last)/1000); last = now; R.time += dt;
-  update(dt); draw();
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  for (let i=0; i<R.speed; i++) update(dt);
+  draw();
   requestAnimationFrame(frame);
 }
 
@@ -959,6 +1245,10 @@ function nodeAt(px, py){
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); audio();
   const m = toWorld(e);
+  if (Math.hypot(m.x - FX, m.y - (FY - 4)) < 9){
+    const now = performance.now(); R.taps = R.taps.filter(t => now - t < 2500); R.taps.push(now);
+    if (R.taps.length >= 5){ R.taps = []; openGate(); return; }
+  }
   if (R.phase === 'day'){ const n = nodeAt(m.x, m.y); if (n) gather(n); }
   else attackAt(m.x, m.y);
 });
@@ -970,13 +1260,14 @@ cv.addEventListener('pointermove', e => {
 cv.addEventListener('pointerleave', () => { R.mouse = null; });
 $('nightBtn').onclick = () => { audio(); startNight(); };
 $('pBtn').onclick = openPrestige;
+$('jBtn').onclick = openJournal;
 $('muteBtn').onclick = () => { S.muted = !S.muted; updateUI(); save(); };
 let resetArmed = 0;
 $('resetBtn').onclick = () => {
   if (Date.now() - resetArmed > 3000){ resetArmed = Date.now(); $('resetBtn').textContent = 'Click again to erase'; setTimeout(() => { $('resetBtn').textContent = 'Reset save'; }, 3000); return; }
   try { localStorage.removeItem(SAVE_KEY); } catch(e){}
   S = fresh();
-  Object.assign(R, { phase:'day', t:CONFIG.dayLength, animals:[], fled:[], proj:[], queue:[] }); R.fire = stats().fireMax;
+  Object.assign(R, { phase:'day', t:CONFIG.dayLength, animals:[], fled:[], proj:[], queue:[], walkers:[] }); R.fire = stats().fireMax;
   buildBG(); updateUI(); $('resetBtn').textContent = 'Reset save'; toast('A fresh start in the woods.');
 };
 document.addEventListener('keydown', e => {
@@ -990,7 +1281,7 @@ window.addEventListener('pagehide', save);
 
 /* ---------- start ---------- */
 buildBG(); buildUI(); offline(); updateUI();
-if (S.kills === 0 && S.maxNight === 0 && !S.up.axe) setTimeout(() => toast('Gather supplies before dark. Click the trees, rocks and bushes.'), 800);
+if (S.kills === 0 && S.maxNight === 0 && !S.up.axe) setTimeout(() => toast('Gather supplies before dark. Click the trees, rocks and bushes, then sell them for coins.'), 800);
 requestAnimationFrame(frame);
 }
 </script>
