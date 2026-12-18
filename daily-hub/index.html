@@ -16,24 +16,12 @@
   <div class="card"><h2>🍬 Sugar today</h2><p class="big" id="hSugar">0 g</p><p id="hSugarNote" class="muted"></p></div>
   <div class="card"><h2>💰 Sales today</h2><p class="big" id="hSales">0</p><p class="muted">Profit: <b id="hProfit">0</b></p></div>
   <div class="card"><h2>📖 Last Quran spot</h2><p id="hQuran" class="muted">Nothing yet</p><button class="btn" data-go="quran">Continue</button></div>
-  <div class="card"><h2>🕌 Next prayer</h2><p class="big" id="hPrayer">—</p></div>
+  <div class="card"><h2>🕌 Next prayer</h2><p class="big" id="hPrayer">—</p><p class="muted">Prayed today: <b id="hSalah">0/5</b></p><button class="btn" data-go="salah">Open Salah</button></div>
 </section>
 
 <!-- QURAN + SALAH -->
 <section id="quran" class="page">
-  <h1>Quran & Prayer</h1>
-
-  <div class="card">
-    <h2>🕌 Prayer times</h2>
-    <p class="muted" id="pLoc">Set your location below</p>
-    <p class="big" id="pNext">—</p>
-    <table id="pTable"></table>
-    <div class="row"><input id="pLat" type="number" inputmode="decimal" placeholder="Latitude (e.g. 51.5)"><input id="pLon" type="number" inputmode="decimal" placeholder="Longitude (e.g. -0.12)"></div>
-    <select id="pMethod"><option value="MuslimWorldLeague">Method: Muslim World League</option><option value="Karachi">Karachi</option><option value="NorthAmerica">North America (ISNA)</option><option value="UmmAlQura">Umm al-Qura</option><option value="Egyptian">Egyptian</option></select>
-    <div class="row"><button class="btn" id="pSet">Save location</button><button class="btn alt" id="pGps">Use my GPS</button></div>
-    <p class="muted" id="pMsg">Tip: find your latitude/longitude by searching your city on a map app.</p>
-    <label class="check"><input type="checkbox" id="pRemind"> Remind me at prayer time (app must be open)</label>
-  </div>
+  <h1>Quran</h1>
 
   <div class="card">
     <h2>📖 Quran player</h2>
@@ -56,6 +44,47 @@
     <p class="muted" id="qMarkNote"></p>
     <label class="check"><input type="checkbox" id="qTrans" checked> Show translation (English)</label>
     <div id="qText" class="text">Pick a surah to read.</div>
+  </div>
+</section>
+
+<!-- SALAH -->
+<section id="salah" class="page">
+  <h1>Salah</h1>
+  <div class="card">
+    <p class="muted" id="pLoc">Set your location below</p>
+    <p class="big" id="pNext">—</p>
+    <button class="btn main" id="logToday">✓ Log today</button>
+    <p class="muted" id="dayTitle"></p>
+    <div id="dayBtns" class="prayers"></div>
+    <p class="muted">Recent days</p>
+    <div id="recent" class="chips"></div>
+  </div>
+  <div class="card">
+    <div class="row between"><button class="btn alt cal-nav" id="calPrev">‹</button><b id="calTitle"></b><button class="btn alt cal-nav" id="calNext">›</button></div>
+    <div id="calGrid" class="cal"></div>
+    <p class="muted"><span class="dot full"></span> all five &nbsp;<span class="dot some"></span> some &nbsp;<span class="dot none"></span> none</p>
+  </div>
+  <div class="card">
+    <h2>This week</h2>
+    <div id="week"></div>
+    <p class="muted" id="weekTotal"></p>
+    <h2>Upcoming reminders</h2>
+    <ul id="alarmList" class="list"></ul>
+  </div>
+  <div class="card">
+    <h2>🔔 Reminders</h2>
+    <div id="alarmToggles"></div>
+    <select id="pLead"><option value="0">At prayer time</option><option value="10">10 minutes before</option><option value="20">20 minutes before</option></select>
+    <p class="muted">Reminders work while this page is open on your phone.</p>
+  </div>
+  <div class="card">
+    <h2>📍 Times</h2>
+    <select id="pCity"></select>
+    <div class="row"><input id="pLat" type="number" inputmode="decimal" placeholder="Latitude"><input id="pLon" type="number" inputmode="decimal" placeholder="Longitude"></div>
+    <select id="pMethod"><option value="MuslimWorldLeague">Muslim World League</option><option value="Karachi">Karachi</option><option value="NorthAmerica">North America (ISNA)</option><option value="UmmAlQura">Umm al-Qura</option><option value="Egyptian">Egyptian</option></select>
+    <select id="pAsr"><option value="Shafi">Asr: Standard</option><option value="Hanafi">Asr: Hanafi</option></select>
+    <div class="row"><button class="btn" id="pSet">Save</button><button class="btn alt" id="pGps">Use my GPS</button></div>
+    <p class="muted" id="pMsg"></p>
   </div>
 </section>
 
@@ -139,6 +168,7 @@
 <nav>
   <button data-go="home" class="on"><span>🏠</span>Home</button>
   <button data-go="quran"><span>📖</span>Quran</button>
+  <button data-go="salah"><span>🕌</span>Salah</button>
   <button data-go="maths"><span>🧮</span>Maths</button>
   <button data-go="sugar"><span>🍬</span>Sugar</button>
   <button data-go="seller"><span>💰</span>Seller</button>

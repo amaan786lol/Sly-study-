@@ -221,55 +221,152 @@ $('qResume').onclick = () => {
   $('qSurah').value = m.surah; $('qReciter').value = m.reciter; selectSurah(true, m.time);
 };
 
-/* ---------- SALAH (adhan library: calculated on your device, no API) ---------- */
-let loc = store.get('loc', null), times = null;
-const NAMES = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+/* ---------- SALAH: times, calendar, log, reminders ---------- */
+const PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+const CITIES = { 'Choose a city…': null, London: [51.5074, -0.1278], 'New York': [40.7128, -74.006], Toronto: [43.6532, -79.3832], Dubai: [25.2048, 55.2708], Makkah: [21.3891, 39.8579], Madinah: [24.5247, 39.5692], Karachi: [24.8607, 67.0011], Dhaka: [23.8103, 90.4125], Cairo: [30.0444, 31.2357], Istanbul: [41.0082, 28.9784], Jakarta: [-6.2088, 106.8456], 'Kuala Lumpur': [3.139, 101.6869], Johannesburg: [-26.2041, 28.0473], Sydney: [-33.8688, 151.2093] };
 const pad = n => String(n).padStart(2, '0');
-function loadPrayer() {
-  if (!loc) return;
-  if (typeof adhan === 'undefined') { $('pMsg').textContent = 'Prayer library didn’t load. Check your internet.'; return; }
-  const method = store.get('method', 'MuslimWorldLeague');
-  const p = new adhan.PrayerTimes(new adhan.Coordinates(loc.lat, loc.lon), new Date(), adhan.CalculationMethod[method]());
-  times = {}; NAMES.forEach(n => { const d = p[n.toLowerCase()]; times[n] = pad(d.getHours()) + ':' + pad(d.getMinutes()); });
-  $('pLoc').textContent = `Location: ${fmt(loc.lat)}, ${fmt(loc.lon)}`;
-  renderPrayer();
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const fromKey = k => { const [y, m, d] = k.split('-'); return new Date(+y, m - 1, +d); };
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+
+let loc = store.get('loc', null);
+let log = store.get('salahLog', {});            // { 'YYYY-MM-DD': ['Fajr', ...] }
+let alarms = store.get('alarms', {});           // { Fajr: true, ... }
+let selDay = todayKey(), calMonth = new Date(); calMonth.setDate(1);
+let todayTimes = null, timesDay = '';
+
+function timesFor(date) {
+  if (!loc || typeof adhan === 'undefined') return null;
+  const params = adhan.CalculationMethod[store.get('method', 'MuslimWorldLeague')]();
+  params.madhab = adhan.Madhab[store.get('asr', 'Shafi')];
+  const p = new adhan.PrayerTimes(new adhan.Coordinates(loc.lat, loc.lon), date, params);
+  return Object.fromEntries(PRAYERS.map(n => [n, p[n.toLowerCase()]]));
 }
-$('pMethod').value = store.get('method', 'MuslimWorldLeague');
-$('pMethod').onchange = () => { store.set('method', $('pMethod').value); loadPrayer(); };
-if (loc) { $('pLat').value = loc.lat; $('pLon').value = loc.lon; }
-const at = hhmm => { const [h, m] = hhmm.split(':'); const d = new Date(); d.setHours(+h, +m, 0, 0); return d; };
+function refreshTimes() { todayTimes = timesFor(new Date()); timesDay = todayKey(); renderSalah(); }
+const dayPrayed = k => log[k] || [];
+function setPrayed(k, name, on) {
+  const s = new Set(dayPrayed(k)); on ? s.add(name) : s.delete(name);
+  log[k] = PRAYERS.filter(p => s.has(p)); store.set('salahLog', log); renderSalah(); refreshHome();
+}
 function nextPrayer() {
-  if (!times) return null; const now = new Date();
-  for (const n of NAMES) if (at(times[n]) > now) return { n, t: at(times[n]) };
-  const t = at(times.Fajr); t.setDate(t.getDate() + 1); return { n: 'Fajr', t };
+  if (!todayTimes) return null;
+  const now = new Date();
+  for (const n of PRAYERS) if (todayTimes[n] > now) return { n, t: todayTimes[n] };
+  const t = timesFor(new Date(Date.now() + 864e5)); return t ? { n: 'Fajr', t: t.Fajr } : null;
 }
-function renderPrayer() {
-  if (!times) { $('pNext').textContent = 'Set your city below'; $('pTable').innerHTML = ''; return; }
-  const nx = nextPrayer();
-  $('pTable').innerHTML = NAMES.map(n => `<tr class="${n === nx.n ? 'next' : ''}"><td>${n}</td><td>${times[n]}</td></tr>`).join('');
+
+function renderSalah() {
+  // today's prayer buttons (for the selected day)
+  const isToday = selDay === todayKey();
+  $('dayTitle').textContent = isToday ? 'Today — tap each prayer you prayed' : fromKey(selDay).toDateString() + ' — tap to edit';
+  $('dayBtns').innerHTML = PRAYERS.map(n => {
+    const on = dayPrayed(selDay).includes(n);
+    return `<button data-p="${n}" class="${on ? 'done' : ''}"><span>${on ? '✓ ' : ''}${n}</span><span>${isToday && todayTimes ? hhmm(todayTimes[n]) : ''}</span></button>`;
+  }).join('');
+  // recent days as shortcuts
+  $('recent').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => {
+    const d = daysAgo(i), k = keyOf(d);
+    return `<button data-day="${k}" class="${k === selDay ? 'sel' : ''}">${i === 0 ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' })} · ${dayPrayed(k).length}/5</button>`;
+  }).join('');
+  renderCalendar(); renderWeek(); renderAlarmList();
 }
-let lastFired = '';
-setInterval(() => {
-  const nx = nextPrayer(); if (!nx) return;
-  const s = Math.max(0, Math.floor((nx.t - new Date()) / 1000));
-  const txt = `${nx.n} in ${Math.floor(s / 3600)}h ${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}m ${String(s % 60).padStart(2, '0')}s`;
-  $('pNext').textContent = txt; $('hPrayer').textContent = txt;
-  if (s === 0 && $('pRemind').checked && lastFired !== nx.n + todayKey()) {
-    lastFired = nx.n + todayKey();
-    if ('Notification' in window && Notification.permission === 'granted') new Notification('It’s time for ' + nx.n);
-    else alert('It’s time for ' + nx.n);
-    setTimeout(renderPrayer, 1500);
+function renderCalendar() {
+  const y = calMonth.getFullYear(), m = calMonth.getMonth(), tk = todayKey();
+  $('calTitle').textContent = calMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  let html = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<b>${d}</b>`).join('');
+  html += '<span></span>'.repeat((new Date(y, m, 1).getDay() + 6) % 7);
+  for (let day = 1; day <= new Date(y, m + 1, 0).getDate(); day++) {
+    const k = `${y}-${pad(m + 1)}-${pad(day)}`, n = dayPrayed(k).length;
+    const cls = n === 5 ? 'full' : n > 0 ? 'some' : k < tk ? 'none' : '';
+    html += `<button data-day="${k}" class="${cls} ${k === tk ? 'today' : ''} ${k === selDay ? 'sel' : ''}">${day}</button>`;
   }
-}, 1000);
-$('pRemind').checked = store.get('remind', false);
-$('pRemind').onchange = () => { store.set('remind', $('pRemind').checked); if ($('pRemind').checked && 'Notification' in window) Notification.requestPermission(); };
+  $('calGrid').innerHTML = html;
+}
+function renderWeek() {
+  let total = 0;
+  $('week').innerHTML = [6, 5, 4, 3, 2, 1, 0].map(i => {
+    const d = daysAgo(i), got = dayPrayed(keyOf(d)); total += got.length;
+    return `<div class="wk"><span>${d.toLocaleDateString(undefined, { weekday: 'short' })}</span>${PRAYERS.map(n => `<i class="${got.includes(n) ? 'on' : ''}" title="${n}"></i>`).join('')}</div>`;
+  }).join('');
+  $('weekTotal').textContent = `${total} of 35 prayers logged in the last 7 days. Dots: Fajr, Dhuhr, Asr, Maghrib, Isha.`;
+}
+function upcomingAlarms() {
+  const lead = num($('pLead').value) * 60000, now = Date.now(), out = [];
+  for (let i = 0; i < 2; i++) {
+    const t = timesFor(new Date(Date.now() + i * 864e5)); if (!t) return out;
+    PRAYERS.filter(n => alarms[n]).forEach(n => { const at = t[n].getTime() - lead; if (at > now) out.push({ n, at: new Date(at) }); });
+  }
+  return out.sort((a, b) => a.at - b.at).slice(0, 5);
+}
+function renderAlarmList() {
+  const l = upcomingAlarms();
+  $('alarmList').innerHTML = l.map(x => `<li><span>${x.n}</span><b>${keyOf(x.at) === todayKey() ? 'Today' : 'Tomorrow'} ${hhmm(x.at)}</b></li>`).join('') || '<li class="muted">No reminders on. Turn some on below.</li>';
+}
+
+/* events: day buttons, recent/calendar days, log today */
+$('dayBtns').onclick = e => { const b = e.target.closest('[data-p]'); if (b) setPrayed(selDay, b.dataset.p, !dayPrayed(selDay).includes(b.dataset.p)); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) { selDay = b.dataset.day; renderSalah(); } });
+$('logToday').onclick = () => {
+  const now = new Date(), due = PRAYERS.filter(n => !todayTimes || todayTimes[n] <= now);
+  const k = todayKey(); selDay = k; log[k] = PRAYERS.filter(n => dayPrayed(k).includes(n) || due.includes(n));
+  store.set('salahLog', log); renderSalah(); refreshHome(); toast(`Logged ${log[k].length} of 5 for today. Well done.`);
+};
+$('calPrev').onclick = () => { calMonth.setMonth(calMonth.getMonth() - 1); renderCalendar(); };
+$('calNext').onclick = () => { calMonth.setMonth(calMonth.getMonth() + 1); renderCalendar(); };
+
+/* reminders */
+$('alarmToggles').innerHTML = PRAYERS.map(n => `<label class="check"><input type="checkbox" data-a="${n}" ${alarms[n] ? 'checked' : ''}> ${n}</label>`).join('');
+$('alarmToggles').onchange = e => {
+  alarms[e.target.dataset.a] = e.target.checked; store.set('alarms', alarms);
+  if (e.target.checked && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  renderAlarmList();
+};
+$('pLead').value = store.get('lead', '0');
+$('pLead').onchange = () => { store.set('lead', $('pLead').value); renderAlarmList(); };
+function toast(msg) {
+  let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.className = 'show'; clearTimeout(t.h); t.h = setTimeout(() => t.className = '', 6000);
+}
+const fired = new Set();
+function checkAlarms() {
+  if (!todayTimes) return;
+  const lead = num($('pLead').value) * 60000, now = Date.now();
+  PRAYERS.filter(n => alarms[n]).forEach(n => {
+    const at = todayTimes[n].getTime() - lead, id = n + todayKey();
+    if (now >= at && now - at < 120000 && !fired.has(id)) {
+      fired.add(id);
+      const msg = lead ? `${n} is in ${lead / 60000} minutes.` : `It is time for ${n}.`;
+      toast(msg);
+      if ('Notification' in window && Notification.permission === 'granted') new Notification(msg);
+    }
+  });
+}
+
+/* location and method */
+$('pCity').innerHTML = Object.keys(CITIES).map(c => `<option>${c}</option>`).join('');
+$('pCity').onchange = () => { const c = CITIES[$('pCity').value]; if (c) { $('pLat').value = c[0]; $('pLon').value = c[1]; } };
+$('pMethod').value = store.get('method', 'MuslimWorldLeague'); $('pAsr').value = store.get('asr', 'Shafi');
+if (loc) { $('pLat').value = loc.lat; $('pLon').value = loc.lon; $('pLoc').textContent = `Location: ${fmt(loc.lat)}, ${fmt(loc.lon)}`; }
 $('pSet').onclick = () => {
-  if ($('pLat').value === '' || $('pLon').value === '') { $('pMsg').textContent = 'Enter latitude and longitude.'; return; }
-  loc = { lat: num($('pLat').value), lon: num($('pLon').value) }; store.set('loc', loc); $('pMsg').textContent = 'Saved.'; loadPrayer();
+  if ($('pLat').value === '' || $('pLon').value === '') { $('pMsg').textContent = 'Choose a city or enter latitude and longitude.'; return; }
+  loc = { lat: num($('pLat').value), lon: num($('pLon').value) };
+  store.set('loc', loc); store.set('method', $('pMethod').value); store.set('asr', $('pAsr').value);
+  $('pLoc').textContent = `Location: ${fmt(loc.lat)}, ${fmt(loc.lon)}`; $('pMsg').textContent = 'Saved.'; refreshTimes();
 };
 $('pGps').onclick = () => navigator.geolocation
-  ? navigator.geolocation.getCurrentPosition(p => { $('pLat').value = p.coords.latitude.toFixed(4); $('pLon').value = p.coords.longitude.toFixed(4); $('pSet').click(); }, () => { $('pMsg').textContent = 'GPS not allowed here. Type latitude/longitude instead.'; })
-  : ($('pMsg').textContent = 'GPS not available.');
+  ? navigator.geolocation.getCurrentPosition(p => { $('pLat').value = p.coords.latitude.toFixed(4); $('pLon').value = p.coords.longitude.toFixed(4); $('pSet').click(); }, () => { $('pMsg').textContent = 'GPS isn’t available. Choose a city instead.'; })
+  : ($('pMsg').textContent = 'GPS isn’t available. Choose a city instead.');
+
+/* clock: countdown, reminders, midnight refresh */
+setInterval(() => {
+  if (timesDay !== todayKey()) refreshTimes();
+  checkAlarms();
+  const nx = nextPrayer(); if (!nx) { $('pNext').textContent = 'Set your city below'; $('hPrayer').textContent = '—'; return; }
+  const s = Math.max(0, Math.floor((nx.t - new Date()) / 1000));
+  const txt = `${nx.n} in ${Math.floor(s / 3600)}h ${pad(Math.floor(s % 3600 / 60))}m`;
+  $('pNext').textContent = txt; $('hPrayer').textContent = txt;
+}, 1000);
 
 /* ---------- HOME ---------- */
 function refreshHome() {
@@ -280,9 +377,10 @@ function refreshHome() {
   const l = salesToday();
   $('hSales').textContent = fmt(l.reduce((a, x) => a + x.sell * x.qty, 0));
   $('hProfit').textContent = fmt(l.reduce((a, x) => a + x.profit, 0));
+  $('hSalah').textContent = dayPrayed(todayKey()).length + '/5';
   const lp = lastPos(), s = surahs.find(x => x.number === (lp && lp.surah));
   $('hQuran').textContent = lp ? `${s ? s.englishName : 'Surah ' + lp.surah} at ${mmss(lp.time)}` : 'Nothing yet';
 }
 
 /* ---------- start ---------- */
-renderSugar(); renderSeller(); refreshHome(); loadSurahs(); loadPrayer(); newQ();
+renderSugar(); renderSeller(); loadSurahs(); refreshTimes(); refreshHome(); newQ();

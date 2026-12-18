@@ -17,7 +17,7 @@ label{font-size:14px;color:var(--m)}
 .big-btn{min-height:60px}
 input[type=range]{padding:0;min-height:36px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #dde5e2;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;padding:8px 0;font-size:12px;color:var(--m);min-height:60px}
+nav button{flex:1;border:0;background:none;padding:8px 0;font-size:11px;color:var(--m);min-height:60px}
 nav button span{display:block;font-size:24px}
 nav button.on{color:var(--g);font-weight:700}
 table{width:100%;border-collapse:collapse;margin:6px 0}td{padding:8px 4px;border-bottom:1px solid #eef2f0}td:last-child{text-align:right;font-weight:600}
@@ -33,3 +33,25 @@ tr.next td{color:var(--g);font-weight:700}
 .bar{height:14px;background:#e2ece9;border-radius:7px;overflow:hidden}.bar div{height:100%;width:0;background:var(--g)}
 .warn{color:var(--r);font-weight:700}.hide{display:none}
 .pos{color:var(--g)}.neg{color:var(--r)}
+
+.prayers{display:grid;gap:8px}
+.prayers button{display:flex;justify-content:space-between;align-items:center;min-height:58px;padding:0 16px;border:2px solid #cbd5d1;border-radius:14px;background:#fff;font-size:18px;color:var(--t)}
+.prayers button.done{background:var(--g);border-color:var(--g);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:0 0 auto;min-height:48px;padding:0 14px;border:0;border-radius:24px;background:#e8efed;font-size:15px}
+.chips button.sel{outline:3px solid var(--g)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.cal b{text-align:center;font-size:12px;color:var(--m)}
+.cal button{aspect-ratio:1;border:2px solid transparent;border-radius:12px;background:#f1f4f3;font-size:16px;color:var(--t)}
+.cal button.full,.dot.full{background:#16a34a;color:#fff}
+.cal button.some,.dot.some{background:#fbbf24}
+.cal button.none,.dot.none{background:#fecaca}
+.cal button.today{border-color:var(--t)}.cal button.sel{outline:3px solid var(--g)}
+.cal-nav{width:56px;margin:0}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle}
+.wk{display:flex;align-items:center;gap:8px;padding:6px 0}.wk span:first-child{width:44px;color:var(--m)}
+.wk i{width:18px;height:18px;border-radius:50%;background:#e2ece9}.wk i.on{background:var(--g)}
+#alarmToggles .check{min-height:44px;margin:4px 0}
+#toast{position:fixed;left:14px;right:14px;bottom:84px;background:var(--t);color:#fff;padding:14px;border-radius:14px;opacity:0;pointer-events:none;transition:.3s;text-align:center;z-index:9}
+#toast.show{opacity:1}
+.cal-nav{flex:0 0 56px!important}#calTitle{text-align:center;white-space:nowrap}
