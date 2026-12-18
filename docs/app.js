@@ -344,6 +344,19 @@ function checkAlarms() {
 }
 
 /* location and method */
+async function findCity() {
+  const q = $('pCityName').value.trim(); if (!q) return;
+  $('pMsg').textContent = 'Searching…';
+  try {
+    const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name=' + encodeURIComponent(q))).json();
+    if (!r.results) { $('pMsg').textContent = 'No city found. Try another spelling.'; $('pResults').innerHTML = ''; return; }
+    $('pResults').innerHTML = r.results.map(c => `<button data-lat="${c.latitude}" data-lon="${c.longitude}">${esc(c.name)}${c.admin1 ? ', ' + esc(c.admin1) : ''}, ${esc(c.country_code || '')}</button>`).join('');
+    $('pMsg').textContent = 'Tap your city.';
+  } catch { $('pMsg').textContent = 'Couldn’t search (no internet?). Pick from the list below instead.'; }
+}
+$('pFind').onclick = findCity;
+$('pCityName').addEventListener('keydown', e => { if (e.key === 'Enter') findCity(); });
+$('pResults').onclick = e => { const b = e.target.closest('[data-lat]'); if (!b) return; $('pLat').value = (+b.dataset.lat).toFixed(4); $('pLon').value = (+b.dataset.lon).toFixed(4); $('pResults').innerHTML = ''; $('pSet').click(); };
 $('pCity').innerHTML = Object.keys(CITIES).map(c => `<option>${c}</option>`).join('');
 $('pCity').onchange = () => { const c = CITIES[$('pCity').value]; if (c) { $('pLat').value = c[0]; $('pLon').value = c[1]; } };
 $('pMethod').value = store.get('method', 'MuslimWorldLeague'); $('pAsr').value = store.get('asr', 'Shafi');
