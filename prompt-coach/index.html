@@ -4,134 +4,244 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prompt Coach</title>
-<meta name="claude:search" content="A prompt coach that turns a rough idea or draft prompt into a polished, copy-ready prompt. Pick a starter or paste an idea, tap answers to a few multiple-choice questions, watch the final prompt being written, see a before-and-after quality score, test-run the prompt and improve it from the result. Keeps a history of past prompts. Clean black-and-white tool with a mint accent, like a prompt builder or prompt improver.">
+<meta name="claude:search" content="A prompt coach that turns a rough idea into a prompt tuned for the AI you pick: Claude, ChatGPT, Gemini, Grok, Perplexity, coding agents, image AIs or open models, and for the kind of task. Applies each AI's prompting best practices, can look up the latest official guides, asks a few tap-to-answer questions, scores the prompt, test-runs it and improves it from the result, and keeps a history. Bold electric-blue design with a lime accent, like a prompt builder or prompt engineering studio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f2f2f2);--mute:light-dark(#5b5b5b,#a6a6a6);--line:light-dark(#e2e2e2,#2a2a2a);--mint:#b8f5d0;--card:light-dark(#f6f6f6,#161616);--bar:light-dark(#cfcfcf,#3a3a3a)}
+:root{color-scheme:light dark;
+  --blue:#2a3cff;--blue2:#1d2be0;--lime:#d8ff3d;--onlime:#10130a;
+  --bg:light-dark(#ffffff,#0a0b18);--ink:light-dark(#0b0c1a,#eef0ff);--mute:light-dark(#585b74,#a3a7c7);
+  --line:light-dark(#e3e5f2,#262a4a);--card:light-dark(#f4f5fc,#13152a);--bar:light-dark(#d3d6e8,#2e3254)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;line-height:1.05}
-header{background:var(--mint);color:#0c0c0c}
-.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
-header .wrap{padding-block:28px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
-h1{font-size:clamp(32px,6vw,48px)}
-header p{margin:0;max-width:44ch}
-.steps{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 0;padding:0;list-style:none}
-.steps li{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
-.steps li.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.steps li.done{color:var(--ink)}
-main .wrap{padding-block:20px 60px}
-section{margin-top:26px}
-h2{font-size:24px;margin-bottom:12px}
-textarea,input[type=text]{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-textarea{min-height:150px;resize:vertical}
-textarea:focus,input:focus,button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
-button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
-button.ghost{background:transparent;color:var(--ink)}
-button:disabled{opacity:.45;cursor:default}
-.chip{min-height:36px;padding:0 14px;font-size:14px;font-weight:500;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;line-height:1.05;letter-spacing:-.01em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;transition:transform .12s,background .15s}
+button:active{transform:scale(.97)}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.ghost:hover{border-color:var(--ink)}
+button.lime{background:var(--lime);color:var(--onlime);border-color:var(--lime)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+textarea,input[type=text]{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--blue)}
+.hide{display:none!important}
+
+/* hero */
+.hero{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;border:60px solid #ffffff12;pointer-events:none}
+.hero .wrap{padding-block:30px 28px;position:relative;z-index:1}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between}
+.hero h1{font-size:clamp(36px,6.5vw,56px)}
+.hero h1 b{color:var(--lime);font-weight:700}
+.hero .lede{margin:0;color:#dfe3ff;max-width:46ch}
+.sentence{font:600 clamp(20px,3vw,26px)/1.3 "Space Grotesk",sans-serif;margin:26px 0 12px}
+.sentence em{font-style:normal;box-decoration-break:clone;-webkit-box-decoration-break:clone;background:var(--lime);color:var(--onlime);padding:0 8px;border-radius:8px}
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.m{display:flex;gap:10px;align-items:center;text-align:left;background:#ffffff14;color:#fff;border:1.5px solid #ffffff2a;border-radius:14px;padding:10px 12px;min-height:58px}
+.m:hover{background:#ffffff22}
+.m i{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font:700 15px "Space Grotesk",sans-serif;font-style:normal;background:#ffffff26}
+.m span{display:block;line-height:1.2}
+.m small{display:block;font-weight:500;font-size:12px;color:#cfd5ff}
+.m[aria-pressed=true]{background:var(--lime);color:var(--onlime);border-color:var(--lime)}
+.m[aria-pressed=true] i{background:var(--onlime);color:var(--lime)}
+.m[aria-pressed=true] small{color:#3b4220}
+.tasks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.t{min-height:40px;padding:0 16px;border-radius:999px;background:transparent;color:#fff;border:1.5px solid #ffffff40;font-weight:500;font-size:15px}
+.t[aria-pressed=true]{background:#fff;color:var(--blue);border-color:#fff}
+.fine{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:16px}
+.fine input[type=text]{background:#ffffff14;border-color:#ffffff30;color:#fff;max-width:300px;padding:10px 14px}
+.fine input[type=text]::placeholder{color:#c3c9ff}
+.fine input[type=text]:focus{border-color:var(--lime)}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}
+.sw input{appearance:none;width:46px;height:26px;border-radius:999px;background:#ffffff30;position:relative;cursor:pointer;margin:0;flex:none}
+.sw input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked{background:var(--lime)}
+.sw input:checked::after{left:23px;background:var(--onlime)}
+.sw small{display:block;color:#c3c9ff;font-size:12.5px}
+
+/* playbook */
+.play{background:var(--card);border-bottom:1px solid var(--line)}
+.play .wrap{padding-block:16px;display:grid;gap:8px 24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.play .wrap{grid-template-columns:minmax(0,14em) minmax(0,1fr)}}
+.play h3{font-size:17px}
+.play h3 small{display:block;font:500 13px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.play ul{margin:0;padding:0;list-style:none;display:grid;gap:4px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.play li{font-size:14.5px;padding-left:18px;position:relative}
+.play li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:2px;background:var(--blue)}
+
+/* steps */
+main .wrap{padding-block:8px 70px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:22px 0 0;padding:0;list-style:none}
+.steps li{height:6px;border-radius:3px;background:var(--line);position:relative}
+.steps li.on,.steps li.done{background:var(--blue)}
+.steps li span{position:absolute;top:10px;left:0;font-size:13px;color:var(--mute);white-space:nowrap}
+.steps li.on span{color:var(--ink);font-weight:600}
+section{margin-top:40px}
+.sec h2{font-size:clamp(24px,3.5vw,30px);margin-bottom:12px}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
-.take div{background:var(--card);border-radius:12px;padding:16px}
-.take b,.lbl{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:4px}
-.q{border-top:1px solid var(--line);padding:16px 0}
-.q h3{font-size:18px;margin-bottom:10px;line-height:1.3}
+.chip{min-height:36px;padding:0 14px;font-size:14px;font-weight:500;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:999px}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+#idea{min-height:160px;resize:vertical;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.status{color:var(--mute);font-size:15px}
+.err{color:light-dark(#c4002b,#ff8aa0)}
+kbd{font:600 12px Inter,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.take div{border-radius:16px;padding:18px}
+.take div:first-child{background:var(--card)}
+.take div:last-child{background:var(--lime);color:var(--onlime)}
+.lbl{display:block;font-size:13px;font-weight:600;opacity:.7;margin-bottom:4px}
+.q{border-top:1px solid var(--line);padding:18px 0}
+.q h3{font-size:19px;margin-bottom:10px;line-height:1.3}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
-.opt{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500;text-align:left;line-height:1.3;padding:10px 14px}
-.opt[aria-pressed=true]{background:var(--mint);color:#0c0c0c;border-color:var(--mint)}
-.opt span{font-weight:700;margin-right:6px}
+.opt{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:500;text-align:left;line-height:1.3;padding:10px 14px}
+.opt:hover{border-color:var(--blue)}
+.opt[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.opt span{font-weight:700;margin-right:6px;opacity:.7}
 .q input{margin-top:10px;padding:10px 14px}
 .ideas{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.ideas li{display:flex;gap:10px;align-items:start;background:var(--card);border-radius:12px;padding:12px 14px}
-.ideas input{width:20px;height:20px;margin-top:2px;accent-color:#0c0c0c;flex:none}
-#out{background:#0c0c0c;color:#f2f2f2;border:0;border-radius:14px;padding:18px;min-height:260px;font:14.5px/1.6 ui-monospace,Menlo,monospace;resize:vertical}
-.why{color:var(--mute);margin-top:10px}
-.status{color:var(--mute);font-size:15px}
-.err{color:light-dark(#b00020,#ff8a8a)}
-.hide{display:none!important}
-.note{font-size:13px;color:var(--mute);margin-top:30px}
-.score{display:grid;gap:10px;background:var(--card);border-radius:14px;padding:16px 18px}
-.score .big{font:700 40px/1 "Space Grotesk",sans-serif}
-.score .big small{font-size:16px;color:var(--mute);font-weight:500}
-.sr{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.ideas li{display:flex;gap:12px;align-items:start;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.ideas input{width:22px;height:22px;margin-top:1px;accent-color:var(--blue);flex:none}
+
+/* result */
+.resgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.resgrid{grid-template-columns:minmax(0,1fr) 300px;align-items:start}.side{position:sticky;top:16px}}
+.code{background:#07081a;color:#e6e8ff;border-radius:18px;overflow:hidden;border:1px solid #23264a}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;background:#11132e;border-bottom:1px solid #23264a}
+.dots{display:flex;gap:6px;align-items:center;font:500 13px Inter,sans-serif;color:#9da3d6}
+.dots i{width:10px;height:10px;border-radius:50%;background:#2d3160}
+.dots i:first-child{background:var(--lime)}
+.dots b{margin-left:8px;color:#fff;font-weight:600}
+.bar button{min-height:36px;padding:0 12px;font-size:14px;background:transparent;color:#e6e8ff;border-color:#363a6a}
+.bar button.lime{background:var(--lime);color:var(--onlime);border-color:var(--lime)}
+#view,#out{margin:0;padding:18px;font:14px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:280px;max-height:70vh;overflow:auto}
+#out{width:100%;background:transparent;color:#e6e8ff;border:0;border-radius:0;resize:vertical}
+#view .tg{color:var(--lime)}
+#view .hd{color:#8fa0ff;font-weight:600}
+#view .ph{background:#3b2a00;color:#ffd36b;border-radius:4px}
+.caret::after{content:"▍";color:var(--lime);animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.why{color:var(--mute);margin:12px 0 0}
+.src{margin:10px 0 0;padding:0;list-style:none;font-size:14px;display:grid;gap:4px}
+.src a{color:var(--blue);overflow-wrap:anywhere}
+.side>div{background:var(--card);border-radius:18px;padding:18px}
+.side>div+div{margin-top:12px}
+.ring{--v:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--blue) calc(var(--v)*1%),var(--bar) 0);display:grid;place-items:center;margin-bottom:12px}
+.ring div{width:92px;height:92px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;font:700 30px/1 "Space Grotesk",sans-serif}
+.ring small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);margin-top:2px}
+.sr{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13.5px;margin-top:6px}
 .bars{display:grid;gap:3px}
-.bars i{display:block;height:8px;border-radius:4px;background:var(--bar)}
-.bars i+i{background:var(--mint)}
-.legend{display:flex;gap:16px;font-size:13px;color:var(--mute)}
-.legend i{display:inline-block;width:12px;height:8px;border-radius:4px;margin-right:6px;background:var(--bar)}
-.legend span+span i{background:var(--mint)}
-.test{background:var(--card);border-radius:14px;padding:16px 18px;white-space:pre-wrap;max-height:60vh;overflow:auto;font-size:15px}
-.warn{background:light-dark(#fff4d6,#2b2410);border-radius:12px;padding:10px 14px;font-size:15px}
+.bars i{display:block;height:7px;border-radius:4px;background:var(--bar)}
+.bars i+i{background:var(--blue)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.legend i{display:inline-block;width:12px;height:7px;border-radius:4px;margin-right:5px;background:var(--bar)}
+.legend span+span i{background:var(--blue)}
+.tip{margin-top:12px;font-size:14.5px}
+.tweaks{display:grid;gap:8px}
+.tweaks button{width:100%;justify-content:flex-start;text-align:left}
+
+.test{background:var(--card);border-radius:18px;padding:18px 20px;white-space:pre-wrap;max-height:60vh;overflow:auto;font-size:15px}
+.warn{background:light-dark(#fff4d0,#2b2410);border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:10px}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.hist li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.hist .t{flex:1 1 220px}
-.hist .t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hist .t small{color:var(--mute)}
+.hist li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px}
+.hist .tx{flex:1 1 220px}
+.hist .tx b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist .tx small{color:var(--mute)}
+.hist .pill{font-size:12px;font-weight:600;background:var(--blue);color:#fff;border-radius:999px;padding:2px 9px;margin-right:6px}
 .hist button{min-height:40px;font-size:14px;padding:0 14px}
-details summary{cursor:pointer;font:700 20px "Space Grotesk",sans-serif;padding:6px 0;min-height:44px;display:flex;align-items:center}
-kbd{font:600 12px Inter,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-@media (prefers-reduced-motion:no-preference){.fade{animation:f .25s ease-out}@keyframes f{from{opacity:0;transform:translateY(4px)}}}
+details summary{cursor:pointer;font:700 24px "Space Grotesk",sans-serif;min-height:44px;display:flex;align-items:center;gap:10px}
+.note{font-size:13px;color:var(--mute);margin-top:30px}
+@media (prefers-reduced-motion:no-preference){.fade{animation:f .3s ease-out both}@keyframes f{from{opacity:0;transform:translateY(6px)}}}
+@media (prefers-reduced-motion:reduce){.caret::after{animation:none}button{transition:none}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>Prompt Coach</h1>
-  <p>Paste a messy idea. Tap a few answers. Test it. Get a prompt that works.</p>
+<header class="hero"><div class="wrap">
+  <div class="top">
+    <h1>Prompt<b>Coach</b></h1>
+    <p class="lede">Messy idea in. A prompt tuned for your AI out. Tested, scored, improved.</p>
+  </div>
+  <p class="sentence">Write a prompt for <em id="sModel">Claude</em> to help with <em id="sTask">anything</em></p>
+  <div class="models" id="models" role="group" aria-label="Which AI"></div>
+  <div class="tasks" id="tasks" role="group" aria-label="Kind of task"></div>
+  <div class="fine">
+    <input type="text" id="ver" aria-label="Exact model (optional)" placeholder="Exact model, optional">
+    <label class="sw hide" id="liveWrap"><input type="checkbox" id="live"><span>Use latest guides<small>Looks up this AI's newest official prompting advice</small></span></label>
+  </div>
 </div></header>
-<main><div class="wrap">
-  <ol class="steps" id="steps"><li>1 Idea</li><li>2 Questions</li><li>3 Final prompt</li><li>4 Test</li></ol>
 
-  <section id="s1">
-    <h2>Your idea or draft</h2>
+<div class="play"><div class="wrap">
+  <h3 id="pTitle">Writing for Claude<small>Best practices we'll apply</small></h3>
+  <ul id="pList"></ul>
+</div></div>
+
+<main><div class="wrap">
+  <ol class="steps" id="steps"><li><span>Idea</span></li><li><span>Questions</span></li><li><span>Prompt</span></li><li><span>Test</span></li></ol>
+
+  <section id="s1" class="sec">
+    <h2>What do you want it to do?</h2>
     <div class="presets" id="presets"></div>
-    <textarea id="idea" placeholder="e.g. help me write a youtube script about what if animals could talk, for kids, funny"></textarea>
+    <textarea id="idea" placeholder="Messy is fine. e.g. help me make my browser game feel better, it's a rooftop runner"></textarea>
     <div class="row">
-      <button id="go">Coach me</button>
+      <button id="go" class="lime">Coach me</button>
       <button id="skip" class="ghost">Skip questions</button>
-      <span class="status" id="st1"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to start</span>
+      <span class="status" id="st1"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
     </div>
   </section>
 
-  <section id="s2" class="hide">
+  <section id="s2" class="sec hide">
     <h2>Quick take</h2>
     <div class="take" id="take"></div>
-    <section><h2>Questions</h2><div id="qs"></div></section>
-    <section><h2>Bonus ideas</h2><p class="status" style="margin-top:-6px">Tick any you want included.</p><ul class="ideas" id="ideas"></ul></section>
+    <section style="margin-top:28px"><h2>A few questions</h2><div id="qs"></div></section>
+    <section style="margin-top:20px"><h2>Bonus ideas</h2><p class="status" style="margin-top:-6px">Tick any you want in.</p><ul class="ideas" id="ideas"></ul></section>
     <div class="row">
-      <button id="build">Build final prompt</button>
+      <button id="build" class="lime">Build my prompt</button>
       <span class="status" id="st2"></span>
     </div>
   </section>
 
-  <section id="s3" class="hide">
-    <h2>Final prompt</h2>
-    <p class="status" style="margin-top:-6px">You can edit it right here.</p>
-    <textarea id="out" spellcheck="false" aria-label="Final prompt"></textarea>
-    <div class="row">
-      <button id="copy">Copy prompt</button>
-      <button id="test">Test this prompt</button>
-      <span class="status" id="st3"></span>
+  <section id="s3" class="sec hide">
+    <h2>Your prompt</h2>
+    <div class="resgrid">
+      <div>
+        <div class="code">
+          <div class="bar">
+            <span class="dots"><i></i><i></i><i></i><b id="forLbl">for Claude</b></span>
+            <span class="row" style="margin:0;gap:6px">
+              <button id="edit">Edit</button>
+              <button id="copy" class="lime">Copy</button>
+            </span>
+          </div>
+          <pre id="view"></pre>
+          <textarea id="out" class="hide" spellcheck="false" aria-label="Final prompt"></textarea>
+        </div>
+        <p class="why" id="why"></p>
+        <ul class="src" id="src"></ul>
+        <div class="row">
+          <button id="test">Test this prompt</button>
+          <span class="status" id="st3"></span>
+        </div>
+      </div>
+      <aside class="side">
+        <div id="scoreBox" class="hide"></div>
+        <div>
+          <h3 style="font-size:17px;margin-bottom:10px">Try another version</h3>
+          <div class="tweaks" id="tweaks"></div>
+        </div>
+      </aside>
     </div>
-    <p class="why" id="why"></p>
-
-    <div id="scoreBox" class="hide">
-      <h2 style="margin-top:22px">Prompt score</h2>
-      <div class="score fade" id="score"></div>
-    </div>
-
-    <h3 style="margin-top:22px;font-size:18px">Want a different version?</h3>
-    <div class="row" id="tweaks"></div>
   </section>
 
-  <section id="s4" class="hide">
+  <section id="s4" class="sec hide">
     <h2>Test run</h2>
+    <p class="status" id="testNote" style="margin-top:-6px"></p>
     <div class="warn hide" id="ph">This prompt still has a [placeholder]. The test fills it with a made-up example.</div>
-    <div class="test" id="testOut" style="margin-top:10px"></div>
+    <div class="test" id="testOut"></div>
     <div class="row">
-      <button id="fix">Improve prompt from this test</button>
+      <button id="fix" class="lime">Improve prompt from this test</button>
       <button id="stop" class="ghost hide">Stop</button>
       <span class="status" id="st4"></span>
     </div>
@@ -140,10 +250,11 @@ kbd{font:600 12px Inter,sans-serif;background:var(--card);border:1px solid var(-
   <section>
     <details id="histBox">
       <summary>History</summary>
-      <ul class="hist" id="hist"></ul>
+      <ul class="hist" id="hist" style="margin-top:12px"></ul>
     </details>
   </section>
 
+  <p class="note">Best-practice tips are general guidance for each AI family. Turn on "Use latest guides" for current official advice. Test runs use Claude, so results on other AIs may differ.</p>
   <p class="note" id="na"></p>
 </div></main>
 
@@ -151,8 +262,123 @@ kbd{font:600 12px Inter,sans-serif;background:var(--card);border:1px solid var(-
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sample=null, coach=null, picks={}, other={}, final='', ctl=null, lastTest='';
-const KEY='promptCoachDraft', HKEY='promptCoach.history';
+let sample=null, webOK=false, coach=null, picks={}, other={}, final='', ctl=null, lastTest='';
+const KEY='promptCoachDraft', HKEY='promptCoach.history', TKEY='promptCoach.target';
+
+// ---------- AIs and their playbooks ----------
+const MODELS=[
+  {id:'claude',name:'Claude',mono:'C',fam:'claude',ph:'e.g. Opus 5.5'},
+  {id:'chatgpt',name:'ChatGPT',mono:'G',fam:'openai',ph:'e.g. GPT-6.3'},
+  {id:'gemini',name:'Gemini',mono:'Ge',fam:'gemini',ph:'e.g. Gemini 3 Pro'},
+  {id:'grok',name:'Grok',mono:'X',fam:'grok',ph:'e.g. Grok 5'},
+  {id:'perplexity',name:'Perplexity',mono:'P',fam:'search',sub:'search answers',ph:'e.g. Sonar Pro'},
+  {id:'agent',name:'Coding agent',mono:'</>',fam:'agent',sub:'Claude Code, Cursor, Codex',ph:'e.g. Claude Code'},
+  {id:'image',name:'Image AI',mono:'Im',fam:'image',sub:'Midjourney, DALL·E…',ph:'e.g. Midjourney v8'},
+  {id:'open',name:'Open models',mono:'L',fam:'open',sub:'Llama, Mistral, local',ph:'e.g. Llama 5 70B'}
+];
+const PLAY={
+  claude:{fmt:'xml',tips:[
+    'Wrap each part in XML tags: <role>, <context>, <task>, <constraints>, <output_format>',
+    'Be explicit and direct, and say why a rule matters so it can generalise',
+    'Say what to do, not only what to avoid',
+    'Put long pasted material first and the actual question last',
+    'Show 1–3 examples in <example> tags when format or style matters',
+    'For hard problems, ask it to think it through before answering']},
+  openai:{fmt:'md',tips:[
+    'Clear Markdown sections with the most important instructions first',
+    'Fence pasted material with delimiters (""" or ```) so it is not read as instructions',
+    'Never give two rules that contradict each other: it tries hard to obey both',
+    'For reasoning models, state the goal and what success looks like; don\'t micro-script the steps',
+    'Spell out the exact output shape and length',
+    'Add a short example for any tricky format']},
+  gemini:{fmt:'md',tips:[
+    'Give clear, specific instructions plus a few examples of the pattern you want',
+    'Show good examples only. Bad examples get copied too',
+    'Add constraints and an output prefix (like "JSON:" or "Answer:") to lock the format',
+    'With long material, put the material first and the question at the end',
+    'Split big jobs into clear numbered steps']},
+  grok:{fmt:'md',tips:[
+    'Direct, plain instructions with Markdown sections',
+    'Say if it should use current info from the web or X, and for what time range',
+    'State the tone you want, since its default voice is casual',
+    'Spell out the output format and length']},
+  search:{fmt:'search',tips:[
+    'Ask one specific, searchable question',
+    'Name the time range, region and kinds of sources you trust',
+    'Ask for citations, and for it to flag when sources disagree',
+    'Skip few-shot examples, which get mixed into the search',
+    'Keep it short: a few lines beat a long brief']},
+  agent:{fmt:'md',tips:[
+    'State the goal and what "done" means (acceptance criteria)',
+    'Name the files, folders or functions involved',
+    'Tell it how to check its work: tests or commands to run',
+    'List what not to touch, and ask for small focused changes',
+    'For big changes, ask for a short plan before any code']},
+  image:{fmt:'image',tips:[
+    'One descriptive paragraph, not sections',
+    'Subject, action, setting, then style, lighting, camera or lens, colours, mood',
+    'Concrete visual words beat abstract ones ("wet neon street" beats "cool vibe")',
+    'Add tool parameters where supported, like --ar 16:9 or --no text']},
+  open:{fmt:'md',tips:[
+    'Short, very explicit instructions: one task at a time',
+    'Give a clear example of the exact output format',
+    'Repeat the key constraints again at the end',
+    'Avoid vague words; give numbers for length and count']}
+};
+const TASKS={
+  General:[],
+  Coding:['Name the language, framework and versions','Describe inputs, outputs and edge cases','Ask for complete, runnable code and how to test it'],
+  Writing:['Name the audience and the tone','Give a target length','Include a short sample of the voice you want'],
+  Research:['Define the question and its scope','Say how to handle uncertainty and conflicting sources','Ask for a clear structure: summary first, then details'],
+  Study:['State the level (school year, beginner, expert)','Pick the format: notes, flashcards, quiz','Ask it to check understanding at the end'],
+  Brainstorm:['Ask for a set number of ideas with real variety','Ask it to rank them and say why','Ask for a remix round of the best ones'],
+  Image:[]
+};
+const FORMAT={
+  xml:'Structure the prompt with XML tags: <role>, <context>, <task>, <constraints>, <output_format> (add <examples> if useful). Put any long pasted material inside its own tag near the top.',
+  md:'Structure the prompt with Markdown headings: ## Role, ## Context, ## Task, ## Constraints, ## Output format.',
+  search:'Write a concise, searchable prompt of 3 to 6 lines: the question, scope (time range, region, source types), and citation requirements. No role section.',
+  image:'Write ONE image-generation prompt as a single vivid paragraph (no headings, no role), then on a new line any parameters the tool supports.'
+};
+
+let sel={model:'claude',task:'General',ver:'',live:false};
+try{Object.assign(sel,JSON.parse(localStorage.getItem(TKEY)||'{}'))}catch(e){}
+const M=()=>MODELS.find(m=>m.id===sel.model)||MODELS[0];
+const target=()=>M().name+(sel.ver.trim()?` (${sel.ver.trim()})`:'');
+const fam=()=>M().fam;
+function saveSel(){try{localStorage.setItem(TKEY,JSON.stringify(sel))}catch(e){}}
+
+function drawTarget(){
+  $('models').innerHTML=MODELS.map(m=>`<button class="m" data-m="${m.id}" aria-pressed="${m.id===sel.model}"><i>${esc(m.mono)}</i><span>${esc(m.name)}${m.sub?`<small>${esc(m.sub)}</small>`:''}</span></button>`).join('');
+  const tasks=fam()==='image'?['Image']:Object.keys(TASKS).filter(t=>t!=='Image');
+  if(!tasks.includes(sel.task))sel.task=tasks[0];
+  $('tasks').innerHTML=tasks.map(t=>`<button class="t" data-t="${t}" aria-pressed="${t===sel.task}">${t}</button>`).join('');
+  $('ver').placeholder=`Exact model, optional (${M().ph})`;
+  $('sModel').textContent=target();
+  $('sTask').textContent=sel.task==='General'?'anything':sel.task.toLowerCase();
+  $('pTitle').innerHTML=`Writing for ${esc(target())}<small>${sel.live&&webOK?'Plus the latest official guides, looked up live':'Best practices we\'ll apply'}</small>`;
+  $('pList').innerHTML=tips().map(t=>`<li>${esc(t)}</li>`).join('');
+  $('forLbl').textContent='for '+target();
+  $('test').classList.toggle('hide',fam()==='image');
+  saveSel();
+}
+const tips=()=>[...PLAY[fam()].tips,...(TASKS[sel.task]||[])];
+$('models').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;sel.model=b.dataset.m;sel.ver='';$('ver').value='';drawTarget()});
+$('tasks').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;sel.task=b.dataset.t;drawTarget()});
+$('ver').value=sel.ver;
+$('ver').addEventListener('input',()=>{sel.ver=$('ver').value;drawTarget()});
+$('live').checked=!!sel.live;
+$('live').addEventListener('change',()=>{sel.live=$('live').checked;drawTarget()});
+drawTarget();
+
+function brief(){
+  return `TARGET AI: ${target()}
+TASK TYPE: ${sel.task}
+Prompting best practices for this AI and task (apply them):
+${tips().map(t=>'- '+t).join('\n')}`;
+}
+const useLive=()=>sel.live&&webOK;
+const LIVE=()=>`\nBefore writing, search the web for the newest official prompting guide or best practices for ${target()} (prefer the provider's own documentation). Apply anything newer or more specific than the list above. If that exact version isn't documented, use the newest guidance for the same model family.\n`;
 
 // ---------- presets ----------
 const PRESETS=[
@@ -173,16 +399,35 @@ $('idea').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaK
 
 function step(n){[...$('steps').children].forEach((li,i)=>{li.className=i+1===n?'on':i+1<n?'done':''})}
 step(1);
-
 function busy(on,st,msg){document.querySelectorAll('button').forEach(b=>{if(b.id!=='stop')b.disabled=on});$(st).className='status';$(st).textContent=on?msg:''}
 function fail(st,e){
   busy(false,st);if(e?.code==='cancelled')return;
   $(st).className='status err';
   $(st).textContent=({rate_limited:'Too many requests. Wait a minute and try again.',not_granted:'Claude access was not allowed for this page.',refused:'Claude declined this one. Try rewording your idea.'})[e?.code]||'Something went wrong. Try again.';
 }
-const show=id=>{$(id).classList.remove('hide')}, hide=id=>{$(id).classList.add('hide')};
+const show=id=>$(id).classList.remove('hide'), hide=id=>$(id).classList.add('hide');
+const RULES='You are an expert prompt engineer and coach. Keep everything short and skimmable. Never lecture.';
 
-const RULES=`You are an expert Prompt Coach. Keep everything short and skimmable. Never lecture.`;
+// ---------- view / highlight ----------
+function hl(s){
+  return esc(s).replace(/&lt;\/?[a-zA-Z_][\w-]*&gt;/g,m=>`<span class="tg">${m}</span>`)
+    .replace(/^(#{1,4} .*)$/gm,'<span class="hd">$1</span>')
+    .replace(/\[[^\]\n]{3,60}\]/g,m=>`<span class="ph">${m}</span>`);
+}
+function setPrompt(s,streaming){
+  $('out').value=s;
+  $('view').innerHTML=hl(s);
+  $('view').classList.toggle('caret',!!streaming);
+}
+let editing=false;
+$('edit').addEventListener('click',()=>{
+  editing=!editing;
+  if(!editing){final=$('out').value;setPrompt(final)}
+  $('view').classList.toggle('hide',editing);$('out').classList.toggle('hide',!editing);
+  $('edit').textContent=editing?'Done':'Edit';
+  if(editing)$('out').focus();
+});
+const current=()=>editing?$('out').value:final;
 
 // ---------- step 2: coach ----------
 async function coachMe(){
@@ -191,12 +436,14 @@ async function coachMe(){
   busy(true,'st1','Reading your idea…');
   try{
     coach=await sample.json(`${RULES}
-The user pasted this rough idea or draft prompt:
+${brief()}
+
+The user's rough idea or draft prompt:
 """${idea}"""
 
 Return JSON only, shaped exactly:
 {"goal":"one line: what the prompt is trying to do","gap":"one line: the biggest thing missing or unclear","questions":[{"q":"short question","options":["short answer","short answer","short answer"]}],"ideas":["one-line idea","one-line idea","one-line idea"]}
-Rules: 3 to 5 questions, only ones that matter (goal/done, audience, format, tone, length, things to avoid). Skip anything the idea already answers. Each question has 2 to 4 short options. Exactly 3 ideas: angles, features or twists they didn't think of, each under 15 words.`,{modelTier:'default'});
+Rules: 3 to 5 questions, only ones that matter for a great prompt for this AI and task (goal, audience, format, tone, length, things to avoid, and anything this AI needs, e.g. aspect ratio for images, files and tests for coding agents, time range for search). Skip anything the idea already answers. Each question has 2 to 4 short options. Exactly 3 ideas: angles or twists they didn't think of, each under 15 words.`,{modelTier:'default'});
     picks={};other={};
     renderCoach();
     busy(false,'st1');step(2);
@@ -204,13 +451,11 @@ Rules: 3 to 5 questions, only ones that matter (goal/done, audience, format, ton
     $('s2').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){fail('st1',e)}
 }
-
 function renderCoach(){
-  $('take').innerHTML=`<div class="fade"><b>What it's trying to do</b>${esc(coach.goal)}</div><div class="fade"><b>Biggest gap</b>${esc(coach.gap)}</div>`;
+  $('take').innerHTML=`<div class="fade"><span class="lbl">What it's trying to do</span>${esc(coach.goal)}</div><div class="fade"><span class="lbl">Biggest gap</span>${esc(coach.gap)}</div>`;
   $('qs').innerHTML=(coach.questions||[]).map((q,i)=>`<div class="q fade"><h3>${i+1}. ${esc(q.q)}</h3><div class="opts">${(q.options||[]).map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}" aria-pressed="false"><span>${'ABCD'[j]}</span>${esc(o)}</button>`).join('')}</div><input type="text" data-other="${i}" placeholder="Or type your own answer"></div>`).join('');
   $('ideas').innerHTML=(coach.ideas||[]).map((t,i)=>`<li class="fade"><input type="checkbox" id="idea${i}"><label for="idea${i}">${esc(t)}</label></li>`).join('');
 }
-
 $('qs').addEventListener('click',e=>{
   const b=e.target.closest('.opt'); if(!b)return;
   const q=b.dataset.q, o=+b.dataset.o;
@@ -218,7 +463,6 @@ $('qs').addEventListener('click',e=>{
   $('qs').querySelectorAll(`.opt[data-q="${q}"]`).forEach(x=>x.setAttribute('aria-pressed',+x.dataset.o===picks[q]));
 });
 $('qs').addEventListener('input',e=>{if(e.target.dataset.other!=null)other[e.target.dataset.other]=e.target.value});
-
 function answers(){
   if(!coach)return 'User chose to skip questions. Use smart defaults.';
   const qa=(coach.questions||[]).map((q,i)=>{
@@ -228,85 +472,97 @@ function answers(){
   return `Answers:\n${qa}\n\nBonus ideas to include:\n${ideas.length?ideas.map(x=>'- '+x).join('\n'):'- none'}`;
 }
 
-// ---------- step 3: build (streams) ----------
+// ---------- step 3: build ----------
 const MARK='===CHANGES===';
 async function build(st,extra){
   if(!sample)return;
-  const prev=$('out').value||final;
-  busy(true,st,'Writing your prompt…');
-  show('s3');hide('scoreBox');$('why').textContent='';
-  $('out').value='Thinking…';
+  const prev=current();
+  if(editing)$('edit').click();
+  busy(true,st,useLive()?'Checking the latest guides, then writing…':'Writing your prompt…');
+  show('s3');hide('scoreBox');$('why').textContent='';$('src').innerHTML='';
+  setPrompt(useLive()?'Looking up the latest guides…':'Thinking…',true);
+  if(st!=='st3')$('s3').scrollIntoView({behavior:'smooth',block:'start'});
   try{
-    const {text}=await sample(`${RULES}
-Rough idea or draft prompt:
+    const r=await sample(`${RULES}
+${brief()}
+${useLive()?LIVE():''}
+The user's rough idea or draft prompt:
 """${$('idea').value.trim()}"""
 
 ${answers()}
-${extra?`\nCurrent final prompt:\n"""${prev}"""\n\nNow: ${extra}`:''}
+${extra?`\nCurrent prompt:\n"""${prev}"""\n\nNow: ${extra}`:''}
 
-Write the improved prompt. It must include, as clear labelled sections: ROLE (who Claude should act as), CONTEXT, TASK, CONSTRAINTS (length, tone, things to avoid), OUTPUT FORMAT.
-Reply with ONLY the prompt text (plain text, no code fences, no intro). Then a line containing exactly ${MARK} and then 1 to 2 short lines on what you changed and why.`,
-      {cache:false,onText:({text})=>{$('out').value=text.split(MARK)[0].trimEnd()}});
-    const [p,why='']=text.split(MARK);
+Write the best possible prompt for the user to paste into ${target()}. Make sure it has a clear role (if the format uses one), context, task, constraints (length, tone, things to avoid) and output format.
+${FORMAT[PLAY[fam()].fmt]}
+Reply with ONLY the prompt text (no code fences, no intro). Then a line containing exactly ${MARK} and then 1 to 2 short lines on what you changed and which ${M().name} best practices you applied.`,
+      {cache:false,...(useLive()?{webSearch:true}:{}),onText:({text})=>setPrompt(text.split(MARK)[0].trimEnd(),true)});
+    const [p,why='']=r.text.split(MARK);
     final=p.trim().replace(/^```\w*\n?|```$/g,'').trim();
-    $('out').value=final;
+    setPrompt(final);
     $('why').textContent=why.trim();
+    const src=(r.sources||[]).filter(s=>/^https?:\/\//i.test(s.url)).slice(0,6);
+    $('src').innerHTML=src.length?'<li class="status">Guides used:</li>'+src.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></li>`).join(''):'';
     busy(false,st);step(3);
     saveHistory();
     scorePrompt();
-  }catch(e){if(e?.text)$('out').value=e.text.split(MARK)[0];fail(st,e)}
+  }catch(e){setPrompt(e?.text?e.text.split(MARK)[0]:current());fail(st,e)}
 }
 
 // ---------- score ----------
-const CRIT=['Clarity','Context','Task','Format','Constraints'];
+const CRIT=['Clarity','Context','Task','Format','Constraints','AI fit'];
 async function scorePrompt(){
-  const draft=$('idea').value.trim(), p=$('out').value.trim();
+  const draft=$('idea').value.trim(), p=final.trim();
   if(!draft||!p)return;
   try{
-    const r=await sample.json(`Score two prompts from 1 to 10 on: clarity, context, task, format, constraints. Be strict and honest.
+    const r=await sample.json(`Score two prompts written for ${target()} from 1 to 10 on: clarity, context, task, format, constraints, and fit (how well it follows prompting best practices for ${M().name}). Be strict and honest.
+Best practices for ${M().name}:
+${PLAY[fam()].tips.map(t=>'- '+t).join('\n')}
+
 DRAFT:\n"""${draft}"""\n\nFINAL:\n"""${p}"""
-Return JSON only: {"before":[c,c,c,c,c],"after":[c,c,c,c,c],"tip":"one short line: the single best thing still worth adding to FINAL"}`,{modelTier:'quick'});
+Return JSON only: {"before":[n,n,n,n,n,n],"after":[n,n,n,n,n,n],"tip":"one short line: the single best thing still worth adding to FINAL"}`,{modelTier:'quick'});
     const b=(r.before||[]).map(Number), a=(r.after||[]).map(Number);
-    if(a.length!==5)return;
-    const avg=x=>Math.round(x.reduce((s,v)=>s+(v||0),0)/x.length*10)/10;
-    $('score').innerHTML=`<div class="big">${avg(a)}<small> / 10 (was ${avg(b)})</small></div>
-<div class="legend"><span><i></i>Your draft</span><span><i></i>Final prompt</span></div>
-${CRIT.map((c,i)=>`<div class="sr"><span>${c}</span><span class="bars"><i style="width:${Math.max(0,Math.min(10,b[i]||0))*10}%"></i><i style="width:${Math.max(0,Math.min(10,a[i]||0))*10}%"></i></span><span>${esc(b[i]??'–')} → ${esc(a[i])}</span></div>`).join('')}
-${r.tip?`<div><span class="lbl">Still worth adding</span>${esc(r.tip)}</div>`:''}`;
+    if(a.length!==6)return;
+    const cl=v=>Math.max(0,Math.min(10,v||0));
+    const avg=x=>Math.round(x.reduce((s,v)=>s+cl(v),0)/x.length*10)/10;
+    $('scoreBox').innerHTML=`<h3 style="font-size:17px;margin-bottom:12px">Prompt score</h3>
+<div class="ring" style="--v:${avg(a)*10}"><div>${avg(a)}<small>was ${avg(b)}</small></div></div>
+<div class="legend"><span><i></i>Draft</span><span><i></i>Final</span></div>
+${CRIT.map((c,i)=>`<div class="sr"><span>${c}</span><span class="bars"><i style="width:${cl(b[i])*10}%"></i><i style="width:${cl(a[i])*10}%"></i></span><span>${cl(b[i])}→${cl(a[i])}</span></div>`).join('')}
+${r.tip?`<div class="tip"><span class="lbl">Still worth adding</span>${esc(r.tip)}</div>`:''}`;
     show('scoreBox');
-  }catch(e){/* score is a bonus: stay quiet */}
+  }catch(e){/* the score is a bonus: stay quiet */}
 }
 
 // ---------- tweaks ----------
 const TWEAKS=[
-  ['Shorter','Make a much shorter version. Keep the same sections but trim hard.'],
+  ['Shorter','Make a much shorter version. Keep the structure but trim hard.'],
   ['More detailed','Make it more detailed and specific, adding concrete requirements where it was vague.'],
   ['Add an example','Add one short example of the ideal output inside the prompt.'],
-  ['Different angle','Rewrite it from a clearly different angle or approach, still meeting the answers.']
+  ['Different angle','Rewrite it from a clearly different angle or approach, still meeting the answers.'],
+  ['Re-tune for chosen AI','The target AI may have changed. Rewrite the prompt so it fully follows the best practices and format for the current target AI.']
 ];
-$('tweaks').innerHTML=TWEAKS.map((t,i)=>`<button class="ghost" data-t="${i}">${t[0]}</button>`).join('')+`<button class="ghost" id="restart">New idea</button>`;
-$('tweaks').addEventListener('click',e=>{const i=e.target.dataset.t;if(i!=null)build('st3',TWEAKS[i][1])});
+$('tweaks').innerHTML=TWEAKS.map((t,i)=>`<button class="ghost" data-tw="${i}">${t[0]}</button>`).join('')+`<button class="ghost" id="restart">↺ New idea</button>`;
+$('tweaks').addEventListener('click',e=>{const i=e.target.dataset.tw;if(i!=null)build('st3',TWEAKS[i][1])});
 
 // ---------- step 4: test ----------
 async function testPrompt(){
-  const p=$('out').value.trim(); if(!p||!sample)return;
-  final=p;
+  const p=current().trim(); if(!p||!sample)return;
+  if(editing)$('edit').click();
   const hasPh=/\[[^\]]{3,}\]/.test(p);
   $('ph').classList.toggle('hide',!hasPh);
+  $('testNote').textContent=sel.model==='claude'?'Running your prompt on Claude.':`Preview on Claude. ${M().name} may answer a bit differently.`;
   show('s4');step(4);
   $('testOut').textContent='Thinking…';
-  busy(true,'st4','Running your prompt…');
-  $('stop').classList.remove('hide');
+  busy(true,'st4','Running your prompt…');show('stop');
   ctl=new AbortController();
   $('s4').scrollIntoView({behavior:'smooth',block:'start'});
   try{
     const {text,truncated}=await sample(hasPh?`${p}\n\n(Note: where the prompt has a [placeholder], invent a short realistic example and say what you assumed.)`:p,
       {cache:false,signal:ctl.signal,onText:({text})=>{$('testOut').textContent=text}});
-    lastTest=text;
-    busy(false,'st4');
-    if(truncated){$('st4').textContent='The answer was cut short.'}
+    lastTest=text;busy(false,'st4');
+    if(truncated)$('st4').textContent='The answer was cut short.';
   }catch(e){lastTest=e?.text||'';if(e?.text)$('testOut').textContent=e.text;fail('st4',e)}
-  $('stop').classList.add('hide');
+  hide('stop');
 }
 $('stop').addEventListener('click',()=>ctl?.abort());
 $('fix').addEventListener('click',()=>{
@@ -319,18 +575,21 @@ $('fix').addEventListener('click',()=>{
 function loadHist(){try{return JSON.parse(localStorage.getItem(HKEY)||'[]')}catch(e){return[]}}
 function saveHistory(){
   const h=loadHist();
-  h.unshift({id:Date.now(),t:Date.now(),idea:$('idea').value.trim(),prompt:final});
+  h.unshift({id:Date.now(),t:Date.now(),idea:$('idea').value.trim(),prompt:final,model:sel.model,ver:sel.ver,task:sel.task});
   try{localStorage.setItem(HKEY,JSON.stringify(h.slice(0,25)))}catch(e){}
   drawHist();
 }
 function drawHist(){
   const h=loadHist();
-  $('hist').innerHTML=h.length?h.map(x=>`<li><div class="t"><b>${esc(x.idea.split('\n')[0]||'(no idea text)')}</b><small>${esc(new Date(x.t).toLocaleString())}</small></div><button class="ghost" data-open="${x.id}">Open</button><button class="ghost" data-del="${x.id}">Delete</button></li>`).join(''):'<li class="status">No prompts yet. Your finished prompts will show up here.</li>';
+  $('hist').innerHTML=h.length?h.map(x=>{const m=MODELS.find(y=>y.id===x.model);return `<li><div class="tx"><b>${esc(x.idea.split('\n')[0]||'(no idea text)')}</b><small><span class="pill">${esc(m?m.name:'Claude')}${x.ver?' '+esc(x.ver):''}</span>${esc(new Date(x.t).toLocaleString())}</small></div><button class="ghost" data-open="${x.id}">Open</button><button class="ghost" data-del="${x.id}">Delete</button></li>`}).join(''):'<li class="status">No prompts yet. Finished prompts show up here.</li>';
 }
 $('hist').addEventListener('click',e=>{
   const o=e.target.dataset.open, d=e.target.dataset.del;
   if(o){const x=loadHist().find(y=>String(y.id)===o);if(!x)return;
-    $('idea').value=x.idea;saveDraft();final=x.prompt;$('out').value=x.prompt;$('why').textContent='Opened from history.';
+    $('idea').value=x.idea;saveDraft();
+    if(x.model&&MODELS.some(m=>m.id===x.model)){sel.model=x.model;sel.ver=x.ver||'';sel.task=x.task||'General';$('ver').value=sel.ver;drawTarget()}
+    if(editing)$('edit').click();
+    final=x.prompt;setPrompt(final);$('why').textContent='Opened from history.';$('src').innerHTML='';
     coach=null;hide('s2');hide('s4');hide('scoreBox');show('s3');step(3);$('s3').scrollIntoView({behavior:'smooth',block:'start'})}
   if(d){try{localStorage.setItem(HKEY,JSON.stringify(loadHist().filter(y=>String(y.id)!==d)))}catch(err){}drawHist()}
 });
@@ -341,13 +600,18 @@ $('go').addEventListener('click',coachMe);
 $('skip').addEventListener('click',()=>{if(!$('idea').value.trim()){$('idea').focus();return}coach=null;hide('s2');hide('s4');build('st1')});
 $('build').addEventListener('click',()=>build('st2'));
 $('test').addEventListener('click',testPrompt);
-$('out').addEventListener('input',()=>{final=$('out').value});
-$('restart').addEventListener('click',()=>{coach=null;final='';lastTest='';$('idea').value='';$('out').value='';saveDraft();['s2','s3','s4'].forEach(hide);step(1);$('idea').focus()});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('out').value);$('copy').textContent='Copied'}catch(e){$('out').select();$('copy').textContent='Selected — copy it'}setTimeout(()=>$('copy').textContent='Copy prompt',1600)});
+$('restart').addEventListener('click',()=>{coach=null;final='';lastTest='';$('idea').value='';setPrompt('');saveDraft();['s2','s3','s4'].forEach(hide);step(1);$('idea').focus();scrollTo({top:0,behavior:'smooth'})});
+$('copy').addEventListener('click',async()=>{const t=current();try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied ✓'}catch(e){if(!editing)$('edit').click();$('out').select();$('copy').textContent='Selected'}setTimeout(()=>$('copy').textContent='Copy',1600)});
 
 const NA='The coach needs Claude to run. Open this page on claude.ai to use it.';
-if(window.claude?.use){claude.use('sample').then(s=>{sample=s;if(!s)$('na').textContent=NA})}
-else{$('na').textContent=NA}
+if(window.claude?.use){
+  claude.use('sample').then(async s=>{
+    sample=s;if(!s){$('na').textContent=NA;return}
+    try{webOK=!!(await s.limits())?.webSearch}catch(e){webOK=false}
+    $('liveWrap').classList.toggle('hide',!webOK);
+    drawTarget();
+  });
+}else{$('na').textContent=NA}
 }
 </script>
 </body>
