@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>My Daily Hub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<!-- HOME -->
+<section id="home" class="page active">
+  <h1>Today</h1>
+  <div class="card"><h2>🍬 Sugar today</h2><p class="big" id="hSugar">0 g</p><p id="hSugarNote" class="muted"></p></div>
+  <div class="card"><h2>💰 Sales today</h2><p class="big" id="hSales">0</p><p class="muted">Profit: <b id="hProfit">0</b></p></div>
+  <div class="card"><h2>📖 Last Quran spot</h2><p id="hQuran" class="muted">Nothing yet</p><button class="btn" data-go="quran">Continue</button></div>
+  <div class="card"><h2>🕌 Next prayer</h2><p class="big" id="hPrayer">—</p><p class="muted">Prayed today: <b id="hSalah">0/5</b></p><button class="btn" data-go="salah">Open Salah</button></div>
+</section>
+
+<!-- QURAN + SALAH -->
+<section id="quran" class="page">
+  <h1>Quran</h1>
+
+  <div class="card">
+    <h2>📖 Quran player</h2>
+    <label>Surah</label><select id="qSurah"></select>
+    <label>Reciter</label><select id="qReciter"></select>
+    <audio id="qAudio" preload="none"></audio>
+    <p class="muted" id="qLink"></p>
+    <input type="range" id="qSeek" min="0" max="100" value="0" step="0.1">
+    <div class="row between"><span id="qCur">0:00</span><span id="qDur">0:00</span></div>
+    <div class="row">
+      <button class="btn big-btn" id="qBack">⏪ 10s</button>
+      <button class="btn big-btn main" id="qPlay">▶ Play</button>
+      <button class="btn big-btn" id="qFwd">10s ⏩</button>
+    </div>
+    <div class="row">
+      <button class="btn alt" id="qRepeat">🔁 Repeat: off</button>
+      <select id="qSpeed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select>
+    </div>
+    <div class="row"><button class="btn alt" id="qMark">🔖 Bookmark spot</button><button class="btn alt" id="qResume">Resume</button></div>
+    <p class="muted" id="qMarkNote"></p>
+    <label class="check"><input type="checkbox" id="qTrans" checked> Show translation (English)</label>
+    <div id="qText" class="text">Pick a surah to read.</div>
+  </div>
+</section>
+
+<!-- SALAH -->
+<section id="salah" class="page">
+  <h1>Salah</h1>
+  <div class="card">
+    <p class="muted" id="pLoc">Set your location below</p>
+    <p class="big" id="pNext">—</p>
+    <button class="btn main" id="logToday">✓ Log today</button>
+    <p class="muted" id="dayTitle"></p>
+    <div id="dayBtns" class="prayers"></div>
+    <p class="muted">Recent days</p>
+    <div id="recent" class="chips"></div>
+  </div>
+  <div class="card">
+    <div class="row between"><button class="btn alt cal-nav" id="calPrev">‹</button><b id="calTitle"></b><button class="btn alt cal-nav" id="calNext">›</button></div>
+    <div id="calGrid" class="cal"></div>
+    <p class="muted"><span class="dot full"></span> all five &nbsp;<span class="dot some"></span> some &nbsp;<span class="dot none"></span> none</p>
+  </div>
+  <div class="card">
+    <h2>This week</h2>
+    <div id="week"></div>
+    <p class="muted" id="weekTotal"></p>
+    <h2>Upcoming reminders</h2>
+    <ul id="alarmList" class="list"></ul>
+  </div>
+  <div class="card">
+    <h2>🔔 Reminders</h2>
+    <div id="alarmToggles"></div>
+    <select id="pLead"><option value="0">At prayer time</option><option value="10">10 minutes before</option><option value="20">20 minutes before</option></select>
+    <p class="muted">Reminders work while this page is open on your phone.</p>
+  </div>
+  <div class="card">
+    <h2>📍 Times</h2>
+    <div class="row"><input id="pCityName" placeholder="Type a city (e.g. Leeds)" autocomplete="off"><button class="btn fixed" id="pFind">Find</button></div>
+    <div id="pResults" class="chips"></div>
+    <select id="pCity"></select>
+    <div class="row"><input id="pLat" type="number" inputmode="decimal" placeholder="Latitude"><input id="pLon" type="number" inputmode="decimal" placeholder="Longitude"></div>
+    <select id="pMethod"><option value="MuslimWorldLeague">Muslim World League</option><option value="Karachi">Karachi</option><option value="NorthAmerica">North America (ISNA)</option><option value="UmmAlQura">Umm al-Qura</option><option value="Egyptian">Egyptian</option></select>
+    <select id="pAsr"><option value="Shafi">Asr: Standard</option><option value="Hanafi">Asr: Hanafi</option></select>
+    <div class="row"><button class="btn" id="pSet">Save</button><button class="btn alt" id="pGps">Use my GPS</button></div>
+    <p class="muted" id="pMsg"></p>
+  </div>
+</section>
+
+<!-- MATHS -->
+<section id="maths" class="page">
+  <h1>Maths</h1>
+  <div class="tabs"><button data-m="calc" class="on">Calc</button><button data-m="pct">%</button><button data-m="frac">Fractions</button><button data-m="prac">Practice</button><button data-m="prof">Profit</button></div>
+
+  <div class="card m-pane" id="m-calc">
+    <input id="cExpr" inputmode="decimal" placeholder="e.g. 12.5*4+3" autocomplete="off">
+    <p class="big" id="cOut">0</p>
+    <div class="keys" id="cKeys"></div>
+  </div>
+
+  <div class="card m-pane hide" id="m-pct">
+    <label>What is</label><div class="row"><input id="p1" type="number" inputmode="decimal" placeholder="%"><input id="p2" type="number" inputmode="decimal" placeholder="of number"></div>
+    <p class="big" id="pOut1">—</p>
+    <label>X is what % of Y?</label><div class="row"><input id="p3" type="number" inputmode="decimal" placeholder="X"><input id="p4" type="number" inputmode="decimal" placeholder="Y"></div>
+    <p class="big" id="pOut2">—</p>
+  </div>
+
+  <div class="card m-pane hide" id="m-frac">
+    <div class="row"><input id="f1n" type="number" placeholder="num"><span>/</span><input id="f1d" type="number" placeholder="den"></div>
+    <select id="fOp"><option>+</option><option>−</option><option>×</option><option>÷</option></select>
+    <div class="row"><input id="f2n" type="number" placeholder="num"><span>/</span><input id="f2d" type="number" placeholder="den"></div>
+    <button class="btn main" id="fGo">Work it out</button>
+    <div id="fOut" class="steps"></div>
+  </div>
+
+  <div class="card m-pane hide" id="m-prac">
+    <select id="prType"><option value="add">Add</option><option value="sub">Subtract</option><option value="mul">Multiply</option><option value="div">Divide</option><option value="pct">Percent</option></select>
+    <p class="big" id="prQ">Tap “New question”</p>
+    <input id="prA" type="number" inputmode="decimal" placeholder="Your answer">
+    <div class="row"><button class="btn main" id="prCheck">Check</button><button class="btn alt" id="prNew">New question</button></div>
+    <div id="prOut" class="steps"></div>
+    <p class="muted" id="prScore">Score: 0 / 0</p>
+  </div>
+
+  <div class="card m-pane hide" id="m-prof">
+    <p class="muted">Quick profit check. Or use the Seller tool to save sales.</p>
+    <div class="row"><input id="qpCost" type="number" inputmode="decimal" placeholder="Cost each"><input id="qpSell" type="number" inputmode="decimal" placeholder="Sell each"></div>
+    <input id="qpQty" type="number" inputmode="decimal" placeholder="Quantity" value="1">
+    <p class="big" id="qpOut">—</p>
+    <button class="btn" data-go="seller">Open Seller tool</button>
+  </div>
+</section>
+
+<!-- SUGAR -->
+<section id="sugar" class="page">
+  <h1>Sugar</h1>
+  <div class="card">
+    <p class="big" id="sTotal">0 g</p>
+    <div class="bar"><div id="sBar"></div></div>
+    <p id="sWarn" class="warn hide"></p>
+    <div class="row"><input id="sLimit" type="number" inputmode="decimal" placeholder="Daily limit (g)"><button class="btn alt" id="sSetLimit">Set limit</button></div>
+  </div>
+  <div class="card">
+    <h2>Add food or drink</h2>
+    <input id="sName" placeholder="e.g. Orange juice">
+    <input id="sGrams" type="number" inputmode="decimal" placeholder="Sugar (grams)">
+    <button class="btn main" id="sAdd">Add</button>
+  </div>
+  <div class="card"><h2>Today's log</h2><ul id="sList" class="list"></ul></div>
+</section>
+
+<!-- SELLER -->
+<section id="seller" class="page">
+  <h1>Seller</h1>
+  <div class="card">
+    <input id="eName" placeholder="Item name">
+    <div class="row"><input id="eCost" type="number" inputmode="decimal" placeholder="Cost each"><input id="eSell" type="number" inputmode="decimal" placeholder="Sell each"></div>
+    <input id="eQty" type="number" inputmode="decimal" placeholder="Quantity" value="1">
+    <p class="big" id="eProfit">Profit: 0</p>
+    <button class="btn main" id="eAdd">Save sale</button>
+  </div>
+  <div class="card"><h2>Today</h2><p class="muted">Sales: <b id="tSales">0</b> · Profit: <b id="tProfit">0</b></p><ul id="eList" class="list"></ul></div>
+</section>
+
+</main>
+
+<nav>
+  <button data-go="home" class="on"><span>🏠</span>Home</button>
+  <button data-go="quran"><span>📖</span>Quran</button>
+  <button data-go="salah"><span>🕌</span>Salah</button>
+  <button data-go="maths"><span>🧮</span>Maths</button>
+  <button data-go="sugar"><span>🍬</span>Sugar</button>
+  <button data-go="seller"><span>💰</span>Seller</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
