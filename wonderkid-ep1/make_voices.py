@@ -8,7 +8,7 @@ o=ort.SessionOptions();o.intra_op_num_threads=max(1,os.cpu_count()//n)
 k=Kokoro.from_session(ort.InferenceSession(sys.argv[1]+'/kokoro-v1.0.onnx',o,providers=['CPUExecutionProvider']),sys.argv[1]+'/voices-v1.0.bin')
 SAY=lambda x:x.replace('...',',').replace('Zidane','Zee-dahn')  # spelling the voice engine reads correctly
 # names the engine gets wrong: its phonemes -> the right ones (only lines that contain them take this route)
-PH={'Zimbabwe':('zɪmbˈɑːbwi','zɪmbˈɑːbweɪ'),'Harare':('ɹˈɑːɹi','ɹˈɑːɹeɪ'),'sadza':('dzə','dzə'),'Bulawayo':('bjˈʊlɐwˌeɪoʊ','bˌʊləwˈaɪoʊ'),'Mutare':('mjˈuːɾɛɹ','muːtˈɑːɹeɪ'),'Gweru':('ɡwˈɛɹuː','ɡwˈeɪɹuː'),'Tariro':('tɑːɹɹˈiəɹoʊ','tɑːɹˈiːɹoʊ'),'Dube':('djˈuːb','dˈuːbeɪ')}
+PH={'Zimbabwe':('zɪmbˈɑːbwi','zɪmbˈɑːbweɪ'),'Harare':('ɹˈɑːɹi','ɹˈɑːɹeɪ'),'sadza':('dzə','dzə'),'Bulawayo':('bjˈʊlɐwˌeɪoʊ','bˌʊləwˈaɪoʊ'),'Mutare':('mjˈuːɾɛɹ','muːtˈɑːɹeɪ'),'Gweru':('ɡwˈɛɹuː','ɡwˈeɪɹuː'),'Tariro':('tɑːɹɹˈiəɹoʊ','tɑːɹˈiːɹoʊ'),'Dube':('djˈuːb','dˈuːbeɪ'),'Allah':('ˈælə','ɐlˈɑː')}
 def speak(text,**o):
     x=SAY(text);w=[p for p in PH if p in x]
     if not w:return k.create(x,**o)
