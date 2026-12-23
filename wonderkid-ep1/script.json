@@ -1,0 +1,141 @@
+{
+ "cast": {
+  "me": {
+   "voice": "am_puck",
+   "speed": 0.92
+  },
+  "comm": {
+   "voice": "bm_george",
+   "speed": 1.22
+  },
+  "scout": {
+   "voice": "bm_lewis",
+   "speed": 0.95
+  },
+  "coach": {
+   "voice": "am_onyx",
+   "speed": 1.0
+  },
+  "doc": {
+   "voice": "af_heart",
+   "speed": 0.95
+  }
+ },
+ "lines": {
+  "open1": [
+   "me",
+   "This is me. Cup final. Ninetieth minute."
+  ],
+  "open2": [
+   "me",
+   "Forty thousand people are screaming my name."
+  ],
+  "open3": [
+   "me",
+   "And in ten seconds, my leg is going to break."
+  ],
+  "open4": [
+   "me",
+   "But first, let me rewind."
+  ],
+  "six": [
+   "me",
+   "I was six the first time I kicked a ball. It hit a wall, a bin, and a very angry cat."
+  ],
+  "six2": [
+   "me",
+   "And it still went in."
+  ],
+  "ten": [
+   "me",
+   "By ten, I was going past kids twice my size."
+  ],
+  "ten2": [
+   "me",
+   "I didn't even know I was good. I just thought everyone else was slow."
+  ],
+  "fourt": [
+   "me",
+   "At fourteen, a scout came to watch me play."
+  ],
+  "scout": [
+   "scout",
+   "Who... is that?"
+  ],
+  "scout2": [
+   "me",
+   "He dropped his coffee. He didn't even notice."
+  ],
+  "sixt": [
+   "me",
+   "At sixteen, I signed for the first team. And the papers all used the same word."
+  ],
+  "stat": [
+   "me",
+   "Twelve games. Fifteen goals. I thought nothing could stop me."
+  ],
+  "coach": [
+   "coach",
+   "Listen, kid. Biggest game of your life. Just go and enjoy it."
+  ],
+  "comm1": [
+   "comm",
+   "Ninetieth minute, one all, and here comes the wonderkid!"
+  ],
+  "comm2": [
+   "comm",
+   "Past one! Past two! Only the keeper to beat!"
+  ],
+  "slow1": [
+   "me",
+   "I saw the goal."
+  ],
+  "slow2": [
+   "me",
+   "I didn't see the tackle."
+  ],
+  "quiet": [
+   "me",
+   "Have you ever heard forty thousand people go quiet?"
+  ],
+  "quiet2": [
+   "me",
+   "I have."
+  ],
+  "doc1": [
+   "doc",
+   "It's a bad break. You'll be out for nine months. Maybe longer."
+  ],
+  "will": [
+   "me",
+   "But... I'll play again. Right?"
+  ],
+  "doc2": [
+   "doc",
+   "Let's get you walking first."
+  ],
+  "night": [
+   "me",
+   "One tackle. And everything I was, just stopped."
+  ],
+  "goal1": [
+   "me",
+   "Doctor? My shot. Did it go in?"
+  ],
+  "goal2": [
+   "doc",
+   "Oh. Nobody's told you?"
+  ]
+ },
+ "speed_overrides": {
+  "open1": 0.85,
+  "open3": 0.85,
+  "slow1": 0.8,
+  "slow2": 0.8,
+  "quiet": 0.85,
+  "quiet2": 0.8,
+  "will": 0.85,
+  "night": 0.82,
+  "goal1": 0.82
+ }
+}
