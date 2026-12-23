@@ -6,7 +6,7 @@ from kokoro_onnx import Kokoro
 p,n=(int(sys.argv[2]),int(sys.argv[3])) if len(sys.argv)>3 else (0,1)
 o=ort.SessionOptions();o.intra_op_num_threads=max(1,os.cpu_count()//n)
 k=Kokoro.from_session(ort.InferenceSession(sys.argv[1]+'/kokoro-v1.0.onnx',o,providers=['CPUExecutionProvider']),sys.argv[1]+'/voices-v1.0.bin')
-C=json.load(open('cast.json'));i=0
+C=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cast.json')));i=0
 for s in json.loads(subprocess.check_output(['node','shots.js'])):
     L=[x for x in s['items'] if isinstance(x,dict)]
     for j,l in enumerate(L):

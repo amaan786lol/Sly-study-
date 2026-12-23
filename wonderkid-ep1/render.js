@@ -2,7 +2,9 @@
 // node render.js video [shot ...]                 -> $OUT/seg/*.mp4 + $OUT/video.mp4; with names, re-renders only those shots
 const {chromium}=require('playwright'),fs=require('fs'),{spawn,execFileSync}=require('child_process'),os=require('os');
 const OUT=process.env.OUT||'out',TL=JSON.parse(fs.readFileSync('timeline.json')),F=TL.fps,[,,mode,...a]=process.argv;
-const html=`<canvas id=c width=1920 height=1080></canvas><script>window.TL=${JSON.stringify(TL)}</script><script>${fs.readFileSync('film.js')}\n${fs.readFileSync('scenes.js')}</script>`;
+const eng=f=>fs.readFileSync(__dirname+'/'+f);
+const html=`<canvas id=c width=1920 height=1080></canvas><script>window.TL=${JSON.stringify(TL)}</script><script>${eng('film.js')}\n${eng('scenes.js')}
+${fs.existsSync('scenes_ep.js')?fs.readFileSync('scenes_ep.js'):''}</script>`;
 const open=async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.error('PAGE',e.message));await p.setContent(html);await p.evaluate(()=>document.fonts.ready);return[b,p]};
 const grab=async(p,i,t)=>Buffer.from(await p.evaluate(([i,t])=>jpg(i,t),[i,t]),'base64'),ix=id=>TL.shots.findIndex(s=>s.id==id);
 const pool=async(jobs,fn)=>{let n=0;await Promise.all([...Array(os.cpus().length)].map(async()=>{const[b,p]=await open();while(n<jobs.length)await fn(p,jobs[n++]);await b.close()}))};

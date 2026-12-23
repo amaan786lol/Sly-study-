@@ -62,6 +62,7 @@ function head(L,e={}){const o=e.open??1,br=e.brow||0,tk=e.talk||0,lx=(e.lx||0)*4
  if(L.style=='messy'){path([[-33,-2],[-40,-30,-20,-40],[-6,-52,12,-43],[34,-42,37,-14],[30,-22,24,-25],[24,-18,20,-15],[16,-24,8,-27],[6,-18,-1,-14],[-4,-22,-10,-24],[-16,-14,-22,-12],[-24,-4,-28,2]],1);fs(L.hair);path([[-14,-36],[0,-44,14,-37]]);fs(null,4,'#6b4336')}
  if(L.style=='buzz'){path([[-32,-4],[-40,-40,0,-41],[34,-41,36,-16],[10,-30,-22,-20],[-26,-10,-32,-4]],1);fs(L.hair,4)}if(L.style=='short'||L.style=='bun'||L.style=='long'){path([[-32,2],[-42,-42,0,-43],[36,-44,37,-14],[26,-27,8,-26],[-14,-26,-20,-14],[-24,-4,-32,2]],1);fs(L.hair)}
  if(L.style=='curly'){for(let i=0;i<9;i++){const a=PI*.98+i*.37;circ(Math.cos(a)*32+1,Math.sin(a)*32-6,11,L.hair,4)}g.beginPath();g.ellipse(1,-22,31,16,0,PI,0);fs(L.hair,0)}
+ if(e.hat){path([[-38,-10],[-46,-58,0,-60],[42,-60,40,-14]],1);fs(e.hat);path([[-40,-16],[0,-30,42,-18],[43,-8],[0,-18,-40,-5]],1);fs('#fff',4);circ(0,-61,12,'#fff',4)}
  if(L.style=='cap'||L.style=='flat'){const fl=L.style=='flat';path([[-34,2],[-34,-12],[-24,-10],[-24,4]],1);fs(L.hair,4);path([[-37,-13],[-38,fl?-36:-48,0,fl?-42:-48],[36,fl?-42:-48,36,-17]],1);fs(L.cap);path([[14,-22],[40,-27,58,-14],[40,-13,16,-14]],1);fs(L.cap)}
 }
 const FOOT0={hip:[0,-90],lean:0,f1:[13,0],f2:[-11,0],h1:[10,47],h2:[-8,48],ht:0};
@@ -81,6 +82,7 @@ function person(x,y,s,dir,L,p,e){p={...FOOT0,...p};const T=L.tall||1,B=(T>1?1.12
  const tl=55*T,c=Math.cos(p.lean),n=Math.sin(p.lean),sho=[hip[0]+n*tl,hip[1]-c*tl];
  const leg=(f,a,ox,j,far)=>{const H=[hip[0]+ox,hip[1]];let q;if(j){q=fk(H,j[0],j[1],T);a=j[2]||0}else{const S0=Math.hypot(f[0],f[1]);q=ik(H,[f[0]*T*1.08,f[1]*T-9],TH*T,SN*T,1)}
   const m=far?.78:1,C=k=>shade(k,m);
+  if(L.cast&&!far){path(legShape(q,B,0,1,LEGR),1);fs(C(L.skin));at(q[2][0]+6,q[2][1],1,()=>{path([[-10,-8],[12,-4],[12,9],[-12,9]],1);fs('#fdfdf6',4);circ(16,3,5,L.skin,3);},a||0);path(legShape(q,B,.4,1,u=>13.5),1);fs('#fdfdf6');path(legShape(q,B,.6,.62,u=>13.5),1);fs(null,2.5,'#d5d8d0');path(legShape(q,B,.8,.82,u=>13.5),1);fs(null,2.5,'#d5d8d0');path(legShape(q,B,0,.36,u=>lerp(15.5,18,u/.36)),1);fs(C(L.shorts));return}
   if(L.long){path(legShape(q,B,0,1,u=>lerp(15,10.5,Math.min(1,u*1.2))),1);fs(C(L.shorts));at(q[2][0],q[2][1],1,()=>boot(L,C(L.boot)),a||0);return}
   path(legShape(q,B,0,1,LEGR),1);fs(C(L.skin));
   at(q[2][0],q[2][1],1,()=>boot(L,C(L.boot)),a||0);

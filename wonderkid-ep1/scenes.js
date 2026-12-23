@@ -41,7 +41,9 @@ const walk=ph=>{const f=q=>{const a=stride(q);return[a[0]*.55,a[1]*.42+.04,a[2]*
 // ---------- acting ----------
 const gest=(s,who,t)=>{const l=s.lines.find(l=>l.who==who&&t>=l.t-.1&&t<l.t+l.d+.1);return l?sm((t-l.t+.1)*5)*sm((l.t+l.d+.1-t)*5)*(.6+.4*Math.sin((t-l.t)*4.2)):0};
 const UP={h1:[47,-24],h2:[-47,-28]};
+function crutch(x,gy,z,d,k){at(x,gy,z,()=>{const c=shade('#c3ccd8',k);path([[-6,-140],[8,-2]]);fs(null,10);path([[-6,-140],[8,-2]]);fs(null,5,c);path([[-14,-141],[4,-143]]);fs(null,10);path([[-1,-96],[11,-97]]);fs(null,8)},0,d)}
 const ACT={
+ crutch:(t,G)=>({lean:.1,hip:[-2,-90+Math.sin(t*1.9)*.6],f1:[20,-15],a1:-.15,f2:[-2,0],h1:[14,40],h2:[2,42]}),lean:(t,G)=>({h1:[lerp(30,38,G),lerp(20,10,G)],h2:[-8,48],lean:.06}),
  idle:(t,G)=>({h1:[lerp(10,38,G),lerp(47,16,G)+Math.sin(t*1.9)*.8],h2:[-8,48+Math.sin(t*1.9)*.8],lean:G*.05,hip:[0,-90+Math.sin(t*1.9)*.6]}),
  hips:(t,G)=>({h1:[lerp(8,42,G),lerp(36,12,G)],h2:[-10,36],lean:-.03+G*.09,hip:[0,-90+Math.sin(t*1.7)*.6],f1:[17,0],f2:[-17,0]}),
  offer:(t)=>({h1:[42,20+Math.sin(t*2)],h2:[38,24+Math.sin(t*2)],lean:.08}),clip:(t,G)=>({h1:[27,24-G*8],h2:[18,28]}),
@@ -54,8 +56,8 @@ function camAuto(t,s,cast,gy,o={}){const xs=cast.map(c=>c[1]),mid=(Math.min(...x
  let r=wide.concat();r[0]*=1+t*.006;if(o.close){const c=cast.find(c=>c[0]==o.close);return close(c,0)}
  const sp1=s.lines.filter(l=>l.t-.12<=t).pop();if(sp1){const c=cast.find(c=>(c[5]||{}).v==sp1.who),nx=s.lines.find(l=>l.t-.12>t);
   if(c){const e=sp1.t+sp1.d;if(t<e+.18)r=close(c,sp1.t);else{const oth=cast.find(q=>q!=c&&(q[5]||{}).v),gap=(nx?nx.t:s.end-s.start)-e;r=gap>.75&&oth?close(oth,e):gap>.75?r:close(c,sp1.t)}}}return r}
-function drawCast(t,s,cast,gy,o={}){for(const[Ln,x,z,d,a,v={}]of cast){const L=C[Ln]||C.KID,G=v.v?gest(s,v.v,t):0,E={talk:v.v?talk(s,v.v,t):0,mouth:v.mouth||'smile',brow:v.brow||(Ln=='BRICK'?.9:0),open:(v.tired?.72:1)*blink(t+x*.013),lx:.6,ly:d*0,up:v.up||0,tear:v.tear?t*.4:0};
-  if(a=='bed'){bedKid(t,E);continue}const p=ACT[a](t+x*.01,G);shadow(x,gy+3,46*z);person(x,gy,z,d,L,p,E)}}
+function drawCast(t,s,cast,gy,o={}){for(const[Ln,x,z,d,a,v={}]of cast){const L=C[Ln]||C.KID,G=v.v?gest(s,v.v,t):0,E={talk:v.v?talk(s,v.v,t):0,mouth:v.mouth||'smile',brow:v.brow||(Ln=='BRICK'?.9:0),open:(v.tired?.72:1)*blink(t+x*.013),lx:.6,ly:d*0,hat:v.hat,up:v.up||0,tear:v.tear?t*.4:0};
+  if(a=='bed'){bedKid(t,E);continue}const p=ACT[a](t+x*.01,G);if(a=='crutch')crutch(x-d*4*z,gy,z,d,.8);shadow(x,gy+3,46*z);person(x,gy,z,d,L,p,E);if(a=='crutch')crutch(x+d*16*z,gy,z,d,1)}}
 const PROP={
  cat(t){cat(1240,498,1.5,Math.sin(t*1.3)>.6,t)},
  giftball(t,s){const l=s.lines.find(l=>l.who=='k6'),k=sm(prog(t,l.t-.5,l.t+.1));oldBall(lerp(996,884,k),lerp(556,k<1?720:722,k),24,k*2)},
@@ -87,13 +89,13 @@ fivefour(t,s){SET.park(t,{});const go=s.marks.go,n=Math.floor(prog(t,go+.3,go+2.
  at(960,250,1,()=>{rect(-360,-150,720,250,'#3f6b4f',14,14);text('US',-220,-90,50,'#fff');text('THEM',220,-90,50,'#fff');const k=prog(t,go+.3,go+2.3)*5%1;at(-220,20,n<5&&n>0?1+.3*(1-k):1,()=>text(''+n,0,0,150,'#ffc928'));text('4',220,20,150,'#fff');text('-',0,10,110,'#fff')});vign(.25)},
 practice(t,s){const m=s.marks,W0=t<m.dark?0:t<m.snow?1:t<m.day?2:3;const per=W0==3?.85:1.1,u=(t%per)/per,dk=m.duck&&t>m.duck;SET.street(t,{nogoal:1});if(W0==2){g.fillStyle='#f4f8ff';g.fillRect(0,846,W,300);rect(-10,484,W+20,30,'#f4f8ff',12)}
  const cx=1240,pass=Math.abs(u-.3)<.14;cat(cx,498,1.5,dk?0:pass,t,dk&&u>.08&&u<.62?1.6:0);if(dk){rect(cx-90,526,180,40,'#a8503f')}
- const k=cl(u*1.9+.25);const fl=Math.floor(t/per)%2;shadow(620,911,80);person(620,908,W0==3?1.95:1.8,1,W0==3?KID:C.KID6,W0==2&&t>m.snow+1.6?{...ACT.slump(t),h1:[16,-30],h2:[-10,46]}:k<1?kickPose(k):{},{mouth:W0==2?'o':'flat',brow:.5});
+ const k=cl(u*1.9+.25);const fl=Math.floor(t/per)%2;shadow(620,911,80);person(620,908,W0==3||s.grown?1.95:1.8,1,s.grown?C.KIDH:W0==3?KID:C.KID6,W0==2&&t>m.snow+1.6?{...ACT.slump(t),h1:[16,-30],h2:[-10,46]}:k<1?kickPose(k):{},{mouth:W0==2?'o':'flat',brow:.5});
  const out=u<.5,f=out?prog(u,.14,.5):prog(u,.5,1);const tx=1500,ty=dk||W0==3?430:640;if(!(W0==2&&t>m.snow+1.1)){const bx=out?lerp(705,tx,f):lerp(tx,705,f),by=out?lerp(884,ty,f)-Math.sin(f*PI)*30:lerp(ty,884,f)-Math.sin(f*PI)*40;oldBall(bx,by,24,t*9);if(!out)star(tx,ty,(u-.5)*5)}
  if(W0==1)grade('#4a58a8');if(W0==0){grade('#a6b4d8');rain(t)}if(W0==2){grade('#dbe4ff');for(let i=0;i<130;i++)circ(wrapN(rnd(i)*2000+Math.sin(t+i)*40,2000),wrapN(rnd(i+7)*1100+t*(130+rnd(i)*90),1100),4+rnd(i+2)*6,'#fff');if(t>m.snow+1.6)pop('?',700,470,t-m.snow-1.6,130)}
  if(W0==1)glow(620,760,420,'#ffe9a866');if(W0==3){const c=Math.floor(lerp(1,200,prog(t,m.day,m.duck)));rect(1500,80,330,130,'#24398f',24,8);text('× '+c,1665,148,80,'#ffc928')}vign(.3)},
-trialrun(t,s){const l0=s.lines[0],l1=s.lines[1],T0=l1.t+l1.d*.18,v=820,d=t<T0?1:-1,c=(t<T0?t:2*T0-t)*v+500;SET.academy(t,{c,rain:1});const gy=900,D=[.18,.55,.92].map((f,i)=>[l0.t+l0.d*f,i,1]).concat([[l1.t+l1.d*.55,0,-1]]);
+trialrun(t,s){const l0=s.lines[0],l1=s.lines[1],T0=l1.t+l1.d*.18,v=820,d=t<T0?1:-1,c=(t<T0?t:2*T0-t)*v+500;SET.academy(t,{c,rain:!s.star});const gy=900,D=[.18,.55,.92].map((f,i)=>[l0.t+l0.d*f,i,1]).concat([[l1.t+l1.d*.55,0,-1]]);
  const ky=D.reduce((a,q)=>a+Math.exp(-Math.pow((t-q[0])*4.6,2))*56,0);D.forEach(([dt,i,dd])=>{const x=880+(dt-t)*v*dd;if(dd!=d||x<-300||x>2200)return;const past=t>dt,f=prog(t,dt,dt+.4),L={...C.TRIAL1,hair:['#1d1a22','#e0b85a','#b5622a'][i],style:i==2?'curly':'short'};shadow(x,gy-24,100);person(x,gy-28,2.25,-dd,L,past?{rot:-1.3*sm(f),h1:[34,-34],h2:[-34,-26],f1:[26,-10*f]}:ACT.ready(t),{mouth:past?'o':'pain',tiny:past,brow:past?-.5:.8})});
- shadow(880,gy+ky+3,90);person(880,gy+ky,2.05,d,KID,run(t*2.6),{mouth:'grin',lx:.6});const bx=880+d*(150+20*Math.sin(t*2.6*4*PI));shadow(bx,gy+ky+3,26);ball(bx,gy+ky-24,25,d*t*12);rain(t);vign(.35)},
+ shadow(880,gy+ky+3,90);person(880,gy+ky,2.05,d,C[s.star]||KID,run(t*2.6),{mouth:'grin',lx:.6});const bx=880+d*(150+20*Math.sin(t*2.6*4*PI));shadow(bx,gy+ky+3,26);ball(bx,gy+ky-24,25,d*t*12);if(!s.star)rain(t);vign(.35)},
 bigsave(t,s){const dv=s.marks.dive-1.35,k=prog(t,dv,dv+1.9);g.fillStyle=grad(0,650,'#6f7f94','#b9c5cf');g.fillRect(0,0,W,H);cam(1.02+sm(k)*.22,960+sm(k)*90,540-sm(k)*30,()=>{for(let i=0;i<14;i++)circ(i*160,600,110+rnd(i+3)*40,i%2?'#4f7f68':'#5d9074');pitch(0,690);
   g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;for(let i=0;i<=22;i++){path([[330+i*60,250],[330+i*60,840]]);g.stroke()}for(let i=0;i<=11;i++){path([[310,250+i*54],[1650,250+i*54]]);g.stroke()}path([[310,850],[310,236],[1650,236],[1650,850]]);fs(null,38);path([[310,850],[310,236],[1650,236],[1650,850]]);fs(null,26,'#fff');
   const u=sm(k),x=lerp(860,1290,u),y=lerp(880,700,Math.sin(Math.min(1,k*1.1)*PI/2));shadow(x,884,120);const p=k>0?{rot:.95*u,hip:[0,-88],f1:[14+14*u,-14*u],f2:[-14-14*u,0],h1:[lerp(20,18,u),lerp(30,-50,u)],h2:[lerp(-14,6,u),lerp(36,-52,u)]}:ACT.ready(t);person(x,y,2.1,1,C.MILO14,p,{mouth:k>0?'pain':'flat',brow:.8,lx:.9,ly:-.6});
@@ -150,5 +152,5 @@ const COLS={n:'#fff',k:'#fff',k6:'#fff',k10:'#fff',k14:'#fff',comm:'#ffd84d',m:'
 function captions(t,s){for(const l of s.lines){if(t<l.t-.02||t>l.t+l.d+.12)continue;
  if(!l.ch){l.ch=[];for(const q of l.text.replace('Who... is','Who…~is').replace('leg\ doesn','leg doesn').match(/[^.!?]+[.!?]+|[.]+[^.!?]+[.!?]+|[^.!?]+$/g)){const w=q.trim().split(' '),n=Math.ceil(w.length/8);let i=0;for(let k=0;k<n;k++){let e=Math.round(w.length*(k+1)/n);if(k<n-1)for(const d of[0,1,-1,2])if(/,$/.test(w[e+d-1]||'')){e+=d;break}l.ch.push(w.slice(i,e).join(' ').replace('~',' '));i=e}}}
  const tot=l.ch.reduce((a,c)=>a+c.length+3,0);let u=cl((t-l.t)/l.d)*tot,i=0;while(i<l.ch.length-1&&u>l.ch[i].length+3){u-=l.ch[i].length+3;i++}text(l.ch[i],960,1008,58,COLS[l.who]||'#a9ecff',{w:800,st:15,sc:'#0c0a20'});return}}
-window.drawShot=(s,t)=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);(SH[s.id]||generic)(t,s);captions(t,s)};
+window.drawShot=(s,t)=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);(SH[s.as||s.id]||generic)(t,s);captions(t,s)};
 window.jpg=(i,t)=>{drawShot(TL.shots[i],t);return cv.toDataURL('image/jpeg',.92).slice(23)};
