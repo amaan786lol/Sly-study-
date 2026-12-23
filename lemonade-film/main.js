@@ -19,17 +19,17 @@ const chars={};const getC=id=>chars[id]||=makeChar(id);
 
 // ---- resolve directives ("-" keeps the previous scene, overriding the listed actors) ----
 const CARDS=new Set(['card','map','title','split','compare','photo','end','end2','chapter','partend']);
-const pa=s=>{const[id,em='happy',act='idle']=s.split(':');return{id,em,act}};let last=null;
+const isCu=id=>/^c\d|^k$/.test(id);const pa=s=>{const[id,em='happy',act='idle']=s.split(':');return{id,em,act}};let last=null;
 for(const s of TL.shots){let[a,c='mid',p='']=s.dir.split('|').map(x=>x.trim());const toks=a.split(/\s+/),set=toks[0];s.cam=c.split(' ')[0];s.focus=c.split(' ')[1];
   const pr={};const m=p.match(/^(\w+)=(.*;.*|.*\s.*)$/s);if(CARDS.has(set)&&p){const i=p.indexOf('=');i<0?pr.kind=p:(pr.kind=p.slice(0,i),pr.arg=p.slice(i+1))}else for(const t of p.split(/\s+/).filter(Boolean)){const[k,v]=t.split('=');pr[k]=v??1}
   if(set=='-'){s.set=last.set;s.props=last.props;const add=toks.slice(1).map(pa);s.actors=last.actors.map(x=>add.find(y=>y.id==x.id)||x);for(const y of add)if(!s.actors.find(x=>x.id==y.id))s.actors=[...s.actors.slice(0,1),y];s.tag=0}
   else{s.set=set;s.actors=toks.slice(1).map(pa);s.props=pr;s.tag=pr.tag}
-  if(!CARDS.has(s.set))last=s}
+  if(s.set=='gold'&&s.actors.length==1)s.actors=s.actors.map(a=>a.act=='sit'?{...a,act:'write'}:a);if(!CARDS.has(s.set))last=s}
 
 // ---- build one shot ----
 const holds={};let cur=null,extra=new T.Group();scene.add(extra);
 function dispose(g){g.traverse(o=>{if(o.userData.keep)return})}
-function layout(s){const A=s.actors,front=A.filter(a=>!(s.props.stand&&/^c\d/.test(a.id))),n=front.length;const gap=s.props.stand?3.1:3.9;const P={};
+function layout(s){const A=s.actors,front=A.filter(a=>!(s.props.stand&&isCu(a.id))),n=front.length;const gap=s.props.stand?3.1:3.9;const P={};
   front.forEach((a,i)=>{const x=(i-(n-1)/2)*gap;P[a.id]=[x,0,s.props.truck&&!s.props.stand?3.4:0,n>1?-x*.055*(n==2?2.6:1):0]});
   A.filter(a=>!front.includes(a)).forEach((a,i)=>P[a.id]=[6.3+i*2.9,0,2.2,-.95]);
   if(s.set=='orchard2')A.forEach((a,i)=>{P[a.id]=[i?5:-5,0,0,i?-.5:2.6]});
@@ -39,7 +39,7 @@ function layout(s){const A=s.actors,front=A.filter(a=>!(s.props.stand&&/^c\d/.te
   if(s.set=='kitchen')A.forEach(a=>P[a.id][2]=.6);
   if(s.props.table)A.forEach((a,i)=>P[a.id][2]=a.act.startsWith('sit')?.3:1);
   if(s.set=='warehouse'&&s.actors.some(a=>a.act.startsWith('sneak')))A.forEach(a=>P[a.id][2]=3);
-  if(s.props.stand||s.props.counter||s.set=='kitchen')A.forEach(a=>{if(!/^c\d/.test(a.id)&&(getC(a.id).scale<.8||a.id=='l'||a.id=='k'))P[a.id][1]=a.id=='l'||a.id=='k'?1.3:1.15});return P}
+  if(s.props.stand||s.props.counter||s.set=='kitchen')A.forEach(a=>{if(!isCu(a.id)&&(getC(a.id).scale<.8||a.id=='l'||a.id=='k'))P[a.id][1]=a.id=='l'||a.id=='k'?1.3:1.15});return P}
 function build(s){for(const o of[...scene.children])if(o!==hemi&&o!==sun&&o!==sun.target&&o!==extra)scene.remove(o);extra.clear();
   const pr=s.props,isCard=CARDS.has(s.set);s.tick=[];let mode=pr.night?'night':pr.rain?'rain':'day';scene.background=SKY[mode];
   hemi.intensity=mode=='night'?1.15:mode=='rain'?1.7:2.1;hemi.color.set(mode=='night'?'#8fa0ff':'#ffffff');sun.intensity=mode=='night'?1.25:mode=='rain'?.7:2.3;sun.color.set(mode=='night'?'#ffd9a0':'#fff3dc');
@@ -49,7 +49,7 @@ function build(s){for(const o of[...scene.children])if(o!==hemi&&o!==sun&&o!==su
     if(['title','split','end'].includes(s.set)){const L=burst('#2fa89a','#54c2b4'),Rr=burst('#ff8a3a','#ffa766');if(s.set=='split'){L.material=burst('#5a2f9c','#7446b8').material}
       if(s.set=='end'){L.material=burst('#b4883e','#c89a4e').material;Rr.material=burst('#4b2478','#5f3490').material}
       const cl=(m,sx)=>{m.geometry=new T.PlaneGeometry(30,60);m.geometry.translate(sx*15,0,0);const u=m.geometry.attributes.uv;for(let i=0;i<4;i++)u.setX(i,(sx<0?0:.5)+u.getX(i)*.5);extra.add(m)};cl(L,-1);cl(Rr,1);
-      const y=-3.4;if(s.set=='title')s.cast=[act('m','smug','cross',-6.1,0,.3,1,y),act('o','smug','hips',6.1,0,-.3,1.3,y)];if(s.set=='split')s.cast=[act('b','smug','hips',-3.6,0,.15,1,y),act('m','smug','hips',3.6,0,-.15,1,y)];if(s.set=='end')s.cast=[act('w','flat','idle',-4.4,0,.25,1,y),act('g','smug','cross',4.4,0,-.25,.92,y)]}
+      const y=-3.4;if(s.set=='title')s.cast=[act('m','smug','cross',-6.1,0,.3,1,y),act('o','smug','hips',6.1,0,-.3,1.3,y)];if(s.set=='split')s.cast=[act('b','smug','hips',-3.6,0,.15,1,y),act('m','smug','hips',3.6,0,-.15,1,y)];if(s.set=='end')s.cast=[act('w','flat','idle',-6.1,0,.3,.95,y),act('g','smug','cross',6.1,0,-.3,.88,y)]}
     else if(s.set=='compare'){const b=burst('#ffd86b','#ffe596');extra.add(b);s.cast=[act('l','happy','wave',-3.7,0,.1,.95,-2.7),act('k','happy','hips',3.7,0,-.1,.95,-2.7)];const a=plane(4.6,1,label('LARRY',4.6,1,'#143f45','#ffd84d'),-3.7,3.35,1),c=plane(4.6,1,label('LEMON LARRY',4.6,1,'#4b2382','#ffd34d'),3.7,3.35,1);extra.add(a,c)}
     else if(['chapter','end2','partend'].includes(s.set)){const b=burst(s.set=='chapter'?'#1f6f6b':'#1b1430',s.set=='chapter'?'#26807b':'#241b40');extra.add(b);s.tick.push(t=>b.rotation.z=t*.05)}
     else{const b=burst(...col);extra.add(b);const k=card(pr.kind,pr.arg);extra.add(k);const j=TL.shots.indexOf(s),tl=(j%2?1:-1);s.tick.push(t=>{b.rotation.z=t*.06;const e=Math.min(1,t*4.5),o=1+2.2*Math.pow(e-1,3)+1.2*Math.pow(e-1,2);k.position.y=.5;k.scale.setScalar(Math.max(.01,o)*(.9+t*.01));k.rotation.z=tl*(.02+.25*(1-e));k.rotation.y=.07*Math.sin(t*1.3);if(k.userData.spin)k.userData.spin.rotation.y=pr.kind=='controller'?.5*Math.sin(t*1.6):t*.9})}
@@ -57,7 +57,7 @@ function build(s){for(const o of[...scene.children])if(o!==hemi&&o!==sun&&o!==su
   const set=getSet(s.set);scene.add(set);const P=layout(s);s.P=P;
   if(s.set=='road'){const run=s.actors.some(a=>a.act.startsWith('run'));s.tick.push(t=>set.position.x=-t*(run||pr.truck?11:4)%24)}
   for(const a of s.actors){const[x,y,z,ry]=P[a.id];const C=act(a.id,a.em,a.act,x,z,ry,1,y);if(s.cam=='cu'&&s.focus&&s.focus!=a.id&&s.focus!='l')C.C.root.visible=false;s.cast.push(C);if(a.act.startsWith('walk')||a.act.startsWith('run')){C.C.root.rotation.y=s.set=='road'?1.2:ry+.5;if(s.set!='road')s.tick.push(t=>C.C.root.position.x=x-1.2+Math.min(t,4)*(a.act.startsWith('run')?1.6:.7))}
-    const it=a.act.split('=')[1];if(it){const h=holdable(it),y=C.C.scale;const pt=new T.Group();pt.add(h);h.position.set(0,1.05,1.72);h.rotation.x=.12;C.C.up.add(pt);s.held=(s.held||[]);s.held.push([C.C.up,pt])}
+    const it=a.act.split('=')[1];if(it){const h=holdable(it),y=C.C.scale;const pt=new T.Group();pt.add(h);a.id=='k'||a.id=='l'?h.position.set(0,-.5,2.5):h.position.set(0,1.05,1.72);h.rotation.x=.12;C.C.up.add(pt);s.held=(s.held||[]);s.held.push([C.C.up,pt])}
     else if(a.act=='sip'){const h=holdable('cup');h.scale.setScalar(.85);h.position.set(.55,1.75,1.15);C.C.up.add(h);(s.held||=[]).push([C.C.up,h])}}
   if(s.set=='gold')for(const c of s.cast)if(c.id=='k')c.C.root.position.y=1.3;
   if(s.set=='gold'&&s.cast.length==1)s.cast[0].act=='sit'&&(s.cast[0].act='write');
@@ -77,7 +77,7 @@ function build(s){for(const o of[...scene.children])if(o!==hemi&&o!==sun&&o!==su
 const ease=x=>x<.5?2*x*x:1-2*(1-x)*(1-x);
 function camera(s,t,dur){const e=Math.min(1,t/dur),n=Math.max(1,s.actors?.length||0);let p,l;
   if(CARDS.has(s.set)){const z=['title','split','end','compare'].includes(s.set)?16.5-e*.8:14.2-e*.5;cam.position.set(0,0,z);cam.lookAt(0,0,0);return}
-  const hs=s.actors.map(a=>getC(a.id).headY),mh=hs.length?Math.max(...hs):4.6;const custs=s.actors.filter(a=>/^c\d/.test(a.id)&&s.props.stand).length;
+  const hs=s.actors.map(a=>getC(a.id).headY),mh=hs.length?Math.max(...hs):4.6;const custs=s.actors.filter(a=>isCu(a.id)&&s.props.stand).length;
   const cx=custs?2.2+custs*.6:0,z0=s.props.stand||s.props.counter||s.props.conveyor?2:s.props.truck?3:0;const span=(n-custs-1)*3.9+(custs?custs*3+5:0);const dm=Math.max(11.5*Math.max(.8,mh/4.7),(span+6)/1.0)+z0;const ym=mh*.74+.25;
   const f=s.focus&&s.actors.find(a=>a.id==s.focus);const sd=(TL.shots.indexOf(s)%2?1:-1);
   switch(s.cam){
@@ -103,7 +103,7 @@ function overlay(s,t,T0){const u=H/720,pop=Math.min(1,t*5),k=1+.35*Math.pow(1-po
   if(s.set=='title'){at(H*.36,()=>{big('THE',H*.13,58*u,'#fff');big('ORANGE JUICE',H*.29,118*u,'#ff9a2e','#4a1d08',W*.66);big('WAR',H*.52,180*u,'#ffe04a','#4a1d08')});at(H*.8,()=>big('SEASON 1  •  EPISODE 2',H*.72,40*u,'#fff'))}
   if(s.set=='chapter'){const[a,b]=s.props.arg.split(';');G.save();logo(G,'lemon',W/2-62*u,H*.24,52*u);logo(G,'orange',W/2+62*u,H*.24,52*u);G.restore();at(H*.5,()=>{big('CHAPTER '+a,H*.46,46*u,'#ffd84d');big(b,H*.62,104*u,'#fff')})}
   if(s.set=='split'){big('BROCK',H*.1,60*u,'#fff','#2a1250',W*.4,W*.26);big('ME',H*.1,60*u,'#fff','#7a2f08',W*.4,W*.74)}
-  if(s.set=='end'){at(H*.3,()=>{big('NEXT TIME',H*.12,46*u,'#ffd84d');big('THE FIRST',H*.3,92*u,'#fff');big('LEMONADE WAR',H*.47,118*u,'#ffe04a','#3a1d08')})}
+  if(s.set=='end'){at(H*.3,()=>{big('NEXT TIME',H*.12,46*u,'#ffd84d');big('THE FIRST',H*.3,92*u,'#fff');big('LEMONADE WAR',H*.47,100*u,'#ffe04a','#3a1d08',W*.6)})}
   if(s.set=='end2'){at(H*.5,()=>{big('SEASON 1 CONTINUES',H*.42,96*u,'#fff');big('EPISODE 3  •  THE FIRST LEMONADE WAR',H*.6,48*u,'#ffd84d')})}
   if(s.set=='partend'){const[a,b]=s.props.arg.split(';');at(H*.5,()=>{big(a,H*.42,104*u,'#fff');big(b,H*.6,52*u,'#ffb347')})}
   if(s.tag)at(H*.13,()=>{G.fillStyle='#ff7d1f';G.beginPath();G.roundRect(W/2-190*u,H*.13-42*u,380*u,84*u,18*u);G.fill();G.strokeStyle='#fff';G.lineWidth=6*u;G.stroke();fit(G,s.tag,W/2,H*.13+3,340*u,54*u,'#fff')});

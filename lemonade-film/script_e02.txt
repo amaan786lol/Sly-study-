@@ -134,14 +134,22 @@ N: [orchard2 m:shock:idle w:happy:point | wide | ] Behind the barn, there was on
 M: [- m:shock:idle | cu m | ] How is that possible?
 W: [- w:happy:idle | cu w | ] It's called grafting. You take two trees that ought to be competing for the same patch of dirt, and you teach them to share one set of roots.
 N: [orchard2 m:love:idle w:happy:idle | push | ] I looked at that tree for a very long time. [card | cup | cup=THE TRUCE;truce] And that night, we made a drink. Half lemon. Half orange. You stir it yourself. We called it The Truce.
-N: [kitchen m:love:sip x:love:sip o:love:sip p:happy:sip | mid | bowls] It tasted like the last day of school. [kitchen p:happy:sip | pushfast | ] Penny smiled. We all saw it. Nobody dared to mention it.
-N: [kitchen m:worry:idle x:worry:idle | mid | night bowls] But we still only had enough fruit for five hundred cups. So I did the only thing I had left. I asked for help. [card | phone | phone=LEMON LEGENDS;We need lemons + oranges.;Even one.;Bring it to;my house.] I posted one message to every customer who had ever named a drink. We need lemons, and oranges. Even just one.
+N: [kitchen m:love:sip x:love:sip o:love:sip p:happy:sip | mid | bowls] It tasted like the last day of school. [kitchen p:love:idle | cu p | ] Penny smiled. We all saw it. Nobody dared to mention it.
+N: [kitchen m:worry:idle x:worry:idle | mid | night bowls] But we still only had enough fruit for five hundred cups. So I did the only thing I had left. I asked for help. [card | phone | phone=LEMON LEGENDS;We need lemons;and oranges.;Even one.;Bring it to;my house.] I posted one message to every customer who had ever named a drink. We need lemons, and oranges. Even just one.
 N: [house m:sad:sit x:tired:idle | wide | night table] And then I waited outside my house, with the folding table, exactly like the first time. Ten minutes. Twenty. An entire hour. Nobody stopped.
 N: [house c1:happy:hold=bowl | wide | table] Then a little girl walked up the path. She was carrying a bowl. [house c1:happy:give=bowl m:shock:idle | mid | table] Six lemons, from her grandma's garden. She was the one who invented Pink Volcano.
 N: [house c1:happy:hold=bowl c2:happy:hold=bowl c3:happy:hold=bowl c4:happy:hold=bowl c5:happy:hold=bowl | wide | table crowd=14] And behind her, there was a man with a bag. And behind him, a whole soccer team. [street2 | crane | crowd=60] And behind them, all the way down the street, and around the corner, was everybody.
 N: [house c6:grin:hold=bowl m:laugh:idle | mid | table crowd=10] The kid who invented Swamp Water brought a wheelbarrow. I didn't ask what was in it. [house m:cry:idle | cu m | ] Mr. Gold had bought every lemon farm in the country. He forgot about backyards.
 
 == SEVEN | THE FESTIVAL
++N: [house m:tired:sit o:tired:sit | wide | night table] The night before the festival, nobody could sleep. Ollie and I sat out front, next to a mountain of lemons and oranges, [house m:flat:sit o:worry:sit | mid | night table] and one wheelbarrow that we had agreed not to talk about.
++O: [- o:worry:sit | cu o | ] What if we lose?
++M: [- m:flat:sit | cu m | ] Then we lose.
++O: [- o:shock:sit | cu o | ] That's your advice? You're a millionaire!
++M: [- m:happy:sit | cu m | ] Okay. Real advice. I've had two hundred stores, and the best one was still this table. One dollar a cup, and my best friend telling me I was doing it wrong.
++O: [- o:think:sit | cu o | ] Should I write that down?
++M: [- m:love:sit | cu m | ] No. I think you already knew it.
++N: [house m:happy:sit o:think:hold=clipboard | mid | night table] He was quiet for a while. Then he picked up his clipboard, and he crossed something out. [house m:sus:sit o:smug:hold=clipboard | pull | night table] He wouldn't tell me what.
 N: [festival | crane | crowd=40 tower] Festival day. Mega Juice had built a tower. Sixty feet tall, with a chocolate fountain, a laser show, and nine purple trucks. [festival m:worry:idle o:worry:idle x:worry:idle | mid | stand=truce crowd=10] We had one folding table, and a truck that made a noise like a goose.
 N: [card | score | score=MEGA JUICE;0;ORANGE EMPIRE;0] In the middle of the field was a giant scoreboard. Cups sold. Whoever had more by six o'clock would win.
 G: [festival g:smug:hips | low | tower] A table! How sweet. I used to have a table.
@@ -165,7 +173,7 @@ N: [festival | crane | crowd=40 tower] The crowd went wild. Everyone ran to the 
 N: [card | score | score=MEGA JUICE;5340;ORANGE EMPIRE;3391] It just stopped. [festival p:smug:hold=clipboard | cu p | ] Because free cups aren't sold.
 B: [- b:smug:idle | cu b | ] It took me a whole summer to learn that one.
 N: [festival o:grin:write m:grin:idle | mid | stand=truce] Ollie flipped our sign back around. One dollar. [card | sign3 | sign3=THE TRUCE;$1] Because people wanted free juice. [festival c1:happy:give=cup c2:love:sip c3:happy:idle m:happy:give=cup o:happy:give=cup | wide | stand=truce crowd=20] But they wanted to be part of this. The little girl with the bowl. The soccer team. The swamp water kid, with his wheelbarrow. They'd helped grow this drink, and they lined up to buy it.
-N: [card | score | score=MEGA JUICE;5340;ORANGE EMPIRE;4412] Four thousand. [festival x:happy:run b:happy:run | pan | stand=truce crowd=12] We were running. We were out of ice. [card | score | score=MEGA JUICE;5340;ORANGE EMPIRE;5126] Five thousand. [festival k:shock:point g:shock:idle | mid | tower] Somebody finally told Mister Gold.
+N: [card | score | score=MEGA JUICE;5340;ORANGE EMPIRE;4412] Four thousand. [festival x:happy:run b:happy:run | pan | crowd=12] We were running. We were out of ice. [card | score | score=MEGA JUICE;5340;ORANGE EMPIRE;5126] Five thousand. [festival k:shock:point g:shock:idle | mid | tower] Somebody finally told Mister Gold.
 G: [- g:shock:armsup | cu g | ] Charge them! Charge them again! Somebody charge them!
 N: [festival g:shock:idle | wide | tower crowd=20] But you can't make people pay for something you just told them was worth nothing.
 N: [card | score | score=MEGA JUICE;5340;ORANGE EMPIRE;5340] Five fifty nine. One minute left. And the scoreboard said, five thousand, three hundred and forty. To five thousand, three hundred and forty. [festival m:shock:idle o:shock:idle x:shock:idle b:shock:idle | mid | stand=truce] A tie.

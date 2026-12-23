@@ -4,7 +4,7 @@ from scipy.signal import resample_poly
 from script_parse import parse
 from sound import *
 part,wd,al,od=int(sys.argv[1]),*sys.argv[2:5]; AL=json.load(open(al)); FPS=24; os.makedirs(od,exist_ok=True)
-CFG={1:("L000","L075","TO BE CONTINUED;PART 2: NO LEMONS"),2:("L076","L125","TO BE CONTINUED;PART 3: THE FESTIVAL"),3:("L126","L178",None)}
+CFG={1:("L000","L075","TO BE CONTINUED;PART 2: NO LEMONS"),2:("L076","L125","TO BE CONTINUED;PART 3: THE FESTIVAL"),3:("L125a","L178",None)}
 a,b,endc=CFG[part]; L=parse("script_e02.txt"); ids=[l['id'] for l in L]; i0,i1=ids.index(a),ids.index(b)
 if i0 and 'chapter' in L[i0-1] and part>1: i0-=1
 L=L[i0:i1+1]
@@ -17,7 +17,7 @@ for l in L:
     if 'chapter' in l:
         if l['chapter']=="COLD OPEN": continue
         t+=.45; shot(t,"chapter | hold | c="+l['chapter'].replace(" | ",";")); fx+=[(t,'whoosh',.5),(t+.15,'chime',.5)]; t+=2.7; prev=None; continue
-    if prev: t+=.62 if prev!=l['spk'] else .5
+    if prev: t+=(.62 if part==1 else .85) if prev!=l['spk'] else (.5 if part==1 else .7)
     prev=l['spk']; at=[]; l0=t
     for i,c in enumerate(l['chunks']):
         A=AL[f"{l['id']}_{i}"]; x,sr=sf.read(f"{wd}/{l['id']}_{i}.wav"); x=resample_poly(x,2,1); assert sr==24000
