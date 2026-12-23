@@ -98,7 +98,7 @@ function person(x,y,s,dir,L,p,e){p={...FOOT0,...p};const T=L.tall||1,B=(T>1?1.12
   if(L.suit){path([[-8,-tl-6],[4,-tl+30],[15,-tl-5]],1);fs('#fff',3.5);path([[2,-tl],[7,-tl],[9,-tl+30],[4,-tl+38],[0,-tl+30]],1);fs(L.kit2,3)}
   if(L.nurse){path([[-8,-tl-6],[4,-tl+12],[14,-tl-6]]);fs(null,4,'#fff');rect(4,-tl*.62,11,14,'#fff',2,2)}
   if(L.beard&&L.long){path([[2,4],[4,-tl-4]]);fs(null,3,L.kit2);circ(6,-tl*.45,5,'#ddd',2.5)}
-  if(L.tache){path([[2,4],[4,-tl-4]]);fs(null,3);path([[-16,-tl+2],[4,-tl+10,18,-tl]]);fs(null,13,'#b5443c')}},p.lean);
+  if(L.tache&&L.long){path([[2,4],[4,-tl-4]]);fs(null,3);path([[-16,-tl+2],[4,-tl+10,18,-tl]]);fs(null,13,'#b5443c')}},p.lean);
  at(sho[0]+n*8,sho[1]-c*6,1,()=>{path([[0,6],[1,-8]]);fs(null,19*(L.bulk?1.4:1));path([[0,6],[1,-8]]);fs(null,13*(L.bulk?1.5:1),L.sh);at(3,-34,T>1?.94:1.06,()=>head(L,e))},p.lean*.35+p.ht);
  arm(p.h1,7);g.restore()}
 // one stride, joint angles in radians: [phase, thigh, knee, foot tilt]
