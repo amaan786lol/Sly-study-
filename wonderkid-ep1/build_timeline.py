@@ -1,16 +1,14 @@
-import json,numpy as np,soundfile as sf
-S=json.load(open('script.json'));FPS=24;t=0;out=[]
-for id,items in json.load(open('shots.json')):
-    s={'id':id,'start':t,'lines':{},'marks':{}}
-    for it in items:
+import json,subprocess,numpy as np,soundfile as sf
+FPS=24;t=0;out=[]
+for s in json.loads(subprocess.check_output(['node','shots.js'])):
+    s={**s,'start':t,'lines':[],'marks':{}};n=0
+    for it in s.pop('items'):
         if isinstance(it,(int,float)): t+=it
-        elif it[0]=='#': s['marks'][it[1:]]=round(t-s['start'],4)
+        elif isinstance(it,str): s['marks'][it[1:]]=round(t-s['start'],4)
         else:
-            a,sr=sf.read(f'voices/{it[1:]}.wav');d=len(a)/sr;n=sr//FPS
-            env=[float(np.sqrt((a[i:i+n]**2).mean())) for i in range(0,len(a),n)];m=max(env)
-            who,text=S['lines'][it[1:]]
-            s['lines'][it[1:]]={'t':round(t-s['start'],4),'d':round(d,4),'who':who,'text':text,'env':[round(min(1,e/m*1.3),2) for e in env]}
-            t+=d
-    t=round(t*FPS)/FPS; s['end']=t; out.append(s)
+            (who,text),=it.items();a,sr=sf.read(f"voices/{s['id']}_{n}.wav");d=len(a)/sr;k=sr//FPS
+            e=[float(np.sqrt((a[i:i+k]**2).mean())) for i in range(0,len(a),k)];m=max(e)
+            s['lines'].append({'f':f"{s['id']}_{n}",'who':who,'text':text,'t':round(t-s['start'],4),'d':round(d,4),'env':[round(min(1,x/m*1.3),2) for x in e]});n+=1;t+=d
+    t=round(t*FPS)/FPS;s['end']=t;out.append(s)
 json.dump({'fps':FPS,'total':t,'shots':out},open('timeline.json','w'))
-print('total',round(t,1),'s');print(' '.join(f"{s['id']}:{s['start']:.1f}" for s in out))
+print(f"total {int(t//60)}:{t%60:04.1f}, {len(out)} shots")

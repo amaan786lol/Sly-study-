@@ -1,12 +1,19 @@
-"""Makes voices/<id>.wav for every line in script.json. Usage: make_voices.py <folder with kokoro-v1.0.onnx + voices-v1.0.bin>
-To use another voice engine, just replace the wavs (same names) and re-run build.sh; the scenes re-time themselves."""
-import json,sys,os,numpy as np,soundfile as sf
+"""voices/<shot>_<n>.wav for every line in shots.js (cast.json: voice, speed, pitch). Skips lines already made.
+make_voices.py <folder with kokoro-v1.0.onnx + voices-v1.0.bin> [part parts]
+To use another voice engine (e.g. Chatterbox), replace the wavs under the same names and rebuild: scenes re-time themselves."""
+import json,sys,os,subprocess,hashlib,numpy as np,soundfile as sf,onnxruntime as ort
 from kokoro_onnx import Kokoro
-k=Kokoro(sys.argv[1]+'/kokoro-v1.0.onnx',sys.argv[1]+'/voices-v1.0.bin')
-S=json.load(open('script.json'))
-for id,(who,text) in S['lines'].items():
-    c=S['cast'][who]
-    a,sr=k.create(text,voice=c['voice'],speed=S['speed_overrides'].get(id,c['speed']),lang='en-gb' if c['voice'][0]=='b' else 'en-us')
-    i=np.where(np.abs(a)>0.01)[0]; a=a[max(0,i[0]-600):i[-1]+1800]
-    a=a/np.abs(a).max()*0.85
-    sf.write(f'voices/{id}.wav',a,sr); print(id,round(len(a)/sr,2))
+p,n=(int(sys.argv[2]),int(sys.argv[3])) if len(sys.argv)>3 else (0,1)
+o=ort.SessionOptions();o.intra_op_num_threads=max(1,os.cpu_count()//n)
+k=Kokoro.from_session(ort.InferenceSession(sys.argv[1]+'/kokoro-v1.0.onnx',o,providers=['CPUExecutionProvider']),sys.argv[1]+'/voices-v1.0.bin')
+C=json.load(open('cast.json'));i=0
+for s in json.loads(subprocess.check_output(['node','shots.js'])):
+    L=[x for x in s['items'] if isinstance(x,dict)]
+    for j,l in enumerate(L):
+        i+=1
+        if i%n!=p: continue
+        (who,text),=l.items();v,sp,pt=C[who];f=f"voices/{s['id']}_{j}";h=hashlib.md5(repr((v,sp,pt,text)).encode()).hexdigest()
+        if os.path.exists(f+'.wav') and os.path.exists(f+'.md5') and open(f+'.md5').read()==h: continue
+        a,sr=k.create(text.replace('...',','),voice=v,speed=sp/pt,lang='en-gb' if v[0]=='b' else 'en-us')
+        if pt!=1:a=np.interp(np.arange(int(len(a)/pt))*pt,np.arange(len(a)),a)
+        q=np.where(np.abs(a)>.01)[0];a=a[max(0,q[0]-600):q[-1]+1800];sf.write(f+'.wav',a/np.abs(a).max()*.85,sr);open(f+'.md5','w').write(h)
