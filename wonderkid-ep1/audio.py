@@ -107,6 +107,16 @@ def keys(a,b,ch,step,g):
         for x in n:add(mus,piano(x),a+i*step,g*(1 if i%4==0 else .75))
         i+=1
 PLAY=[[60,57,65,67],[60,65,57,67],[65,67,64,57]];SAD=[[57,53,48,55],[50,57,53,55],[53,48,57,55]];WARM=[[60,64,65,60],[65,60,62,67],[53,60,57,55]];cnt={}
+def tine(m,d=1.1):t=T(d);f=hz(m);return fade((np.sin(2*np.pi*f*t)*np.exp(-t*4.5)+.35*np.sin(2*np.pi*f*2.01*t)*np.exp(-t*8)+.16*np.sin(2*np.pi*f*5.4*t)*np.exp(-t*30)+.05*np.tanh(6*np.sin(2*np.pi*f*t))*np.exp(-t*7)),.002,.1)
+tine=lru_cache(None)(tine)
+def mbira(a,b,g=1):  # thumb piano: two interlocking lines in 12/8 over a four-part cycle, with a shaker
+    q=.158;i=0;t=a;C4=[(48,55,60,64,67),(48,57,60,64,69),(53,57,60,65,69),(43,55,59,62,67)]
+    while t<b-.1:
+        c=C4[(i//12)%4];e=i%12;hi=i//48
+        if e%3==0:add(mus,tine(c[(0,1,0,2)[e//3]]),t,.2*g)
+        add(mus,tine(c[(4,2,3,4,3,2,4,3,2,3,4,2)[(e+(hi%2)*4)%12]]+(12 if e%2==hi%2 else 0)),t+.004*(e%2),(.13 if e%2 else .1)*g)
+        if i>=24 and e%3!=1:add(mus,hat(),t,(.09 if e%3==0 else .04)*g)
+        t+=q;i+=1
 for k,a,b in runs('mood'):
     n=cnt.get(k,0);cnt[k]=n+1
     if k=='play':groove(a,b,112,PLAY[n%3],.75)
@@ -119,6 +129,7 @@ for k,a,b in runs('mood'):
         while t<b-.6 and not any(p<b and a<q for p,q in quiet_bass):add(mus,bass(33,.6),t,.16);t+=1.2
     elif k=='sad':
         keys(a+.3,b,SAD[n%3],[.86,.92,.98][n%3],.13);add(mus,pad([45,52,57] if n%2 else [41,48,57],min(b-a,40)),a,.1)
+    elif k=='mbira':mbira(a+.1,b)
     elif k=='warm':
         keys(a+.2,b,WARM[n%3],.62,.12);add(mus,pad([48,55,64],b-a),a,.12)
 add(mus,pad([45,57,60,64],5.2),st('title'),.3)
