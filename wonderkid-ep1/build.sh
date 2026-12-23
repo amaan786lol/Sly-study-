@@ -4,4 +4,4 @@
 set -e; PY=${1:-python3}; shift || true; export OUT=${OUT:-out}; mkdir -p $OUT
 E=$(dirname "$(realpath "$0")"); $PY $E/build_timeline.py
 $PY $E/audio.py $OUT/mix.wav & A=$!; node $E/render.js video "$@" & V=$!; wait $A; wait $V
-ffmpeg -y -v error -i $OUT/video.mp4 -i $OUT/mix.wav -af loudnorm=I=-15:TP=-1.5:LRA=14 -ar 48000 -c:v copy -c:a aac -b:a 160k -shortest -movflags +faststart $OUT/$(basename "$PWD" | tr - _).mp4
+ffmpeg -y -v error -i $OUT/video.mp4 -i $OUT/mix.wav -af loudnorm=I=-15:TP=-1.5:LRA=14,aresample=48000,alimiter=limit=0.79:level=false -ar 48000 -c:v copy -c:a aac -b:a 160k -shortest -movflags +faststart $OUT/$(basename "$PWD" | tr - _).mp4
