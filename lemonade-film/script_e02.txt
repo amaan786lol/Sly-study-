@@ -1,0 +1,199 @@
+# S1E2 — THE ORANGE JUICE WAR.  Format: SPEAKER: [set actors | cam | props] words [next shot] words
+# actors  id:emotion:action   ids: m main, u main undercover, x Max, b Brock, o Ollie, p Penny, g Mr. Gold, w Mr. Wilson, l Larry, k Lemon Larry, d Dad, y Mom, v reviewer, j Gary
+
+== COLD OPEN
+N: [warehouse u:worry:hold=box | cu u | ] This is me. [warehouse u:flat:idle | mid | tag=TRAINEE] I own two hundred lemonade stores. I am also wearing a fake moustache, [warehouse u:worry:hold=box p:angry:point | wide | crates] and I am being yelled at by a seven year old.
+P: [- p:angry:point | cu p | ] Trainee! Those oranges are not going to squeeze themselves!
+N: [warehouse u:sad:hold=box | push | crates] To understand how I got here, we need to go back forty one days, [street o:happy:wave | wide | stand=orange] to the day I gave a little boy some very good advice. [title | hold | ] 
+
+== ONE | FREE ADVICE
+N: [street o:grin:count m:happy:idle | mid | stand=orange] You remember the kid. Folding table. Cardboard sign. Fresh orange juice, one dollar. [street m:happy:point o:happy:write | mid | stand=orange] I gave him a few tips, because he reminded me of me.
+N: [kitchen m:shock:hold=phone | cu m | ] Then Max sent me a photo. [city o:smug:hips | wide | stands3] Three stands. New signs. Orange Empire. Better than lemonade.
+N: [store m:happy:idle x:laugh:idle | mid | counter] Max thought it was the funniest thing he had ever seen.
+X: [- x:laugh:point | cu x | ] He's nine! You're losing to a nine year old!
+M: [store m:smug:cross x:grin:idle | mid | counter] I'm not losing. I'm being supportive.
+N: [city m:happy:walk | low | stands3] So I walked over to be supportive. [city o:smug:hips m:happy:wave | mid | stand=orange] His name was Ollie. He had a clipboard. Nine years old, and he had a clipboard.
+O: [- o:grin:hold=clipboard | cu o | ] I wrote down everything you told me. Want to hear it?
+O: [card | list | list=OLLIE'S RULES;1. Go where people walk;2. Make a better sign;3. Be different;4. Put a face on the cup;5. More stands, not bigger stands] Rule one. Go where people walk. Rule two. Make a better sign. Rule three. Be different. Rule four. Put a face on the cup. Rule five. More stands beat bigger stands.
+N: [city m:love:idle o:grin:hold=clipboard | mid | stand=orange] I almost cried. It was my whole life, in crayon.
+M: [- m:happy:idle | cu m | ] That's really good, Ollie. Is that all of them?
+O: [- o:smug:point | cu o | ] No. There's rule six.
+O: [card | list | list=RULE SIX;Never help;the competition.] Never help the competition.
+N: [city m:flat:idle o:grin:idle | mid | stand=orange] He smiled at me. [city o:smug:point m:flat:idle | cu o | stand=orange] Then he said,
+O: [- o:smug:cross | cu o | ] You broke that one.
+N: [city m:shock:idle | pushfast | ] And that is when I noticed where his three stands were. [map | hold | map=3] One across from our park store. One across from our mall store. One across from our very first store. [city m:worry:idle o:happy:wave | wide | stands3] He wasn't near us by accident. He was surrounding us.
+
+== TWO | I BECOME THE VILLAIN
+N: [store m:flat:cross x:happy:idle l:grin:wave | mid | counter] I told everyone at Lemon Legends to stay calm. [store m:happy:idle | cu m | ] He was nine. It was juice. It would be over by Monday. [card | note | calendar=MON;12] By Monday, [map | hold | map=11] he had eleven stands.
+N: [warehouse p:flat:write o:happy:idle | mid | crates] His little sister Penny ran the money. Penny was seven. She wore glasses, and she had never once smiled at a customer. [warehouse p:angry:hold=clipboard | cu p | ] Grown men were afraid of Penny.
+P: [- p:flat:point | cu p | ] You are two cents short. I will wait.
+N: [park o:happy:wave c1:happy:sip c2:love:sip c3:happy:sip | wide | stand=orange] And the juice was good. That was the annoying part. Cold, sweet, one ingredient. [store m:worry:idle x:worry:idle | wide | counter] Our lines got shorter. His got longer. And I started to feel something I hadn't felt since the summer of the truck.
+N: [store m:angry:idle | push | ] I started to feel scared. And when I get scared, I do dumb things.
+N: [card | sign | sign=LEMONADE;75¢] First, I cut our price to seventy five cents. [card | sign2 | sign2=ORANGE JUICE;50¢] Ollie went to fifty. [card | sign | sign=LEMONADE;40¢] I went to forty. [card | sign2 | sign2=ORANGE JUICE;30¢] He went to thirty.
+N: [city m:angry:point o:shock:idle | wide | truck=lemon stand=orange] Then I parked a giant lemonade truck next to his folding table. With lights. And music. [city m:smug:cross l:grin:cheer | low | truck=lemon] I hired a magician. I gave away balloons.
+M: [city m:smug:armsup b:flat:idle x:worry:idle | mid | truck=lemon] And tomorrow, every kid gets their first cup free!
+N: [city x:worry:idle b:flat:cross | mid | truck=lemon] Nobody clapped. Max looked at his shoes. And Brock, who was standing at the back with his apron on, started laughing.
+M: [- m:angry:idle | cu m | ] What? What's so funny?
+B: [- b:smug:cross | cu b | ] Nothing. It's just weird, watching it from this side.
+M: [- m:sus:idle | cu m | ] Watching what?
+B: [- b:flat:idle | cu b | ] Me. [pause] You're doing me.
+N: [city m:shock:idle | pushfast | truck=lemon] The big truck. The balloons. The free cups. [city o:sad:idle | push | stand=orange] And across the road, one small kid behind a folding table, looking up at all of it.
+N: [split | hold | ] I hadn't beaten Brock that summer. I had just waited a while, and turned into him.
+
+== THREE | THE LEAK
+N: [store m:sad:idle x:happy:idle | mid | counter] So I cancelled the magician. I decided we would win the way we always won. By being different. [kitchen m:happy:hold=mango x:happy:idle b:happy:hold=mango | mid | bowls] Max, Brock and I spent a whole week in secret, inventing one perfect new drink.
+N: [card | cup | cup=MIDNIGHT MANGO;purple] Midnight Mango. Dark purple on top, gold at the bottom, with popping stars. [kitchen m:shock:idle x:shock:idle b:shock:idle l:grin:idle | mid | bowls] It was the best thing we'd ever made. Only five of us even knew it existed. [kitchen l:grin:wave m:grin:idle | mid | bowls] Me, Max, Brock, Mom, and Larry, who was just sort of there.
+N: [card | note | calendar=FRI;16] We were launching on Friday. [city o:grin:hold=mango | mid | stand=orange] On Thursday, Ollie put up a new sign.
+O: [- o:grin:hold=mango | cu o | ] Midnight Mandarin! Purple on top! With popping stars!
+N: [store x:angry:armsup m:shock:idle | mid | counter] Max screamed so loud that a customer dropped her muffin.
+X: [- x:angry:point | cu x | ] They stole it! Again! Why does everyone steal from us?
+N: [store m:think:idle | cu m | ] It happened again the next week. And the week after. Every secret we had was on an orange sign by morning. [store m:sus:idle x:worry:idle b:worry:idle l:grin:idle | wide | counter] Somebody inside Lemon Legends was talking.
+N: [hq m:sus:type | push | night] So I checked the door records. Every time a recipe leaked, somebody had opened our test kitchen in the middle of the night. [card | screen | screen=TEST KITCHEN;2:04 AM;BADGE: BROCK] And every single time, it was the same badge. [hq m:shock:idle | pushfast | night] Brock's.
+N: [store m:angry:idle b:happy:wave | mid | night counter] I didn't ask him. I want to be honest about that part. I didn't ask. I just said it.
+M: [- m:angry:point | cu m | ] It was you. You've been selling us out.
+B: [- b:shock:idle | cu b | ] What? No. I lost that badge weeks ago. I told Max.
+M: [- m:angry:cross | cu m | ] That's convenient.
+B: [- b:sad:idle | cu b | ] You really think I'd do that?
+M: [- m:angry:idle | cu m | ] I think people don't change.
+N: [store b:sad:idle m:angry:cross | wide | night counter] He looked at me for a long time. Then he took off his apron. He folded it, really carefully, [store b:sad:give | cu b | night] and he put it on the counter.
+B: [- b:sad:idle | cu b | ] You know what's funny? You were the only one who ever let me try.
+N: [store m:sad:idle x:angry:cross | wide | night counter] The bell on the door rang once, and he was gone. [store x:flat:cross | cu x | night] Max said,
+X: [- x:flat:cross | cu x | ] He did tell me about the badge. I forgot. I tried to say so.
+N: [store m:sad:slump | pull | night counter] And the worst part? [card | sign2 | sign2=NEW TODAY!;LEMON-STYLE;ORANGE FIZZ] The next morning, our secrets were still leaking.
+
+== FOUR | THE TRAINEE
+N: [hq m:think:idle x:think:idle | mid | ] So if it wasn't Brock, who was it? There was only one way to find out. [warehouse u:grin:wave | mid | tag=TRAINEE] And that's how I ended up with a moustache.
+N: [warehouse p:sus:hold=clipboard u:worry:idle | mid | crates] Orange Empire was hiring. I said my name was Juan. Juan Lemon. [warehouse u:shock:idle | cu u | ] I panicked.
+P: [- p:sus:hold=clipboard | cu p | ] Juan Lemon.
+M: [- u:worry:idle | cu u | ] It's, uh, French.
+P: [- p:flat:write | cu p | ] You start now.
+N: [warehouse u:tired:hold=box p:angry:point | wide | crates conveyor] For three days, I squeezed oranges. My hands smelled like breakfast. And I learned something that didn't make sense. [warehouse u:sus:idle | pan | crates] This place was enormous. Machines. Trucks. Forty stands in twelve towns. [warehouse u:think:idle | cu u | crates] I knew exactly what a folding table earns. A folding table does not buy a forklift.
+N: [warehouse u:sus:sneak | mid | night crates] On the third night, I hid behind a stack of crates, and I waited. [warehouse o:happy:wave g:smug:idle | wide | night crates] A long purple car pulled up. And out stepped a man I knew very well. [warehouse g:smug:cross | low | night] Mr. Gold. Owner of Mega Juice. The man who tried to buy my company, copy my company, and then crush my company.
+G: [- g:happy:idle | cu g | ] Ollie, my boy! How is my favorite little businessman?
+O: [- o:grin:idle | cu o | ] Forty stands, Mister Gold! Just like you said!
+N: [warehouse u:shock:sneak | cu u | night crates] Ollie thought he was a nice man who liked juice. He had lent Ollie the money for everything. The stands. The trucks. The oranges. [warehouse g:smug:idle k:grin:idle | mid | night crates] And then somebody else climbed out of the car.
+N: [warehouse k:grin:idle | pushfast | night crates] Round. Yellow. Sunglasses.
+N: [warehouse u:shock:sneak | cu u | night] It was Larry. Our Larry. Our mascot.
+M: [- u:shock:idle | cu u | ] Larry?
+N: [store l:grin:wave m:happy:idle x:happy:idle | mid | counter] And I suddenly thought back. Larry at the meeting. [kitchen l:grin:idle m:happy:hold=cup b:happy:hold=cup | cu l | bowls] Larry in the kitchen. [store m:angry:point b:shock:idle l:grin:idle | wide | night counter] Larry, just sort of there. I called Max.
+M: [warehouse u:worry:hold=phone | mid | night crates] Max. Quick question. Who is inside the Larry suit?
+X: [bedroom x:sus:hold=phone | cu x | night] I don't know. I thought you hired him.
+M: [warehouse u:shock:hold=phone | cu u | night crates] I thought you hired him!
+N: [warehouse k:grin:idle | cu k | night] We had been paying a lemon for eight months, and nobody had ever asked who he was. [compare | hold | ] It wasn't Larry at all. It was Lemon Larry. The copy. Mega Juice had swapped them, and we never noticed.
+X: [bedroom x:worry:hold=phone | cu x | night] Then where's the real Larry?
+N: [beach j:happy:sip | wide | ] The real Larry was a guy called Gary. Somebody told him he'd won a free holiday. He was having a lovely time.
+N: [warehouse k:grin:idle g:smug:idle | mid | night crates] I watched Lemon Larry hand over our newest recipe, and a small plastic card. [card | screen | screen=STAFF BADGE;BROCK;FLAVOR TEAM] Brock's badge. [warehouse u:sad:sneak | push | night crates] I felt sick. He'd told me the truth, and I'd told him people don't change.
+N: [warehouse u:worry:sneak | mid | night crates] Then my moustache fell off. [warehouse n:shock:idle p:sus:point | mid | night crates] And a flashlight clicked on behind me.
+P: [- p:smug:hold=clipboard | cu p | ] Hello, Juan.
+N: [road n:shock:run p:angry:run | pan | night] I ran.
+
+== FIVE | NO LEMONS
+N: [gold g:smug:sit | push | ] Mr. Gold didn't chase me. He didn't need to. [card | news | news=THE DAILY SQUEEZE;MEGA JUICE BUYS;EVERY LEMON] The next morning, Mega Juice bought every lemon in the country. Every farm. Every truck. Every crate. [store x:shock:hold=phone m:shock:idle | mid | counter] Our supplier cried on the phone.
+X: [- x:worry:hold=clipboard | cu x | ] We've got two hundred stores, and lemons for nine days.
+N: [card | letter | letter=LEMON LEGENDS;OFFER: $500,000;NEW OFFER: $1] Then a purple envelope arrived. I knew that envelope. Last time, it said five hundred thousand dollars. This time he had crossed that out, and written, one dollar.
+G: [gold g:smug:point | cu g | ] You see, I never cared who won your little war. I sold tickets to both sides.
+N: [gold g:grin:cross k:grin:idle | low | ] While Ollie and I were busy fighting each other, he'd been waiting to buy whatever was left.
+N: [store m:sad:slump | wide | closed counter] We started closing stores. Ten. Then thirty. Then our very first one. [store m:sad:idle | cu m | closed] I turned the sign around myself.
+N: [house m:sad:sit | pull | rain table] And I went home, and I sat outside, next to the old folding table. The one from the garage. [house m:sad:sit d:happy:idle | mid | rain table] Dad came out and sat with me for a bit.
+D: [- d:happy:idle | cu d | ] You know, that garage is still a mess.
+M: [- m:sad:idle | cu m | ] Still two dollars?
+D: [- d:laugh:idle | cu d | ] Inflation. Two fifty.
+N: [house m:happy:sit | cu m | rain table] It was the first time I'd laughed in a month. [house m:sus:sit | mid | rain table] And then I heard somebody sniffing behind the mailbox.
+N: [house o:cry:idle | push | rain] It was Ollie. No clipboard. No hat tricks. Just a wet kid, holding his very first cardboard sign.
+O: [- o:cry:hold=sign | cu o | ] He says it's not mine anymore.
+N: [card | letter | letter=THE CONTRACT;Clause 14;ORANGE EMPIRE;belongs to MEGA JUICE] The money from Mr. Gold came with a contract. His dad thought it was a sponsorship form. And it said that after the Summer Food Festival, Mega Juice would own Orange Empire. The stands. The name. Even the sign.
+M: [house m:sad:sit o:cry:sit | mid | rain table] Ollie. Why did you want to build an empire so badly?
+O: [- o:sad:sit | cu o | ] I didn't. I just wanted a video game.
+O: [- o:cry:sit | cu o | ] My best friend moved away. It's the only way we can still play together.
+N: [house m:sad:sit o:sad:sit | pull | rain table] And I had nothing smart to say. I'd spent forty days trying to beat this kid. I never once asked him why he was selling juice.
+N: [bedroom m:sad:idle | mid | ] So I went upstairs. And at the back of a drawer, I found something that cost me sixty dollars, and started everything. [card | pad | controller] My controller. I'd bought it, and then I got so busy that I'd barely ever used it.
+M: [house m:happy:give=pad o:shock:idle | mid | rain table] Here. This one still works.
+O: [- o:sad:hold=pad | cu o | ] What about rule six?
+M: [- m:happy:idle | cu m | ] I never liked rule six.
+
+== SIX | CLAUSE FOURTEEN
+N: [kitchen m:happy:idle x:happy:idle o:happy:idle p:flat:write | wide | bowls] The next morning, our kitchen table was full. Me. Max. Ollie. And Penny, who had brought the contract, a highlighter, and a juice box.
+P: [- p:flat:hold=clipboard | cu p | ] I read all of it. Nobody ever reads all of it.
+P: [card | letter | letter=CLAUSE 14, PART B;If Orange Empire SELLS;more cups than Mega Juice;at the Festival, the loan;is CANCELLED.] Clause fourteen, part B. If Orange Empire sells more cups than Mega Juice at the festival, the loan is cancelled, and we keep everything.
+X: [- x:shock:idle | cu x | ] Why would he put that in?
+P: [- p:flat:point | cu p | ] Because he thinks it's impossible.
+N: [kitchen m:think:idle | cu m | ] It kind of was. The festival was in six days. [card | list | list=WHAT WE HAVE;Lemons: almost none;Oranges: locked up;Trucks: his;Time: 6 days] We had almost no lemons. All the oranges were locked in his warehouse. And we were one person short.
+N: [garage b:flat:idle | wide | truck=closed] I found Brock behind his dad's restaurant, [garage b:sad:write | mid | truck=closed] washing an old purple lemonade truck that didn't start anymore.
+M: [garage m:sad:idle b:flat:cross | mid | truck=closed] I was wrong. It wasn't you. It was Larry.
+B: [- b:sus:cross | cu b | ] The lemon?
+M: [- m:sad:idle | cu m | ] It's a long story. But I didn't even ask you, Brock. I decided. You were the one person who'd actually changed, and I couldn't see it, because I was too busy turning into the old you.
+N: [garage b:think:idle m:sad:idle | wide | truck=closed] He didn't say anything. He just kept wiping the same spot on the window. [garage b:flat:idle | cu b | ] Then he threw me a sponge.
+B: [- b:smug:idle | cu b | ] You missed a bit. [garage b:happy:shake m:happy:shake | mid | truck=closed] And I want my face on the cup.
+M: [- m:flat:idle | cu m | ] One cup.
+B: [- b:grin:idle | cu b | ] Every cup.
+M: [- m:grin:idle | cu m | ] Fine.
+N: [road m:happy:idle b:grin:idle | pan | truck=brock] That left the lemons. And there was only one man on Earth who Mr. Gold hadn't bought. [orchard w:happy:wave m:happy:walk | wide | ] Mr. Wilson.
+N: [orchard w:sad:idle m:sad:idle | mid | ] But Mister Wilson shook his head. One small orchard. Maybe four hundred lemons. We needed thousands.
+W: [- w:happy:idle | cu w | ] But that's not why you came. Come and look at this.
+N: [orchard2 m:shock:idle w:happy:point | wide | ] Behind the barn, there was one more tree. It was old, and crooked, and I thought my eyes were broken. [orchard2 | cutree | ] Half of its branches were full of lemons. The other half were full of oranges.
+M: [- m:shock:idle | cu m | ] How is that possible?
+W: [- w:happy:idle | cu w | ] It's called grafting. You take two trees that ought to be competing for the same patch of dirt, and you teach them to share one set of roots.
+N: [orchard2 m:love:idle w:happy:idle | push | ] I looked at that tree for a very long time. [card | cup | cup=THE TRUCE;truce] And that night, we made a drink. Half lemon. Half orange. You stir it yourself. We called it The Truce.
+N: [kitchen m:love:sip x:love:sip o:love:sip p:happy:sip | mid | bowls] It tasted like the last day of school. [kitchen p:happy:sip | pushfast | ] Penny smiled. We all saw it. Nobody dared to mention it.
+N: [kitchen m:worry:idle x:worry:idle | mid | night bowls] But we still only had enough fruit for five hundred cups. So I did the only thing I had left. I asked for help. [card | phone | phone=LEMON LEGENDS;We need lemons + oranges.;Even one.;Bring it to;my house.] I posted one message to every customer who had ever named a drink. We need lemons, and oranges. Even just one.
+N: [house m:sad:sit x:tired:idle | wide | night table] And then I waited outside my house, with the folding table, exactly like the first time. Ten minutes. Twenty. An entire hour. Nobody stopped.
+N: [house c1:happy:hold=bowl | wide | table] Then a little girl walked up the path. She was carrying a bowl. [house c1:happy:give=bowl m:shock:idle | mid | table] Six lemons, from her grandma's garden. She was the one who invented Pink Volcano.
+N: [house c1:happy:hold=bowl c2:happy:hold=bowl c3:happy:hold=bowl c4:happy:hold=bowl c5:happy:hold=bowl | wide | table crowd=14] And behind her, there was a man with a bag. And behind him, a whole soccer team. [street2 | crane | crowd=60] And behind them, all the way down the street, and around the corner, was everybody.
+N: [house c6:grin:hold=bowl m:laugh:idle | mid | table crowd=10] The kid who invented Swamp Water brought a wheelbarrow. I didn't ask what was in it. [house m:cry:idle | cu m | ] Mr. Gold had bought every lemon farm in the country. He forgot about backyards.
+
+== SEVEN | THE FESTIVAL
+N: [festival | crane | crowd=40 tower] Festival day. Mega Juice had built a tower. Sixty feet tall, with a chocolate fountain, a laser show, and nine purple trucks. [festival m:worry:idle o:worry:idle x:worry:idle | mid | stand=truce crowd=10] We had one folding table, and a truck that made a noise like a goose.
+N: [card | score | score=MEGA JUICE;0;ORANGE EMPIRE;0] In the middle of the field was a giant scoreboard. Cups sold. Whoever had more by six o'clock would win.
+G: [festival g:smug:hips | low | tower] A table! How sweet. I used to have a table.
+N: [festival m:sus:idle g:flat:idle | mid | ] He looked at our sign for a second too long. Then he walked away. I'd remember that later.
+N: [festival m:happy:give=cup o:happy:give=cup c1:happy:idle c2:happy:idle | mid | stand=truce crowd=16] At first, it was working. People loved the Truce. You could hear them stirring. [card | score | score=MEGA JUICE;2140;ORANGE EMPIRE;1985] By noon, we were only a hundred and fifty five cups behind.
+N: [festival g:angry:point k:grin:cheer | mid | tower] So Mister Gold turned on the lasers. Then the music. Then he sent out Lemon Larry to dance. [card | score | score=MEGA JUICE;5310;ORANGE EMPIRE;3204] And by three o'clock, we were two thousand behind.
+X: [festival x:worry:idle m:worry:idle b:think:idle | mid | stand=truce] It's over. We can't beat a tower.
+N: [festival l:angry:run | pan | crowd=10] And that's when a very sunburned man in a lemon costume came sprinting across the field. [festival l:angry:hips | low | ] Gary was back from holiday.
+N: [festival l:angry:run k:shock:idle | mid | crowd=16] I won't describe the whole fight. There were two giant lemons. Neither of them could see. [festival l:angry:armsup k:angry:armsup | wide | crowd=16] It lasted eleven minutes, and it's the best thing I have ever witnessed.
+N: [festival b:think:idle | push | stand=truce] But while everyone else was watching the lemons, Brock was watching the scoreboard. [festival b:smug:idle | cu b | ] And he started to smile.
+B: [- b:smug:point | cu b | ] Penny. What does the contract say? Exactly. Does it say cups given? Or cups sold?
+P: [- p:shock:hold=clipboard | cu p | ] Sold.
+B: [- b:grin:idle | cu b | ] Then lower the price.
+X: [- x:shock:idle | cu x | ] What? We'll lose money!
+B: [- b:smug:cross | cu b | ] Trust me. I know exactly what a rich guy does next.
+N: [card | sign3 | sign3=THE TRUCE;75¢] So we dropped to seventy five cents. [festival g:sus:idle | cu g | tower] Mr. Gold saw it. [card | sign4 | sign4=MEGA JUICE;50¢] He went to fifty. [card | sign3 | sign3=THE TRUCE;25¢] We went to twenty five. [card | sign4 | sign4=MEGA JUICE;10¢] He went to ten. [card | sign3 | sign3=THE TRUCE;5¢] We went to five. [festival g:angry:idle | pushfast | tower] He was going red. He couldn't stand it. He couldn't stand losing to a table.
+M: [festival m:smug:point | cu m | stand=truce] One cent!
+N: [festival g:angry:armsup | low | tower] And Mr. Gold grabbed the microphone, and he shouted the word that Brock had been waiting for.
+G: [- g:angry:armsup | cu g | ] Free! Everything is free! All of it! Free!
+N: [festival | crane | crowd=40 tower] The crowd went wild. Everyone ran to the tower. [card | score | score=MEGA JUICE;5340;ORANGE EMPIRE;3391] And on the giant scoreboard, the purple number stopped.
+N: [card | score | score=MEGA JUICE;5340;ORANGE EMPIRE;3391] It just stopped. [festival p:smug:hold=clipboard | cu p | ] Because free cups aren't sold.
+B: [- b:smug:idle | cu b | ] It took me a whole summer to learn that one.
+N: [festival o:grin:write m:grin:idle | mid | stand=truce] Ollie flipped our sign back around. One dollar. [card | sign3 | sign3=THE TRUCE;$1] Because people wanted free juice. [festival c1:happy:give=cup c2:love:sip c3:happy:idle m:happy:give=cup o:happy:give=cup | wide | stand=truce crowd=20] But they wanted to be part of this. The little girl with the bowl. The soccer team. The swamp water kid, with his wheelbarrow. They'd helped grow this drink, and they lined up to buy it.
+N: [card | score | score=MEGA JUICE;5340;ORANGE EMPIRE;4412] Four thousand. [festival x:happy:run b:happy:run | pan | stand=truce crowd=12] We were running. We were out of ice. [card | score | score=MEGA JUICE;5340;ORANGE EMPIRE;5126] Five thousand. [festival k:shock:point g:shock:idle | mid | tower] Somebody finally told Mister Gold.
+G: [- g:shock:armsup | cu g | ] Charge them! Charge them again! Somebody charge them!
+N: [festival g:shock:idle | wide | tower crowd=20] But you can't make people pay for something you just told them was worth nothing.
+N: [card | score | score=MEGA JUICE;5340;ORANGE EMPIRE;5340] Five fifty nine. One minute left. And the scoreboard said, five thousand, three hundred and forty. To five thousand, three hundred and forty. [festival m:shock:idle o:shock:idle x:shock:idle b:shock:idle | mid | stand=truce] A tie.
+P: [- p:shock:hold=clipboard | cu p | ] A tie is not more. We need one more.
+N: [festival m:worry:hold=cup o:worry:idle | mid | stand=truce] There was one cup of Truce left. And there was no line. Everyone we knew had already bought one. [card | screen | screen=TIME LEFT;0:20] Twenty seconds. [festival o:cry:idle | cu o | ] Ollie closed his eyes.
+N: [festival k:tired:walk | low | stand=truce] And then, very slowly, somebody walked up to the table. Round. Yellow. Sunglasses.
+N: [festival k:tired:idle m:shock:idle o:shock:idle | mid | stand=truce] It was Lemon Larry. He put down one crumpled dollar.
+L: [- k:tired:idle | cu k | ] One, please. It is so hot in here.
+N: [festival k:tired:give=cash o:shock:idle | mid | stand=truce] Ollie took the dollar. [card | score | score=MEGA JUICE;5340;ORANGE EMPIRE;5341] Ding.
+N: [festival m:laugh:cheer o:laugh:cheer x:laugh:cheer b:laugh:cheer p:happy:cheer | jump | stand=truce crowd=16 confetti] Five thousand, three hundred and forty one.
+
+== EIGHT | ONE SET OF ROOTS
+N: [festival p:smug:hold=clipboard g:angry:idle | mid | confetti] Penny walked across the field, all by herself, and she handed Mr. Gold his contract. She had highlighted it.
+P: [- p:smug:point | cu p | ] Clause fourteen. Part B. Have a nice day.
+N: [city o:happy:wave c1:happy:sip c2:happy:sip | wide | stand=orange] Ollie got his company back. And then he did something I didn't expect. He closed thirty nine stands. [city o:happy:idle p:flat:write | mid | stand=orange] He kept one. The first one. Right across the street from us.
+O: [- o:happy:idle | cu o | ] I like it when I know everybody's name.
+N: [store x:happy:hold=box m:happy:hold=box b:happy:hold=box | mid | counter] The lemons came back. So did our stores, a few at a time. The Truce is on our menu, and it's on his, and we split every cup down the middle. [store b:grin:cross m:flat:idle | mid | counter] And yes. Brock's face is on it. Every cup.
+N: [store l:happy:wave j:grin:wave | mid | counter] Gary got a raise. Lemon Larry got a job, too. We make him wear a name badge now.
+N: [card | list | list=OLLIE'S RULES;4. Put a face on the cup;5. More stands, not bigger stands;6. x;Two trees. One set of roots.] And on Ollie's clipboard, rule six was crossed out. Under it, in crayon, he'd written a new one. Two trees. One set of roots.
+N: [bedroom o:laugh:hold=pad | mid | night] That night, he finally plugged in his controller, and played with his best friend until way past his bedtime. [bedroom m:angry:hold=pad | mid | night] He let me join for one game. [bedroom m:flat:hold=pad | cu m | night] I lost. To two nine year olds. Eleven to nothing.
+N: [orchard m:happy:walk w:happy:idle | wide | ] So that should be the end. And last Sunday, I really thought it was. I drove out to Mister Wilson's, to say thank you, and I offered to help him clear out his barn.
+N: [barn m:sus:idle | push | ] At the very back, under a dusty blanket, I found a piece of cardboard. It was old. Really old. [card | oldsign | oldsign=FRESH;LEMONADE;5¢] Fresh lemonade. Five cents.
+N: [barn m:happy:hold=photo | mid | ] There was a photograph taped to the back. Two boys, standing behind a folding table, with their arms around each other. [photo | push | ] One of them was wearing a straw hat. And I knew that smile. It was Mister Wilson. [barn m:sus:hold=photo | cu m | ] Then I turned it over, and I read the names.
+N: [card | names | names=Wilson & Gold;Best Friends;Summer, 1974] Wilson, and Gold. Best friends. Summer, nineteen seventy four.
+N: [barn m:shock:hold=photo w:sad:idle | wide | ] I looked up. Mr. Wilson was standing in the doorway, and he wasn't smiling anymore.
+W: [- w:sad:idle | cu w | ] I was hoping you'd never find that.
+M: [- m:shock:idle | cu m | ] You knew him? You and Mr. Gold?
+W: [- w:flat:idle | cu w | ] Knew him? Son, [pause] who do you think taught me how to grow that tree?
+N: [gold g:sad:sit | push | night] And on the top floor of Mega Juice, a man in a purple suit opened his desk drawer. He took out one very old, very dry lemon. [gold g:smug:sit | cu g | night] And he picked up the phone.
+G: [- g:smug:hold=phone | cu g | ] It's me. They found the sign. [pause] Wake up the others.
+N: [end | hold | ] The Orange Juice War was over. But it was never the first war. [end2 | hold | ] And it was never about juice.
