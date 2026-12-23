@@ -1,3 +1,7 @@
+// rounding can leave a radius a hair below zero, which canvas refuses to draw
+{const P=CanvasRenderingContext2D.prototype,E=P.ellipse,A=P.arc,G=P.createRadialGradient,z=v=>Math.max(0,v);
+P.ellipse=function(x,y,a,b,...o){return E.call(this,x,y,z(a),z(b),...o)};P.arc=function(x,y,r,...o){return A.call(this,x,y,z(r),...o)};
+P.createRadialGradient=function(x,y,r,X,Y,R){return G.call(this,x,y,z(r),X,Y,z(R))}}
 const W=1920,H=1080,PI=Math.PI,cv=document.getElementById('c'),INK='#1b1630';
 let g=cv.getContext('2d');
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,sm=k=>{k=cl(k);return k*k*(3-2*k)},prog=(t,a,b)=>cl((t-a)/(b-a));
