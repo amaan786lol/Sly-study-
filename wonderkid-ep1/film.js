@@ -95,6 +95,7 @@ function person(x,y,s,dir,L,p,e){p={...FOOT0,...p};const T=L.tall||1,B=(T>1?1.12
   path([[-w+3,4],[-w+2,-tl*.5,-w-1,-tl+4],[-w+2,-tl-8,0,-tl-8],[w-2,-tl-8,w+2,-tl+4],[w,-tl*.5,w-3,4]],1);fs(L.kit);g.save();g.clip();g.fillStyle='rgba(20,10,50,.16)';g.fillRect(-w-4,-tl-10,w*.8,tl+30);if(!L.long){g.fillStyle=L.kit2;g.fillRect(-w-4,-1,w*2+8,4)}g.restore();
   if(L.num&&!L.long){g.save();g.scale(dir,1);text(L.num,4*dir,-tl*.5,27,L.kit2);g.restore()}
   if(L.coat){path([[4,4],[6,-tl*.5,-2,-tl-6]]);fs(null,3);path([[-6,-tl-4],[4,-tl+24,16,-tl-2]]);fs(null,4,'#3a4a66')}
+  if(L.suit){path([[-8,-tl-6],[4,-tl+30],[15,-tl-5]],1);fs('#fff',3.5);path([[2,-tl],[7,-tl],[9,-tl+30],[4,-tl+38],[0,-tl+30]],1);fs(L.kit2,3)}
   if(L.nurse){path([[-8,-tl-6],[4,-tl+12],[14,-tl-6]]);fs(null,4,'#fff');rect(4,-tl*.62,11,14,'#fff',2,2)}
   if(L.beard&&L.long){path([[2,4],[4,-tl-4]]);fs(null,3,L.kit2);circ(6,-tl*.45,5,'#ddd',2.5)}
   if(L.tache){path([[2,4],[4,-tl-4]]);fs(null,3);path([[-16,-tl+2],[4,-tl+10,18,-tl]]);fs(null,13,'#b5443c')}},p.lean);

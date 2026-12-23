@@ -3,8 +3,10 @@
 const {chromium}=require('playwright'),fs=require('fs'),{spawn,execFileSync}=require('child_process'),os=require('os');
 const OUT=process.env.OUT||'out',TL=JSON.parse(fs.readFileSync('timeline.json')),F=TL.fps,[,,mode,...a]=process.argv;
 const eng=f=>fs.readFileSync(__dirname+'/'+f);
+// an episode can list earlier episodes' scene files in uses.json
+const eps=[...(fs.existsSync('uses.json')?JSON.parse(fs.readFileSync('uses.json')):[]),'scenes_ep.js'].filter(f=>fs.existsSync(f)).map(f=>fs.readFileSync(f)).join('\n');
 const html=`<canvas id=c width=1920 height=1080></canvas><script>window.TL=${JSON.stringify(TL)}</script><script>${eng('film.js')}\n${eng('scenes.js')}
-${fs.existsSync('scenes_ep.js')?fs.readFileSync('scenes_ep.js'):''}</script>`;
+${eps}</script>`;
 const open=async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.error('PAGE',e.message));await p.setContent(html);await p.evaluate(()=>document.fonts.ready);return[b,p]};
 const grab=async(p,i,t)=>Buffer.from(await p.evaluate(([i,t])=>jpg(i,t),[i,t]),'base64'),ix=id=>TL.shots.findIndex(s=>s.id==id);
 const pool=async(jobs,fn)=>{let n=0;await Promise.all([...Array(os.cpus().length)].map(async()=>{const[b,p]=await open();while(n<jobs.length)await fn(p,jobs[n++]);await b.close()}))};

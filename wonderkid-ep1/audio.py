@@ -53,7 +53,7 @@ def runs(key):
         if o and o[-1][0]==k:o[-1][2]=s['end']
         else:o.append([k,s['start'],s['end']])
     return o
-AMB={'crowd':(.19,250,1700),'crowdlow':(.09,200,1300),'crowdfar':(.08,60,260),'muffled':(.15,50,220),'hush':(.035,80,400),'wind':(.08,60,500),'room':(.012,60,240),'night':(.02,60,240),'van':(.11,40,190),'rain':(.05,1500,9000),'birds':(.012,300,2500)}
+AMB={'crowd':(.19,250,1700),'boo':(.17,110,420),'crowdlow':(.09,200,1300),'crowdfar':(.08,60,260),'muffled':(.15,50,220),'hush':(.035,80,400),'wind':(.08,60,500),'room':(.012,60,240),'night':(.02,60,240),'van':(.11,40,190),'rain':(.05,1500,9000),'birds':(.012,300,2500)}
 for k,a,b in runs('amb'):
     if k in AMB:g,lo,hi=AMB[k];crowd(a,b,g,lo,hi,.25,.25)
     if k=='birds':
