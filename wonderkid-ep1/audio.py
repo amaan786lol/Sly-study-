@@ -44,6 +44,10 @@ for s in TS:
         a,sr=sf.read(f"voices/{l['f']}.wav");n=int(len(a)*SR/sr);a=np.interp(np.arange(n)*sr/SR,np.arange(len(a)),a)
         a*=.115/np.sqrt((a[np.abs(a)>.02]**2).mean())
         if l['who']=='comm':a=np.tanh(a*2.2)/1.7
+        if l['who']=='brain':  # the machine: a short metallic echo and a slow buzz
+            e=a.copy()
+            for d,w in((.011,.5),(.023,.32)):k=int(d*SR);e[k:]+=a[:-k]*w
+            a=1.05*e*(.78+.22*np.sign(np.sin(2*np.pi*62*np.arange(len(a))/SR)))
         t=s['start']+l['t'];add(voice,a,t);duck[int((t-.12)*SR):int((t+l['d']+.2)*SR)]=1
 # ---------- background sound, joined across neighbouring shots
 def runs(key):
