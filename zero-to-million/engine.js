@@ -3,8 +3,8 @@ import * as T from 'three';
 import {Actor,extra,PROPS,rng,LOOK} from './actors.js';
 import {SETS,TOD} from './sets.js';
 const W=1920,H=1080,FPS=24,cv=document.getElementById('c');cv.width=W;cv.height=H;const g2=cv.getContext('2d');
-const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.NoToneMapping;
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,W/H,.1,120),hemi=new T.HemisphereLight(),sun=new T.DirectionalLight();sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-9,near:1,far:50});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(hemi,sun,sun.target);
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(1440,810);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.NoToneMapping;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,W/H,.1,120),hemi=new T.HemisphereLight(),sun=new T.DirectionalLight();sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-9,near:1,far:50});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(hemi,sun,sun.target);
 const skyM=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{a:{value:new T.Color()},b:{value:new T.Color()}},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 a,b;varying vec3 p;void main(){gl_FragColor=vec4(mix(b,a,smoothstep(-.02,.55,normalize(p).y)),1.);\n#include <colorspace_fragment>\n}'});scene.add(new T.Mesh(new T.SphereGeometry(90,24,12),skyM));
 const setC={},actC={},exC={};const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
 const COL={narr:'#ffffff',you:'#5ff0df',brick:'#d9a6ff',father:'#ff8f8f',rosa:'#ffb27a',pip:'#ffe15a',fitz:'#a9e6b0',girl:'#ffaad3',mayor:'#9cc8ff'};
@@ -66,5 +66,5 @@ export function render(i){const s=D0.shots.find(s=>i>=s.f0&&i<s.f0+s.n),t=(i-s.f
    const bk=s.A.findIndex(a=>a.name==='brick'),drip=fx.includes('drip')&&bk>=0;
    particles((fx.includes('spray')&&f>.5)||drip,t,(d,r,i)=>{if(drip){const p=s.acts[bk].root.position,q=(t*.9+r())%1;d.position.set(p.x+(r()-.5)*1.25,1.95*(1-q*q)*(.5+r()*.5),p.z+(r()-.3)*.7);d.scale.setScalar(i<90?.55:.001);return}const e=(t-.5*s.n/FPS),q=((e*.9+r())%1.3);if(q>e*.9+.02&&e<1)d.scale.setScalar(.001);d.position.set(1.2-q*(3+r()*7)+(r()-.5),.6+q*(6.5+r()*2.5)-q*q*5.6,.3+(r()-.6)*4*q);d.rotation.set(r()*6,t*5,0)},drops);
    particles(fx.includes('spark'),t,(d,r)=>{const c=s.setO.userData.sp??[s.A[0]?.x2??0,1.25,.65],a=r()*6.28+t*.4,q=(t*.4+r())%1,R=.35+r()*1;d.position.set(c[0]+Math.cos(a)*R,c[1]+q*1.3-.2,c[2]+Math.sin(a)*R*.6);d.scale.setScalar(Math.sin(q*3.14)*(.3+r()*.45));d.rotation.y=t*4},spk);
-   R.render(scene,cam);g2.drawImage(R.domElement,0,0)}
+   R.render(scene,cam);g2.imageSmoothingQuality='high';g2.drawImage(R.domElement,0,0,W,H)}
   overlay(s,t,f);return cv.toDataURL('image/jpeg',.93).slice(23)}

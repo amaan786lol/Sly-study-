@@ -10,7 +10,7 @@ for i,l in enumerate(L):
     if l['who'] not in conds: m.prepare_conditionals(f"{ref}/{l['who']}.wav"); conds[l['who']]=m.conds
     m.conds=conds[l['who']]; w=len(l['text'].split()); best=None
     for t in range(3):
-        torch.manual_seed(100*i+t); a=m.generate(l['text']).squeeze().numpy()
+        torch.manual_seed(100*i+t+int(os.environ.get('SEED','0'))); a=m.generate(l.get('say',l['text'])).squeeze().numpy()
         d=len(a)/m.sr; exp=w/2.9+.25; bad=abs(np.log(d/exp))
         if best is None or bad<best[0]: best=(bad,a,d)
         if d<exp*1.6+.8 and d>exp*.55: break
