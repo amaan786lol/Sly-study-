@@ -95,6 +95,7 @@ FX=dict(
  thud=np.tanh(3*np.sin(2*np.pi*(46*T(.8)+30*(1-np.exp(-T(.8)*18))/18))*np.exp(-T(.8)*5.5)),
  click=np.concatenate([snap[:1500]*1.2,np.zeros(2500),snap[:1500]*.8]),
  boing=np.sin(2*np.pi*np.cumsum(260+130*np.sin(2*np.pi*13*T(.55))*np.exp(-T(.55)*4))/SR)*np.exp(-T(.55)*6),
+ shred=filt(R.normal(size=int(1.3*SR)),[900,5000],'band')*(.6+.4*np.sign(np.sin(2*np.pi*62*T(1.3))))*np.minimum(1,T(1.3)*20)*np.minimum(1,(1.3-T(1.3))*5)*.8,
  riser=sweep(1.1,200,6000,lambda u:u**2.5)*.8,
  chime=sum(np.pad(bell(f,1.4,.5),(int(i*.09*SR),int((3-i)*.09*SR))) for i,f in enumerate((1047,1319,1568,2093))),
  fail=np.concatenate([keys(n,.32) for n in(64,63,62)]+[keys(61,1.1)])*.8,

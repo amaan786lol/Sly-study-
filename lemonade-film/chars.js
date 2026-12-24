@@ -89,6 +89,13 @@ const D={
  g:{skin:'#f3c79d',hair:['quiff','#f2c550'],top:'#4b2478',legs:'#38195c',tie:'#ffd34d',s:1.14},
  w:{skin:'#eebd92',hair:['short','#eceae2'],top:'#77894a',legs:'#6a4d33',hat:1,s:1.04,extra:'beard'},
  d:{skin:'#f3c49a',hair:['short','#6e4b31'],top:'#3d8fd1',legs:'#3b3f55',s:1.12},
+ t:{skin:'#f3c79d',hair:['quiff','#f2c550'],top:'#ff8a2a',legs:'#38195c',s:1.14,sleeve:1,cap:1,badge:'orange'},
+ t2:{skin:'#f3c79d',hair:['quiff','#f2c550'],top:'#ff8a2a',legs:'#38195c',s:1.14,sleeve:1,cap:1,badge:'orange',extra:'stache'},
+ yw:{skin:'#eebd92',hair:['short','#7a4a2a'],top:'#9bb35a',legs:'#6a4d33',hat:1,s:.74},
+ yg:{skin:'#f3c79d',hair:['quiff','#f2c550'],top:'#f4f0e4',legs:'#38195c',s:.74,sleeve:1},
+ a1:{skin:'#f6d3bd',hair:['bun','#c3202e'],top:'#b81d2c',legs:'#5c1119',leaf:1,tie:'#7ac74f'},
+ a2:{skin:'#c99a78',hair:['curly','#6d3fa8'],top:'#274d33',legs:'#1c3323',leaf:1,tie:'#a77be0'},
+ a3:{skin:'#7d5233',hair:['shag','#4a2e1a'],top:'#29231f',legs:'#1a1614',extra:'beard',tie:'#f4efe4'},
  y:{skin:'#f6cba4',hair:['bun','#8d3d2b'],top:'#ea6a5e',legs:'#26304f',s:1.08,sleeve:1},
  j:{skin:'#ee8d6c',hair:['shag','#b5672c'],top:'#6fc7e8',legs:'#e95c4b',sleeve:1},
  c1:{skin:'#8a5433',hair:['tails','#2a1b18'],top:'#ff8fb5',legs:'#8a4fc0',s:.68},
@@ -121,6 +128,7 @@ export function makeChar(id){const d=D[id];const root=new T.Group(),body=new T.G
   {const h=mesh(HAIR[d.hair[0]](),mat(d.hair[1],{shininess:35}));if(d.cap){d.hair[0]=='shag'?h.scale.set(.95,.72,.95):h.scale.set(.98,.7,.9);h.position.y=-.04}hh.add(h)}
   if(d.phones){const k=mat('#2a3147'),w=mat('#f4d9b0');const b=mesh(new T.TorusGeometry(.8,.07,8,24,Math.PI),k,0,.16,-.02);hh.add(b);for(const s of[-1,1]){const e=mesh(new T.CylinderGeometry(.3,.3,.2,18),k,s*.78,0,0);e.rotation.z=1.57;const e2=mesh(new T.CylinderGeometry(.2,.2,.22,18),w,s*.8,0,0);e2.rotation.z=1.57;hh.add(e,e2)}}
   if(d.cap){const o=mat('#ff8420');hh.add(mesh(new T.SphereGeometry(.84,20,10,0,6.3,0,1.45),o,0,.3,-.04));const br=mesh(new T.CylinderGeometry(.62,.66,.09,20),o,0,.36,.6);br.scale.set(1,1,.8);hh.add(br);const sl=new T.Mesh(new T.CircleGeometry(.24,20),new T.MeshBasicMaterial({map:logoTex('orange'),transparent:true}));sl.position.set(0,.72,.74);sl.rotation.x=-.45;hh.add(sl);const lf=mesh(sph(8,6),mat('#55a944'),.1,1.16,-.04);lf.scale.set(.2,.06,.1);hh.add(lf)}
+  if(d.leaf){for(const s of[-1,1]){const l=mesh(sph(),mat('#5cab50'),s*.3,d.hair[0]=='bun'?1.42:1.02,0);l.scale.set(.36,.07,.17);l.rotation.z=s*.5;hh.add(l)}}
   if(d.hat){const s=mat('#e9c983');hh.add(mesh(new T.CylinderGeometry(1.25,1.3,.09,26),s,0,.5,0),mesh(new T.CylinderGeometry(.62,.78,.55,22),s,0,.8,0),mesh(new T.CylinderGeometry(.78,.79,.14,22),mat('#b5483a'),0,.6,0))}
   C.setFace=(e,m,b)=>{const t=face(e,m,b,d.fr||0,d.extra||'');if(C.face.material.map!==t){C.face.material.map=t;C.face.material.needsUpdate=true}};
   root.scale.setScalar(C.scale);C.headY=(2+2.02+.62)*C.scale;return C}

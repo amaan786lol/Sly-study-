@@ -13,7 +13,8 @@ def shift(x,sr,target,formant):
     return pw.synthesize(f*target/np.median(f[f>0]),wrp(sp),wrp(ap),sr)
 # base voice, target median pitch, formant scale
 V={"N":("classic",166,1.08),"X":("classic",185,1.13),"B":("classic",128,1.0),"O":("nano",290,1.14),"P":("nano",325,1.2),
-   "G":("classic",98,.93),"W":("classic",108,.88),"D":("classic",115,.96),"L":("classic",85,.84)}
+   "G":("classic",98,.93),"W":("classic",108,.88),"D":("classic",115,.96),"L":("classic",85,.84),
+   "J":("classic",205,1.0),"A":("nano",190,.95),"C":("classic",74,.88)}
 m=ChatterboxTurboTTS.from_pretrained("cpu")
 for k,(b,p,fm) in V.items():
     if only and k not in only: continue

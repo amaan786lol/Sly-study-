@@ -1,0 +1,106 @@
+# S1 PART 4 — THE FIRST LEMONADE WAR (season finale). Same format as script_e02.txt
+# extra ids: l = Gerald in the suit, j = Gerald, a1 Countess Apple, a2 Baron Grape, a3 Coconut Steve, yw/yg young Wilson/Gold, t = Mr. Gold as trainee
+
+== COLD OPEN
+N: [barn m:sus:hold=photo w:sad:idle | push | ] Last time, I found out that the nicest man I know used to be best friends with the worst man I know. [barn m:worry:idle w:sad:idle | mid | ] So I asked him what happened.
+W: [- w:sad:idle | cu w | ] Nineteen seventy four. We were ten years old. His name was Arthur. He had the big ideas. I had the lemons.
+N: [park yw:happy:wave yg:grin:hips | mid | stand=old sepia] They had one folding table, and one cardboard sign. Five cents a cup. [orchard2 yw:love:idle yg:happy:point | wide | sepia] And behind the barn, they grew one crooked little tree. Half of it was his. Half of it was Arthur's.
+W: [barn w:sad:idle | cu w | ] Then one morning I came outside, and the stand was gone. He had sold it. The table, the sign, the recipe. All of it, to a man in a suit. For five hundred dollars.
+M: [barn m:shock:idle w:sad:idle | cu m | ] What did he say when you asked him why?
+W: [- w:sad:idle | cu w | ] I never asked him. [pause] I never spoke to him again.
+N: [barn m:sad:idle w:sad:idle | pull | ] Fifty years. Over one question. [store m:angry:point b:sad:idle | push | night counter] And I knew exactly how that happens, because I'd done it to Brock in one night. [title | hold | t=THE FIRST;LEMONADE WAR;PART 4  •  SEASON FINALE]
+
+== NINE | THE OTHERS
+N: [gold g:smug:cross | low | night] Meanwhile, on the top floor of Mega Juice, Mr. Gold was not alone. [others | hold | ] Three screens. Three people who own almost everything you have ever drunk. Countess Apple. Baron Grape. And a man called Coconut Steve. Nobody will tell me why he's called that.
+A: [others | cu a1 | ] You lost to a folding table, Arthur.
+G: [gold g:angry:idle | cu g | night] It will not happen again. By Friday, I will own every stand, every shop, and every orchard in this state. [gold g:smug:point | cu g | night] Starting with his.
+N: [card | letter | letter=WILSON'S ORCHARD;PROPERTY OF;MEGA JUICE;LEAVE BY FRIDAY] The next morning, there was a purple sign on Mister Wilson's gate. [orchard2 w:sad:idle m:sad:idle | push | ] He had bought the loan on the whole orchard. The barn. The lemons. And the tree.
+N: [kitchen m:flat:idle x:worry:idle o:worry:idle p:flat:hold=clipboard | wide | bowls] So I called everyone to my kitchen. Max. Brock. Ollie. Penny, with a juice box. [kitchen j:happy:wave b:flat:idle | mid | bowls] And Gary, from inside the lemon suit, who put his hand up.
+J: [- j:happy:idle | cu j | ] Actually, it's Gerald.
+M: [- m:sus:idle | cu m | ] What?
+J: [- j:happy:idle | cu j | ] My name. Gary is just short for it. Nobody ever asked.
+N: [kitchen m:flat:idle x:flat:idle | mid | bowls] We really had to start asking people things.
+P: [kitchen p:flat:hold=photo | cu p | ] Has anybody read the back of this photograph? All the way down?
+N: [kitchen m:shock:idle x:shock:idle o:shock:idle | mid | bowls] Nobody had. Of course nobody had. [card | torn | torn=WE, WILSON AND GOLD,;OWN EVERYTHING WE MAKE;TOGETHER. HALF AND HALF.;SIGNED,] Under the names, in very small handwriting, there was a promise. We own everything we make together. Half and half. Forever. And then the paper was ripped.
+P: [- p:smug:point | cu p | ] He built Mega Juice on their recipe. If the other half has his signature, then Mister Wilson owns half of Mega Juice.
+X: [- x:shock:idle | cu x | ] So where's the other half?
+W: [kitchen w:think:idle | cu w | ] If he kept it, it'll be in his top drawer. [pause] He kept everything in his top drawer. Even when he was ten.
+
+== TEN | THE LEMON HEIST
+N: [kitchen b:smug:point m:think:idle x:think:idle | mid | night bowls] Mega Juice Tower had forty floors, two hundred cameras, and a guard on every door. But Brock had a plan.
+B: [- b:smug:cross | cu b | ] I grew up with rich people. They never look at the staff. [pause] And they never, ever look at the mascot.
+N: [lobby l:happy:walk | wide | ] So Gerald put on the lemon suit, pinned on a badge that said Lemon Larry, and walked straight in through the front door.
+J: [lobby l:happy:wave | cu l | ] Hello. I am a lemon.
+N: [lobby c2:flat:idle l:happy:idle | mid | ] The guard looked at him for a very long time. [card | screen | screen=MEGA JUICE;ACCESS OK;VISITOR: LEMON] And it worked.
+N: [lobby l:happy:walk u:worry:hold=box x:worry:hold=box b:smug:walk | wide | ] Behind him came a delivery of oranges. That was us. And yes, I brought the moustache.
+X: [- x:flat:hold=box | cu x | ] You don't need the moustache.
+M: [- u:smug:hold=box | cu u | ] You always need the moustache.
+N: [hq x:grin:type | mid | night] On floor ten, Max switched off the cameras. [lobby b:grin:point c2:love:idle | mid | ] On floor twenty, Brock talked to a guard about boats, for eleven minutes. [vent o:worry:sneak | push | ] And on floor thirty nine, we found an air vent, and only one of us was small enough to fit.
+O: [- o:worry:sneak | cu o | ] It's really dusty in here. [pause] Also, I found a sandwich.
+M: [lobby u:shock:hold=phone | cu u | ] Ollie. Do not eat the sandwich.
+N: [gold2 o:sus:sneak | wide | night] Ollie dropped down into Mr. Gold's office. It was dark. It was empty. He opened the top drawer. [card | drawer | drawer] And there it was. One very old, very dry lemon. And underneath it, half a piece of paper.
+O: [gold2 o:grin:hold=photo | cu o | night] I got it! I got it!
+N: [gold2 g:smug:idle o:shock:hold=photo | mid | ] Then the lights came on.
+G: [- g:smug:idle | cu g | ] So did I.
+
+== ELEVEN | FIVE HUNDRED DOLLARS
+N: [gold2 u:sad:idle x:sad:idle b:flat:idle l:sad:idle o:sad:idle p:flat:hold=clipboard | wide | ] Ten minutes later, all of us were standing in a line in Mr. Gold's office. [others | hold | ] And on the wall, the others were watching.
+G: [gold2 g:smug:hips | cu g | ] You broke into my tower. Dressed as fruit.
+N: [gold2 u:flat:idle l:sad:idle x:flat:idle | mid | ] Nobody really had an answer for that. [gold2 g:smug:hold=photo | push | shredder] Mr. Gold held that piece of paper over a shredder. Fifty years old. The only proof there was. [gold2 o:cry:idle p:flat:hold=clipboard | mid | ] Ollie covered his eyes.
+N: [gold2 g:shock:hold=photo | pushfast | shredder] And then the elevator went ding. [gold2 w:flat:idle | low | ] And out stepped a man in a straw hat.
+W: [- w:flat:idle | cu w | ] Hello, Arthur.
+N: [gold2 g:sad:idle w:sad:idle | wide | ] They just looked at each other. Fifty years, and neither of them knew how to start.
+W: [- w:sad:idle | cu w | ] You sold our stand.
+G: [- g:flat:idle | cu g | ] Yes. [pause] I did.
+N: [gold2 n:sad:idle | push | ] And I think that would have been the end of it, all over again. But if I'd learned one thing from this whole ridiculous war, it was this. You have to ask.
+M: [- n:sad:idle | cu n | ] Mr. Gold. Why?
+N: [gold2 g:shock:idle | push | ] His face changed. He looked like a kid who had been waiting outside the principal's office for fifty years.
+G: [- g:sad:idle | cu g | ] Nobody has ever asked me that.
+G: [- g:sad:idle | cu g | ] His father was going to lose the orchard. That Friday. They needed five hundred dollars. [pause] So I got five hundred dollars.
+N: [orchard yg:sad:hold=letter | push | sepia] An envelope under the door. No name on it. The Wilsons always thought it was a miracle.
+W: [gold2 w:shock:idle | cu w | ] That was you?
+G: [- g:sad:idle | cu g | ] You never said thank you. You never said anything. So I decided that I didn't need a friend. [gold2 g:angry:idle | cu g | ] I would just need everything else.
+N: [gold2 n:sad:idle o:sad:idle x:sad:idle | mid | ] And I felt sorry for him. I really did. [gold2 g:smug:hold=photo | pushfast | shredder] For about four seconds.
+G: [- g:angry:armsup | cu g | ] And now I have it! The orchard, the tree, all of it! It's mine!
+N: [gold2 g:angry:point | mid | shredder] And he dropped the paper into the shredder. [card | shred | shred] It was gone.
+
+== TWELVE | ONE MORE
+N: [gold2 n:shock:idle o:cry:idle x:shock:idle w:sad:idle | mid | ] Nobody moved. Nobody breathed. [gold2 p:flat:sip | push | ] And in the silence, there was a small slurping noise. It was Penny, finishing her juice box.
+P: [- p:smug:hold=clipboard | cu p | ] That was my shopping list.
+G: [- g:shock:idle | cu g | ] What?
+P: [- p:smug:hold=photo | cu p | ] I swapped them in the elevator. Nobody ever checks the clipboard.
+N: [card | whole | whole=WE, WILSON AND GOLD,;OWN EVERYTHING WE MAKE;TOGETHER. HALF AND HALF.;FOREVER.;Arthur Gold] And she held the two halves together. Half and half. Forever. Signed, Arthur Gold.
+A: [others | cu a1 | ] Well. [pause] Then there must be a vote. Does Arthur stay? Or does Arthur go?
+N: [card | score | score=STAY;50;GO;50;THE VOTE] Mr. Gold had fifty shares, and he voted stay. Mr. Wilson had fifty shares, and he voted go. Fifty. Fifty. [gold2 n:shock:idle x:shock:idle b:shock:idle o:shock:idle | mid | ] A tie.
+P: [- p:flat:hold=clipboard | cu p | ] A tie is not more. We need one more.
+G: [- g:laugh:cross | cu g | ] There is only one other share in the entire world! And I gave it away, years ago, as a prize, in some silly holiday competition!
+N: [gold2 b:sus:idle x:sus:idle | mid | ] It went very quiet. [gold2 b:sus:idle x:sus:idle l:happy:wave | mid | ] And at the end of the line, very slowly, a lemon put its hand up.
+J: [- l:happy:wave | cu l | ] I won a holiday.
+N: [gold2 j:happy:hold=letter | push | ] Gerald took off the suit, and he pulled out a very crumpled piece of paper.
+J: [- j:happy:hold=letter | cu j | ] It came with this. I've been using it as a coaster.
+N: [card | letter | letter=MEGA JUICE;THIS PAPER IS WORTH;ONE SHARE;WINNER: GERALD] One share. [gold2 g:shock:idle | pushfast | ] Mr. Gold went the color of milk.
+P: [- p:happy:point | cu p | ] Gerald. How do you vote?
+N: [gold2 j:shock:idle | push | ] For eight months, nobody had asked him one single question. And now, the whole room was asking.
+J: [- j:think:idle | cu j | ] It was a really nice holiday. [pause] But you made Ollie cry. [gold2 j:angry:point | cu j | ] So, go.
+N: [card | score | score=STAY;50;GO;51;THE VOTE] Ding.
+N: [gold2 n:laugh:cheer j:laugh:cheer o:laugh:cheer x:laugh:cheer b:laugh:cheer p:happy:cheer | jump | confetti] We did it. We beat Mr. Gold.
+N: [others1 | hold | ] One by one, the screens switched off. The Countess. The Baron. [others2 | hold | ] Coconut Steve stayed on a little bit longer than I liked. Then he was gone, too.
+
+== THIRTEEN | FIVE CENTS
+N: [card | news | news=THE DAILY SQUEEZE;MEGA JUICE GIVES;IT ALL BACK] Mister Wilson gave everything back. Every farm. Every lemon. Every orange. [orchard w:happy:wave m:happy:idle | wide | ] And the purple sign came down from his gate.
+N: [lobby2 g:sad:hold=box | pull | ] Mr. Gold walked out of the front door with one cardboard box, and one dry lemon. No car. No phone. Nobody to call. [lobby2 w:happy:idle | wide | stand=old] And there, on the sidewalk, was a folding table.
+W: [- w:happy:idle | cu w | ] Five cents a cup?
+G: [lobby2 g:sad:idle | cu g | ] Ten.
+W: [- w:smug:cross | cu w | ] Five.
+N: [lobby2 w:happy:idle g:flat:idle | push | stand=old] And I swear, for just a second, I saw the kid from that photograph.
+G: [- g:happy:idle | cu g | ] Five.
+N: [warehouse t:sad:hold=box | mid | tag=TRAINEE crates] Now, I'd love to tell you he turned nice overnight. He did not. But he does have a new job.
+P: [warehouse p:angry:point t:worry:hold=box | cu p | crates] Trainee! Those oranges are not going to squeeze themselves!
+N: [warehouse p:angry:point t2:tired:hold=box | wide | crates conveyor] She made him wear the moustache.
+N: [orchard2 w:happy:idle t:happy:idle | wide | ] That Sunday, two old men planted a dry little lemon behind the barn. And they talked until it got dark. They had a lot to catch up on.
+N: [store o:happy:wave x:laugh:cheer m:happy:idle b:grin:cross | mid | counter] And us? Ollie still sells juice across the street. Brock's face is still on every cup. [card | cup | cup=THE GERALD;truce] And we made one more drink. We named it The Gerald. [store j:love:hold=cup m:grin:idle | mid | counter] And yes. This time, we asked him first.
+J: [- j:love:hold=cup | cu j | ] It tastes like a holiday.
+N: [house m:happy:sit x:happy:sit o:happy:sit | pull | table] So that's how two kids, a nine year old, an accountant, a lemon, and the boy I was wrong about, beat the richest man in town. We didn't out sell him. We just asked.
+N: [others3 | push | ] But somewhere, very far away, in a very dark room, one screen was still on.
+A: [others3 | hold | ] They beat Arthur.
+C: [others3 | cu a3 | ] Good. [pause] He was the nice one. [end2 | hold | c=SEASON 2;COMING SOON]

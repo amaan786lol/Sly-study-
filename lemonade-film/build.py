@@ -4,12 +4,12 @@ from scipy.signal import resample_poly
 from script_parse import parse
 from sound import *
 part,wd,al,od=int(sys.argv[1]),*sys.argv[2:5]; AL=json.load(open(al)); FPS=24; os.makedirs(od,exist_ok=True)
-CFG={1:("L000","L075","TO BE CONTINUED;PART 2: NO LEMONS"),2:("L076","L125","TO BE CONTINUED;PART 3: THE FESTIVAL"),3:("L125a","L178",None)}
-a,b,endc=CFG[part]; L=parse("script_e02.txt"); ids=[l['id'] for l in L]; i0,i1=ids.index(a),ids.index(b)
+CFG={1:("L000","L075","TO BE CONTINUED;PART 2: NO LEMONS"),2:("L076","L125","TO BE CONTINUED;PART 3: THE FESTIVAL"),3:("L125a","L178",None),4:("L000","L091",None)}; SRC,MF=("script_e03.txt","moods_e03.json") if part>3 else ("script_e02.txt","moods.json")
+a,b,endc=CFG[part]; L=parse(SRC); ids=[l['id'] for l in L]; i0,i1=ids.index(a),ids.index(b)
 if i0 and 'chapter' in L[i0-1] and part>1: i0-=1
 L=L[i0:i1+1]
 # music mood changes, keyed by line id
-MOODS=json.load(open("moods.json"))
+MOODS=json.load(open(MF))
 t=.5;shots=[];words=[];lines=[];voice=[];fx=[];mood=[];prev=None
 def shot(t0,d,spk=None): shots.append(dict(t0=t0,dir=d,spk=spk))
 for l in L:
@@ -42,6 +42,7 @@ for i,s in enumerate(shots):
         fx.append((x-.05,'whoosh',.32))
         if '¢' in d or '$1' in d and 'sign' in d: fx.append((x+.18,'cash',.30))
         elif 'score=' in d: fx.append((x+.18,'ding',.28))
+        elif 'shred |' in d: fx.append((x,'shred',.8))
         elif 'screen=' in d: fx.append((x+.15,'click',.4))
         else: fx.append((x+.18,'pop',.4))
     if 'pushfast' in d: fx.append((x,'thud',.42))
