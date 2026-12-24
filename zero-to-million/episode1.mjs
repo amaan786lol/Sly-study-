@@ -9,10 +9,10 @@ S('a01','street',{tod:'dawn',cam:'mid:you',cast:'you@-3,.2:sleep',props:'homebox
 S('a02','street',{tod:'dawn',cam:'cu:you',cast:'you@-3:shock',props:'homebox@-3,-1.2 pigeon@-2.2',sfx:'coo@.1'},
  "you: Ah! Rent! We talked about this!",
  "narr: That is a pigeon. You named him Rent, because he shows up every single morning, and you never have anything to give him.");
-S('a03','street',{tod:'dawn',cam:'mid:you',cast:'you@-3:idle',props:'homebox@-1.4,-.6 pigeon@-4.2',money:0},
+S('a03','street',{tod:'dawn',cam:'mid:you',cast:'you@-3:idle',props:'homebox@-.7,-.7 pigeon@-4.2',money:0},
  "narr: Here is everything you own. One hoodie. One left shoe that is really good. One right shoe that is trying its best. And one cardboard box, which is your bedroom, your kitchen, and your front door.",
  "narr: Your bank account? Zero dollars. Not almost zero. Zero, zero.");
-S('a04','street',{tod:'dawn',cam:'low:you',cast:'you@-3:think',props:'homebox@-1.4,-.6 pigeon@-4.2'},
+S('a04','street',{tod:'dawn',cam:'low:you',cast:'you@-3:think',props:'homebox@-.7,-.7 pigeon@-4.2'},
  "you: Okay. Today is the day. Today, I start going to one million dollars.",
  "narr: The pigeon laughs at you. You didn't know pigeons could do that.");
 S('title1','title',{big:'ZERO TO A MILLION',small:'EPISODE 1  -  THE CROWN IN THE BOX',dur:4.5,sfx:'boom@.05 cash@.4',music:'hero'});
@@ -107,7 +107,7 @@ S('a32','street',{tod:'sunset',cam:'two:you,brick',cast:'you@-1:sad:crown brick@
  "narr: You look at Rosa. Rosa looks at the ground. She knows the rule. Everybody on this street knows the rule. Pay the Brickwells, or disappear.");
 S('a33','street',{tod:'sunset',cam:'low:brick',cast:'brick@1.4:proud',props:'limo@4,-1.8'},
  "brick: And this is just the beginning. Every sidewalk, every corner, every inch. My father owns it all. So where are you going to sell your little hats now, box kid? The moon?");
-S('a34','street',{tod:'night',cam:'mid:you',cast:'you@-3:sit',props:'homebox@-1.4,-.6 pigeon@-4.1 lamp@-5',music:'sad'},
+S('a34','street',{tod:'night',cam:'mid:you',cast:'you@-3:sit',props:'homebox@-.7,-.7 pigeon@-4.1 lamp@-5',music:'sad'},
  "narr: One hundred and one dollars, down to one dollar and one cent. In nine seconds.",
  "narr: You sit in your box. You could quit. Honestly, nobody would even notice. That's the hardest part about starting at the bottom. Nobody's watching.");
 S('a35','street',{tod:'night',cam:'cu:you',cast:'you@-3:hold',held:'you:tinycrown',props:'homebox@-1.4,-.8 pigeon@-4.1 lamp@-5',music:'mystery'},
@@ -188,7 +188,7 @@ S('b17','alley',{tod:'sunset',cam:'cu:you',cast:'you@-1:proud:crown pip@1:idle:c
 S('b18','alley',{tod:'storm',cam:'wide',cast:'you@-1:shock:crown pip@1:shock:crown',props:'shop@0,-1.6 stack@-3,-.6',fx:'rain shake',music:'sad',sfx:'thunder@.02 thunder@.6'},
  "pip: The crowns! Get the crowns inside!",
  "you: We don't have an inside! We have an alley!");
-S('b19','street',{tod:'storm',cam:'wide',cast:'you@-3:sad',crowd:9,crowdSad:1,fx:'rain',sfx:'thunder@.4'},
+S('b19','street',{tod:'storm',cam:'wide',cast:'you@-3:sad girl@.4:sad:crown',crowd:9,crowdCrown:3,crowdSad:1,fx:'rain',sfx:'thunder@.4'},
  "narr: All over the city, three hundred cardboard crowns turn into three hundred hats made of wet cereal. They slide down people's faces. The Queen of Tacos looks like a very sad burrito.");
 S('b20','alley',{tod:'storm',cam:'two:you,pip',cast:'you@-1:sad pip@1:sad',props:'shop@0,-1.6',fx:'rain'},
  "pip: We don't have to give the money back. The sign says all sales are final. I made the sign.",
@@ -312,11 +312,11 @@ S('c20','square',{tod:'day',cam:'low:father',cast:'father@2.4:shock brick@4:idle
 S('c21','square',{tod:'day',cam:'mid:brick',cast:'brick@0:kick',props:'hydrant@1.2,.3',crowd:10,crowdCrown:1,sfx:'splash@.55 splash@.75',fx:'spray shake'},
  "brick: Water! Say goodbye to your hats, box kid!",
  "narr: Brick opens the fire hydrant. A giant wave goes up over the entire crowd. And everybody screams, and closes their eyes, and waits for the soup.");
-S('c22','square',{tod:'day',cam:'wide',cast:'you@-2:proud:crown pip@-3.4:cheer:crown brick@2:shock',props:'hydrant@3.4,.3',crowd:16,crowdCrown:1,music:'hero',sfx:'ding@.1 cheer@.35',fx:'confetti'},
+S('c22','square',{tod:'day',cam:'wide',cast:'you@-2:proud:crown pip@-3.4:cheer:crown brick@2:shock',props:'hydrant@3.4,.3',crowd:16,crowdCrown:1,music:'hero',sfx:'ding@.1 cheer@.35',fx:'confetti drip'},
  "narr: But there's no soup. The water rolls right off. Two thousand crowns, shining in the sun.",
  "you: It's wax, Brick!",
  "narr: And only one person in the whole square is soaking wet.");
-S('c23','square',{tod:'day',cam:'two:you,brick',cast:'you@-1:hold:crown brick@1:sad',held:'you:cardcrown',crowd:6,crowdCrown:1,music:'sad'},
+S('c23','square',{tod:'day',cam:'two:you,brick',cast:'you@-1:hold:crown brick@1:sad',held:'you:cardcrown',fx:'drip',crowd:6,crowdCrown:1,music:'sad'},
  "narr: Everybody's laughing at him. And you know exactly what that feels like. So you do something that surprises even you.",
  "you: Here. We made an extra one.",
  "brick: It has my name on it.",

@@ -111,6 +111,7 @@ export class Actor{
       case'sit':body.position.y=-.5;lL.rotation.x=lR.rotation.x=-1.5;aL.rotation.set(-.6,0,-.1);aR.rotation.set(-.6,0,.1);head.rotation.x=.14;m='sad';break;
       case'sleep':body.rotation.x=-1.5;body.position.set(0,.28,0);aL.rotation.z=.4;aR.rotation.z=-.4;head.rotation.x=.15;m='sleep';break;
       case'kick':{const k=frac>.68&&frac<.86?s((frac-.68)/.18*3.14):0;lR.rotation.x=-1.5*k;torso.rotation.x=-.2*k;aL.rotation.z=.4+k;aR.rotation.z=-.4-k;m='smug';break}}
+    if(!moving&&Object.values(this.held).some(h=>h.visible)){aL.rotation.set(-1.15,0,-.35);aR.rotation.set(-1.15,0,.35);p='hold'}
     if(talking&&!moving){const g=s(t*5.3+ph)*.5+.5;head.rotation.x-=amp*.1;head.rotation.z+=s(t*3+ph)*.05;if(['idle','sad','proud'].includes(p)){aR.rotation.x-=.5+g*.6;aR.rotation.z=-.15}if(p==='idle')aL.rotation.x-=(1-g)*.5}
     const o=talking?(amp>.55?3:amp>.28?2:amp>.09?1:0):0;this.face(m,o,((t+ph*3)%3.7)<.13)}
 }
@@ -120,7 +121,7 @@ export function extra(seed,crownKind){const r=rng(seed*977+5),pick=a=>a[Math.flo
   b.rbox(.28,.68,.32,L.pants,-.18,.34,0).rbox(.28,.68,.32,L.pants,.18,.34,0).rbox(.72,.76,.42,L.shirt,0,1.04,0,.09).rbox(.2,.62,.24,L.shirt,-.47,1.05,.02,.06).rbox(.2,.62,.24,L.shirt,.47,1.05,.02,.06).rbox(.17,.15,.2,L.skin,-.47,.7,.02).rbox(.17,.15,.2,L.skin,.47,.7,.02);
   const h=new Batch().rbox(.68,.66,.62,L.skin,0,.34,0,.1);hairInto(h,L);const g=new T.Group(),hd=new T.Group();hd.position.y=1.46;hd.add(h.mesh());g.add(b.mesh(),hd);
   const fc=document.createElement('canvas');fc.width=fc.height=256;const ft=new T.CanvasTexture(fc);ft.colorSpace=T.SRGBColorSpace;const f=new T.Mesh(new T.PlaneGeometry(.62,.62),new T.MeshLambertMaterial({map:ft,transparent:true}));f.position.set(0,.31,.314);hd.add(f);
-  if(crownKind){const c=crown(crownKind===2?'brick':'card');c.position.y=.7;hd.add(c)}
+  if(crownKind){const c=crown(crownKind===2?'brick':'card');c.position.y=.7;if(crownKind===3){c.scale.set(1.12,.5,1.12);c.position.set(.05,.46,.03);c.rotation.set(.22,seed,.2)}hd.add(c)}
   g.scale.setScalar(.88+r()*.22);g.userData={hd,ph:r()*6,setMood:m=>{drawFace(fc.getContext('2d'),L,m,0,false);ft.needsUpdate=true}};return g}
 
 // ---- props ----
