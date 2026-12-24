@@ -110,7 +110,7 @@ S('a33','street',{tod:'sunset',cam:'low:brick',cast:'brick@1.4:proud',props:'lim
 S('a34','street',{tod:'night',cam:'mid:you',cast:'you@-3:sit',props:'homebox@-.7,-.7 pigeon@-4.1 lamp@-5',music:'sad'},
  "narr: One hundred and one dollars, down to one dollar and one cent. In nine seconds.",
  "narr: You sit in your box. You could quit. Honestly, nobody would even notice. That's the hardest part about starting at the bottom. Nobody's watching.");
-S('a35','street',{tod:'night',cam:'cu:you',cast:'you@-3:hold',held:'you:tinycrown',props:'homebox@-1.4,-.8 pigeon@-4.1 lamp@-5',music:'mystery'},
+S('a35','street',{tod:'night',cam:'cu:you',cast:'you@-3:hold',held:'you:tinycrown',props:'homebox@-.7,-.9 pigeon@-4.1 lamp@-5',music:'mystery'},
  "narr: But then the streetlight hits the crown. And you see something else in there. Behind the words. It's a tiny picture.",
  "you: Is that a clock?");
 S('a36','office',{tod:'night',cam:'mid:father',cast:'father@0,-1:idle brick@2.6,0:proud',music:'villain'},
@@ -146,7 +146,7 @@ S('b06','street',{tod:'day',cam:'two:you,pip',cast:'you@-1:think pip@.8:point',p
  "you: So Brick can't charge me to stand there?",
  "pip: Nobody can! And do you want to know the weirdest part? The name of it. It's called Crown Alley.",
  "narr: You feel the tiny crown in your pocket. It suddenly feels a little bit warm.");
-S('b07','alley',{tod:'day',cam:'wide',cast:'you@-1:idle pip@1:cheer',props:'trash@-3 trash@2.8 trash@0,-2 pigeon@-2',music:'chill'},
+S('b07','alley',{tod:'day',cam:'wide',cast:'you@-1:idle pip@1:cheer',props:'trash@-3 trash@2.8 trash@0,-2 pigeon@-2 raccoon@3.4,-1 raccoon@-3.6,-1.2',music:'chill'},
  "narr: Crown Alley is, how do we say this nicely, disgusting. There's a mattress. The mattress has a mattress.",
  "pip: I love it! It has so much potential!",
  "you: It has so many raccoons.");
@@ -244,7 +244,7 @@ S('c03','shop',{cam:'wide',cast:'you@-1.6:shock pip@0:shock fitz@2:idle',props:'
  "fitz: He's scared of what it means. And I can't prove it. Not without the clock.",
  "pip: What clock?",
  "fitz: The big one. In Founder's Square. It stopped the night the crown disappeared, and nobody has ever been able to start it again.");
-S('c04','alley',{tod:'day',cam:'two:you,mayor',cast:'you@-1:idle:crown mayor@6>1:walk pip@-2.6,-.4:idle:crown',props:'shop@0,-1.6',music:'hero',sfx:'whoosh@.1'},
+S('c04','alley',{tod:'day',cam:'two:you,mayor',cast:'you@-1:idle:crown mayor@6>1:walk pip@-2.6,-.4:idle:crown',props:'shop@0,-1.6 cat@2.3,.5 cat@3.3,-.4',music:'hero',sfx:'whoosh@.1'},
  "narr: Monday morning. A very sweaty woman comes running down your alley. It's the mayor.",
  "mayor: Are you the crown people? The parade is on Friday! I ordered two thousand party hats, and they sent me two thousand party cats!",
  "pip: Where are the cats now?",
@@ -280,7 +280,7 @@ S('c10','street',{tod:'night',cam:'two:you,pip',cast:'you@-1:sit pip@1:sit',prop
 S('c11','street',{tod:'night',cam:'cu:you',cast:'you@-1:think pip@1:sit',props:'homebox@-2.8,-.6 lamp@-4.6',music:'mystery',sfx:'ding@.8'},
  "narr: You put your hand on the side of the box. It's kept you dry. It's kept you warm. And you think about Brick, sitting on top of a mountain of them. Where nobody can get to it. In front of his father's perfect, perfect house.",
  "you: Pip. What does Mister Brickwell do, when something on his lawn looks like garbage?");
-S('c12','lawn',{tod:'dawn',cam:'two:brick,father',cast:'brick@1.2:shock father@-1.2:point',music:'villain',sfx:'boom@.05',fx:'shake'},
+S('c12','lawn',{tod:'dawn',cam:'two:brick,father',cast:'brick@1.2:shock father@-1.2:point',props:'raccoon@-5.1,-4.2,.5 cat@2.6,.7',music:'villain',sfx:'boom@.05',fx:'shake'},
  "father: What. Is. That.",
  "brick: It's strategy! I bought all the boxes, Dad! I beat them!",
  "father: There is a raccoon in my fountain! There is a cat in a party hat! Get this garbage off my lawn! All of it! To the curb! Now!");
