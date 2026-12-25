@@ -2,7 +2,7 @@
 // otherwise in this browser (for example when the game is hosted somewhere else).
 {
 const KEY = 'castle-clash-wallet';
-const PAID = ['medic', 'attacker', 'speedster', 'banker'];
+const PAID = ['medic', 'attacker', 'speedster', 'banker', 'archer', 'guardian', 'wizard'];
 // Reads today's saves ({coins, levels}) and the first version's ({coins, owned}).
 const clean = d => {
   const levels = { knight: 1 };

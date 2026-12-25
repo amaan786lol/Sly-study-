@@ -1,12 +1,14 @@
 // Drawing, controls and sound. The rules live in sim.js.
 import * as THREE from 'three';
 import { makeWorld, skyDome, slabColor } from './world.js';
+import { makeMan, pose, RGB, HPW } from './people.js';
 const { Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats } = globalThis.CastleSim, Wallet = globalThis.Wallet, { Net, cleanName, cleanCode } = globalThis.CastleNet, MODELS = globalThis.MODELS;
+const icon = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const ICON = { knight: 'sword', attacker: 'swords', medic: 'cross', speedster: 'bolt', archer: 'bow', guardian: 'shield', wizard: 'wand', banker: 'coin' }, MODEI = { collect: 'castle', battle: 'swords', king: 'crown' };
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
-const RGB = { red: '#c9302c', blue: '#2f68c8' };
 
 // ---------- scene ----------
 const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true });
@@ -19,9 +21,10 @@ const sun = new THREE.DirectionalLight('#fff0cf', 2.6);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
 Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 170 });
 scene.add(sun, sun.target);
+let sharp = 1, slow = 0; // on a slow device the picture gets a little softer so the game stays smooth
 function resize() {
   const w = innerWidth, h = innerHeight;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, document.body.classList.contains('touch') ? 1.6 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, document.body.classList.contains('touch') ? 1.6 : 2) * sharp);
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.fov = w < h ? 74 : 58; camera.updateProjectionMatrix();
 }
@@ -81,193 +84,11 @@ function makeCastle(team) {
   return mesh;
 }
 
-// The man has no skeleton in the file, so give him one: [name, parent, x, y, z]
-const BONES = [['hips', -1, 0, 0.8, 0], ['chest', 0, 0, 0.88, 0], ['head', 1, 0, 1.24, 0],
-  ['armL', 1, 0.23, 1.15, 0], ['foreL', 3, 0.31, 0.88, 0], ['armR', 1, -0.23, 1.15, 0], ['foreR', 5, -0.31, 0.88, 0],
-  ['legL', 0, 0.085, 0.78, 0], ['shinL', 7, 0.095, 0.43, 0], ['legR', 0, -0.085, 0.78, 0], ['shinR', 9, -0.095, 0.43, 0]];
-const SHINE = { hair: 0.42, white: 0.12, iris: 0.1, black: 0.1, leather: 0.45, shoes: 0.42, trim: 0.3, skin: 0.62, cloth: 0.88, pants: 0.85, brow: 0.8, lips: 0.45 };
-const makeManGeo = (m, hat) => {
-  const q = new Int16Array(bytes(m.pos)), nq = new Int8Array(bytes(m.nrm)), n = q.length / 3;
-  const pos = Float32Array.from(q, v => v * m.scale), nrm = Float32Array.from(nq, v => v / 127);
-  if (hat) for (const p of m.parts) if (p.name === 'hair') for (let i = p.start * 3; i < (p.start + p.count) * 3; i += 3) { // tuck the hair under the hat
-    const x = pos[i], y = pos[i + 1] - 1.575, z = pos[i + 2] + 0.035, d = Math.hypot(x, y, z), up = y * 0.94 - z * 0.33;
-    const k = 1 + (Math.min(1, 0.228 / d) - 1) * smooth(-0.03, 0.03, up);
-    pos[i] = x * k; pos[i + 1] = y * k + 1.575; pos[i + 2] = z * k - 0.035;
-  }
-  const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), rough = new Float32Array(n);
-  const cols = { red: new Float32Array(n * 3), blue: new Float32Array(n * 3) };
-  for (const p of m.parts) for (let i = p.start; i < p.start + p.count; i++) {
-    const x = pos[i * 3], y = pos[i * 3 + 1], ax = Math.abs(x), L = x > 0;
-    for (const t of ['red', 'blue']) {
-      const c = p.name === 'cloth' && t === 'blue' ? lin([0.16, 0.42, 0.85], true) : lin(p.color);
-      cols[t].set([c.r, c.g, c.b], i * 3);
-    }
-    rough[i] = SHINE[p.name];
-    let w = [];
-    if (p.name === 'pants' || p.name === 'shoes') {
-      const thigh = p.name === 'shoes' ? 1 : smooth(0.83, 0.68, y) * (y > 0.5 ? 0.5 + 0.5 * smooth(0, 0.03, ax) : 1);
-      const knee = smooth(0.49, 0.37, y), a = L ? 7 : 9;
-      w = [[a, thigh * (1 - knee)], [a + 1, thigh * knee], [0, 1 - thigh]];
-    } else if (p.name === 'cloth' || (p.name === 'skin' && y < 1.05)) {
-      const edge = y < 0.8 ? 0.245 - (y - 0.7) * 0.35 : Math.max(0.185, 0.21 - (y - 0.8) * 0.25);
-      const arm = p.name === 'skin' ? 1 : y < 0.95 ? smooth(edge - 0.008, edge + 0.008, ax) : smooth(0.16, 0.25, ax);
-      const elbow = smooth(0.94, 0.82, y), a = L ? 3 : 5;
-      const skirt = smooth(0.85, 0.67, y) * 0.55 * (1 - arm), hip = smooth(0.92, 0.84, y) * (1 - arm) - skirt;
-      w = arm > 0.001 ? [[a, arm * (1 - elbow)], [a + 1, arm * elbow], [1, 1 - arm]]
-        : [[1, 1 - Math.max(0, hip) - skirt], [0, Math.max(0, hip)], [7, skirt * smooth(-0.1, 0.1, x)], [9, skirt * smooth(0.1, -0.1, x)]];
-    } else if (p.name === 'leather' || (p.name === 'trim' && y < 1)) w = [[0, 0.5], [1, 0.5]];
-    else if (p.name === 'trim') w = [[1, 1]];
-    else { const h = smooth(1.2, 1.3, y); w = [[2, h], [1, 1 - h]]; }
-    const sum = w.reduce((a, b) => a + b[1], 0);
-    w.slice(0, 4).forEach(([b, v], k) => { si[i * 4 + k] = b; sw[i * 4 + k] = v / sum; });
-  }
-  const idx = new THREE.BufferAttribute(new Uint16Array(bytes(m.idx)), 1), out = {};
-  const A = { position: new THREE.BufferAttribute(pos, 3), normal: new THREE.BufferAttribute(nrm, 3), skinIndex: new THREE.BufferAttribute(si, 4), skinWeight: new THREE.BufferAttribute(sw, 4), aRough: new THREE.BufferAttribute(rough, 1) };
-  for (const t of ['red', 'blue']) {
-    const g = out[t] = new THREE.BufferGeometry();
-    for (const k in A) g.setAttribute(k, A[k]);
-    g.setAttribute('color', new THREE.BufferAttribute(cols[t], 3)); g.setIndex(idx);
-  }
-  return out;
-};
-const manGeo = { near: makeManGeo(MODELS.man.near), far: makeManGeo(MODELS.man.far), nearhat: makeManGeo(MODELS.man.near, true), farhat: makeManGeo(MODELS.man.far, true) };
-const manMat = new THREE.MeshStandardMaterial({ vertexColors: true });
-manMat.onBeforeCompile = s => {
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRough;varying float vRo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRo=aRough;');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRo;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vRo;')
-    .replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.)*.55;\n#include <opaque_fragment>'); // soft rim light
-};
-const std = (color, roughness, metalness = 0, more) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...more });
-const steel = std('#dfe6ec', 0.22, 0.75), gold = std('#f5c542', 0.32, 0.45), wood = std('#6b4226', 0.75), leather = std('#4a2b18', 0.5);
-const skinMat = std(new THREE.Color(...MODELS.man.near.parts.find(p => p.name === 'skin').color), 0.62);
-const white = std('#fdfaf0', 0.8), green = std('#2faa5a', 0.5), glow = std('#7dffb0', 0.3, 0, { emissive: '#2fd873', emissiveIntensity: 0.9 });
-const goldBlade = std('#ffd34d', 0.2, 0.55, { emissive: '#8a5a00', emissiveIntensity: 0.35 }), bright = std('#ffd21f', 0.6, 0, { side: THREE.DoubleSide }), dark = std('#23202b', 0.45), sack = std('#c79a5b', 0.85);
-const teamMat = { red: std('#c9302c', 0.8, 0, { side: THREE.DoubleSide }), blue: std('#2f68c8', 0.8, 0, { side: THREE.DoubleSide }) };
-const discGeo = new THREE.RingGeometry(0.64, 0.76, 72).rotateX(-Math.PI / 2);
-const HPW = 1.1, bar = c => new THREE.Mesh(new THREE.PlaneGeometry(HPW, 0.13), new THREE.MeshBasicMaterial({ color: c }));
-const part = (parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; parent.add(m); return m; };
-const G = {
-  palm: new THREE.SphereGeometry(0.044, 16, 12).scale(0.8, 1, 1.05), finger: new THREE.CapsuleGeometry(0.0125, 0.032, 4, 8), grip: new THREE.CylinderGeometry(0.017, 0.017, 0.2, 12).rotateX(Math.PI / 2),
-  ball: new THREE.SphereGeometry(0.03, 16, 12), guard: new THREE.CapsuleGeometry(0.02, 0.17, 6, 12), plus: new THREE.BoxGeometry(1, 0.32, 0.2),
-  blade: (() => { // tapered blade with a diamond cross-section
-    const sh = new THREE.Shape([[0, -0.042], [0.68, -0.034], [0.84, 0], [0.68, 0.034], [0, 0.042]].map(p => new THREE.Vector2(...p)));
-    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.004, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.012, bevelSegments: 1 }); return g.rotateY(-Math.PI / 2); })(),
-};
-const cross = (parent, mat, s, ...at) => { const c = new THREE.Group(); c.scale.setScalar(s); c.position.set(at[0], at[1], at[2]); c.rotation.set(at[3] || 0, at[4] || 0, 0); part(c, G.plus, mat); part(c, G.plus, mat, 0, 0, 0, 0, 0, Math.PI / 2); parent.add(c); return c; };
-function fist(bone, s) { // closed hand around the grip
-  const h = new THREE.Group(); h.position.set(s * 0.056, -0.232, 0.006); h.rotation.x = -0.5; bone.add(h);
-  part(h, G.palm, skinMat);
-  for (let i = 0; i < 4; i++) part(h, G.finger, skinMat, -s * 0.026, 0, 0.032 - i * 0.021, 0, 0, 0.15 * s);
-  part(h, G.finger, skinMat, -s * 0.008, 0.03, 0.03, 0, 0, 1.2);
-  return h;
-}
-function dress(B, cls, team, hand, lvl) {
-  const blade = lvl >= 3 ? goldBlade : steel; // level 3 weapons turn gold
-  if (cls === 'speedster') { // headband, scarf, lightning badge, ankle wings
-    const band = part(B.head, new THREE.TorusGeometry(0.222, 0.02, 10, 56), teamMat[team], 0, 0.375, -0.032, Math.PI / 2 - 0.2); band.scale.set(1.03, 1.0, 1.5);
-    const wrap = part(B.chest, new THREE.TorusGeometry(0.088, 0.034, 12, 36), bright, 0, 0.375, 0, Math.PI / 2 + 0.12); wrap.scale.set(1.05, 1, 1.1);
-    B.cape = new THREE.Group(); B.cape.position.set(0.03, 0.37, -0.09); B.chest.add(B.cape);
-    for (const [x, len, r] of [[0.045, 0.42, 0.12], [-0.045, 0.34, -0.12]]) part(B.cape, new THREE.BoxGeometry(0.075, len, 0.012).translate(0, -len / 2, 0), bright, x, 0, 0, 0.12, 0, r);
-    const bolt = new THREE.Shape([[0.02, 0.09], [-0.055, -0.012], [-0.008, -0.012], [-0.026, -0.09], [0.055, 0.02], [0.008, 0.02], [0.045, 0.09]].map(p => new THREE.Vector2(...p)));
-    part(B.chest, new THREE.ExtrudeGeometry(bolt, { depth: 0.012, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 1 }), bright, 0, 0.17, 0.128, -0.12);
-    const wing = new THREE.Shape(); wing.moveTo(0, 0); wing.quadraticCurveTo(-0.04, 0.1, -0.17, 0.13); wing.quadraticCurveTo(-0.12, 0.09, -0.14, 0.07); wing.quadraticCurveTo(-0.09, 0.05, -0.1, 0.02); wing.quadraticCurveTo(-0.05, 0.02, 0, 0);
-    const wg = new THREE.ExtrudeGeometry(wing, { depth: 0.01, bevelEnabled: true, bevelSize: 0.005, bevelThickness: 0.005, bevelSegments: 1 });
-    for (const [b, s] of [[B.shinL, 1], [B.shinR, -1]]) part(b, wg, white, s * 0.05, -0.23, -0.03, 0, s > 0 ? -2.4 : -0.74, 0).scale.setScalar(1.15);
-  }
-  if (cls === 'banker') { // top hat, monocle, coin medal, money bag
-    const hat = new THREE.Group(); hat.position.set(0, 0.335, -0.035); hat.rotation.x = -0.24; B.head.add(hat);
-    part(hat, new THREE.CylinderGeometry(0.245, 0.226, 0.3, 48), dark, 0, 0.21, 0); part(hat, new THREE.CylinderGeometry(0.34, 0.34, 0.018, 56), dark, 0, 0.065, 0);
-    part(hat, new THREE.TorusGeometry(0.34, 0.012, 8, 64), dark, 0, 0.065, 0, Math.PI / 2); part(hat, new THREE.CylinderGeometry(0.234, 0.231, 0.055, 48), gold, 0, 0.105, 0);
-    part(B.head, new THREE.TorusGeometry(0.047, 0.007, 8, 32), gold, 0.079, 0.279, 0.208, 0, 0.32);
-    part(B.chest, new THREE.TorusGeometry(0.1, 0.007, 8, 40), gold, 0, 0.265, 0.075, -0.75).scale.set(1, 1.15, 1);
-    part(B.chest, new THREE.CylinderGeometry(0.045, 0.045, 0.014, 32), gold, 0, 0.17, 0.148, Math.PI / 2 - 0.1);
-    const bag = new THREE.Group(); bag.position.set(0.2, -0.02, -0.1); B.hips.add(bag);
-    part(bag, new THREE.SphereGeometry(0.085, 24, 18), sack, 0, -0.03, 0).scale.set(1, 1.1, 0.95); part(bag, new THREE.CylinderGeometry(0.05, 0.026, 0.05, 20), sack, 0, 0.085, 0);
-    part(bag, new THREE.TorusGeometry(0.03, 0.009, 8, 24), gold, 0, 0.062, 0, Math.PI / 2); part(bag, new THREE.CylinderGeometry(0.036, 0.036, 0.012, 28), gold, 0.08, -0.03, -0.03, 0, 0.35, Math.PI / 2);
-  }
-  if (cls === 'medic') { // healing staff, white cap, satchel
-    part(hand, new THREE.CylinderGeometry(0.016, 0.02, 1.15, 12), wood, -0.012, 0, 0.12, Math.PI / 2);
-    part(hand, new THREE.TorusGeometry(0.075, 0.013, 10, 28, 4.4), gold, -0.012, 0, 0.77, Math.PI / 2, Math.PI / 2, 0.95);
-    part(hand, new THREE.SphereGeometry(0.044 + lvl * 0.006, 20, 14), lvl >= 3 ? goldBlade : glow, -0.012, 0, 0.78);
-    const cap = part(B.head, new THREE.SphereGeometry(0.247, 32, 16, 0, Math.PI * 2, 0, 1.25), white, 0, 0.335, -0.035, -0.32); cap.scale.set(1, 0.98, 1);
-    part(cap, new THREE.TorusGeometry(0.236, 0.018, 10, 48), teamMat[team], 0, 0.077, 0, Math.PI / 2);
-    cross(cap, green, 0.1, 0, 0.13, 0.215, -0.52);
-    const strap = [[-0.13, 1.2, 0.075], [-0.05, 1.12, 0.137], [0.05, 1.01, 0.152], [0.14, 0.9, 0.135], [0.205, 0.83, 0.03], [0.14, 0.9, -0.14], [0.05, 1.01, -0.152], [-0.05, 1.12, -0.13], [-0.13, 1.2, -0.08], [-0.15, 1.232, 0]];
-    part(B.chest, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(strap.map(p => new THREE.Vector3(p[0], p[1] - 0.88, p[2])), true), 80, 0.013, 8, true), leather);
-    const bag = part(B.hips, new THREE.BoxGeometry(0.075, 0.15, 0.18), white, 0.232, -0.06, 0.0, 0, 0, 0.1);
-    part(bag, new THREE.BoxGeometry(0.085, 0.05, 0.19), leather, 0, 0.055, 0); cross(bag, green, 0.075, 0.042, -0.02, 0, 0, Math.PI / 2);
-  } else {
-    const w = new THREE.Group(); w.position.x = -0.012; hand.add(w);
-    part(w, G.grip, leather); part(w, G.ball, gold, 0, 0, -0.115); part(w, G.guard, gold, 0, 0, 0.1); part(w, G.blade, blade, 0.002, 0, 0.115);
-  }
-  if (cls === 'attacker') { // helmet with crest, shoulder plates, cape, shield
-    const helm = part(B.head, new THREE.SphereGeometry(0.252, 36, 18, 0, Math.PI * 2, 0, 1.42), std('#cfd8e0', 0.25, 0.7, { side: THREE.DoubleSide }), 0, 0.33, -0.035, -0.36);
-    part(helm, new THREE.TorusGeometry(0.25, 0.017, 10, 48), gold, 0, 0.038, 0, Math.PI / 2);
-    const crest = new THREE.Shape(); crest.absarc(0, 0, 0.35, -0.15, 2.5); crest.absarc(0, 0, 0.235, 2.5, -0.15, true);
-    part(helm, new THREE.ExtrudeGeometry(crest, { depth: 0.03, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, curveSegments: 24 }), teamMat[team], 0.015, 0, 0, 0, -Math.PI / 2, 0).rotation.set(0, -Math.PI / 2, 0);
-    for (const [b, s] of [[B.armL, 1], [B.armR, -1]]) {
-      const p = part(b, new THREE.SphereGeometry(0.105, 24, 12, 0, Math.PI * 2, 0, 1.45), steel, s * 0.02, -0.03, 0, 0, 0, -s * 0.55); part(p, new THREE.TorusGeometry(0.104, 0.009, 8, 32), gold, 0, 0.012, 0, Math.PI / 2);
-    }
-    const cape = new THREE.PlaneGeometry(0.4, 0.72, 10, 10), a = cape.attributes.position;
-    for (let i = 0; i < a.count; i++) { const t = 0.5 - a.getY(i) / 0.72, x = a.getX(i) * (0.85 + t * 0.5); a.setXYZ(i, x, a.getY(i) - 0.36, -0.045 * t * 2 + Math.cos(x * 32) * 0.013 * t + x * x * 0.8); }
-    cape.computeVertexNormals(); B.cape = part(B.chest, cape, teamMat[team], 0, 0.31, -0.125); B.cape.rotation.x = 0.12;
-    const sh = new THREE.Group(); sh.position.set(0.105, -0.15, 0.02); sh.rotation.set(0, Math.PI / 2, 0); B.foreL.add(sh);
-    part(sh, new THREE.SphereGeometry(0.42, 36, 10, 0, Math.PI * 2, 0, 0.52), teamMat[team], 0, 0, -0.36, Math.PI / 2);
-    part(sh, new THREE.TorusGeometry(0.21, 0.018, 10, 48), gold); part(sh, new THREE.SphereGeometry(0.045, 20, 12), gold, 0, 0, 0.055);
-  }
-}
-function makeMan(team, isYou, plain, cls = 'knight', lvl = 1) {
-  const hat = cls === 'knight' || cls === 'speedster' ? '' : 'hat';
-  const root = new THREE.Group(), body = new THREE.Group(), bones = [];
-  BONES.forEach(([name, p, x, y, z]) => {
-    const b = new THREE.Bone(); b.name = name;
-    if (p < 0) { b.position.set(x, y, z); body.add(b); }
-    else { const q = BONES[p]; b.position.set(x - q[2], y - q[3], z - q[4]); bones[p].add(b); }
-    bones.push(b);
-  });
-  const mesh = new THREE.SkinnedMesh(manGeo['near' + hat][team], manMat);
-  mesh.castShadow = true; mesh.frustumCulled = false;
-  body.add(mesh); body.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones), new THREE.Matrix4());
-  root.add(body); root.scale.setScalar(1.12);
-  const B = Object.fromEntries(bones.map(b => [b.name, b]));
-  const hand = fist(B.foreR, -1); fist(B.foreL, 1); dress(B, cls, team, hand, lvl);
-  const o = { root, body, B, mesh, team, hat, walk: 0 };
-  if (!plain) {
-    o.disc = new THREE.Mesh(discGeo, new THREE.MeshBasicMaterial({ color: isYou ? '#f5c542' : RGB[team], transparent: true, opacity: 0.9, depthWrite: false }));
-    o.disc.position.y = 0.06; root.add(o.disc);
-    if (!isYou) {
-      o.hp = new THREE.Group(); o.hp.position.y = 2.1; o.fill = bar(team === 'red' ? '#ff5a4d' : '#58a0ff'); o.fill.position.z = 0.01;
-      const back = bar('#2a1a12'); back.scale.set(1.08, 1.5, 1); o.hp.add(back, o.fill); root.add(o.hp);
-    }
-    if (cls === 'medic') { const r = HEAL_RANGE / 1.12; o.aura = new THREE.Mesh(new THREE.RingGeometry(r - 0.12, r, 96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#5dff9c', transparent: true, opacity: 0.55, depthWrite: false })); o.aura.position.y = 0.07; root.add(o.aura); }
-  }
-  return o;
-}
-function pose(m, speed, swing, air, dead, dt, t) {
-  const B = m.B, run = clamp(speed / 7, 0, 1);
-  m.walk += dt * (3 + speed * 1.45) * (speed > 0.2 ? 1 : 0);
-  const s = Math.sin(m.walk), k = Math.min(1, dt * 16), to = (b, ax, v) => { b.rotation[ax] += (v - b.rotation[ax]) * k; };
-  const idle = Math.sin(t * 2 + m.root.id) * 0.03;
-  if (air) { to(B.legL, 'x', -0.7); to(B.legR, 'x', 0.35); to(B.shinL, 'x', 0.9); to(B.shinR, 'x', 0.7); }
-  else {
-    to(B.legL, 'x', -s * 0.85 * run); to(B.legR, 'x', s * 0.85 * run);
-    to(B.shinL, 'x', Math.max(0, Math.cos(m.walk)) * 1.15 * run); to(B.shinR, 'x', Math.max(0, -Math.cos(m.walk)) * 1.15 * run);
-  }
-  to(B.armL, 'x', s * 0.8 * run + idle); to(B.foreL, 'x', -0.25 - 0.8 * run);
-  if (swing > 0) {
-    const p = 1 - swing / 0.4, a = p < 0.35 ? -2.7 * (p / 0.35) : -2.7 + 2.3 * smooth(0.35, 0.75, p);
-    B.armR.rotation.x = a; B.foreR.rotation.x = -0.25; B.chest.rotation.y = p < 0.35 ? -0.35 * p / 0.35 : -0.35 + 0.8 * smooth(0.35, 0.75, p);
-  } else { to(B.armR, 'x', -s * 0.45 * run - 0.25 - idle); to(B.foreR, 'x', -0.7); to(B.chest, 'y', s * 0.1 * run); }
-  to(B.chest, 'x', run * 0.14 + idle * 0.5); to(B.head, 'x', -run * 0.1);
-  B.hips.position.y = 0.8 + (air ? 0 : Math.abs(Math.cos(m.walk)) * 0.045 * run);
-  if (B.cape) B.cape.rotation.x = 0.12 + run * 0.55 + Math.sin(t * 7) * 0.05 * run;
-  m.body.rotation.x += ((dead ? -Math.PI / 2 : 0) - m.body.rotation.x) * Math.min(1, dt * 9);
-  m.body.position.y = dead ? 0.15 : 0;
-}
+const wood = new THREE.MeshStandardMaterial({ color: '#6b4226', roughness: 0.75 });
 
 // ---------- maps and modes ----------
-const setup = { mode: 'collect', map: 'meadow' }; // remembered in this browser, only for convenience
-try { const o = JSON.parse(localStorage.getItem('castle-clash-setup')); if (MODES[o?.mode]) setup.mode = o.mode; if (MAPS[o?.map]) setup.map = o.map; } catch { /* use the defaults */ }
+const setup = { mode: 'collect', map: 'meadow', team: 'red' }; // remembered in this browser, only for convenience
+try { const o = JSON.parse(localStorage.getItem('castle-clash-setup')); if (MODES[o?.mode]) setup.mode = o.mode; if (MAPS[o?.map]) setup.map = o.map; if (o?.team === 'blue') setup.team = 'blue'; } catch { /* use the defaults */ }
 let world = null, worldId = '';
 function showMap(id) {
   if (id === worldId) return;
@@ -276,15 +97,16 @@ function showMap(id) {
 }
 showMap(setup.map);
 
-// ---------- title scene: both castles side by side ----------
-const menuSet = new THREE.Group(), menuMen = [];
+// ---------- title scene: your hero on a stage, both castles behind ----------
+const menuSet = new THREE.Group(); let hero = null, heroYaw = 0.3, heroSwing = 0;
 let picked = 'knight', played = 'knight';
-for (const [team, s] of [['red', -1], ['blue', 1]]) {
-  const c = makeCastle(team); c.position.set(s * 11.5, CFG.slabH, -14); menuSet.add(c);
-}
-function dressMenu() { // the title-screen fighters wear the class you are looking at
-  menuMen.splice(0).forEach(m => menuSet.remove(m.root));
-  for (const [team, s] of [['red', -1], ['blue', 1]]) { const m = makeMan(team, false, true, picked, Math.max(1, Wallet.level(picked))); m.root.position.set(s * 3.2, 0, 7); m.root.rotation.y = -s * 0.35; m.root.scale.setScalar(2.1); menuSet.add(m.root); menuMen.push(m); }
+for (const [team, s] of [['red', -1], ['blue', 1]]) { const c = makeCastle(team); c.position.set(s * 14, CFG.slabH, -34); c.rotation.y = -s * 0.25; menuSet.add(c); }
+{ const st = new THREE.MeshStandardMaterial({ color: '#b9b2a4', roughness: 0.85 }), rim = new THREE.MeshStandardMaterial({ color: '#f2b733', roughness: 0.3, metalness: 0.8 });
+  for (const [r0, r1, h, y] of [[1.12, 1.2, 0.16, 0.08], [0.94, 1.0, 0.14, 0.23]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 48), st); m.position.y = y; m.receiveShadow = m.castShadow = true; menuSet.add(m); }
+  const t = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.025, 10, 64).rotateX(Math.PI / 2), rim); t.position.y = 0.3; menuSet.add(t); }
+function dressMenu(swing) {
+  if (hero) { menuSet.remove(hero.root); hero.dispose(); }
+  hero = makeMan(setup.team, false, true, picked, Math.max(1, Wallet.level(picked))); hero.root.position.y = 0.3; menuSet.add(hero.root); if (swing) heroSwing = 0.4;
 }
 dressMenu();
 scene.add(menuSet); world.userData.field.visible = false;
@@ -298,12 +120,33 @@ function burst(x, y, z, color, n) {
   const mat = new THREE.MeshBasicMaterial({ color });
   for (let i = 0; i < n; i++) { const m = new THREE.Mesh(sparkGeo, mat); m.position.set(x, y, z); scene.add(m); sparks.push({ m, v: new THREE.Vector3((Math.random() - 0.5) * 8, 2 + Math.random() * 5, (Math.random() - 0.5) * 8), t: 0.7 }); }
 }
-function clearMatch() { if (view) scene.remove(view.g); view = null; sparks.splice(0).forEach(s => scene.remove(s.m)); }
+// ---------- arrows, magic, sword trails and numbers ----------
+const fx = [], flash = (color, op = 0.9) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+const effectAt = (m, life, step) => { scene.add(m); fx.push({ m, t: life, life, step }); };
+const trailGeo = (() => { const g = new THREE.RingGeometry(0.75, 1.55, 28, 1, -1.15, 2.3), a = g.attributes.position, c = []; for (let i = 0; i < a.count; i++) { const k = (Math.atan2(a.getY(i), a.getX(i)) + 1.15) / 2.3; c.push(k * k, k * k, k * k); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; })();
+const ringGeo = new THREE.RingGeometry(0.82, 1, 48).rotateX(-Math.PI / 2), orbGeo = new THREE.IcosahedronGeometry(1, 2);
+const arrow = (() => { const g = new THREE.Group(), w = new THREE.MeshStandardMaterial({ color: '#8a5a34' }), s = new THREE.MeshStandardMaterial({ color: '#dfe6ec', roughness: 0.25, metalness: 0.7 }), f = new THREE.MeshStandardMaterial({ color: '#fff', side: THREE.DoubleSide });
+  const part = (geo, m, z) => { const q = new THREE.Mesh(geo, m); q.position.z = z; g.add(q); return q; }; part(new THREE.CylinderGeometry(0.014, 0.014, 0.8, 8).rotateX(Math.PI / 2), w, 0); part(new THREE.ConeGeometry(0.04, 0.12, 8).rotateX(Math.PI / 2), s, 0.45); for (const r of [0, 1]) part(new THREE.PlaneGeometry(0.13, 0.18), f, -0.32).rotation.set(-Math.PI / 2, r * Math.PI / 2, 0); return g; })();
+const words = new Map();
+function pop(text, color, x, y, z) { // a number that floats up
+  const key = text + color; if (!words.has(key)) { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.font = '800 52px "Alegreya Sans",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 11; g.lineJoin = 'round'; g.strokeStyle = '#2a1a12'; g.strokeText(text, 64, 34); g.fillStyle = color; g.fillText(text, 64, 34); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; words.set(key, t); }
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: words.get(key), transparent: true, depthTest: false })); s.position.set(x + (Math.random() - 0.5) * 0.5, y, z); s.scale.set(1.5, 0.75, 1);
+  effectAt(s, 0.8, (m, k, dt) => { m.position.y += dt * 1.6; m.material.opacity = Math.min(1, (1 - k) * 2.5); });
+}
+function drawShots(dt) {
+  const live = new Set(sim.shots);
+  for (const [s, m] of view.shots) if (!live.has(s)) { scene.remove(m); view.shots.delete(s); }
+  for (const s of sim.shots) {
+    let m = view.shots.get(s); if (!m) { if (s.magic) { m = new THREE.Mesh(orbGeo, flash('#8fe0ff', 1)); m.scale.setScalar(0.24); const h = new THREE.Mesh(orbGeo, flash(RGB[s.f.team], 0.45)); h.scale.setScalar(2); m.add(h); } else m = arrow.clone(); scene.add(m); view.shots.set(s, m); }
+    m.position.set(s.x, s.y, s.z); m.rotation.y = s.yaw; if (s.magic && Math.random() < dt * 40) { const p = new THREE.Mesh(orbGeo, flash('#8fe0ff', 0.8)); p.position.copy(m.position); p.scale.setScalar(0.13); effectAt(p, 0.35, (q, k) => q.scale.setScalar(0.13 * (1 - k) + 0.001)); }
+  }
+}
+function clearMatch() { if (view) { scene.remove(view.g); view.men.forEach(m => m.dispose()); view.shots.forEach(m => scene.remove(m)); } view = null; fx.splice(0).forEach(f => scene.remove(f.m)); sparks.splice(0).forEach(s => scene.remove(s.m)); }
 function start(t, saved) {
   team = t; sim = new Sim(t, saved, played, Math.max(1, Wallet.level(played)), setup); begin(saved);
 }
 function addMan(f) {
-  const you = f === sim.player, m = makeMan(f.team, you, false, f.cls, f.lvl); m.key = manKey(f); if (online && f.owner && !you) m.root.add(nameTag(f.name)); return m;
+  const you = f === sim.player, m = makeMan(f.team, you, false, f.cls, f.lvl, you ? 0 : (f.slot + (f.team === 'red' ? 0 : 2)) % 4); m.key = manKey(f); if (online && f.owner && !you) m.root.add(nameTag(f.name)); return m;
 }
 const manKey = f => [f.cls, f.lvl, f === sim.player, f.owner ? f.name : ''].join();
 function nameTag(text) {
@@ -313,7 +156,7 @@ function nameTag(text) {
 }
 function begin(saved) {
   clearMatch(); showMap(sim.map);
-  const g = new THREE.Group(); view = { g, men: [], castles: [] };
+  const g = new THREE.Group(); view = { g, men: [], castles: [], shots: new Map() };
   if (saved) for (const f of sim.fighters) { f.cls ??= 'knight'; f.lvl ??= 1; f.healed ??= 0; f.swc ??= 0; f.sp ??= 0; }
   for (const f of sim.fighters) { const m = addMan(f); g.add(m.root); view.men.push(m); }
   for (const c of sim.castles) {
@@ -323,10 +166,11 @@ function begin(saved) {
     const zone = flat(0.1, CFG.ring - 0.6, c.team ? RGB[c.team] : '#f5c542', 0.2, 0.03), edge = flat(CFG.ring - 0.6, CFG.ring, '#fff6df', 0.9, 0.04), arc = flat(CFG.ring - 0.75, CFG.ring + 0.15, RGB[c.team === 'red' ? 'blue' : 'red'], 1, 0.05);
     view.castles.push({ m, zone, edge, arc });
   }
-  scene.add(g); menuSet.visible = false; world.userData.field.visible = true; mode = 'play';
+  scene.add(g); menuSet.visible = false; world.userData.field.visible = true; mode = 'play'; camera.clearViewOffset(); resize();
+  $('hitI').setAttribute('href', '#i-' + ICON[sim.player.cls]); $('hitT').textContent = { archer: 'Shoot', wizard: 'Magic' }[sim.player.cls] || 'Attack';
   yaw = sim.player.yaw; pitch = 0.3; lastLook = -9; fresh = true;
-  if (sim.mode !== 'collect') $('score').innerHTML = [team, team === 'red' ? 'blue' : 'red'].map((t, i) => `<div class="team pts" style="background:${RGB[t]}">${i ? 'Them' : 'You'}<b id="pt-${t}">0</b></div>`).join('');
-  else $('score').innerHTML = [team === 'red' ? 'blue' : 'red', team].map((t, i) => `<div class="team" style="background:${RGB[t]}">${i ? 'Protect' : 'Collect'}<div>${sim.castles.filter(c => c.team === t).map(c => { const n = sim.castles.indexOf(c); return `<svg viewBox="0 0 32 32"><defs><clipPath id="k${n}"><path d="M3 29V9h4v3h3V9h3l3-6 3 6h3v3h3V9h4v20z"/></clipPath></defs><g clip-path="url(#k${n})"><path fill="${t === 'red' ? '#7d1420' : '#152f7a'}" d="M0 0h32v32H0z"/><path id="f${n}" fill="#f5c542" d="M0 0h32v32H0z"/></g></svg>`; }).join('')}</div></div>`).join('');
+  if (sim.mode !== 'collect') $('score').innerHTML = [team, team === 'red' ? 'blue' : 'red'].map((t, i) => `<div class="team pts box ${t}">${i ? 'Them' : 'You'}<b id="pt-${t}">0</b></div>`).join('');
+  else $('score').innerHTML = [team === 'red' ? 'blue' : 'red', team].map((t, i) => `<div class="team box ${t}">${i ? 'Protect' : 'Collect'}<div>${sim.castles.filter(c => c.team === t).map(c => { const n = sim.castles.indexOf(c); return `<svg viewBox="0 0 32 32"><defs><clipPath id="k${n}"><path d="M3 29V9h4v3h3V9h3l3-6 3 6h3v3h3V9h4v20z"/></clipPath></defs><g clip-path="url(#k${n})"><path fill="${t === 'red' ? '#7d1420' : '#152f7a'}" d="M0 0h32v32H0z"/><path id="f${n}" fill="#f5c542" d="M0 0h32v32H0z"/></g></svg>`; }).join('')}</div></div>`).join('');
   for (const id of ['menu', 'pause', 'end', 'online']) $(id).hidden = true;
   $('hud').hidden = false; held.clear(); stick.x = stick.z = 0; wantHit = wantJump = false;
   $('keys').style.opacity = 1;
@@ -344,7 +188,7 @@ function pause(on) {
     $('pause').hidden = false;
   } else if (!on && mode === 'pause') { mode = 'play'; $('pause').hidden = true; }
 }
-function toMenu() { if (online) { online = false; net.leave(); } clearMatch(); sim = null; mode = 'menu'; menuSet.visible = true; showMap(setup.map); world.userData.field.visible = false; shop(); $('hud').hidden = $('pause').hidden = $('end').hidden = true; $('menu').hidden = false; }
+function toMenu() { if (online) { online = false; net.leave(); } clearMatch(); sim = null; mode = 'menu'; menuSet.visible = true; showMap(setup.map); world.userData.field.visible = false; shop(); $('hud').hidden = $('pause').hidden = $('end').hidden = true; $('menu').hidden = false; panel('home'); }
 function finish(pay) {
   mode = 'end'; document.exitPointerLock?.();
   const won = sim.winner === team, me = sim.player, s = Math.round(sim.time);
@@ -352,12 +196,12 @@ function finish(pay) {
   $('eP').textContent = sim.mode === 'king' ? `${won ? 'Your team' : 'The other team'} held the golden castle to ${MODES.king.goal} points.` : sim.mode === 'battle' ? `${won ? 'Your team' : 'The other team'} beat ${MODES.battle.goal} rivals first.`
     : won ? 'Your team collected all three castles.' : 'They collected all three of your castles.';
   const n = sim.castles.filter(c => c.team !== team && c.collected).length;
-  $('eS').innerHTML = `${sim.mode === 'collect' ? `<span><b>${n}</b>castles collected</span>` : `<span><b>${Math.floor(sim.score[team])}</b>team score</span>`}<span><b>${me.kills}</b>knights you beat</span><span><b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>match time</span>`;
+  $('eS').innerHTML = `${sim.mode === 'collect' ? `<span><b>${n}</b>castles collected</span>` : `<span><b>${Math.floor(sim.score[team])}</b>team score</span>`}<span><b>${me.kills}</b>rivals you beat</span><span><b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>match time</span>`;
   if (won && pay) Wallet.earn(stats(me.cls, me.lvl).coins);
-  $('eC').textContent = `You earned ${stats(me.cls, me.lvl).coins} coins`;
+  $('eC').lastElementChild.textContent = `You earned ${stats(me.cls, me.lvl).coins} coins`;
   $('eC').hidden = !won; if (me.healed >= 1) $('eP').textContent += ` You healed ${Math.round(me.healed)} health.`;
-  $('bAgain').textContent = online ? 'Back to the waiting room' : 'Play again'; $('bSwap').textContent = online ? 'Leave online game' : 'Change team or class';
-  $('pause').hidden = true; $('bAgain').className = 'go ' + team; $('end').hidden = false; tune(won ? [523, 659, 784, 1047] : [392, 349, 311, 262], 0.16);
+  $('bAgain').lastElementChild.textContent = online ? 'Back to the waiting room' : 'Play again'; $('bSwap').lastElementChild.textContent = online ? 'Leave online game' : 'Main menu';
+  $('pause').hidden = true; $('end').hidden = false; tune(won ? [523, 659, 784, 1047] : [392, 349, 311, 262], 0.16);
 }
 
 // ---------- online ----------
@@ -394,21 +238,21 @@ function showOnline(quiet) { // quiet: only refresh it if it is already open
   const P = net.players(), found = net.host || net.hostInfo;
   $('oShow').textContent = net.code;
   for (const t of ['red', 'blue']) $('o-' + t).replaceChildren(...P.filter(p => p.team === t).map(p => el('span', `${p.name}${p.peer === net.me ? ' (you)' : ''}, ${CLASSES[p.cls].name} ${p.lvl}`)));
-  $('oSetup').hidden = !net.host; if (net.setup) { $('oMode').value = net.setup.mode; $('oMap').value = net.setup.map; }
-  $('oStart').hidden = !net.host; $('oStart').textContent = P.length > 1 ? `Start with ${P.length} players` : 'Start (computer players fill in)';
+  $('oSetup').hidden = !net.host; if (net.setup) for (const [id, v] of [['oMode', net.setup.mode], ['oMap', net.setup.map]]) for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.k === v);
+  $('oStart').hidden = !net.host; $('oStart').lastElementChild.textContent = P.length > 1 ? `Start with ${P.length} players` : 'Start';
   const boss = !net.host && net.hostInfo && P.find(p => p.peer === net.hostInfo.peer);
   $('oMsg').textContent = !found ? `Nobody is in game ${net.code} yet. Check the code, or wait for your friend.` : net.host ? '' : net.phase === 'play' ? 'A match is on. You will join as soon as there is a free place.' : `${MODES[net.setup.mode].name} on ${MAPS[net.setup.map].name}. Waiting for ${boss ? boss.name : 'the host'} to start.`;
 }
 async function goOnline(code, make) {
   audio(); $('oName').onchange(); $('oMsg').textContent = 'Connecting…'; $('oNew').disabled = $('oJoin').disabled = true;
-  try { await net.open(code, { name: nick, cls: played, lvl: Math.max(1, Wallet.level(played)), team: net.team || 'red' }, make ? setup : null); }
+  try { await net.open(code, { name: nick, cls: played, lvl: Math.max(1, Wallet.level(played)), team: setup.team }, make ? setup : null); }
   catch { await net.leave(); showOnline(); $('oMsg').textContent = 'That did not connect. Please try again.'; return; }
   if (!make) { // join the smaller team
     setTimeout(() => { if (!net.on || net.sim) return; const o = net.players().filter(p => p.peer !== net.me), r = o.filter(p => p.team === 'red').length; if (r * 2 > o.length) net.setWho({ team: 'blue' }); }, 900);
   }
   showOnline();
 }
-for (const [id, key, list] of [['oMode', 'mode', MODES], ['oMap', 'map', MAPS]]) { for (const k in list) $(id).add(new Option(list[k].name, k)); $(id).onchange = () => net.setSetup({ [key]: $(id).value }); }
+for (const [id, key, list] of [['oMode', 'mode', MODES], ['oMap', 'map', MAPS]]) for (const k in list) { const b = el('button'); b.dataset.k = k; b.innerHTML = (key === 'map' ? `<img alt="" src="img/map-${k}.webp">` : icon(MODEI[k])) + list[k].name; b.onclick = () => net.setSetup({ [key]: k }); $(id).append(b); }
 $('bOnline').onclick = () => { audio(); $('oMsg').textContent = ''; showOnline(); };
 $('oNew').onclick = () => goOnline('', true);
 $('oForm').onsubmit = e => { e.preventDefault(); if ($('oCode').value.length === 4) goOnline($('oCode').value); else $('oMsg').textContent = 'The code is 4 letters.'; };
@@ -428,9 +272,13 @@ const tune = (n, gap) => n.forEach((f, i) => beep(f, 0.35, 'triangle', 0.14, f, 
 
 function handle(e) {
   const me = sim.player, near = f => Math.hypot(f.x - me.x, f.z - me.z) < 18;
-  if (e.t === 'swing' && near(e.f)) beep(520, 0.12, 'sawtooth', e.f === me ? 0.04 : 0.015, 160);
+  if (e.t === 'swing') {
+    const k = stats(e.f.cls, e.f.lvl); if (near(e.f)) { if (k.splash) beep(300, 0.3, 'sine', 0.06, 900); else if (k.range) beep(900, 0.1, 'triangle', 0.05, 220); else beep(520, 0.12, 'sawtooth', e.f === me ? 0.04 : 0.015, 160); }
+    if (!k.range && near(e.f)) { const f = e.f, m = new THREE.Mesh(trailGeo, flash(f.lvl >= 3 ? '#ffd873' : '#ffffff', 0)); m.material.vertexColors = true; m.rotation.order = 'YXZ'; effectAt(m, 0.4, (q, t) => { q.position.set(f.x, f.y + 1.25, f.z); q.rotation.set(-Math.PI / 2 + 0.5, f.yaw - Math.PI / 2, 0); q.rotation.set(0.35, f.yaw - Math.PI / 2 + 0.2, 0.25 - t * 0.6); q.material.opacity = t > 0.3 ? Math.max(0, 0.75 - Math.abs(t - 0.52) * 2.6) : 0; }); }
+  }
+  if (e.t === 'land' && e.s.magic) { const s = e.s; if (near(s)) beep(160, 0.35, 'sawtooth', 0.06, 50); burst(s.x, s.y, s.z, '#8fe0ff', 10); for (const [geo, c, y] of [[ringGeo, RGB[s.f.team], 0.12], [orbGeo, '#8fe0ff', s.y]]) { const m = new THREE.Mesh(geo, flash(c, 0.7)); m.position.set(s.x, y, s.z); effectAt(m, 0.45, (q, k) => { q.scale.setScalar(s.k.splash * (geo === ringGeo ? 1 : 0.6) * (0.25 + 0.75 * Math.sqrt(k))); q.material.opacity = (geo === ringGeo ? 0.8 : 0.28) * (1 - k); }); } }
   if (e.t === 'jump') beep(260, 0.15, 'triangle', 0.06, 480);
-  if (e.t === 'hit') { burst(e.o.x, 1.3 + e.o.y, e.o.z, '#fff1b8', 5); if (near(e.o)) beep(190, 0.14, 'square', 0.07, 70); if (e.o === me) { shake = 0.25; $('hurt').style.opacity = 0.75; } }
+  if (e.t === 'hit') { if (e.n && near(e.o)) pop(String(Math.max(1, Math.round(e.n))), e.o === me ? '#ff8d7a' : '#fff', e.o.x, 2.3 + e.o.y, e.o.z); burst(e.o.x, 1.3 + e.o.y, e.o.z, '#fff1b8', 5); if (near(e.o)) beep(190, 0.14, 'square', 0.07, 70); if (e.o === me) { shake = 0.25; $('hurt').style.opacity = 0.75; } }
   if (e.t === 'defeat') {
     burst(e.o.x, 1, e.o.z, RGB[e.o.team], 16);
     if (e.f === me) { note(`You beat ${e.o.name}!`); tune([660, 880], 0.08); }
@@ -448,7 +296,8 @@ const held = new Set(), stick = { x: 0, z: 0, id: null, ox: 0, oy: 0 }, look = {
 let wantHit = false, wantJump = false, hitHeld = false, fresh = true;
 const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 addEventListener('keydown', e => {
-  if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat) pause(mode === 'play'); return; }
+  if (e.code === 'Escape' && mode === 'menu' && $('home').hidden) { panel('home'); return; }
+  if (e.code === 'Escape' || (e.code === 'KeyP' && mode !== 'menu')) { if (!e.repeat) pause(mode === 'play'); return; }
   if (mode !== 'play') return;
   held.add(e.code); if (!e.repeat && e.code === 'Space') wantJump = true; if (e.code === 'KeyF' || e.code === 'KeyJ') wantHit = true;
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
@@ -490,50 +339,65 @@ addEventListener('pointerup', up); addEventListener('pointercancel', up);
 $('hit').addEventListener('pointerdown', () => { wantHit = true; hitHeld = true; });
 for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $('hit').addEventListener(n, () => { hitHeld = false; });
 $('jump').addEventListener('pointerdown', () => { wantJump = true; });
-// class picker, levels and coin purse
+// ---------- title screen ----------
 const effect = (id, lvl) => {
-  const s = stats(id, lvl);
+  const s = stats(id, lvl), hits = Math.ceil(100 / s.damage);
   return { knight: `${s.collect} second castles${lvl > 1 ? `, ${s.speed} times speed` : ''}`, medic: `Full heal in ${Math.round(100 / s.heal)} seconds`, attacker: `${s.collect} second castles`,
-    speedster: `${s.speed} times speed`, banker: `${s.coins} coins a win` }[id];
+    speedster: `${s.speed} times speed`, banker: `${s.coins} coins a win`, archer: `${hits} arrows beat a rival`, guardian: `Blocks ${Math.round(100 - s.armor * 100)}% of damage`, wizard: `${hits} blasts beat a group` }[id];
 };
+function panel(id) {
+  for (const p of ['home', 'heroes', 'modes', 'maps']) $(p).hidden = p !== id;
+  if (id === 'home' && picked !== played) { picked = played; dressMenu(); }
+  $('side').scrollTop = 0; shop();
+}
+const face = (cls, t) => `img/${cls}-${t}.webp`;
+for (const id in CLASSES) { const b = document.createElement('button'); b.className = 'hero'; b.id = 'k-' + id; b.innerHTML = `<span class="pic"><img alt=""></span><b>${CLASSES[id].name}</b><i></i>`; b.onclick = () => { audio(); if (picked !== id) { picked = id; dressMenu(true); } shop(); }; $('kinds').append(b); }
+function choices(id, key, list, pic, text) {
+  for (const k in list) { const b = document.createElement('button'); b.className = 'pick'; b.id = `${id}-${k}`; b.innerHTML = `${pic(k)}<span><h3>${list[k].name}</h3>${text(k)}</span>${icon('check')}`; b.onclick = () => { audio(); setup[key] = k; keep(); if (key === 'map') { showMap(k); world.userData.field.visible = false; } panel('home'); }; $(id).append(b); }
+}
+choices('modes', 'mode', MODES, k => `<span class="pic ${{ collect: 'red', battle: 'plain', king: 'gold' }[k]}">${icon(MODEI[k])}</span>`, k => MODES[k].how);
+choices('maps', 'map', MAPS, k => `<span class="pic"><img alt="" src="img/map-${k}.webp"></span>`, k => ({ meadow: 'Wide open grass. No surprises.', snow: 'Frozen ponds make you run faster.', desert: 'Quicksand slows you right down.' })[k]);
+const keep = () => { try { localStorage.setItem('castle-clash-setup', JSON.stringify(setup)); } catch { /* not remembered */ } };
 function shop() {
-  $('coins').textContent = Wallet.ready ? `${Wallet.coins} coins` : 'Loading coins…';
+  if (Wallet.level(picked)) played = picked;
+  $('coins').lastElementChild.textContent = Wallet.ready ? Wallet.coins : '…';
   for (const id in CLASSES) {
-    const b = $('k-' + id), n = Wallet.level(id);
-    b.setAttribute('aria-pressed', id === picked); b.querySelector('i').textContent = n ? `Level ${n}` : `${CLASSES[id].levels[0].price} coins`;
+    const b = $('k-' + id), n = Wallet.level(id), src = face(id, setup.team), im = b.querySelector('img'); if (im.getAttribute('src') !== src) im.src = src;
+    b.setAttribute('aria-pressed', id === picked); b.classList.toggle('locked', !n); b.querySelector('i').innerHTML = n ? [1, 2, 3].map(i => `<span class="pip${i <= n ? ' on' : ''}"></span>`).join('') : `${icon('lock')}${CLASSES[id].levels[0].price}`;
+    b.setAttribute('aria-label', `${CLASSES[id].name}, ${n ? 'level ' + n : CLASSES[id].levels[0].price + ' coins'}`);
   }
-  const c = CLASSES[picked], n = Wallet.level(picked); if (n) played = picked;
-  $('about').textContent = `${c.name}: ${c.about.toLowerCase()}`;
-  c.levels.forEach((l, i) => { const e = $('lv').children[i]; e.className = i < n ? 'have' : i === n ? 'next' : ''; e.children[0].textContent = `Level ${i + 1}`; e.children[1].textContent = effect(picked, i + 1); e.children[2].textContent = i < n ? 'Yours' : `Costs ${l.price}`; });
+  const c = CLASSES[picked], n = Wallet.level(picked);
+  $('tag').firstElementChild.textContent = c.name; $('tag').lastElementChild.textContent = n ? `Level ${n}` : 'Locked';
+  const h = $('tHero'), hs = face(played, setup.team); if (h.querySelector('img').getAttribute('src') !== hs) h.querySelector('img').src = hs; h.querySelector('b').textContent = CLASSES[played].name;
+  $('tMode').querySelector('use').setAttribute('href', '#i-' + MODEI[setup.mode]); $('tMode').querySelector('b').textContent = MODES[setup.mode].name; $('tMap').querySelector('img').src = `img/map-${setup.map}.webp`; $('tMap').querySelector('b').textContent = MAPS[setup.map].name;
+  for (const [id, k] of [['modes', 'mode'], ['maps', 'map']]) for (const b of $(id).querySelectorAll('.pick')) b.setAttribute('aria-pressed', b.id === `${id}-${setup[k]}`);
+  $('tRed').setAttribute('aria-pressed', setup.team === 'red'); $('tBlue').setAttribute('aria-pressed', setup.team === 'blue');
+  $('about').innerHTML = `${icon(ICON[picked])}<b>${c.name}</b><span>${c.about}</span>`;
+  c.levels.forEach((l, i) => { const e = $('lv').children[i]; e.className = i < n ? 'have' : i === n ? 'next' : ''; e.children[0].textContent = `Level ${i + 1}`; e.children[1].textContent = effect(picked, i + 1); e.children[2].innerHTML = i < n ? icon('check') : `${icon('coin')}${l.price}`; });
   const next = c.levels[n], short = next ? next.price - Wallet.coins : 0, can = next && Wallet.ready && short <= 0;
-  $('buy').hidden = !can; if (can) $('buy').textContent = n ? `Upgrade ${c.name} to level ${n + 1} for ${next.price} coins` : `Buy ${c.name} for ${next.price} coins`;
-  $('msg').hidden = can; $('msg').textContent = Wallet.problem || (!next ? `${c.name} is at the top level!` : !Wallet.ready ? 'Loading your coins…' : `${short} more coins for ${n ? 'level ' + (n + 1) : 'the ' + c.name}. ${n ? 'A win pays' : `Playing as ${CLASSES[played].name} for now. A win pays`} ${stats(played, Wallet.level(played)).coins}.`);
+  $('buy').hidden = !can; if (can) $('buy').innerHTML = `${icon('coin')}<span>${n ? `Level ${n + 1}` : `Unlock ${c.name}`} for ${next.price}</span>`;
+  $('use').hidden = !n; $('use').lastElementChild.textContent = `Play as ${c.name}`;
+  $('msg').hidden = !!can && !Wallet.problem; $('msg').textContent = Wallet.problem || (!next ? 'Top level reached!' : !Wallet.ready ? 'Loading your coins…' : `${short} more coins to ${n ? 'upgrade' : 'unlock'}. A win pays ${stats(played, Wallet.level(played)).coins}.`);
 }
-for (const id in CLASSES) $('k-' + id).onclick = () => { if (picked !== id) { picked = id; dressMenu(); } shop(); };
-$('buy').onclick = () => { audio(); const next = CLASSES[picked].levels[Wallet.level(picked)]; if (next && Wallet.buy(picked, next.price)) { tune([523, 659, 784, 1047], 0.09); dressMenu(); } shop(); };
+$('buy').onclick = () => { audio(); const next = CLASSES[picked].levels[Wallet.level(picked)]; if (next && Wallet.buy(picked, next.price)) { tune([523, 659, 784, 1047], 0.09); dressMenu(true); } shop(); };
 Wallet.onchange = shop; shop();
-// mode and map pickers
-for (const [id, key, list] of [['selMode', 'mode', MODES], ['selMap', 'map', MAPS]]) {
-  for (const k in list) $(id).add(new Option(list[k].name, k));
-  $(id).onchange = () => { setup[key] = $(id).value; try { localStorage.setItem('castle-clash-setup', JSON.stringify(setup)); } catch { /* not remembered */ } showSetup(); };
-}
-function showSetup() {
-  $('selMode').value = setup.mode; $('selMap').value = setup.map; $('how').textContent = MODES[setup.mode].how;
-  for (const [id, foe] of [['pRed', 'blue'], ['pBlue', 'red']]) $(id).lastElementChild.textContent = setup.mode === 'king' ? 'Hold the golden castle' : setup.mode === 'battle' ? `Beat the ${foe} knights` : `Collect the ${foe} castles`;
-  if (mode === 'menu') { showMap(setup.map); world.userData.field.visible = false; }
-}
-showSetup();
-$('pRed').onclick = () => { audio(); start('red'); }; $('pBlue').onclick = () => { audio(); start('blue'); };
+$('tHero').onclick = () => { audio(); panel('heroes'); }; $('tMode').onclick = () => { audio(); panel('modes'); }; $('tMap').onclick = () => { audio(); panel('maps'); };
+for (const b of document.querySelectorAll('.back')) b.onclick = () => { audio(); panel('home'); };
+for (const [id, t] of [['tRed', 'red'], ['tBlue', 'blue']]) $(id).onclick = () => { audio(); setup.team = t; keep(); dressMenu(true); shop(); };
+$('play').onclick = () => { audio(); start(setup.team); };
+{ let grab = null; const st = $('stage'); // turn your hero round
+  st.addEventListener('pointerdown', e => { grab = e.clientX; st.setPointerCapture(e.pointerId); }); st.addEventListener('pointermove', e => { if (grab !== null) { heroYaw += (e.clientX - grab) * 0.012; grab = e.clientX; } });
+  for (const n of ['pointerup', 'pointercancel']) st.addEventListener(n, () => { grab = null; }); }
 $('bPause').onclick = () => pause(true); $('bResume').onclick = () => { audio(); pause(false); }; $('bQuit').onclick = toMenu; $('bSwap').onclick = toMenu;
 $('bAgain').onclick = () => { if (!online) { start(team); return; } net.toWaiting(); clearMatch(); sim = null; mode = 'menu'; menuSet.visible = true; showMap(setup.map); world.userData.field.visible = false; $('hud').hidden = $('end').hidden = true; showOnline(); };
-$('bSound').onclick = () => { muted = !muted; $('wave').style.display = muted ? 'none' : ''; $('bSound').blur(); };
+for (const b of document.querySelectorAll('.bs')) b.onclick = () => { muted = !muted; document.querySelectorAll('.bs use').forEach(u => u.setAttribute('href', muted ? '#i-mute' : '#i-sound')); b.blur(); };
 
 function readInput() {
   if (!$('pause').hidden) { Object.assign(sim.player.in, { x: 0, z: 0, attack: false, jump: false }); return 0; }
   let x = stick.x, z = stick.z;
   for (const k of held) if (MOVE[k]) { x += MOVE[k][0]; z += MOVE[k][1]; }
   const i = sim.player.in, s = Math.sin(yaw), c = Math.cos(yaw);
-  i.x = s * z - c * x; i.z = c * z + s * x; i.attack = wantHit || hitHeld; i.jump = wantJump;
+  i.x = s * z - c * x; i.z = c * z + s * x; i.attack = wantHit || hitHeld || held.has('KeyF') || held.has('KeyJ'); i.jump = wantJump;
   return x;
 }
 
@@ -559,9 +423,9 @@ function hud(dt) {
   $('hurt').style.opacity = Math.max(0, $('hurt').style.opacity - dt * 2);
   if (sim.time > 12) $('keys').style.opacity = 0;
   if ((hudT -= dt) > 0) return; hudT = 0.08;
-  $('life').firstElementChild.style.transform = `scaleX(${me.hp / 100})`;
-  $('life').lastElementChild.textContent = me.dead > 0 ? `Back in ${Math.ceil(me.dead)}` : `Health ${Math.ceil(me.hp)}`;
-  $('heal').hidden = me.cls !== 'medic' || me.dead > 0; $('heal').textContent = me.healing ? `Healing ${me.healing} teammate${me.healing > 1 ? 's' : ''}` : 'Stay near teammates to heal them';
+  $('life').querySelector('.track i').style.transform = `scaleX(${me.hp / 100})`;
+  $('life').lastElementChild.textContent = me.dead > 0 ? `Back in ${Math.ceil(me.dead)}` : Math.ceil(me.hp);
+  $('heal').hidden = me.cls !== 'medic' || me.dead > 0; $('heal').lastElementChild.textContent = me.healing ? `Healing ${me.healing} teammate${me.healing > 1 ? 's' : ''}` : 'Stay near teammates to heal them';
   if (sim.mode !== 'collect') for (const t in RGB) $('pt-' + t).textContent = `${Math.floor(sim.score[t])} / ${MODES[sim.mode].goal}`;
   else sim.castles.forEach((c, i) => $('f' + i).setAttribute('transform', `translate(0 ${(1 - c.progress) * 32})`));
   const c = me.dead > 0 ? null : sim.castles.find(c => !c.collected && c.goal !== false && sim.inRing(me, c)); $('cap').hidden = !c;
@@ -591,14 +455,16 @@ function follow(dt) {
 }
 function draw(dt) {
   sim.fighters.forEach((f, i) => {
-    if (view.men[i].key !== manKey(f)) { view.g.remove(view.men[i].root); view.g.add((view.men[i] = addMan(f)).root); } // someone joined, left or changed class
+    if (view.men[i].key !== manKey(f)) { view.g.remove(view.men[i].root); view.men[i].dispose(); view.g.add((view.men[i] = addMan(f)).root); } // someone joined, left or changed class
     const m = view.men[i], r = m.root; r.position.set(f.x, f.y, f.z); r.rotation.y = f.yaw;
     pose(m, f.dead > 0 ? 0 : f.speed, f.swing, f.y > sim.ground(f.x, f.z) + 0.05, f.dead > 0, dt, clock);
     r.visible = f.dead <= 0 || f.dead > CFG.respawn - 2.2; m.disc.visible = f.dead <= 0;
-    m.mesh.geometry = manGeo[(camera.position.distanceToSquared(r.position) < 200 ? 'near' : 'far') + m.hat][m.team];
+    m.near(camera.position.distanceToSquared(r.position) < 170);
     if (m.aura) { m.aura.visible = f.dead <= 0; m.aura.material.opacity = f.healing ? 0.65 + Math.sin(clock * 6) * 0.25 : 0.3; }
     if (m.hp) { m.hp.visible = f.dead <= 0; m.hp.quaternion.copy(r.quaternion).invert().multiply(camera.quaternion); m.fill.scale.x = Math.max(0.01, f.hp / 100); m.fill.position.x = -(1 - f.hp / 100) * HPW / 2; }
   });
+  drawShots(dt);
+  for (let i = fx.length; i--;) { const f = fx[i]; f.t -= dt; if (f.t <= 0) { scene.remove(f.m); f.m.material?.dispose(); fx.splice(i, 1); } else f.step(f.m, 1 - f.t / f.life, dt); }
   const me = sim.player; // yellow sparks behind a Speedster
   if (me.cls === 'speedster' && me.dead <= 0 && me.speed > 11 && (view.dust = (view.dust || 0) + dt) > 0.05) { view.dust = 0; const m = new THREE.Mesh(sparkGeo, dustMat); m.position.set(me.x - Math.sin(me.yaw) * 0.4, me.y + 0.15, me.z - Math.cos(me.yaw) * 0.4); scene.add(m); sparks.push({ m, v: new THREE.Vector3((Math.random() - 0.5) * 2, 1.5 + Math.random() * 2, (Math.random() - 0.5) * 2), t: 0.4 }); }
   sim.castles.forEach((c, i) => {
@@ -615,13 +481,13 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt; uTime.value = clock;
+  const real = now - last, dt = Math.min(0.05, real / 1000); last = now;
+  if (mode === 'play' && real < 500) { slow = Math.max(0, slow + (real > 25 ? real : -real * 1.5)); if (slow > 2500 && sharp > 0.55) { sharp *= 0.8; slow = 0; resize(); } } clock += dt; uTime.value = clock;
   if (mode === 'menu') {
-    const a = still ? 0 : Math.sin(clock * 0.35) * 0.1, tall = innerWidth < innerHeight, D = tall ? 46 : 25;
-    camera.position.set(Math.sin(a) * D, tall ? 9 : 5, Math.cos(a) * D); camera.lookAt(0, tall ? -6 : 5, -4);
-    sun.target.position.set(0, 0, -6); sun.position.set(40, 58, 42);
-    menuMen.forEach((m, i) => { const s = i ? 1 : -1, half = Math.tan(camera.fov * Math.PI / 360) * 18 * camera.aspect; m.root.position.set(tall ? s * 3.2 : s * half * 0.83, 0, tall ? 25 : 7); m.root.rotation.y = -s * (tall ? 0.35 : 0.75); });
-    for (const m of menuMen) pose(m, 0, 0, false, false, dt, clock);
+    const b = $('menu').hidden ? { left: 0, top: 0, width: innerWidth, height: innerHeight } : $('stage').getBoundingClientRect(), F = 30, room = Math.max(120, b.height - ($('menu').hidden ? 0 : 44));
+    const D = Math.max(2.95 * innerHeight / room, 1.9 * innerHeight / Math.max(120, b.width)) / (2 * Math.tan(F * Math.PI / 360)); // fit the hero to the free part of the screen
+    camera.fov = F; camera.position.set(0, 1.75, D); camera.lookAt(0, 1.35, 0); camera.setViewOffset(innerWidth, innerHeight, innerWidth / 2 - b.left - b.width / 2, innerHeight / 2 - b.top - room / 2, innerWidth, innerHeight);
+    sun.target.position.set(0, 0, -8); sun.position.set(18, 40, 42); hero.root.rotation.y = heroYaw + (still ? 0 : Math.sin(clock * 0.5) * 0.12); heroSwing = Math.max(0, heroSwing - dt * 0.7); pose(hero, 0, heroSwing, false, false, dt, clock);
   } else if (mode !== 'pause') {
     const side = readInput();
     if (mode === 'play') {
@@ -648,4 +514,4 @@ function boot(d) { if (d?.sim) { played = d.sim.fighters?.find(f => !f.bot)?.cls
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => (sim && !online ? { team, paid: mode === 'end', sim: JSON.parse(JSON.stringify(sim.save())) } : {}));
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
-globalThis.__game = { get net() { return net; }, get sim() { return sim; }, get mode() { return mode; }, look: (y, p) => { yaw = y; pitch = p; lastLook = clock; } };
+globalThis.__game = { get info() { return renderer.info.render; }, get net() { return net; }, get sim() { return sim; }, get mode() { return mode; }, look: (y, p) => { yaw = y; pitch = p; lastLook = clock; } };

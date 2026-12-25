@@ -3,153 +3,171 @@
 <head>
 <meta charset="utf-8">
 <title>Castle Clash</title>
-<meta name="claude:search" content="Castle Clash is a 3D team battle game: red against blue, three castles each. The player picks a side, fights rival knights with a sword and stands in the circle around an enemy castle for 30 seconds to collect it. Three maps (green meadow, frozen pass, desert dunes) and three game modes (collecting castles, a knight battle, holding one golden castle). Third-person view, storybook toy castles, online matches with other people through a 4-letter code, computer-controlled fighters filling empty places, touch and keyboard controls. Winning earns 15 coins, which unlock and level up five classes: Knight, Medic, Attacker, Speedster and Banker. Also: capture the castle, king of the hill, domination game.">
+<meta name="claude:search" content="Castle Clash is a 3D team battle game, red against blue. Pick one of eight heroes (knight, attacker, medic, speedster, archer, guardian, wizard, banker), a map (green meadow, frozen pass, desert dunes) and a game: collect castles, a knight battle, or hold one golden castle. Play against the computer or online with a 4-letter code. Storybook medieval look, touch and keyboard controls. Wins earn coins that unlock and level up heroes. Also: capture the castle, king of the hill.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@700;800&display=swap">
 <style>
-:root{color-scheme:light;--red:#c9302c;--redd:#7d1420;--blue:#2f68c8;--blued:#152f7a;--gold:#f5c542;--ink:#2a1a12;--paper:#fff6df;
+:root{color-scheme:light;--red:#cf2e29;--redd:#7d1420;--blue:#2a63c9;--blued:#152f7a;--gold:#f7c23c;--ink:#2a1a12;--paper:#fff8e8;--tan:#ecdfc4;--green:#2f9a48;
   --disp:"Grenze Gotisch","Old English Text MT",Georgia,serif;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:#5fb4d8}
-body{font:700 17px/1.35 "Alegreya Sans",system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{font:700 16px/1.3 "Alegreya Sans",system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
-button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
-h1,h2{font-family:var(--disp);font-weight:800;margin:0;line-height:1.05}
-.over{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(18px + var(--t)) calc(16px + var(--r)) calc(18px + var(--b)) calc(16px + var(--l))}
-#menu{justify-content:space-between;text-align:center}
-#menu h1{font-size:clamp(46px,12vmin,92px);color:var(--ink)}
-#coins{position:absolute;top:calc(14px + var(--t));right:calc(14px + var(--r));background:var(--gold);border-radius:10px;padding:7px 14px;font-weight:800;font-size:18px}
-#base{display:grid;gap:10px;width:min(100%,720px)}
-.kinds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.kinds button{background:var(--paper);border-radius:12px;padding:6px 2px 7px;border:4px solid transparent;font-size:15px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px}
-.kinds button[aria-pressed=true]{border-color:var(--gold);background:#fff}
-.kinds b{font:800 clamp(17px,4.4vw,24px)/1 var(--disp)}.kinds i{font-style:normal;font-weight:800;background:#2a1a1218;border-radius:6px;padding:1px 7px;margin-top:auto;font-size:14px;white-space:nowrap}
-#menu p{text-wrap:balance}
-.setup{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.setup label{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:10px;padding-left:12px;font-weight:800;font-size:15px}
-.setup select{flex:1;min-height:44px;font:800 16px "Alegreya Sans",system-ui,sans-serif;color:var(--ink);background:transparent;border:0;border-radius:10px}
-.setup select:focus-visible{outline:4px solid var(--gold)}
-.pts b{font:800 24px/1.1 var(--disp);min-width:78px;text-align:center}
-#card{background:var(--paper);border-radius:12px;padding:7px 8px 8px;display:grid;gap:6px}
-#lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-#lv>div{border-radius:8px;background:#2a1a1212;padding:5px 4px;display:flex;flex-direction:column;align-items:center;font-size:14px;line-height:1.2}
-#lv span{flex:1;display:grid;place-items:center}#lv i{font-style:normal;font-weight:800}#lv .have{background:var(--gold)}#lv .next{outline:3px solid var(--ink);outline-offset:-3px}
-#base #msg{margin:0;min-height:44px;display:grid;place-items:center;background:var(--ink);color:#fff;border-radius:10px;padding:4px 12px;font-size:17px;max-width:none}
-#buy{min-height:44px;border-radius:10px;background:var(--gold);font-weight:800;font-size:18px}
-#heal{left:50%;transform:translateX(-50%);bottom:calc(50px + var(--b));background:#1f7a42;color:#fff;border-radius:8px;padding:3px 12px;font-size:15px;white-space:nowrap}
-#eC{background:var(--gold);border-radius:10px;padding:8px;font-weight:800;font-size:20px}
-#menu p{margin:4px auto 0;max-width:34em;font-size:18px;color:var(--ink)}
-.sides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,720px)}
-.sides button,.go{min-height:64px;border-radius:12px;color:#fff;font-size:21px;font-weight:800;padding:10px 12px;border-bottom:6px solid #0004}
-.sides small{display:block;font-size:15px;font-weight:700}
-.red{background:var(--red)}.blue{background:var(--blue)}
-.sides button:active,.go:active{transform:translateY(3px);border-bottom-width:3px}
-#hud{position:fixed;inset:0;pointer-events:none}
-#hud>*{position:absolute}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;padding:0;background:none}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1}
+svg{display:block;fill:currentColor}.ic{width:26px;height:26px;flex:none}
+/* every box: paper, dark edge, a ledge underneath */
+.box,.tile,.hero,.pick,.go,.sq,.card,.lv>div{border:3px solid var(--ink);border-radius:14px;background:var(--paper);box-shadow:0 4px 0 var(--ink)}
+.tile,.hero,.pick,.go,.sq{transition:transform .08s,box-shadow .08s}
+.tile:active,.hero:active,.pick:active,.go:active,.sq:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.sq{width:50px;height:50px;display:grid;place-items:center;flex:none}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;width:100%;padding:6px 14px;font-size:21px;font-weight:800;color:#fff}
+.red{background:var(--red);color:#fff}.blue{background:var(--blue);color:#fff}.plain{background:#5a3d2b;color:#fff}.gold{background:var(--gold);color:var(--ink)}.green{background:var(--green);color:#fff}
+.over{position:fixed;inset:0;display:flex;padding:calc(12px + var(--t)) calc(14px + var(--r)) calc(14px + var(--b)) calc(14px + var(--l))}
+
+/* title screen */
+#menu{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,470px);gap:10px 18px;grid-template-areas:"top top" "stage side"}
+#top{grid-area:top;display:flex;align-items:center;gap:10px}
+#top h1{font-size:clamp(34px,7.4vmin,60px);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;padding-left:4px;margin-right:auto;white-space:nowrap}
+#coins{display:flex;align-items:center;gap:7px;height:50px;padding:0 14px 0 9px;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#coins .ic{width:30px;height:30px}
+#stage{grid-area:stage;cursor:grab;touch-action:none;display:flex;align-items:flex-end;justify-content:center}
+#tag{display:flex;align-items:center;gap:8px;padding:5px 14px;font:800 26px/1 var(--disp)}#tag i{font:800 15px/1 "Alegreya Sans",system-ui,sans-serif;background:var(--gold);border-radius:6px;padding:4px 8px}
+#side{grid-area:side;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;display:flex;padding:2px 3px 6px}#side::-webkit-scrollbar{display:none}
+.panel{width:100%;margin:auto;display:grid;gap:12px}
+#home{grid-template-columns:1fr 1fr}
+.tile{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;text-align:left;padding:9px;min-height:92px}
+.tile .pic{width:70px;height:70px;border-radius:9px;overflow:hidden;display:grid;place-items:center;background:var(--tan)}
+.tile img,.hero img,.pick img{width:100%;height:100%;object-fit:cover;display:block}.tile .pic .ic{width:46px;height:46px}
+.tile small{display:block;font-size:14px;font-weight:700;color:#77563c}.tile b{display:block;font-size:19px;font-weight:800;line-height:1.1}
+#team{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#team button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;font-size:19px;font-weight:800;position:relative}
+#team button[aria-pressed=false]{filter:saturate(.55) brightness(1.12);opacity:.78}#team button[aria-pressed=true]{outline:4px solid var(--gold);outline-offset:-7px}
+#play{grid-column:1/-1;min-height:78px;font:800 40px/1 var(--disp)}#play .ic{width:38px;height:38px}.tile .pic.blue{background:var(--blue);color:#fff}.acts{position:sticky;bottom:0;z-index:1}
+.head{display:flex;align-items:center;gap:12px}.head h2{font-size:34px;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+.heroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.hero{padding:0;overflow:hidden;position:relative;display:grid;text-align:center}
+.hero .pic{aspect-ratio:1/.86;background:var(--tan);overflow:hidden}.hero[aria-pressed=true]{background:var(--gold)}.hero[aria-pressed=true] .pic{background:#ffe9ab}
+.hero b{font-size:clamp(13px,3.7vw,16px);line-height:1;padding:5px 1px 2px}.hero i{font-style:normal;font-size:13px;display:flex;align-items:center;justify-content:center;gap:4px;padding-bottom:5px;height:22px}
+.hero .ic{width:16px;height:16px}.pip{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);background:#fff}.pip.on{background:var(--green)}
+.hero.locked img{filter:grayscale(.75) brightness(.92)}
+#card{padding:10px;display:grid;gap:8px}#about{display:flex;align-items:center;gap:8px;font-size:16px}#about .ic{width:30px;height:30px}#about b{font:800 26px/1 var(--disp)}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.lv>div{box-shadow:none;border-width:2px;border-radius:9px;padding:5px 4px;text-align:center;font-size:14px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff}
+.lv span{flex:1;display:grid;place-items:center}.lv b{font-size:14px}.lv i{font-style:normal;font-weight:800;display:flex;align-items:center;gap:4px}.lv .ic{width:17px;height:17px}.lv .have{background:#cfeccb}.lv .next{background:#ffe9ab}
+#msg{margin:0;text-align:center;font-size:15px}
+.pick{display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;text-align:left;padding:10px;font-size:15px;line-height:1.25;font-weight:700}
+.pick .pic{width:84px;height:84px;border-radius:9px;overflow:hidden;display:grid;place-items:center;color:#fff}.pick .pic .ic{width:54px;height:54px}.pick h3{font:800 20px/1.1 "Alegreya Sans",system-ui,sans-serif;margin-bottom:3px}
+#maps .pick .pic{width:148px;height:96px}.pick>.ic{width:32px;height:32px;color:var(--green);visibility:hidden}.pick[aria-pressed=true]{background:#ffe9ab}.pick[aria-pressed=true]>.ic{visibility:visible}
+
+/* during a match */
+#hud{position:fixed;inset:0;pointer-events:none}#hud>*{position:absolute}
 #score{top:calc(10px + var(--t));left:50%;transform:translateX(-50%);display:flex;gap:8px}
-.team{display:grid;justify-items:center;padding:5px 9px 6px;border-radius:10px;color:#fff;font-size:14px;line-height:1.2}
-.team div{display:flex;gap:5px}
-.team{flex:none}.team svg{flex:none;width:32px;height:32px;display:block}
-#btns{top:calc(10px + var(--t));left:calc(10px + var(--l));display:flex;gap:8px;pointer-events:auto}
-#btns button{width:44px;height:44px;border-radius:10px;background:var(--paper);display:grid;place-items:center}
-#btns svg{width:24px;height:24px}
-#map{top:calc(10px + var(--t));right:calc(10px + var(--r));width:148px;height:100px;border-radius:10px;border:3px solid var(--paper)}
-#life{left:50%;transform:translateX(-50%);bottom:calc(16px + var(--b));width:min(280px,38vw);height:26px;border-radius:8px;background:#2a1a12cc;overflow:hidden}
-#life i{display:block;height:100%;background:#4fae3c;transform-origin:left}
-#life b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:15px}
-#cap{left:50%;top:calc(82px + var(--t));transform:translateX(-50%);width:min(340px,calc(100vw - 32px));background:var(--paper);border-radius:12px;padding:8px 14px 12px;text-align:center}
-#cap .bar{height:14px;border-radius:7px;background:#2a1a1230;overflow:hidden;margin-top:6px}
-#cap .bar i{display:block;height:100%;transform-origin:left}
-#note{left:50%;top:34%;transform:translateX(-50%);font:800 clamp(28px,6vmin,46px)/1.05 var(--disp);color:#fff;text-align:center;width:min(92vw,700px);text-shadow:0 2px 0 var(--ink),0 0 12px #2a1a12aa;opacity:0;transition:opacity .25s}
-#note.on{opacity:1}
-#hurt{inset:0;box-shadow:inset 0 0 90px 20px #c9302c;opacity:0}
-#stick{width:120px;height:120px;border-radius:50%;background:#2a1a1240;border:3px solid #fff6df;left:calc(26px + var(--l));bottom:calc(34px + var(--b))}
-#stick i{position:absolute;left:33px;top:33px;width:48px;height:48px;border-radius:50%;background:var(--paper)}
-.act{pointer-events:auto;border-radius:50%;background:var(--paper);display:grid;place-items:center;touch-action:none;box-shadow:0 0 0 3px #2a1a1280}
-#hit{width:92px;height:92px;right:calc(22px + var(--r));bottom:calc(30px + var(--b));background:var(--gold)}
-#jump{width:64px;height:64px;right:calc(124px + var(--r));bottom:calc(22px + var(--b))}
-.act svg{width:56%;height:56%}
+.team{display:grid;justify-items:center;padding:4px 10px 6px;color:#fff;font-size:14px;line-height:1.2;flex:none}
+.team div{display:flex;gap:5px}.team svg{flex:none;width:30px;height:30px}.pts b{font:800 25px/1.05 var(--disp);min-width:80px;text-align:center}
+#btns{top:calc(10px + var(--t));left:calc(12px + var(--l));display:flex;gap:9px;pointer-events:auto}
+#map{top:calc(10px + var(--t));right:calc(12px + var(--r));width:156px;height:106px}
+#life{left:50%;transform:translateX(-50%);bottom:calc(16px + var(--b));width:min(310px,40vw);height:42px;padding:0 10px 0 7px;display:flex;align-items:center;gap:8px}
+#life .ic{color:var(--red);width:28px;height:28px}#life .track{flex:1;height:16px;border-radius:6px;background:#2a1a1230;overflow:hidden}#life .track i{display:block;height:100%;background:var(--green);transform-origin:left}#life b{min-width:34px;text-align:right;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#cap{left:50%;top:calc(88px + var(--t));transform:translateX(-50%);width:min(350px,calc(100vw - 32px));padding:7px 12px 10px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
+#cap>.ic{width:36px;height:36px;grid-row:1/3}#cap .bar{height:14px;border-radius:6px;background:#2a1a1230;overflow:hidden}#cap .bar i{display:block;height:100%;transform-origin:left}
+#heal{left:50%;transform:translateX(-50%);bottom:calc(68px + var(--b));padding:4px 12px 4px 8px;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:7px}#heal .ic{width:20px;height:20px}
+#note{left:50%;top:33%;transform:translateX(-50%) scale(.9);font:800 clamp(30px,6.4vmin,50px)/1.05 var(--disp);color:#fff;text-align:center;width:min(92vw,700px);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;opacity:0;transition:opacity .2s,transform .2s}
+#note.on{opacity:1;transform:translateX(-50%)}
+#hurt{inset:0;box-shadow:inset 0 0 90px 20px #cf2e29;opacity:0}
+#stick{width:128px;height:128px;border-radius:50%;background:#2a1a1255;border:4px solid var(--paper);box-shadow:0 0 0 3px var(--ink);left:calc(26px + var(--l));bottom:calc(30px + var(--b))}
+#stick i{position:absolute;left:34px;top:34px;width:52px;height:52px;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
+.act{pointer-events:auto;display:grid;place-items:center;align-content:center;gap:2px;touch-action:none;font-size:15px;font-weight:800;line-height:1}
+#hit{width:106px;height:106px;border-radius:24px;right:calc(18px + var(--r));bottom:calc(26px + var(--b));font-size:17px}#hit .ic{width:58px;height:58px}
+#jump{width:78px;height:78px;border-radius:20px;right:calc(136px + var(--r));bottom:calc(26px + var(--b))}#jump .ic{width:38px;height:38px}
 body:not(.touch) .act,body:not(.touch) #stick{display:none}
-#keys{left:0;right:0;text-align:center;bottom:calc(82px + var(--b));color:#fff;text-shadow:0 1px 3px #000a;font-size:15px}
+#keys{left:50%;transform:translateX(-50%);bottom:calc(74px + var(--b));display:flex;gap:14px;padding:6px 14px;font-size:15px;white-space:nowrap;transition:opacity .4s}#keys b{background:var(--tan);border-radius:5px;padding:1px 7px;margin-right:5px}
 body.touch #keys{display:none}
-.card{margin:auto;background:var(--paper);border-radius:18px;padding:24px 24px 22px;width:min(440px,100%);max-height:100%;overflow:auto;text-align:center}
-.card h2{font-size:46px}.card p{margin:8px 0 16px}
-.card .go{width:100%;margin-top:10px}.plain{background:var(--ink)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 8px}.stats b{display:block;font:800 40px/1 var(--disp)}
-#online{background:#2a1a1288}.card{touch-action:pan-y}.card button:disabled{opacity:.5}
-.f{display:grid;gap:4px;text-align:left;margin-top:10px}.f input{min-height:46px;border:3px solid var(--ink);border-radius:10px;padding:4px 12px;font:800 18px "Alegreya Sans",system-ui,sans-serif;background:#fff;color:var(--ink);width:100%;user-select:text;-webkit-user-select:text}
-#oForm{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:end}#oForm .go{margin:0;min-height:46px;padding:4px;border-bottom-width:4px}#oCode{letter-spacing:.2em}
-.row{display:block;width:100%;min-height:46px;margin-top:8px;border-radius:10px;background:var(--gold);padding:8px 12px;text-align:left}
-#oShow{display:block;font:800 52px/1 var(--disp);letter-spacing:.12em;user-select:text;-webkit-user-select:text}
-#oTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}#oTeams>div{border-radius:10px;color:#fff;padding:8px;min-height:64px;font-size:15px}#oTeams>div>b{font:800 22px/1 var(--disp)}#oTeams span{display:block;overflow-wrap:anywhere}
-.two{display:flex;gap:8px}.two .go{flex:1;font-size:18px;min-height:56px;padding:6px 8px}
-#online .setup label{background:#2a1a1212}#oMsg{margin:10px 0 0}#oRoom>p{margin:4px 0 8px;font-size:15px}@media(max-height:520px){#online .card{padding:12px 20px}#online h2{font-size:30px}}#oBack{background:none;min-height:44px;padding:0 24px;text-decoration:underline}
-#end,#pause{background:#2a1a1288}
-@media(max-width:560px){#map{width:104px;height:70px}#score{top:calc(88px + var(--t))}#cap{top:calc(160px + var(--t))}#life{width:34vw;bottom:calc(150px + var(--b))}}
-@media(max-height:480px){.sides button{min-height:50px;padding:5px 10px;font-size:19px}.sides small{font-size:14px}#menu{padding-top:8px;padding-bottom:10px}#menu h1{font-size:36px}#menu>div:first-child p,#about{display:none}#card{padding:5px}#lv>div{padding:3px;font-size:13px}#lv b{display:none}#base{gap:6px;width:min(100%,600px)}.kinds button{padding:3px}.setup select{min-height:36px}.sides button{min-height:44px;padding:3px 10px}.kinds b{font-size:19px}.kinds i{margin:0}#base #msg,#buy{min-height:34px}#cap{padding:4px 12px 8px}#jump{bottom:calc(14px + var(--b))}#cap{top:calc(74px + var(--t))}}
-@media(max-width:560px){#menu>div:first-child{margin-top:46px}#heal{bottom:calc(182px + var(--b))}.kinds{gap:5px}.kinds b{font-size:min(17px,3.9vw)}.kinds i{font-size:13px;padding:1px 4px}}
-@media(min-width:561px) and (min-height:481px){#base{width:clamp(520px,64vw,720px)}}
-@media(max-width:560px){.card{padding:16px}.sides button{font-size:18px;padding:8px 4px}.sides small{font-size:13px}}
+
+/* cards over the game */
+#online,#pause,#end{background:#2a1a1299;padding-block:calc(14px + var(--t)) calc(18px + var(--b))}
+.card{margin:auto;padding:18px;width:min(460px,100%);max-height:100%;overflow:auto;text-align:center;touch-action:pan-y;border-radius:18px}
+.card h2{font-size:42px}.card>p{margin:6px 0 14px}.card .go{margin-top:12px}.card button:disabled{opacity:.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stats span{background:var(--tan);border-radius:10px;padding:8px 4px;font-size:14px;line-height:1.15}.stats b{display:block;font:800 36px/1 var(--disp)}
+#eC{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;font-size:20px;font-weight:800}
+.f{display:grid;gap:4px;text-align:left;margin-top:10px}.f input{height:52px;border:3px solid var(--ink);border-radius:12px;padding:4px 12px;font:800 19px "Alegreya Sans",system-ui,sans-serif;background:#fff;color:var(--ink);width:100%;user-select:text;-webkit-user-select:text}
+#oForm{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:end}#oForm .go{margin:0 0 4px;min-height:48px}#oCode{letter-spacing:.2em}
+.row{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:12px;background:var(--gold);border:3px solid var(--ink);padding:6px 12px;text-align:left}
+#oShow{display:block;font:800 54px/1 var(--disp);letter-spacing:.12em;user-select:text;-webkit-user-select:text}#oRoom>p{margin:4px 0 8px;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}.seg button{border:3px solid var(--ink);border-radius:11px;background:#fff;overflow:hidden;font-size:14px;line-height:1.1;display:grid;justify-items:center;align-content:center;gap:3px;padding:6px 3px;min-height:62px}.seg img{width:100%;height:34px;object-fit:cover;border-radius:5px}.seg button[aria-pressed=true]{background:var(--gold)}
+#oTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}#oTeams>div{border-radius:11px;padding:7px;min-height:58px;font-size:15px}#oTeams h3{font-size:22px}#oTeams span{display:block;overflow-wrap:anywhere}
+.two{display:flex;gap:10px}.two .go{flex:1;font-size:18px;line-height:1.1;padding:6px 8px}#oMsg{margin:12px 0 0}#oBack{min-height:44px;padding:0 24px;text-decoration:underline}
+
+@media(max-width:760px) and (orientation:portrait){
+  #menu{grid-template:auto minmax(150px,1fr) auto/minmax(0,1fr);grid-template-areas:"top" "stage" "side"}#side{max-height:67vh}
+  .panel{gap:10px}.tile{min-height:78px;padding:7px;gap:0 9px}.tile .pic{width:60px;height:60px}.tile b{font-size:17px}#play{min-height:68px}
+  #map{width:112px;height:76px}#score{top:calc(98px + var(--t))}#cap{top:calc(172px + var(--t))}#life{width:200px;left:14px;transform:none;bottom:calc(174px + var(--b))}#heal{left:14px;transform:none;bottom:calc(226px + var(--b))}#hit{right:calc(14px + var(--r))}#jump{right:calc(26px + var(--r));bottom:calc(148px + var(--b))}
+  #maps .pick .pic{width:112px;height:78px}.pick .pic{width:72px;height:72px}.pick{gap:10px;padding:8px}
+}
+@media(max-height:500px){
+  #menu{gap:4px 14px;padding-block:calc(8px + var(--t)) calc(8px + var(--b))}.sq,#coins{height:42px}.sq{width:42px}.panel{gap:8px}.tile{min-height:62px;padding:5px}.tile .pic{width:48px;height:48px}.tile b{font-size:17px}#team button,.go{min-height:44px}#play{min-height:54px;font-size:32px}
+  .heroes{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.hero b{font-size:12px}.hero .pic{aspect-ratio:1/1.1}#card{padding:7px;gap:5px}.head h2{font-size:26px}#cap{top:calc(76px + var(--t));padding:4px 10px 7px}.pick .pic,#maps .pick .pic{height:60px}.pick{padding:6px 10px}.hero i{height:19px}
+  .card{padding:12px 18px}.card h2{font-size:30px}.stats{margin:6px 0}#hit{width:92px;height:92px}#hit .ic{width:46px;height:46px}#jump{width:72px;height:72px;right:calc(122px + var(--r))}
+}
+@media(max-height:500px) and (min-width:700px){#menu{grid-template-columns:minmax(0,1fr) minmax(0,520px)}}
+@media(max-height:760px) and (max-width:760px) and (orientation:portrait){.heroes{gap:6px}.hero .pic{aspect-ratio:1/.7}#menu{gap:6px}.tile{min-height:66px}.tile .pic{width:50px;height:50px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.500" fill="#2a1a12"/><circle cx="12" cy="12" r="8.800" fill="#f7c23c"/><circle cx="12" cy="12" r="6.300" fill="#d9951b"/><path fill="#fff1c0" d="M8 15.500V9.500h1.700v1.200h1.300V9.500h2v1.200h1.300V9.500H16v6z"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.500C4.500 15.500 1.500 12 1.500 7.900A5.300 5.300 0 0 1 12 6a5.300 5.300 0 0 1 10.500 1.900c0 4.100-3 7.600-10.500 13.600z"/></symbol><symbol id="i-sword" viewBox="0 0 24 24"><path d="M22 2l-1.200 6.200-9 9-3.600-3.600 9-9zM4.500 12.300l7.200 7.200-1.700 1.700-2.300-2.300-3 3.100-2.700-2.700 3.100-3-2.300-2.300z"/></symbol><symbol id="i-swords" viewBox="0 0 24 24"><g transform="translate(1.800 .4) scale(.92)"><path d="M22 2l-1.200 6.200-9 9-3.600-3.600 9-9zM4.500 12.300l7.200 7.200-1.700 1.700-2.300-2.300-3 3.100-2.700-2.700 3.100-3-2.300-2.300z"/></g><g transform="translate(22.200 .4) scale(-.92 .92)"><path d="M22 2l-1.200 6.200-9 9-3.600-3.600 9-9zM4.500 12.300l7.200 7.200-1.700 1.700-2.300-2.300-3 3.100-2.700-2.700 3.100-3-2.300-2.300z"/></g></symbol><symbol id="i-castle" viewBox="0 0 24 24"><path d="M2 22V9h3.200v2.200h2V9h2V6.500L12 1.500l2.800 5V9h2v2.200h2V9H22v13h-7.300v-4.300a2.700 2.700 0 0 0-5.400 0V22z"/></symbol><symbol id="i-crown" viewBox="0 0 24 24"><path d="M3.500 18.500h17V22h-17zM1.500 6.500l5.500 4 5-8.500 5 8.500 5.500-4-2 10.200h-17z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1.500l9 3.200v6.500c0 5.500-3.700 9.300-9 11.300-5.300-2-9-5.800-9-11.300V4.700zM10.500 6v4H7v3h3.500v5h3v-5H17v-3h-3.500V6z" fill-rule="evenodd"/></symbol><symbol id="i-cross" viewBox="0 0 24 24"><path d="M8.500 2h7v6.500H22v7h-6.500V22h-7v-6.500H2v-7h6.500z"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 1L3.500 14H10l-1.500 9L20.500 9.500H13z"/></symbol><symbol id="i-bow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M8 2.500c10 1 13.500 9 10.500 19M8 2.500L18.500 21.500"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M2.500 18.500L18 7.500"/><path d="M21.500 5l-6.500.7 3.500 4.600zM1 16.200l4.200 5.300.3-3.600z"/></symbol><symbol id="i-wand" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M3 21.500L12.500 12"/><path transform="translate(6.200 -.8) scale(.78)" d="M12 2.500l2.800 6 6.600.8-4.900 4.500 1.300 6.500-5.800-3.200-5.800 3.200 1.300-6.500-4.900-4.500 6.600-.8z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.500l2.800 6 6.600.8-4.900 4.500 1.300 6.500-5.800-3.200-5.800 3.200 1.300-6.500-4.900-4.500 6.600-.8z"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="8" cy="7.500" r="4.500"/><path d="M0 21.500c0-5 3-8 8-8s8 3 8 8z"/><circle cx="17.500" cy="8.500" r="3.500"/><path d="M17.700 21.500H24c0-4.500-2.300-7.200-6-7.200-1 0-1.800.2-2.500.5 1.500 1.700 2.200 4 2.200 6.700z"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 1.500h3V3h13.500l-3.500 5 3.500 5H7v9.500H4z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 2.500v19l16-9.500z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M2 8.500v7h4.500l6 5v-17l-6 5z"/><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M16 8.500a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M2 8.500v7h4.500l6 5v-17l-6 5z"/><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M16.500 9l5.500 6M22 9l-5.500 6"/></symbol><symbol id="i-jump" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M4 12l8-8.500 8 8.500M12 5v10M5 21h14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M14.500 4l-8 8 8 8"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" d="M4 12.500l5.500 6L20.500 5.500"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 10V8a7 7 0 0 1 14 0v2h2v12.500H3V10zm3.500 0h7V8a3.500 3.500 0 0 0-7 0z"/></symbol><symbol id="i-team" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M4 8h13l-4-4.500M20 16H7l4 4.500"/></symbol><symbol id="i-door" viewBox="0 0 24 24"><path d="M3 2h11v20H3zm7.500 9a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z" fill-rule="evenodd"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M16 12h6M19 8.500l3.500 3.500-3.500 3.500"/></symbol></svg>
 <canvas id="c"></canvas>
 <div id="hud" hidden>
   <div id="hurt"></div>
   <div id="score"></div>
-  <div id="btns">
-    <button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
-    <button id="bSound" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9z"/><path id="wave" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></svg></button>
-  </div>
-  <canvas id="map" width="444" height="300"></canvas>
-  <div id="cap" hidden><span id="capT"></span><div class="bar"><i id="capB"></i></div></div>
+  <div id="btns"><button class="sq" id="bPause" aria-label="Pause"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button><button class="sq bs" aria-label="Sound on or off"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
+  <canvas id="map" class="box" width="444" height="300"></canvas>
+  <div id="cap" class="box" hidden><svg class="ic" aria-hidden="true"><use href="#i-castle"/></svg><span id="capT"></span><div class="bar"><i id="capB"></i></div></div>
   <div id="note" role="status"></div>
-  <div id="life"><i></i><b></b></div>
-  <div id="heal" hidden></div>
+  <div id="life" class="box"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><div class="track"><i></i></div><b></b></div>
+  <div id="heal" class="box green" hidden><svg class="ic" aria-hidden="true"><use href="#i-cross"/></svg><span></span></div>
   <div id="stick"><i></i></div>
-  <button class="act" id="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M5 13l7-8 7 8M12 6v14"/></svg></button>
-  <button class="act" id="hit" aria-label="Swing sword"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 2l-1 6-9 9-3-3 9-9zM5 13l6 6-1.6 1.6-2-2L4.500 21.500 2.500 19.500 5.400 16.600 3.400 14.600z"/></svg></button>
-  <div id="keys">WASD to move, mouse to look, click to swing, Space to jump</div>
+  <button class="act box" id="jump"><svg class="ic" aria-hidden="true"><use href="#i-jump"/></svg>Jump</button>
+  <button class="act box gold" id="hit"><svg class="ic" aria-hidden="true"><use id="hitI" href="#i-sword"/></svg><span id="hitT">Attack</span></button>
+  <div id="keys" class="box"><span><b>WASD</b>Move</span><span><b>Mouse</b>Look</span><span><b>Click</b>Attack</span><span><b>Space</b>Jump</span></div>
 </div>
 <div id="menu" class="over">
-  <div><h1>Castle Clash</h1><p id="how"></p></div>
-  <div id="coins"></div>
-  <div id="base">
-  <div class="kinds">
-    <button id="k-knight"><b>Knight</b><i></i></button>
-    <button id="k-medic"><b>Medic</b><i></i></button>
-    <button id="k-attacker"><b>Attacker</b><i></i></button>
-    <button id="k-speedster"><b>Speedster</b><i></i></button>
-    <button id="k-banker"><b>Banker</b><i></i></button>
-  </div>
-  <div id="card"><b id="about"></b><div id="lv"><div><b></b><span></span><i></i></div><div><b></b><span></span><i></i></div><div><b></b><span></span><i></i></div></div></div>
-  <p id="msg" role="status"></p><button id="buy" hidden></button>
-  <div class="setup"><label>Game<select id="selMode"></select></label><label>Map<select id="selMap"></select></label></div>
-  <div class="sides">
-    <button class="red" id="pRed">Play red<small>Collect the blue castles</small></button>
-    <button class="blue" id="pBlue">Play blue<small>Collect the red castles</small></button>
-    <button class="plain" id="bOnline">Online<small>With real people</small></button>
-  </div>
+  <div id="top"><h1>Castle Clash</h1><div id="coins" class="box"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><span></span></div><button class="sq bs" aria-label="Sound on or off"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
+  <div id="stage"><div id="tag" class="box"><span></span><i></i></div></div>
+  <div id="side">
+    <div id="home" class="panel">
+      <button class="tile" id="tHero"><span class="pic"><img alt=""></span><span><small>Hero</small><b></b></span></button>
+      <button class="tile" id="tMode"><span class="pic"><svg class="ic" aria-hidden="true"><use href="#i-castle"/></svg></span><span><small>Game</small><b></b></span></button>
+      <button class="tile" id="tMap"><span class="pic"><img alt=""></span><span><small>Map</small><b></b></span></button>
+      <button class="tile" id="bOnline"><span class="pic blue"><svg class="ic" aria-hidden="true"><use href="#i-people"/></svg></span><span><small>With friends</small><b>Online</b></span></button>
+      <div id="team"><button class="tile red" id="tRed"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>Red team</button><button class="tile blue" id="tBlue"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>Blue team</button></div>
+      <button class="go green" id="play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Play</button>
+    </div>
+    <div id="heroes" class="panel" hidden><div class="head"><button class="sq back" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2>Choose a hero</h2></div>
+      <div class="heroes" id="kinds"></div>
+      <div id="card" class="box"><div id="about"></div><div class="lv" id="lv"><div><b></b><span></span><i></i></div><div><b></b><span></span><i></i></div><div><b></b><span></span><i></i></div></div><p id="msg" role="status"></p></div>
+      <div class="two acts"><button class="go gold" id="buy" hidden></button><button class="go green back" id="use"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span></span></button></div></div>
+    <div id="modes" class="panel" hidden><div class="head"><button class="sq back" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2>Choose a game</h2></div></div>
+    <div id="maps" class="panel" hidden><div class="head"><button class="sq back" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2>Choose a map</h2></div></div>
   </div>
 </div>
 <div id="online" class="over" hidden><div class="card"><h2 id="oTitle">Play online</h2>
   <div id="oLobby">
     <label class="f">Your name<input id="oName" maxlength="14" autocomplete="off"></label>
-    <button class="go red" id="oNew">Create a game</button>
-    <form id="oForm"><label class="f">Friend's code<input id="oCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="go blue" id="oJoin">Join</button></form>
+    <button class="go green" id="oNew"><svg class="ic" aria-hidden="true"><use href="#i-castle"/></svg>Create a game</button>
+    <form id="oForm"><label class="f">Friend's code<input id="oCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="go blue" id="oJoin"><svg class="ic" aria-hidden="true"><use href="#i-people"/></svg>Join</button></form>
     <div id="oGames"></div>
   </div>
   <div id="oRoom" hidden>
     <p>Game code <b id="oShow"></b>Friends open this same game, tap Online and type the code.</p>
-    <div class="setup" id="oSetup"><label>Game<select id="oMode"></select></label><label>Map<select id="oMap"></select></label></div>
-    <div id="oTeams"><div class="red"><b>Red</b><div id="o-red"></div></div><div class="blue"><b>Blue</b><div id="o-blue"></div></div></div>
-    <div class="two"><button class="go plain" id="oSwap">Switch team</button><button class="go red" id="oStart">Start</button></div>
+    <div id="oSetup"><div class="seg" id="oMode"></div><div class="seg" id="oMap"></div></div>
+    <div id="oTeams"><div class="red"><h3>Red</h3><div id="o-red"></div></div><div class="blue"><h3>Blue</h3><div id="o-blue"></div></div></div>
+    <div class="two"><button class="go plain" id="oSwap"><svg class="ic" aria-hidden="true"><use href="#i-team"/></svg>Switch team</button><button class="go green" id="oStart"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span></span></button></div>
   </div>
   <p id="oMsg" role="status"></p><button id="oBack">Back</button></div></div>
-<div id="pause" class="over" hidden><div class="card"><h2>Paused</h2><p id="pInfo"></p><button class="go plain" id="bResume">Keep playing</button><button class="go red" id="bQuit">Leave match</button></div></div>
-<div id="end" class="over" hidden><div class="card"><h2 id="eT"></h2><p id="eP"></p><div class="stats" id="eS"></div><div id="eC" hidden>You earned 15 coins</div><button class="go" id="bAgain">Play again</button><button class="go plain" id="bSwap">Change team or class</button></div></div>
+<div id="pause" class="over" hidden><div class="card"><h2>Paused</h2><p id="pInfo"></p><button class="go green" id="bResume"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Keep playing</button><button class="go red" id="bQuit"><svg class="ic" aria-hidden="true"><use href="#i-door"/></svg>Leave match</button></div></div>
+<div id="end" class="over" hidden><div class="card"><h2 id="eT"></h2><p id="eP"></p><div class="stats" id="eS"></div><div id="eC" class="box gold" hidden><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><span></span></div><button class="go green" id="bAgain"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span></span></button><button class="go plain" id="bSwap"><svg class="ic" aria-hidden="true"><use href="#i-door"/></svg><span></span></button></div></div>
 <script src="models.js"></script>
 <script src="sim.js"></script>
 <script src="coins.js"></script>

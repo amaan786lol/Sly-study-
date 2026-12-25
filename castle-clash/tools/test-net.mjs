@@ -29,6 +29,9 @@ const seen = a.sim.fighters[mine(b).id]; assert(Math.abs(mine(b).z - z0) > 12, '
   const k = a.sim.castles.find(k => k.team === 'blue'); mine(a).x = k.x - 11; mine(a).z = k.z; mine(a).dead = 0; a.sim.fighters.forEach(f => { if (f.bot) f.dead = 1e9; });
   run(6); assert(k.collected && b.sim.castles[a.sim.castles.indexOf(k)].collected); assert(b.ev.some(e => e.t === 'collected')); }
 
+{ // Bob becomes an archer: his arrow is seen by both and hurts Ann
+  const A = mine(a), S = a.sim, f = S.fighters[mine(b).id]; f.cls = 'archer'; f.lvl = 3; A.dead = 0; A.hp = 100; A.shield = 0; A.hurt = 0; A.x = 0; A.z = 0; mine(b).x = f.tx = f.x = 9; mine(b).z = f.tz = f.z = 1; run(0.6);
+  b.ev.length = 0; mine(b).in.attack = true; run(DT); mine(b).in.attack = false; let shown = false; run(0.9, () => { shown ||= b.net.sim.shots.length > 0; }); assert(shown, 'arrow drawn for the shooter'); assert(A.hp < 60, 'arrow hurts over the network: ' + A.hp); assert(b.ev.some(e => e.t === 'hit')); }
 await c.net.open(a.net.code, c.who); run(3); assert.equal(c.began, 1, 'a late friend drops straight in'); assert(mine(c).team === 'red' && !a.sim.fighters[mine(c).id].bot);
 
 { // the host's phone goes to sleep

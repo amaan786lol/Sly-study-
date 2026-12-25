@@ -13,7 +13,10 @@ const THEMES = {
 const sky = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Color() } },
   vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `uniform vec3 a,b,c;varying vec3 p;void main(){float h=clamp(p.y,0.,1.);vec3 k=mix(mix(a,b,smoothstep(0.,.28,h)),c,smoothstep(.2,.9,h));
+  fragmentShader: `uniform vec3 a,b,c;varying vec3 p;
+    float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+    void main(){float h=clamp(p.y,0.,1.);vec3 k=mix(mix(a,b,smoothstep(0.,.28,h)),c,smoothstep(.2,.9,h));
+    if(p.y>.03){vec2 q=normalize(p).xz/(p.y+.22)*2.1;float d=n(q)*.55+n(q*2.1)*.28+n(q*4.3)*.17,m=smoothstep(.52,.72,d);k=mix(k,mix(mix(a,vec3(1.),.6),vec3(1.),smoothstep(.55,.85,d)),m*.8*smoothstep(.03,.2,p.y));} // soft clouds
     k+=vec3(1.,.8,.4)*pow(max(dot(normalize(p),normalize(vec3(.5,.55,.6))),0.),60.)*.7;gl_FragColor=vec4(k,1.);}`,
 });
 export const skyDome = new THREE.Mesh(new THREE.SphereGeometry(260, 32, 16), sky);
@@ -108,6 +111,17 @@ export function makeWorld(id, map, solids, { hemi, sun, scene, wood, time }) {
   inst(new THREE.IcosahedronGeometry(1.05, 1), new THREE.MeshLambertMaterial({ color: T.rock, flatShading: true }), solids.filter(t => t.k === 'rock'), field, (p, t) => { p.position.y = 0.45 * t.s; p.scale.y *= 0.8; });
   const bits = Array.from({ length: 700 }, () => ({ x: (rnd() - 0.5) * 156, z: (rnd() - 0.5) * 108 })).filter(f => Math.abs(f.z) > 4);
   inst(new THREE.IcosahedronGeometry(0.09), new THREE.MeshLambertMaterial({ userData: { tint: T.bits } }), bits, world, p => { p.position.y = 0.09; });
+  if (id !== 'snow') { // grass that moves in the wind, kept off the paths and castles
+    const px = g.getImageData(0, 0, 1536, 1024).data, pc = new THREE.Color(T.path[1]).getRGB({}, THREE.SRGBColorSpace), pe = new THREE.Color(T.path[0]).getRGB({}, THREE.SRGBColorSpace), P = [], C = [], I = [], blade = [];
+    const onPath = (x, z) => { const i = (Math.floor(Z(z)) * 1536 + Math.floor(X(x))) * 4; return [pc, pe].some(c => Math.abs(px[i] - c.r * 255) + Math.abs(px[i + 1] - c.g * 255) + Math.abs(px[i + 2] - c.b * 255) < 26); };
+    for (let b = 0; b < 7; b++) { const a = b * 0.9, r = b ? 0.07 + (b % 3) * 0.04 : 0, x = Math.cos(a) * r, z = Math.sin(a) * r, h = 0.26 + (b * 37 % 10) * 0.018, w = 0.03, l = 0.09, i = P.length / 3, cx = Math.cos(a + 1.2) * w, cz = Math.sin(a + 1.2) * w;
+      P.push(x - cx, 0, z - cz, x + cx, 0, z + cz, x + Math.cos(a) * l, h, z + Math.sin(a) * l); C.push(0.62, 0.62, 0.55, 0.62, 0.62, 0.55, 1.15, 1.15, 0.95); I.push(i, i + 1, i + 2); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); geo.setIndex(I);
+    for (let i = 0; blade.length < (mesa ? 500 : 3600) && i < 20000; i++) { const x = (rnd() - 0.5) * 160, z = (rnd() - 0.5) * 108; if (onPath(x, z) || map.layout.some(([a, b]) => Math.max(Math.abs(Math.abs(x) - a), Math.abs(z - b)) < 9.6) || map.zones.some(o => Math.hypot(x - o.x, z - o.z) < o.r + 0.4)) continue; blade.push({ x, z, s: 0.75 + rnd() * 0.8 }); }
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, userData: { tint: mesa ? ['#c9a24e', '#b8933f', '#d8b765'] : ['#76bd4c', '#69ae44', '#88cb5a'] } });
+    mat.onBeforeCompile = s => { s.uniforms.uT = time; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ph=instanceMatrix[3].x*.35+instanceMatrix[3].z*.22;transformed.xz+=vec2(sin(uT*1.9+ph),cos(uT*1.4+ph))*position.y*.28;'); };
+    inst(geo, mat, blade, world); const last = world.children.at(-1); last.castShadow = false;
+  }
   if (id !== 'meadow') world.add(weather(id, time));
   world.userData = { field, mini: T.mini, dispose() { scene.remove(world); tex.dispose(); world.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); } };
   scene.add(world); return world;

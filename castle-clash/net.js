@@ -3,7 +3,7 @@
 // Everyone else moves their own fighter at once and sends where it is. If the host goes quiet, another player takes over.
 // Everything heard from other players is untrusted: it is checked here, and names are only ever shown as text.
 {
-const { Sim, CFG, CLASSES, MAPS, MODES, stats } = globalThis.CastleSim;
+const { Sim, BOT_CLASS, CFG, CLASSES, MAPS, MODES, stats } = globalThis.CastleSim;
 const IDS = Object.keys(CLASSES), STATES = ['idle', 'collecting', 'blocked', 'collected'], RATE = 1 / 15, QUIET = 4000;
 const num = (v, lo, hi, d = 0) => (typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 const r2 = v => Math.round(v * 100) / 100;
@@ -101,7 +101,7 @@ class Net {
   }
   seats() { // people replace bots; bots stand in for anyone who left or went quiet
     const S = this.sim, me = this.me, P = this.players().filter(p => this.fresh(p.peer));
-    for (const f of S.fighters) if (f.owner && !P.some(p => p.peer === f.owner)) Object.assign(f, { owner: null, bot: true, remote: false, cls: 'knight', lvl: 1, name: BOTS[f.team][f.slot] });
+    for (const f of S.fighters) if (f.owner && !P.some(p => p.peer === f.owner)) Object.assign(f, { owner: null, bot: true, remote: false, cls: BOT_CLASS[f.slot], lvl: 1, name: BOTS[f.team][f.slot] });
     for (const p of P) {
       if (S.fighters.some(f => f.owner === p.peer)) continue;
       const free = t => S.fighters.find(f => f.team === t && !f.owner), f = free(p.team) || free(p.team === 'red' ? 'blue' : 'red');
@@ -161,8 +161,8 @@ class Net {
       f.tx = num(a[0], -CFG.halfX, CFG.halfX); f.tz = num(a[1], -CFG.halfZ, CFG.halfZ); f.ty = num(a[2], 0, 5);
       if (jump || Math.hypot(f.tx - f.x, f.tz - f.z) > (mine ? 16 : 8)) { f.x = f.tx; f.z = f.tz; f.y = f.ty; f.vy = 0; if (jump) { f.yaw = num(a[3], -1e4, 1e4); f.swing = 0; } }
       if (jump && !first) ev.push({ t: 'spawn', f }); f.sp = sp;
-      if (!mine) { f.tyaw = num(a[3], -1e4, 1e4); f.speed = num(a[4], 0, 40); if (swc !== f.swc && !first) { f.swing = 0.4; ev.push({ t: 'swing', f }); } }
-      if (!first && hp < f.hp && !jump && f.dead <= 0) { f.hurt = 0; ev.push({ t: 'hit', f, o: f }); }
+      if (!mine) { f.tyaw = num(a[3], -1e4, 1e4); f.speed = num(a[4], 0, 40); if (swc !== f.swc && !first) { f.swing = 0.4; f.hit = false; ev.push({ t: 'swing', f }); } }
+      if (!first && hp < f.hp && !jump && f.dead <= 0) { f.hurt = 0; ev.push({ t: 'hit', f, o: f, n: f.hp - hp }); }
       if (!first && dead > 0 && f.dead <= 0) { f.swing = 0; f.speed = 0; ev.push({ t: 'defeat', f: S.fighters[a[9]] || f, o: f }); }
       f.swc = swc; f.hp = hp; f.dead = dead; f.by = num(a[9], -1, 7, -1); f.kills = num(a[10], 0, 1e4); f.healing = num(a[11], 0, 8); f.healed = num(a[12], 0, 1e7);
     });
@@ -186,12 +186,14 @@ class Net {
       f.swing = Math.max(0, f.swing - dt); f.cd -= dt; f.hurt += dt;
       if (f === mine) {
         S.move(f, dt);
-        if (f.in.attack && f.cd <= 0) { const foe = S.nearestFoe(f, 4); if (foe) f.yaw = Math.atan2(foe.x - f.x, foe.z - f.z); f.swing = 0.4; f.cd = 0.48; this.attacks = (this.attacks || 0) + 1; S.events.push({ t: 'swing', f }); }
+        if (f.in.attack && f.cd <= 0) { S.face(f); f.swing = 0.4; f.hit = false; f.cd = stats(f.cls, f.lvl).wait; this.attacks = (this.attacks || 0) + 1; S.events.push({ t: 'swing', f }); }
       } else {
         const k = 1 - Math.exp(-dt * 12), d = Math.atan2(Math.sin(f.tyaw - f.yaw), Math.cos(f.tyaw - f.yaw));
         f.x += (f.tx - f.x) * k; f.z += (f.tz - f.z) * k; f.y += (f.ty - f.y) * k; f.yaw += d * k;
       }
+      if (f.swing > 0 && f.swing < 0.24 && !f.hit) { f.hit = true; if (stats(f.cls, f.lvl).range) S.shoot(f); }
     }
+    S.fly(dt, false);
     if (mine && (this.acc += dt) >= RATE) { this.acc = 0; this.say({ i: [r2(mine.x), r2(mine.z), r2(mine.y), r2(mine.yaw), r2(mine.speed), this.attacks || 0, mine.sp], n: ++this.tick }); }
   }
   step(dt) { if (this.host) this.hostStep(dt); else this.clientStep(dt); }

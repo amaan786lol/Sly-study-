@@ -10,15 +10,20 @@ const CFG = {
 };
 // Classes the player can pick, with three levels each. The page keeps the coins; these are the rules and prices.
 // price: coins to reach that level. collect: seconds per castle. speed: times normal. heal: health a second. coins: per win.
-const BASE = { collect: 30, speed: 1, heal: 0, coins: 15 };
+// damage: health per hit. range: how far shots reach (0 = sword). splash: shots also hit everyone this close. wait: seconds between hits. armor: share of damage taken.
+const BASE = { collect: 30, speed: 1, heal: 0, coins: 15, damage: 34, range: 0, splash: 0, wait: 0.48, armor: 1 };
 const CLASSES = {
   knight: { name: 'Knight', about: 'A solid all-rounder', levels: [{ price: 0 }, { price: 20, collect: 22, speed: 1.25 }, { price: 30, collect: 15, speed: 1.5 }] },
   medic: { name: 'Medic', about: 'Heals teammates close by', levels: [{ price: 30, heal: 5 }, { price: 20, heal: 100 / 15 }, { price: 30, heal: 10 }] },
   attacker: { name: 'Attacker', about: 'Collects castles quickly', levels: [{ price: 39, collect: 15 }, { price: 25, collect: 10 }, { price: 40, collect: 5 }] },
   speedster: { name: 'Speedster', about: 'Runs much faster', levels: [{ price: 45, speed: 2 }, { price: 25, speed: 2.25 }, { price: 40, speed: 2.5 }] },
+  archer: { name: 'Archer', about: 'Shoots arrows from far away', levels: [{ price: 35, range: 15, damage: 25, wait: 0.75 }, { price: 25, range: 18, damage: 34, wait: 0.75 }, { price: 40, range: 21, damage: 50, wait: 0.75 }] },
+  guardian: { name: 'Guardian', about: 'Heavy armor, very hard to beat', levels: [{ price: 45, armor: 0.5, speed: 0.9 }, { price: 25, armor: 0.35, speed: 0.95 }, { price: 40, armor: 0.2 }] },
+  wizard: { name: 'Wizard', about: 'Magic blasts that hit a whole group', levels: [{ price: 50, range: 11, splash: 3.5, damage: 25, wait: 1 }, { price: 30, range: 12, splash: 4.5, damage: 34, wait: 1 }, { price: 45, range: 13, splash: 5.5, damage: 50, wait: 1 }] },
   banker: { name: 'Banker', about: 'Earns more for every win', levels: [{ price: 25, coins: 20 }, { price: 20, coins: 25 }, { price: 30, coins: 30 }] },
 };
 const HEAL_RANGE = 8;
+const BOT_CLASS = ['knight', 'archer', 'medic', 'guardian']; // computer players: the same four on each team
 const stats = (cls, lvl = 1) => ({ ...BASE, ...(CLASSES[cls] || CLASSES.knight).levels[lvl - 1] });
 const TEAMS = ['red', 'blue'];
 const other = t => (t === 'red' ? 'blue' : 'red');
@@ -60,7 +65,7 @@ class Sim {
     this.map = MAPS[saved?.map || setup.map] ? saved?.map || setup.map : 'meadow';
     this.score = { red: 0, blue: 0 };
     this.trees = makeTrees(MAPS[this.map]);
-    this.events = [];
+    this.events = []; this.shots = [];
     if (saved) { const { mode, map, ...rest } = saved; Object.assign(this, rest); return; }
     this.playerTeam = playerTeam;   // null = bots only
     this.time = 0; this.winner = null;
@@ -71,7 +76,7 @@ class Sim {
     if (this.mode === 'king') this.castles.push({ team: null, i: 0, goal: true, holder: null, x: 0, z: 0, progress: 0, collected: false, state: 'idle' });
     this.fighters = [];
     for (const team of TEAMS) for (let i = 0; i < CFG.teamSize; i++) {
-      const f = { id: this.fighters.length, team, slot: i, name: NAMES[team][i], bot: !(team === playerTeam && i === 0), cls: 'knight', lvl: 1, healing: 0, healed: 0,
+      const f = { id: this.fighters.length, team, slot: i, name: NAMES[team][i], bot: !(team === playerTeam && i === 0), cls: BOT_CLASS[i], lvl: 1, healing: 0, healed: 0,
         x: 0, z: 0, y: 0, vy: 0, yaw: 0, speed: 0, hp: 100, dead: 0, cd: 0, swing: 0, hurt: 99, kills: 0, shield: 0, swc: 0, sp: 0, by: -1, // swc, sp: how many swings and spawns so far (online play)
        
         in: { x: 0, z: 0, attack: false, jump: false }, ai: { t: 0, gx: 0, gz: 0, stuck: 0, side: 1, castle: -1, foe: -1 } };
@@ -100,6 +105,7 @@ class Sim {
       if (!f.remote) this.move(f, dt); // people online move themselves
       this.fight(f, dt);
     }
+    this.fly(dt);
     this.separate();
     this.heal(dt);
     this.collect(dt);
@@ -150,28 +156,62 @@ class Sim {
     return best;
   }
   fight(f, dt) {
+    const k = stats(f.cls, f.lvl);
     f.cd -= dt; f.hurt += dt; f.shield -= dt;
     if (f.hurt > 4 && f.hp < 100) f.hp = Math.min(100, f.hp + 14 * dt);
     if (f.in.attack && f.cd <= 0) {
-      const foe = this.nearestFoe(f, 4);
-      if (foe) f.yaw = Math.atan2(foe.x - f.x, foe.z - f.z);
-      f.swing = 0.4; f.hit = false; f.swc++; f.cd = f.bot ? 0.95 + Math.random() * 0.35 : 0.48;
+      this.face(f);
+      f.swing = 0.4; f.hit = false; f.swc++; f.cd = f.bot ? 0.95 + Math.random() * 0.35 : k.wait;
       this.events.push({ t: 'swing', f });
     }
     if (f.swing > 0) {
       f.swing -= dt;
       if (!f.hit && f.swing < 0.24) {
         f.hit = true;
+        if (k.range) { this.shoot(f); return; }
         for (const o of this.fighters) {
           if (o.team === f.team || o.dead > 0 || o.shield > 0 || Math.abs(o.y - f.y) > 1.9) continue;
           const dx = o.x - f.x, dz = o.z - f.z, d = Math.hypot(dx, dz);
           if (d > CFG.reach || (d > 0.8 && (dx * Math.sin(f.yaw) + dz * Math.cos(f.yaw)) / d < 0.35)) continue;
-          o.hp -= f.bot ? CFG.botDamage : CFG.playerDamage; o.hurt = 0;
-          o.x += dx / (d || 1) * 0.5; o.z += dz / (d || 1) * 0.5; this.block(o);
-          this.events.push({ t: 'hit', f, o });
-          if (o.hp <= 0) { o.hp = 0; o.dead = CFG.respawn; o.swing = 0; o.speed = 0; o.by = f.id; f.kills++; this.events.push({ t: 'defeat', f, o }); if (this.mode === 'battle') this.addScore(f.team, 1); }
+          this.strike(f, o, k.damage, dx / (d || 1), dz / (d || 1));
         }
       }
+    }
+  }
+  strike(f, o, damage, dx, dz) {
+    const n = damage * (f.bot ? CFG.botDamage / CFG.playerDamage : 1) * stats(o.cls, o.lvl).armor; o.hp -= n; o.hurt = 0;
+    o.x += dx * 0.5; o.z += dz * 0.5; this.block(o);
+    this.events.push({ t: 'hit', f, o, n });
+    if (o.hp <= 0.01) { o.hp = 0; o.dead = CFG.respawn; o.swing = 0; o.speed = 0; o.by = f.id; f.kills++; this.events.push({ t: 'defeat', f, o }); if (this.mode === 'battle') this.addScore(f.team, 1); }
+  }
+  // ---- arrows and magic ----
+  face(f) { const foe = this.target(f); if (foe) f.yaw = Math.atan2(foe.x - f.x, foe.z - f.z); }
+  target(f) {
+    const r = stats(f.cls, f.lvl).range; if (!r) return this.nearestFoe(f, 4);
+    let best = null, bd = r;
+    for (const o of this.fighters) if (o.team !== f.team && o.dead <= 0) { const d = Math.hypot(o.x - f.x, o.z - f.z); if (d < bd && this.clear(f, o)) { bd = d; best = o; } }
+    return best;
+  }
+  clear(a, b) { // no castle in the way
+    const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z));
+    for (let i = 1; i < n; i++) if (this.inCastle(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n)) return false;
+    return true;
+  }
+  inCastle(x, z) { return this.castles.some(c => Math.max(Math.abs(x - c.x), Math.abs(z - c.z)) < CFG.castleHalf); }
+  shoot(f) {
+    const k = stats(f.cls, f.lvl), foe = this.target(f);
+    this.shots.push({ f, foe, magic: k.splash > 0, x: f.x + Math.sin(f.yaw) * 0.6, z: f.z + Math.cos(f.yaw) * 0.6, y: f.y + 1.35, yaw: f.yaw, v: k.splash ? 17 : 32, left: k.range + 3, k });
+  }
+  fly(dt, real = true) { // real = false: only for show, on pages that are not running the match
+    for (let i = this.shots.length; i--;) {
+      const s = this.shots[i], go = Math.min(s.v * dt, 1); s.left -= s.v * dt;
+      if (s.foe && s.foe.dead <= 0) { s.yaw = turn(s.yaw, Math.atan2(s.foe.x - s.x, s.foe.z - s.z), 5 * dt); s.y += (s.foe.y + 1.15 - s.y) * Math.min(1, dt * 6); }
+      s.x += Math.sin(s.yaw) * go; s.z += Math.cos(s.yaw) * go;
+      const on = o => o.team !== s.f.team && o.dead <= 0 && Math.abs(o.y + 1 - s.y) < 1.4;
+      const hit = this.fighters.find(o => on(o) && Math.hypot(o.x - s.x, o.z - s.z) < 0.85);
+      if (!hit && s.left > 0 && !this.inCastle(s.x, s.z)) continue;
+      this.shots.splice(i, 1); this.events.push({ t: 'land', s });
+      if (real) for (const o of s.magic ? this.fighters.filter(o => on(o) && Math.hypot(o.x - s.x, o.z - s.z) < s.k.splash) : hit ? [hit] : []) if (o.shield <= 0) this.strike(s.f, o, s.k.damage, Math.sin(s.yaw) * 0.6, Math.cos(s.yaw) * 0.6);
     }
   }
   addScore(team, n) {
@@ -229,7 +269,8 @@ class Sim {
     f.in.attack = false; f.in.jump = false;
     if (foe && foe.dead <= 0 && Math.hypot(foe.x - f.x, foe.z - f.z) < 11) {
       const d = Math.hypot(foe.x - f.x, foe.z - f.z);
-      if (d < CFG.reach - 0.3) { f.in.x = f.in.z = 0; if (f.cd <= 0) f.in.attack = true; }
+      const r = stats(f.cls, f.lvl).range;
+      if (d < CFG.reach - 0.3 || (r && d < r - 1 && this.clear(f, foe))) { f.in.x = f.in.z = 0; if (f.cd <= 0) f.in.attack = true; }
       else this.steer(f, foe.x, foe.z, dt);
     } else this.steer(f, a.gx, a.gz, dt);
   }
@@ -286,5 +327,5 @@ class Sim {
     f.in.x = dx; f.in.z = dz;
   }
 }
-globalThis.CastleSim = { Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats, TEAMS, other };
+globalThis.CastleSim = { BOT_CLASS, Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats, TEAMS, other };
 }
