@@ -1,6 +1,7 @@
 // Drawing, controls and sound. The rules live in sim.js.
 import * as THREE from 'three';
-const { Sim, CFG, CLASSES, HEAL_RANGE, stats } = globalThis.CastleSim, Wallet = globalThis.Wallet, MODELS = globalThis.MODELS;
+import { makeWorld, skyDome, slabColor } from './world.js';
+const { Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats } = globalThis.CastleSim, Wallet = globalThis.Wallet, MODELS = globalThis.MODELS;
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -13,7 +14,7 @@ renderer.shadowMap.enabled = true;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog('#bfe3ea', 90, 230);
 const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
-scene.add(new THREE.HemisphereLight('#dff3ff', '#6d8f4a', 1.35));
+const hemi = new THREE.HemisphereLight('#dff3ff', '#6d8f4a', 1.35); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff0cf', 2.6);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
 Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 170 });
@@ -27,13 +28,7 @@ function resize() {
 addEventListener('resize', resize);
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
 
-// sky dome with sun-side glow
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(260, 32, 16), new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, fog: false,
-  vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `varying vec3 p;void main(){float h=clamp(p.y,0.,1.);vec3 c=mix(vec3(.99,.93,.74),vec3(.45,.78,.88),smoothstep(0.,.28,h));
-    c=mix(c,vec3(.13,.45,.72),smoothstep(.2,.9,h));c+=vec3(1.,.8,.4)*pow(max(dot(normalize(p),normalize(vec3(.5,.55,.6))),0.),60.)*.7;gl_FragColor=vec4(c,1.);}`,
-})));
+scene.add(skyDome);
 
 // ---------- the user's models ----------
 const lin = (rgb, srgb) => { const c = new THREE.Color(); return srgb ? c.setRGB(...rgb, THREE.SRGBColorSpace) : c.setRGB(...rgb); };
@@ -53,7 +48,7 @@ const castleGeo = (() => {
 const uTime = { value: 0 };
 // The new team's colour climbs the castle as it is collected.
 function makeCastle(team) {
-  const u = { uRise: { value: -1 }, uOwn: { value: team === 'red' ? 0 : 1 }, uTime };
+  const u = { uRise: { value: -1 }, uOwn: { value: team === 'blue' ? 1 : 0 }, uTime, uGold: { value: team ? 0 : 1 }, uSlab: slabColor }; // no team: the golden castle
   const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.85 });
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
@@ -63,12 +58,14 @@ function makeCastle(team) {
       vR=cRed;vB=cBlue;vY=position.y;vK=aKind;vU=aUv;
       if(aKind>3.5&&aKind<4.5){transformed.z+=sin(aUv.x*6.-uTime*5.+position.y)*.22*aUv.x;transformed.y-=aUv.x*aUv.x*.12;}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform float uRise,uOwn;varying vec3 vR,vB;varying float vY,vK;varying vec2 vU;
+      uniform float uRise,uOwn,uGold;uniform vec3 uSlab;varying vec3 vR,vB;varying float vY,vK;varying vec2 vU;
       float h2(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
       // stone blocks: x = mortar line, y = random shade per block. Fades out in the distance so it never shimmers.
       vec2 blocks(vec2 p,vec2 s){p/=s;p.x+=.5*mod(floor(p.y),2.);vec2 f=fract(p),e=min(f,1.-f)*s;float w=max(fwidth(p.x)*s.x,fwidth(p.y)*s.y);
         return vec2((1.-smoothstep(.02,.035+w,min(e.x,e.y)))*(1.-smoothstep(.08,.25,w)),h2(floor(p))-.5);}`)
       .replace('#include <color_fragment>', `float took=1.-smoothstep(uRise-.15,uRise+.15,vY);diffuseColor.rgb=mix(vR,vB,abs(uOwn-took));
+        if(uGold>.5&&vK<3.5){vec3 stone=vK<1.5?vec3(.9,.55,.13):vK<2.5?vec3(1.,.82,.4):vec3(.86,.46,.04);diffuseColor.rgb=mix(stone,mix(vR,vB,uOwn),took);}
+        if(vK>4.5&&vK<5.5)diffuseColor.rgb=uSlab;
         if(vK<1.5){vec2 b=blocks(vU,vec2(1.1,.55));diffuseColor.rgb*=(1.+b.y*.16)*(1.-.3*b.x);}
         else if(vK<2.5){vec2 b=blocks(vU,vec2(1.1,.7));diffuseColor.rgb*=1.+b.y*.08;}
         else if(vK<3.5){vec2 t=vec2(vU.x/.7,vU.y/.5);t.x+=.5*mod(floor(t.y),2.);vec2 f=fract(t);float w=max(fwidth(t.x),fwidth(t.y)),k=1.-smoothstep(.25,.7,w);
@@ -80,7 +77,7 @@ function makeCastle(team) {
   const mesh = new THREE.Mesh(castleGeo, mat);
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.position.y = CFG.slabH;
-  mesh.userData.set = p => { u.uRise.value = p <= 0 ? -1 : p >= 1 ? 99 : p * 17.6; };
+  mesh.userData.set = (p, holder) => { if (!team) u.uOwn.value = holder === 'blue' ? 1 : 0; u.uRise.value = p <= 0 ? -1 : p >= 1 ? 99 : p * 17.6; };
   return mesh;
 }
 
@@ -268,51 +265,16 @@ function pose(m, speed, swing, air, dead, dt, t) {
   m.body.position.y = dead ? 0.15 : 0;
 }
 
-// ---------- meadow ----------
-const fieldTrees = new THREE.Group(); scene.add(fieldTrees); // hidden behind the title screen
-const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(11);
-{
-  const cv = document.createElement('canvas'); cv.width = 1536; cv.height = 1024;
-  const g = cv.getContext('2d'), X = x => (x / 180 + 0.5) * 1536, Z = z => (z / 120 + 0.5) * 1024;
-  g.fillStyle = '#6fb049'; g.fillRect(0, 0, 1536, 1024);
-  for (let i = 0; i < 2600; i++) { g.fillStyle = ['#7cbd52', '#64a541', '#86c75a', '#5e9c40'][i % 4]; g.globalAlpha = 0.35; g.beginPath(); g.ellipse(rnd() * 1536, rnd() * 1024, 6 + rnd() * 30, 4 + rnd() * 14, rnd() * 3, 0, 7); g.fill(); }
-  g.globalAlpha = 1; g.lineCap = 'round'; g.lineJoin = 'round';
-  for (const [w, c] of [[52, '#a98a55'], [42, '#d3b67c']]) {
-    g.strokeStyle = c; g.lineWidth = w; g.beginPath();
-    g.moveTo(X(-46), Z(0)); g.lineTo(X(46), Z(0));
-    for (const s of [-1, 1]) for (const z of [-1, 1]) { g.moveTo(X(s * 10), Z(0)); g.quadraticCurveTo(X(s * 20), Z(z * 30), X(s * 27), Z(z * 32)); }
-    g.stroke();
-  }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const field = new THREE.Mesh(new THREE.PlaneGeometry(180, 120).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex })); field.receiveShadow = true;
-  const far = new THREE.Mesh(new THREE.CircleGeometry(270, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#6aac46' })); far.position.y = -0.12;
-  scene.add(field, far);
-  const hill = new THREE.SphereGeometry(1, 20, 10), hm = ['#5d9c43', '#74b552', '#4f8d44'].map(c => new THREE.MeshLambertMaterial({ color: c }));
-  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = 1 + rnd() * 0.25, m = new THREE.Mesh(hill, hm[i % 3]); m.position.set(Math.cos(a) * 138 * r, -5, Math.sin(a) * 112 * r); m.scale.set(26 + rnd() * 16, 14 + rnd() * 16, 24 + rnd() * 12); scene.add(m); }
+// ---------- maps and modes ----------
+const setup = { mode: 'collect', map: 'meadow' }; // remembered in this browser, only for convenience
+try { const o = JSON.parse(localStorage.getItem('castle-clash-setup')); if (MODES[o?.mode]) setup.mode = o.mode; if (MAPS[o?.map]) setup.map = o.map; } catch { /* use the defaults */ }
+let world = null, worldId = '';
+function showMap(id) {
+  if (id === worldId) return;
+  world?.userData.dispose(); worldId = id;
+  world = makeWorld(id, MAPS[id], new Sim(null, null, 'knight', 1, { map: id }).trees, { hemi, sun, scene, wood, time: uTime });
 }
-{
-  const trees = new Sim(null).trees.map(t => ({ ...t })), nField = trees.length;
-  for (let i = 0; i < 190; i++) { // forest edge, outside the field
-    const a = i / 190 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), k = 1 / Math.max(Math.abs(c) / 79, Math.abs(s) / 55) + rnd() * 9;
-    trees.push({ x: c * k, z: s * k, s: 1 + rnd() * 0.9, k: 'tree' });
-  }
-  const T = trees.slice(nField).filter(t => t.k === 'tree'), F = Object.assign(trees.slice(0, nField).filter(t => t.k === 'tree'), { group: fieldTrees }), R = Object.assign(trees.filter(t => t.k === 'rock'), { group: fieldTrees }), o = new THREE.Object3D(), col = new THREE.Color();
-  const inst = (geo, mat, list, f) => { const m = new THREE.InstancedMesh(geo, mat, list.length); m.castShadow = m.receiveShadow = true; list.forEach((t, i) => { o.rotation.set(0, t.x * 7, 0); f(o, t); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (mat.userData.tint) m.setColorAt(i, col.set(mat.userData.tint[i % 3])); }); m.frustumCulled = false; (list.group || scene).add(m); };
-  const skirt = (r, h) => { // drooping layer of branches, darker underneath
-    const g = new THREE.LatheGeometry([[r * 0.55, -h * 0.42], [r, -h * 0.5], [r * 0.5, -h * 0.05], [0, h * 0.55]].map(p => new THREE.Vector2(...p)), 16), a = g.attributes.position, c = [];
-    for (let i = 0; i < a.count; i++) {
-      const x = a.getX(i), z = a.getZ(i), t = (a.getY(i) / h + 0.5), k = Math.round(Math.atan2(z, x) / Math.PI * 8) % 2 ? 0.86 : 1.06;
-      a.setXYZ(i, x * k, a.getY(i) + (Math.hypot(x, z) > r * 0.9 ? (k - 1) * h * -0.5 : 0), z * k); const v = 0.62 + t * 0.6; c.push(v, v, v * 0.9);
-    }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g;
-  };
-  const leaf = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, userData: { tint: ['#4a9a44', '#5cad48', '#3f8b4a'] } });
-  for (const L of [T, F]) inst(new THREE.CylinderGeometry(0.26, 0.44, 2.4, 14), wood, L, (o, t) => { o.position.set(t.x, 1.1 * t.s, t.z); o.scale.setScalar(t.s); });
-  for (const L of [T, F]) [[2.1, 3, 3], [1.7, 2.7, 4.6], [1.15, 2.3, 6.1]].forEach(([r, h, y]) => inst(skirt(r, h), leaf, L, (o, t) => { o.position.set(t.x, y * t.s, t.z); o.scale.setScalar(t.s); }));
-  inst(new THREE.IcosahedronGeometry(1.05, 1), new THREE.MeshLambertMaterial({ color: '#a9a79c', flatShading: true }), R, (o, t) => { o.position.set(t.x, 0.45 * t.s, t.z); o.scale.set(t.s, t.s * 0.8, t.s); });
-  const flowers = Array.from({ length: 700 }, () => ({ x: (rnd() - 0.5) * 156, z: (rnd() - 0.5) * 108 })).filter(f => Math.abs(f.z) > 4);
-  inst(new THREE.IcosahedronGeometry(0.09), new THREE.MeshLambertMaterial({ userData: { tint: ['#fffbe8', '#f7cf4d', '#f29bb0'] } }), flowers, (o, t) => { o.position.set(t.x, 0.09, t.z); o.scale.setScalar(1); });
-}
+showMap(setup.map);
 
 // ---------- title scene: both castles side by side ----------
 const menuSet = new THREE.Group(), menuMen = [];
@@ -325,7 +287,7 @@ function dressMenu() { // the title-screen fighters wear the class you are looki
   for (const [team, s] of [['red', -1], ['blue', 1]]) { const m = makeMan(team, false, true, picked, Math.max(1, Wallet.level(picked))); m.root.position.set(s * 3.2, 0, 7); m.root.rotation.y = -s * 0.35; m.root.scale.setScalar(2.1); menuSet.add(m.root); menuMen.push(m); }
 }
 dressMenu();
-scene.add(menuSet); fieldTrees.visible = false;
+scene.add(menuSet); world.userData.field.visible = false;
 
 // ---------- match ----------
 let sim = null, mode = 'menu', view = null, team = 'red', yaw = 0, pitch = 0.3, shake = 0, lastLook = 0, clock = 0;
@@ -338,41 +300,44 @@ function burst(x, y, z, color, n) {
 }
 function clearMatch() { if (view) scene.remove(view.g); view = null; sparks.splice(0).forEach(s => scene.remove(s.m)); }
 function start(t, saved) {
-  clearMatch(); team = t; sim = new Sim(t, saved, played, Math.max(1, Wallet.level(played)));
+  clearMatch(); team = t; sim = new Sim(t, saved, played, Math.max(1, Wallet.level(played)), setup); showMap(sim.map);
   const g = new THREE.Group(); view = { g, men: [], castles: [] };
   for (const f of sim.fighters) { const m = makeMan(f.team, !f.bot, false, f.cls, f.lvl); g.add(m.root); view.men.push(m); }
   for (const c of sim.castles) {
     const m = makeCastle(c.team); m.position.x = c.x; m.position.z = c.z; m.rotation.y = c.team === 'red' ? Math.PI / 2 : -Math.PI / 2; g.add(m);
+    if (c.goal === false) { view.castles.push({ m }); continue; }
     const flat = (r0, r1, color, op, y) => { const r = new THREE.Mesh(new THREE.RingGeometry(r0, r1, ARC, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false })); r.position.set(c.x, y, c.z); g.add(r); return r; };
-    const zone = flat(0.1, CFG.ring - 0.6, RGB[c.team], 0.2, 0.03), edge = flat(CFG.ring - 0.6, CFG.ring, '#fff6df', 0.9, 0.04), arc = flat(CFG.ring - 0.75, CFG.ring + 0.15, RGB[c.team === 'red' ? 'blue' : 'red'], 1, 0.05);
+    const zone = flat(0.1, CFG.ring - 0.6, c.team ? RGB[c.team] : '#f5c542', 0.2, 0.03), edge = flat(CFG.ring - 0.6, CFG.ring, '#fff6df', 0.9, 0.04), arc = flat(CFG.ring - 0.75, CFG.ring + 0.15, RGB[c.team === 'red' ? 'blue' : 'red'], 1, 0.05);
     view.castles.push({ m, zone, edge, arc });
   }
-  scene.add(g); menuSet.visible = false; fieldTrees.visible = true; mode = 'play';
+  scene.add(g); menuSet.visible = false; world.userData.field.visible = true; mode = 'play';
   yaw = sim.player.yaw; pitch = 0.3; lastLook = -9; fresh = true;
-  $('score').innerHTML = [team === 'red' ? 'blue' : 'red', team].map((t, i) => `<div class="team" style="background:${RGB[t]}">${i ? 'Protect' : 'Collect'}<div>${sim.castles.filter(c => c.team === t).map(c => { const n = sim.castles.indexOf(c); return `<svg viewBox="0 0 32 32"><defs><clipPath id="k${n}"><path d="M3 29V9h4v3h3V9h3l3-6 3 6h3v3h3V9h4v20z"/></clipPath></defs><g clip-path="url(#k${n})"><path fill="${t === 'red' ? '#7d1420' : '#152f7a'}" d="M0 0h32v32H0z"/><path id="f${n}" fill="#f5c542" d="M0 0h32v32H0z"/></g></svg>`; }).join('')}</div></div>`).join('');
+  if (sim.mode !== 'collect') $('score').innerHTML = [team, team === 'red' ? 'blue' : 'red'].map((t, i) => `<div class="team pts" style="background:${RGB[t]}">${i ? 'Them' : 'You'}<b id="pt-${t}">0</b></div>`).join('');
+  else $('score').innerHTML = [team === 'red' ? 'blue' : 'red', team].map((t, i) => `<div class="team" style="background:${RGB[t]}">${i ? 'Protect' : 'Collect'}<div>${sim.castles.filter(c => c.team === t).map(c => { const n = sim.castles.indexOf(c); return `<svg viewBox="0 0 32 32"><defs><clipPath id="k${n}"><path d="M3 29V9h4v3h3V9h3l3-6 3 6h3v3h3V9h4v20z"/></clipPath></defs><g clip-path="url(#k${n})"><path fill="${t === 'red' ? '#7d1420' : '#152f7a'}" d="M0 0h32v32H0z"/><path id="f${n}" fill="#f5c542" d="M0 0h32v32H0z"/></g></svg>`; }).join('')}</div></div>`).join('');
   for (const id of ['menu', 'pause', 'end']) $(id).hidden = true;
   $('hud').hidden = false; held.clear(); stick.x = stick.z = 0; wantHit = wantJump = false;
   $('keys').style.opacity = 1;
   if (saved) for (const f of sim.fighters) { f.cls ??= 'knight'; f.lvl ??= 1; f.healed ??= 0; }
-  if (!saved) note(`Collect the ${team === 'red' ? 'blue' : 'red'} castles`);
+  if (!saved) note(sim.mode === 'king' ? 'Hold the golden castle!' : sim.mode === 'battle' ? `First to ${MODES.battle.goal} wins!` : `Collect the ${team === 'red' ? 'blue' : 'red'} castles`);
 }
 let noteT = 0;
 function note(s) { $('note').textContent = s; $('note').classList.add('on'); noteT = 2.4; }
 function pause(on) {
   if (on && mode === 'play') {
     mode = 'pause'; document.exitPointerLock?.();
-    $('pInfo').textContent = 'Stand in the circle around an enemy castle for ${stats(sim.player.cls, sim.player.lvl).collect} seconds. If a defender is in there too, collecting stops until you beat them.';
+    $('pInfo').textContent = MODES[sim.mode].how + (sim.mode === 'collect' ? ` It takes you ${stats(sim.player.cls, sim.player.lvl).collect} seconds.` : '') + (sim.mode !== 'collect' ? '' : ' If a rival is in the circle too, it stops until you beat them.');
     $('pause').hidden = false;
   } else if (!on && mode === 'pause') { mode = 'play'; $('pause').hidden = true; }
 }
-function toMenu() { clearMatch(); sim = null; mode = 'menu'; menuSet.visible = true; fieldTrees.visible = false; shop(); $('hud').hidden = $('pause').hidden = $('end').hidden = true; $('menu').hidden = false; }
+function toMenu() { clearMatch(); sim = null; mode = 'menu'; menuSet.visible = true; showMap(setup.map); world.userData.field.visible = false; shop(); $('hud').hidden = $('pause').hidden = $('end').hidden = true; $('menu').hidden = false; }
 function finish(pay) {
   mode = 'end'; document.exitPointerLock?.();
   const won = sim.winner === team, me = sim.player, s = Math.round(sim.time);
   $('eT').textContent = won ? 'You won!' : `${sim.winner === 'red' ? 'Red' : 'Blue'} wins`; $('eT').style.color = RGB[sim.winner];
-  $('eP').textContent = won ? 'Your team collected all three castles.' : 'They collected all three of your castles.';
+  $('eP').textContent = sim.mode === 'king' ? `${won ? 'Your team' : 'The other team'} held the golden castle to ${MODES.king.goal} points.` : sim.mode === 'battle' ? `${won ? 'Your team' : 'The other team'} beat ${MODES.battle.goal} rivals first.`
+    : won ? 'Your team collected all three castles.' : 'They collected all three of your castles.';
   const n = sim.castles.filter(c => c.team !== team && c.collected).length;
-  $('eS').innerHTML = `<span><b>${n}</b>castles collected</span><span><b>${me.kills}</b>knights you beat</span><span><b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>match time</span>`;
+  $('eS').innerHTML = `${sim.mode === 'collect' ? `<span><b>${n}</b>castles collected</span>` : `<span><b>${Math.floor(sim.score[team])}</b>team score</span>`}<span><b>${me.kills}</b>knights you beat</span><span><b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>match time</span>`;
   if (won && pay) Wallet.earn(stats(me.cls, me.lvl).coins);
   $('eC').textContent = `You earned ${stats(me.cls, me.lvl).coins} coins`;
   $('eC').hidden = !won; if (me.healed >= 1) $('eP').textContent += ` You healed ${Math.round(me.healed)} health.`;
@@ -402,6 +367,7 @@ function handle(e) {
   if (e.t === 'spawn' && e.f === me) { yaw = me.yaw; fresh = true; }
   if (e.t === 'alarm' && e.c.team === team) { note('Your castle is under attack!'); tune([440, 330, 440, 330], 0.13); }
   if (e.t === 'collected') { burst(e.c.x, 10, e.c.z, '#f5c542', 40); note(e.c.team === team ? 'They collected one of your castles' : 'Castle collected!'); tune(e.c.team === team ? [330, 262] : [523, 659, 784], 0.12); }
+  if (e.t === 'taken') { burst(0, 14, 0, RGB[e.c.holder], 24); note(e.c.holder === team ? 'Your team holds the castle!' : 'They took the castle!'); tune(e.c.holder === team ? [440, 660] : [330, 262], 0.1); }
   if (e.t === 'win') { view.endIn = 1.6; }
 }
 
@@ -474,6 +440,17 @@ function shop() {
 for (const id in CLASSES) $('k-' + id).onclick = () => { if (picked !== id) { picked = id; dressMenu(); } shop(); };
 $('buy').onclick = () => { audio(); const next = CLASSES[picked].levels[Wallet.level(picked)]; if (next && Wallet.buy(picked, next.price)) { tune([523, 659, 784, 1047], 0.09); dressMenu(); } shop(); };
 Wallet.onchange = shop; shop();
+// mode and map pickers
+for (const [id, key, list] of [['selMode', 'mode', MODES], ['selMap', 'map', MAPS]]) {
+  for (const k in list) $(id).add(new Option(list[k].name, k));
+  $(id).onchange = () => { setup[key] = $(id).value; try { localStorage.setItem('castle-clash-setup', JSON.stringify(setup)); } catch { /* not remembered */ } showSetup(); };
+}
+function showSetup() {
+  $('selMode').value = setup.mode; $('selMap').value = setup.map; $('how').textContent = MODES[setup.mode].how;
+  for (const [id, foe] of [['pRed', 'blue'], ['pBlue', 'red']]) $(id).lastElementChild.textContent = setup.mode === 'king' ? 'Hold the golden castle' : setup.mode === 'battle' ? `Beat the ${foe} knights` : `Collect the ${foe} castles`;
+  if (mode === 'menu') { showMap(setup.map); world.userData.field.visible = false; }
+}
+showSetup();
 $('pRed').onclick = () => { audio(); start('red'); }; $('pBlue').onclick = () => { audio(); start('blue'); };
 $('bPause').onclick = () => pause(true); $('bResume').onclick = () => { audio(); pause(false); }; $('bQuit').onclick = toMenu; $('bSwap').onclick = toMenu;
 $('bAgain').onclick = () => start(team);
@@ -491,11 +468,12 @@ function readInput() {
 const mapG = $('map').getContext('2d');
 function drawMap() {
   const g = mapG, X = x => 222 + x * 2.9, Z = z => 150 + z * 2.9;
-  g.fillStyle = '#5e9c40'; g.fillRect(0, 0, 444, 300);
+  g.fillStyle = world.userData.mini; g.fillRect(0, 0, 444, 300);
+  for (const z of MAPS[sim.map].zones) { g.fillStyle = z.kind === 'ice' ? '#d9f3ff' : '#96672f'; g.beginPath(); g.arc(X(z.x), Z(z.z), z.r * 2.9, 0, 7); g.fill(); }
   for (const c of sim.castles) {
-    const own = c.collected ? (c.team === 'red' ? 'blue' : 'red') : c.team, hot = c.state === 'collecting' && Math.sin(clock * 10) > 0;
-    g.fillStyle = hot ? '#f5c542' : '#ffffff55'; g.beginPath(); g.arc(X(c.x), Z(c.z), 43, 0, 7); g.fill();
-    g.fillStyle = RGB[own]; g.fillRect(X(c.x) - 21, Z(c.z) - 21, 42, 42);
+    const own = c.collected ? (c.team === 'red' ? 'blue' : 'red') : c.team || c.holder, hot = c.state === 'collecting' && Math.sin(clock * 10) > 0;
+    if (c.goal !== false) { g.fillStyle = hot ? '#f5c542' : '#ffffff55'; g.beginPath(); g.arc(X(c.x), Z(c.z), 43, 0, 7); g.fill(); }
+    g.fillStyle = RGB[own] || '#f5c542'; g.fillRect(X(c.x) - 21, Z(c.z) - 21, 42, 42);
   }
   for (const f of sim.fighters) if (f.dead <= 0 && f.bot) { g.fillStyle = f.team === 'red' ? '#ffb3a8' : '#bcd9ff'; g.strokeStyle = '#2a1a12'; g.lineWidth = 3; g.beginPath(); g.arc(X(f.x), Z(f.z), 8, 0, 7); g.fill(); g.stroke(); }
   const p = sim.player; g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(-yaw); g.fillStyle = '#f5c542'; g.strokeStyle = '#2a1a12'; g.lineWidth = 4;
@@ -511,9 +489,13 @@ function hud(dt) {
   $('life').firstElementChild.style.transform = `scaleX(${me.hp / 100})`;
   $('life').lastElementChild.textContent = me.dead > 0 ? `Back in ${Math.ceil(me.dead)}` : `Health ${Math.ceil(me.hp)}`;
   $('heal').hidden = me.cls !== 'medic' || me.dead > 0; $('heal').textContent = me.healing ? `Healing ${me.healing} teammate${me.healing > 1 ? 's' : ''}` : 'Stay near teammates to heal them';
-  sim.castles.forEach((c, i) => $('f' + i).setAttribute('transform', `translate(0 ${(1 - c.progress) * 32})`));
-  const c = me.dead > 0 ? null : sim.castles.find(c => !c.collected && sim.inRing(me, c)); $('cap').hidden = !c;
-  if (c) {
+  if (sim.mode !== 'collect') for (const t in RGB) $('pt-' + t).textContent = `${Math.floor(sim.score[t])} / ${MODES[sim.mode].goal}`;
+  else sim.castles.forEach((c, i) => $('f' + i).setAttribute('transform', `translate(0 ${(1 - c.progress) * 32})`));
+  const c = me.dead > 0 ? null : sim.castles.find(c => !c.collected && c.goal !== false && sim.inRing(me, c)); $('cap').hidden = !c;
+  if (c && !c.team) {
+    $('capT').textContent = c.state === 'blocked' ? 'Even teams: beat a rival to score' : c.holder === team ? 'Holding the castle: scoring points' : 'They have more fighters here!';
+    $('capB').style.background = RGB[team]; $('capB').style.transform = `scaleX(${sim.score[team] / MODES.king.goal})`;
+  } else if (c) {
     const left = Math.ceil((1 - c.progress) * (c.time || stats(me.cls, me.lvl).collect)), mine = c.team === team;
     $('capT').textContent = mine ? (c.attackers ? 'Beat the rival in your circle!' : c.progress > 0 ? 'Your castle is recovering' : 'Your castle is safe')
       : c.state === 'blocked' ? 'Blocked! Beat the defender in the circle' : `Collecting castle: ${left} seconds left`;
@@ -546,7 +528,8 @@ function draw(dt) {
   const me = sim.player; // yellow sparks behind a Speedster
   if (me.cls === 'speedster' && me.dead <= 0 && me.speed > 11 && (view.dust = (view.dust || 0) + dt) > 0.05) { view.dust = 0; const m = new THREE.Mesh(sparkGeo, dustMat); m.position.set(me.x - Math.sin(me.yaw) * 0.4, me.y + 0.15, me.z - Math.cos(me.yaw) * 0.4); scene.add(m); sparks.push({ m, v: new THREE.Vector3((Math.random() - 0.5) * 2, 1.5 + Math.random() * 2, (Math.random() - 0.5) * 2), t: 0.4 }); }
   sim.castles.forEach((c, i) => {
-    const v = view.castles[i]; v.m.userData.set(c.progress);
+    const v = view.castles[i]; if (!v.zone) return;
+    v.m.userData.set(c.progress, c.holder); if (!c.team && c.holder) { v.arc.material.color.set(RGB[c.holder]); v.zone.material.color.set(RGB[c.holder]); }
     v.arc.geometry.setDrawRange(0, Math.round(c.progress * ARC) * 6); v.arc.visible = !c.collected;
     v.zone.visible = v.edge.visible = !c.collected;
     v.zone.material.opacity = c.state === 'collecting' ? 0.28 + Math.sin(clock * 5) * 0.1 : 0.2;
@@ -561,7 +544,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt; uTime.value = clock;
   if (mode === 'menu') {
     const a = still ? 0 : Math.sin(clock * 0.35) * 0.1, tall = innerWidth < innerHeight, D = tall ? 46 : 25;
-    camera.position.set(Math.sin(a) * D, tall ? 9 : 5, Math.cos(a) * D); camera.lookAt(0, tall ? -4 : 6, -4);
+    camera.position.set(Math.sin(a) * D, tall ? 9 : 5, Math.cos(a) * D); camera.lookAt(0, tall ? -6 : 5, -4);
     sun.target.position.set(0, 0, -6); sun.position.set(40, 58, 42);
     menuMen.forEach((m, i) => { const s = i ? 1 : -1, half = Math.tan(camera.fov * Math.PI / 360) * 18 * camera.aspect; m.root.position.set(tall ? s * 3.2 : s * half * 0.83, 0, tall ? 25 : 7); m.root.rotation.y = -s * (tall ? 0.35 : 0.75); });
     for (const m of menuMen) pose(m, 0, 0, false, false, dt, clock);

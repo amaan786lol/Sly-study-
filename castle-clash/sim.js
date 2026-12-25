@@ -22,18 +22,31 @@ const HEAL_RANGE = 8;
 const stats = (cls, lvl = 1) => ({ ...BASE, ...(CLASSES[cls] || CLASSES.knight).levels[lvl - 1] });
 const TEAMS = ['red', 'blue'];
 const other = t => (t === 'red' ? 'blue' : 'red');
-const LAYOUT = [[36, -32], [55, 0], [36, 32]];
+// Maps. layout: blue's castles (red's are mirrored). zones: ground that changes your speed, k times normal.
+const MAPS = {
+  meadow: { name: 'Green Meadow', layout: [[36, -32], [55, 0], [36, 32]], spawnX: 31, guardX: 30, zones: [] },
+  snow: { name: 'Frozen Pass', layout: [[56, -33], [36, 0], [56, 33]], spawnX: 57, guardX: 20,
+    zones: [{ x: 0, z: -30, r: 13, k: 1.4, kind: 'ice' }, { x: 0, z: 30, r: 13, k: 1.4, kind: 'ice' }] },
+  desert: { name: 'Desert Dunes', layout: [[44, -35], [44, 0], [44, 35]], spawnX: 61, guardX: 23,
+    zones: [{ x: 9, z: -27, r: 9, k: 0.5, kind: 'sand' }, { x: -9, z: 27, r: 9, k: 0.5, kind: 'sand' }] },
+};
+const MODES = {
+  collect: { name: 'Castle Collect', goal: 3, how: 'Stand in the circle around an enemy castle to collect it. Collect all three to win.' },
+  battle: { name: 'Knight Battle', goal: 50, how: 'No collecting here, just sword fights. The first team to beat 50 rivals wins.' },
+  king: { name: 'King of the Castle', goal: 90, how: 'One golden castle in the middle. Have more fighters in its circle than the other team to score. First to 90 points wins.' },
+};
 const NAMES = { red: ['Rowan', 'Garnet', 'Ember', 'Rusty'], blue: ['Sky', 'Indigo', 'River', 'Denim'] };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const turn = (a, b, m) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + clamp(d, -m, m); };
 
-function makeTrees() {
+function makeTrees(map) {
   let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const out = [];
   for (let i = 0; i < 900 && out.length < 46; i++) {
     const x = -4 - rnd() * (CFG.halfX - 7), z = (rnd() * 2 - 1) * (CFG.halfZ - 3);
-    if (Math.abs(z) < 7 || (Math.abs(x) > 24 && Math.abs(x) < 38 && Math.abs(z) < 12)) continue;
-    if (LAYOUT.some(([a, b]) => Math.hypot(Math.abs(x) - a, z - b) < CFG.ring + 2.5)) continue;
+    if (Math.abs(z) < 7 || Math.hypot(x, z) < CFG.ring + 3 || (Math.abs(Math.abs(x) - map.spawnX - 1) < 8 && Math.abs(z) < 12)) continue;
+    if (map.zones.some(o => Math.hypot(x - o.x, z - o.z) < o.r + 1.5 || Math.hypot(-x - o.x, -z - o.z) < o.r + 1.5)) continue;
+    if (map.layout.some(([a, b]) => Math.hypot(Math.abs(x) - a, z - b) < CFG.ring + 2.5)) continue;
     if (out.some(t => Math.hypot(t.x - x, t.z - z) < 5)) continue;
     const t = { x, z, r: 0.7, s: 0.8 + rnd() * 0.7, k: rnd() < 0.7 ? 'tree' : 'rock' };
     out.push(t, { ...t, x: -x, z: -z }); // mirrored, so neither side has an advantage
@@ -42,15 +55,20 @@ function makeTrees() {
 }
 
 class Sim {
-  constructor(playerTeam, saved, playerClass = 'knight', playerLevel = 1) {
-    this.trees = makeTrees();
+  constructor(playerTeam, saved, playerClass = 'knight', playerLevel = 1, setup = {}) {
+    this.mode = MODES[saved?.mode || setup.mode] ? saved?.mode || setup.mode : 'collect';
+    this.map = MAPS[saved?.map || setup.map] ? saved?.map || setup.map : 'meadow';
+    this.score = { red: 0, blue: 0 };
+    this.trees = makeTrees(MAPS[this.map]);
     this.events = [];
-    if (saved) { Object.assign(this, saved); return; }
+    if (saved) { const { mode, map, ...rest } = saved; Object.assign(this, rest); return; }
     this.playerTeam = playerTeam;   // null = bots only
     this.time = 0; this.winner = null;
     this.castles = [];
-    for (const team of TEAMS) LAYOUT.forEach(([x, z], i) => this.castles.push({
-      team, i, x: team === 'red' ? -x : x, z, progress: 0, collected: false, state: 'idle', attackers: 0, defenders: 0 }));
+    for (const team of TEAMS) MAPS[this.map].layout.forEach(([x, z], i) => this.castles.push({
+      team, i, goal: this.mode === 'collect', // other modes keep these as scenery
+      x: team === 'red' ? -x : x, z, progress: 0, collected: false, state: 'idle', attackers: 0, defenders: 0 }));
+    if (this.mode === 'king') this.castles.push({ team: null, i: 0, goal: true, holder: null, x: 0, z: 0, progress: 0, collected: false, state: 'idle' });
     this.fighters = [];
     for (const team of TEAMS) for (let i = 0; i < CFG.teamSize; i++) {
       const f = { id: this.fighters.length, team, slot: i, name: NAMES[team][i], bot: !(team === playerTeam && i === 0), cls: 'knight', lvl: 1, healing: 0, healed: 0,
@@ -60,14 +78,15 @@ class Sim {
       this.spawn(f); this.fighters.push(f);
     }
   }
-  save() { const { playerTeam, time, winner, castles, fighters } = this; return { playerTeam, time, winner, castles, fighters }; }
+  save() { const { playerTeam, time, winner, castles, fighters, mode, map, score } = this; return { playerTeam, time, winner, castles, fighters, mode, map, score }; }
+  zone(f) { return MAPS[this.map].zones.find(o => Math.hypot(f.x - o.x, f.z - o.z) < o.r); }
   get player() { return this.fighters.find(f => !f.bot); }
   ground(x, z) {
     return this.castles.some(c => Math.max(Math.abs(x - c.x), Math.abs(z - c.z)) < CFG.slab) ? CFG.slabH : 0;
   }
   spawn(f) {
     const s = f.team === 'red' ? -1 : 1;
-    f.x = s * (31 + (f.slot % 2) * 3); f.z = s * (f.slot - 1.5) * 3.2; f.y = 0; f.vy = 0;
+    f.x = s * (MAPS[this.map].spawnX + (f.slot % 2) * 3); f.z = s * (f.slot - 1.5) * 3.2; f.y = 0; f.vy = 0;
     f.yaw = -s * Math.PI / 2; f.hp = 100; f.dead = 0; f.swing = 0; f.shield = 1.5; f.ai.t = 0;
   }
   step(dt) {
@@ -85,7 +104,7 @@ class Sim {
   }
   move(f, dt) {
     const i = f.in, len = Math.hypot(i.x, i.z), k = len > 1 ? 1 / len : 1;
-    const max = (f.bot ? CFG.botSpeed : CFG.playerSpeed) * stats(f.cls, f.lvl).speed * (f.swing > 0 ? 0.55 : 1);
+    const max = (f.bot ? CFG.botSpeed : CFG.playerSpeed) * stats(f.cls, f.lvl).speed * (f.swing > 0 ? 0.55 : 1) * (f.y < 0.3 ? this.zone(f)?.k ?? 1 : 1);
     const vx = i.x * k * max, vz = i.z * k * max;
     f.speed = Math.hypot(vx, vz);
     if (f.speed > 0.2 && f.swing <= 0) f.yaw = turn(f.yaw, Math.atan2(vx, vz), 12 * dt);
@@ -148,10 +167,24 @@ class Sim {
           o.hp -= f.bot ? CFG.botDamage : CFG.playerDamage; o.hurt = 0;
           o.x += dx / (d || 1) * 0.5; o.z += dz / (d || 1) * 0.5; this.block(o);
           this.events.push({ t: 'hit', f, o });
-          if (o.hp <= 0) { o.hp = 0; o.dead = CFG.respawn; o.swing = 0; o.speed = 0; f.kills++; this.events.push({ t: 'defeat', f, o }); }
+          if (o.hp <= 0) { o.hp = 0; o.dead = CFG.respawn; o.swing = 0; o.speed = 0; f.kills++; this.events.push({ t: 'defeat', f, o }); if (this.mode === 'battle') this.addScore(f.team, 1); }
         }
       }
     }
+  }
+  addScore(team, n) {
+    if (this.winner) return;
+    this.score[team] = Math.min(MODES[this.mode].goal, this.score[team] + n);
+    if (this.score[team] >= MODES[this.mode].goal) { this.winner = team; this.events.push({ t: 'win' }); }
+  }
+  hold(c, here, dt) { // King of the Castle: the team with more fighters in the circle scores a point a second (more with quick collectors)
+    const red = here.filter(f => f.team === 'red').length, blue = here.length - red;
+    c.state = red !== blue ? 'collecting' : red ? 'blocked' : 'idle';
+    if (red === blue) return;
+    const top = red > blue ? 'red' : 'blue';
+    if (c.holder !== top) { c.holder = top; this.events.push({ t: 'taken', c }); }
+    this.addScore(c.holder, dt * BASE.collect / Math.min(...here.filter(f => f.team === top).map(f => stats(f.cls, f.lvl).collect)));
+    c.progress = this.score[c.holder] / MODES.king.goal;
   }
   heal(dt) { // medics heal everyone on their team who is close, even mid-fight, and themselves at half speed
     for (const m of this.fighters) {
@@ -167,8 +200,9 @@ class Sim {
   inRing(f, c, pad = 0) { return Math.hypot(f.x - c.x, f.z - c.z) < CFG.ring + pad; }
   collect(dt) {
     for (const c of this.castles) {
-      if (c.collected) continue;
+      if (c.collected || c.goal === false) continue;
       const here = this.fighters.filter(f => f.dead <= 0 && this.inRing(f, c));
+      if (!c.team) { this.hold(c, here, dt); continue; }
       c.attackers = here.filter(f => f.team !== c.team).length; c.defenders = here.length - c.attackers;
       const was = c.state;
       if (c.attackers && c.defenders) c.state = 'blocked';
@@ -198,6 +232,7 @@ class Sim {
     } else this.steer(f, a.gx, a.gz, dt);
   }
   plan(f) {
+    if (this.mode !== 'collect') { this.planOpen(f); return; }
     const a = f.ai, mine = this.castles.filter(c => c.team === f.team && !c.collected), theirs = this.castles.filter(c => c.team !== f.team && !c.collected);
     if (f.team === 'blue') { mine.reverse(); theirs.reverse(); } // the two sides are mirror images
     let target = null;
@@ -205,7 +240,7 @@ class Sim {
     const guards = this.time < 240 ? 2 : this.time < 420 ? 1 : 0;
     if (f.slot >= CFG.teamSize - guards) {
       target = mine.filter(c => c.attackers).sort((p, q) => q.progress - p.progress)[0];
-      if (!target) { a.castle = -1; a.gx = (f.team === 'red' ? -1 : 1) * 30; a.gz = (f.team === 'red' ? -1 : 1) * (f.slot === 3 ? 1 : -1) * (12 + Math.sin(this.time / 9) * 8); }
+      if (!target) { a.castle = -1; a.gx = (f.team === 'red' ? -1 : 1) * MAPS[this.map].guardX; a.gz = (f.team === 'red' ? -1 : 1) * (f.slot === 3 ? 1 : -1) * (12 + Math.sin(this.time / 9) * 8); }
     } else { // attackers go for one castle together: the one furthest along
       target = theirs.reduce((p, q) => (q.progress > p.progress + 0.1 ? q : p), theirs[0]);
       if (!guards) target = theirs[f.slot % theirs.length]; // split up to end a deadlock
@@ -217,6 +252,18 @@ class Sim {
     }
     const foe = !guards && target && !this.inRing(f, target) ? null : this.nearestFoe(f, 9);
     a.foe = foe && (!target || !this.inRing(f, target) || this.inRing(foe, target, 2)) ? foe.id : -1;
+  }
+  planOpen(f) { // Knight Battle and King of the Castle
+    const a = f.ai, c = this.castles.find(c => !c.team); a.castle = -1;
+    if (c) {
+      const rivals = this.fighters.filter(o => o.team !== f.team && o.dead <= 0 && this.inRing(o, c)).sort((p, q) => Math.hypot(p.x - f.x, p.z - f.z) - Math.hypot(q.x - f.x, q.z - f.z));
+      const ang = Math.atan2(f.z, f.x) + (Math.random() - 0.5) * 1.4;
+      a.gx = rivals[0]?.x ?? Math.cos(ang) * 12.9; a.gz = rivals[0]?.z ?? Math.sin(ang) * 12.9;
+      const foe = this.nearestFoe(f, 9); a.foe = foe && (!this.inRing(f, c) || this.inRing(foe, c, 2)) ? foe.id : -1;
+    } else {
+      const foe = this.nearestFoe(f, 999); a.foe = foe ? foe.id : -1;
+      a.gx = foe ? foe.x : 0; a.gz = foe ? foe.z : (f.slot - 1.5) * 4;
+    }
   }
   steer(f, gx, gz, dt) {
     const a = f.ai; let dx = gx - f.x, dz = gz - f.z; const d = Math.hypot(dx, dz);
@@ -237,5 +284,5 @@ class Sim {
     f.in.x = dx; f.in.z = dz;
   }
 }
-globalThis.CastleSim = { Sim, CFG, CLASSES, HEAL_RANGE, stats, TEAMS, other };
+globalThis.CastleSim = { Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats, TEAMS, other };
 }

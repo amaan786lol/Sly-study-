@@ -1,7 +1,7 @@
 // Checks the rules and plays bot-only matches. Run: node tools/test-sim.mjs
 import assert from 'assert';
 import '../sim.js';
-const { Sim, CFG, CLASSES, stats } = globalThis.CastleSim;
+const { Sim, CFG, CLASSES, MAPS, MODES, stats } = globalThis.CastleSim;
 const alone = (team, cls, lvl) => { const s = new Sim(team, null, cls, lvl); s.fighters.forEach(f => { if (f.bot) f.dead = 1e9; }); return s; };
 const DT = 1 / 60;
 
@@ -52,11 +52,25 @@ assert.equal(p.kills, 1, 'three sword hits beat a rival'); assert(foe.dead > 0);
 for (let i = 0; i < 300; i++) s.step(DT);
 assert(foe.dead <= 0 && foe.hp > 0, 'beaten fighters come back');
 
-const wins = { red: 0, blue: 0, none: 0 }, times = []; let stuck = 0;
-for (let g = 0; g < 40; g++) {
-  const s = new Sim(null);
-  while (!s.winner && s.time < 1200) { s.step(1 / 30); for (const f of s.fighters) if (f.ai.stuck > 1.5) stuck++; s.events.length = 0; }
-  wins[s.winner ?? 'none']++; times.push(Math.round(s.time));
+// scoring and special ground
+{ const s = alone('blue'), k = new Sim('blue', null, 'knight', 1, { mode: 'king' }), p = k.player; k.fighters.forEach(f => { if (f.bot) f.dead = 1e9; }); p.x = 12; p.z = 0;
+  let t = 0; while (!k.winner && t < 200) { k.step(DT); t += DT; } assert(k.winner === 'blue' && Math.abs(t - 90) < 0.1, 'king takes 90 s alone: ' + t);
+  assert(s.castles.length === 6 && k.castles.length === 7); }
+for (const map of ['snow', 'desert']) { const z = MAPS[map].zones[0], s = new Sim('blue', null, 'knight', 1, { map }), p = s.player; s.fighters.forEach(f => { if (f.bot) f.dead = 1e9; });
+  p.x = z.x; p.z = z.z; p.in.x = 1; for (let i = 0; i < 30; i++) s.step(DT); assert(Math.abs((p.x - z.x) / (CFG.playerSpeed * 0.5) - z.k) < 0.01, map + ' ground speed'); }
+{ const a = new Sim('red', null, 'knight', 1, { mode: 'king', map: 'snow' }); a.step(DT); const b = new Sim('red', JSON.parse(JSON.stringify(a.save()))); assert(b.mode === 'king' && b.map === 'snow' && b.castles.length === 7); }
+for (const map in MAPS) for (const f of new Sim(null, null, 'knight', 1, { map }).fighters) { const x = f.x, z = f.z, s = new Sim(null, null, 'knight', 1, { map }); s.block(f); assert(f.x === x && f.z === z, map + ' start spots are clear'); }
+console.log('rules ok');
+
+// bot-only matches. "node tools/test-sim.mjs king snow" plays one pairing; with no names, every pairing.
+const [onlyMode, onlyMap] = process.argv.slice(2);
+for (const mode in MODES) for (const map in MAPS) {
+  if ((onlyMode && mode !== onlyMode) || (onlyMap && map !== onlyMap)) continue;
+  const wins = { red: 0, blue: 0, none: 0 }, times = [], N = onlyMode ? 60 : 12; let stuck = 0;
+  for (let g = 0; g < N; g++) {
+    const s = new Sim(null, null, 'knight', 1, { mode, map });
+    while (!s.winner && s.time < 1200) { s.step(1 / 30); for (const f of s.fighters) if (f.ai.stuck > 1.5) stuck++; s.events.length = 0; }
+    wins[s.winner ?? 'none']++; times.push(Math.round(s.time));
+  }
+  times.sort((a, b) => a - b); console.log(mode, map, wins, 'seconds min/median/max', times[0], times[N >> 1], times[N - 1], 'stuck', stuck);
 }
-times.sort((a, b) => a - b);
-console.log('rules ok', wins, 'match seconds min/median/max', times[0], times[20], times[39], 'stuck moments', stuck);
