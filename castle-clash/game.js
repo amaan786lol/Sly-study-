@@ -1,6 +1,6 @@
 // Drawing, controls and sound. The rules live in sim.js.
 import * as THREE from 'three';
-const { Sim, CFG, CLASSES, WIN_COINS } = globalThis.CastleSim, Wallet = globalThis.Wallet, MODELS = globalThis.MODELS;
+const { Sim, CFG, CLASSES, HEAL_RANGE, stats } = globalThis.CastleSim, Wallet = globalThis.Wallet, MODELS = globalThis.MODELS;
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -144,6 +144,7 @@ const std = (color, roughness, metalness = 0, more) => new THREE.MeshStandardMat
 const steel = std('#dfe6ec', 0.22, 0.75), gold = std('#f5c542', 0.32, 0.45), wood = std('#6b4226', 0.75), leather = std('#4a2b18', 0.5);
 const skinMat = std(new THREE.Color(...MODELS.man.near.parts.find(p => p.name === 'skin').color), 0.62);
 const white = std('#fdfaf0', 0.8), green = std('#2faa5a', 0.5), glow = std('#7dffb0', 0.3, 0, { emissive: '#2fd873', emissiveIntensity: 0.9 });
+const goldBlade = std('#ffd34d', 0.2, 0.55, { emissive: '#8a5a00', emissiveIntensity: 0.35 }), bright = std('#ffd21f', 0.6, 0, { side: THREE.DoubleSide }), dark = std('#23202b', 0.45), sack = std('#c79a5b', 0.85);
 const teamMat = { red: std('#c9302c', 0.8, 0, { side: THREE.DoubleSide }), blue: std('#2f68c8', 0.8, 0, { side: THREE.DoubleSide }) };
 const discGeo = new THREE.RingGeometry(0.64, 0.76, 72).rotateX(-Math.PI / 2);
 const HPW = 1.1, bar = c => new THREE.Mesh(new THREE.PlaneGeometry(HPW, 0.13), new THREE.MeshBasicMaterial({ color: c }));
@@ -163,11 +164,34 @@ function fist(bone, s) { // closed hand around the grip
   part(h, G.finger, skinMat, -s * 0.008, 0.03, 0.03, 0, 0, 1.2);
   return h;
 }
-function dress(B, cls, team, hand) {
+function dress(B, cls, team, hand, lvl) {
+  const blade = lvl >= 3 ? goldBlade : steel; // level 3 weapons turn gold
+  if (cls === 'speedster') { // headband, scarf, lightning badge, ankle wings
+    const band = part(B.head, new THREE.TorusGeometry(0.222, 0.02, 10, 56), teamMat[team], 0, 0.375, -0.032, Math.PI / 2 - 0.2); band.scale.set(1.03, 1.0, 1.5);
+    const wrap = part(B.chest, new THREE.TorusGeometry(0.088, 0.034, 12, 36), bright, 0, 0.375, 0, Math.PI / 2 + 0.12); wrap.scale.set(1.05, 1, 1.1);
+    B.cape = new THREE.Group(); B.cape.position.set(0.03, 0.37, -0.09); B.chest.add(B.cape);
+    for (const [x, len, r] of [[0.045, 0.42, 0.12], [-0.045, 0.34, -0.12]]) part(B.cape, new THREE.BoxGeometry(0.075, len, 0.012).translate(0, -len / 2, 0), bright, x, 0, 0, 0.12, 0, r);
+    const bolt = new THREE.Shape([[0.02, 0.09], [-0.055, -0.012], [-0.008, -0.012], [-0.026, -0.09], [0.055, 0.02], [0.008, 0.02], [0.045, 0.09]].map(p => new THREE.Vector2(...p)));
+    part(B.chest, new THREE.ExtrudeGeometry(bolt, { depth: 0.012, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 1 }), bright, 0, 0.17, 0.128, -0.12);
+    const wing = new THREE.Shape(); wing.moveTo(0, 0); wing.quadraticCurveTo(-0.04, 0.1, -0.17, 0.13); wing.quadraticCurveTo(-0.12, 0.09, -0.14, 0.07); wing.quadraticCurveTo(-0.09, 0.05, -0.1, 0.02); wing.quadraticCurveTo(-0.05, 0.02, 0, 0);
+    const wg = new THREE.ExtrudeGeometry(wing, { depth: 0.01, bevelEnabled: true, bevelSize: 0.005, bevelThickness: 0.005, bevelSegments: 1 });
+    for (const [b, s] of [[B.shinL, 1], [B.shinR, -1]]) part(b, wg, white, s * 0.05, -0.23, -0.03, 0, s > 0 ? -2.4 : -0.74, 0).scale.setScalar(1.15);
+  }
+  if (cls === 'banker') { // top hat, monocle, coin medal, money bag
+    const hat = new THREE.Group(); hat.position.set(0, 0.335, -0.035); hat.rotation.x = -0.24; B.head.add(hat);
+    part(hat, new THREE.CylinderGeometry(0.245, 0.226, 0.3, 48), dark, 0, 0.21, 0); part(hat, new THREE.CylinderGeometry(0.34, 0.34, 0.018, 56), dark, 0, 0.065, 0);
+    part(hat, new THREE.TorusGeometry(0.34, 0.012, 8, 64), dark, 0, 0.065, 0, Math.PI / 2); part(hat, new THREE.CylinderGeometry(0.234, 0.231, 0.055, 48), gold, 0, 0.105, 0);
+    part(B.head, new THREE.TorusGeometry(0.047, 0.007, 8, 32), gold, 0.079, 0.279, 0.208, 0, 0.32);
+    part(B.chest, new THREE.TorusGeometry(0.1, 0.007, 8, 40), gold, 0, 0.265, 0.075, -0.75).scale.set(1, 1.15, 1);
+    part(B.chest, new THREE.CylinderGeometry(0.045, 0.045, 0.014, 32), gold, 0, 0.17, 0.148, Math.PI / 2 - 0.1);
+    const bag = new THREE.Group(); bag.position.set(0.2, -0.02, -0.1); B.hips.add(bag);
+    part(bag, new THREE.SphereGeometry(0.085, 24, 18), sack, 0, -0.03, 0).scale.set(1, 1.1, 0.95); part(bag, new THREE.CylinderGeometry(0.05, 0.026, 0.05, 20), sack, 0, 0.085, 0);
+    part(bag, new THREE.TorusGeometry(0.03, 0.009, 8, 24), gold, 0, 0.062, 0, Math.PI / 2); part(bag, new THREE.CylinderGeometry(0.036, 0.036, 0.012, 28), gold, 0.08, -0.03, -0.03, 0, 0.35, Math.PI / 2);
+  }
   if (cls === 'medic') { // healing staff, white cap, satchel
     part(hand, new THREE.CylinderGeometry(0.016, 0.02, 1.15, 12), wood, -0.012, 0, 0.12, Math.PI / 2);
     part(hand, new THREE.TorusGeometry(0.075, 0.013, 10, 28, 4.4), gold, -0.012, 0, 0.77, Math.PI / 2, Math.PI / 2, 0.95);
-    part(hand, new THREE.SphereGeometry(0.05, 20, 14), glow, -0.012, 0, 0.78);
+    part(hand, new THREE.SphereGeometry(0.044 + lvl * 0.006, 20, 14), lvl >= 3 ? goldBlade : glow, -0.012, 0, 0.78);
     const cap = part(B.head, new THREE.SphereGeometry(0.247, 32, 16, 0, Math.PI * 2, 0, 1.25), white, 0, 0.335, -0.035, -0.32); cap.scale.set(1, 0.98, 1);
     part(cap, new THREE.TorusGeometry(0.236, 0.018, 10, 48), teamMat[team], 0, 0.077, 0, Math.PI / 2);
     cross(cap, green, 0.1, 0, 0.13, 0.215, -0.52);
@@ -177,7 +201,7 @@ function dress(B, cls, team, hand) {
     part(bag, new THREE.BoxGeometry(0.085, 0.05, 0.19), leather, 0, 0.055, 0); cross(bag, green, 0.075, 0.042, -0.02, 0, 0, Math.PI / 2);
   } else {
     const w = new THREE.Group(); w.position.x = -0.012; hand.add(w);
-    part(w, G.grip, leather); part(w, G.ball, gold, 0, 0, -0.115); part(w, G.guard, gold, 0, 0, 0.1); part(w, G.blade, steel, 0.002, 0, 0.115);
+    part(w, G.grip, leather); part(w, G.ball, gold, 0, 0, -0.115); part(w, G.guard, gold, 0, 0, 0.1); part(w, G.blade, blade, 0.002, 0, 0.115);
   }
   if (cls === 'attacker') { // helmet with crest, shoulder plates, cape, shield
     const helm = part(B.head, new THREE.SphereGeometry(0.252, 36, 18, 0, Math.PI * 2, 0, 1.42), std('#cfd8e0', 0.25, 0.7, { side: THREE.DoubleSide }), 0, 0.33, -0.035, -0.36);
@@ -195,7 +219,8 @@ function dress(B, cls, team, hand) {
     part(sh, new THREE.TorusGeometry(0.21, 0.018, 10, 48), gold); part(sh, new THREE.SphereGeometry(0.045, 20, 12), gold, 0, 0, 0.055);
   }
 }
-function makeMan(team, isYou, plain, cls = 'knight') {
+function makeMan(team, isYou, plain, cls = 'knight', lvl = 1) {
+  const hat = cls === 'knight' || cls === 'speedster' ? '' : 'hat';
   const root = new THREE.Group(), body = new THREE.Group(), bones = [];
   BONES.forEach(([name, p, x, y, z]) => {
     const b = new THREE.Bone(); b.name = name;
@@ -203,13 +228,13 @@ function makeMan(team, isYou, plain, cls = 'knight') {
     else { const q = BONES[p]; b.position.set(x - q[2], y - q[3], z - q[4]); bones[p].add(b); }
     bones.push(b);
   });
-  const mesh = new THREE.SkinnedMesh(manGeo[cls === 'knight' ? 'near' : 'nearhat'][team], manMat);
+  const mesh = new THREE.SkinnedMesh(manGeo['near' + hat][team], manMat);
   mesh.castShadow = true; mesh.frustumCulled = false;
   body.add(mesh); body.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones), new THREE.Matrix4());
   root.add(body); root.scale.setScalar(1.12);
   const B = Object.fromEntries(bones.map(b => [b.name, b]));
-  const hand = fist(B.foreR, -1); fist(B.foreL, 1); dress(B, cls, team, hand);
-  const o = { root, body, B, mesh, team, hat: cls === 'knight' ? '' : 'hat', walk: 0 };
+  const hand = fist(B.foreR, -1); fist(B.foreL, 1); dress(B, cls, team, hand, lvl);
+  const o = { root, body, B, mesh, team, hat, walk: 0 };
   if (!plain) {
     o.disc = new THREE.Mesh(discGeo, new THREE.MeshBasicMaterial({ color: isYou ? '#f5c542' : RGB[team], transparent: true, opacity: 0.9, depthWrite: false }));
     o.disc.position.y = 0.06; root.add(o.disc);
@@ -217,7 +242,7 @@ function makeMan(team, isYou, plain, cls = 'knight') {
       o.hp = new THREE.Group(); o.hp.position.y = 2.1; o.fill = bar(team === 'red' ? '#ff5a4d' : '#58a0ff'); o.fill.position.z = 0.01;
       const back = bar('#2a1a12'); back.scale.set(1.08, 1.5, 1); o.hp.add(back, o.fill); root.add(o.hp);
     }
-    if (cls === 'medic') { const r = CLASSES.medic.healRange / 1.12; o.aura = new THREE.Mesh(new THREE.RingGeometry(r - 0.12, r, 96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#5dff9c', transparent: true, opacity: 0.55, depthWrite: false })); o.aura.position.y = 0.07; root.add(o.aura); }
+    if (cls === 'medic') { const r = HEAL_RANGE / 1.12; o.aura = new THREE.Mesh(new THREE.RingGeometry(r - 0.12, r, 96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#5dff9c', transparent: true, opacity: 0.55, depthWrite: false })); o.aura.position.y = 0.07; root.add(o.aura); }
   }
   return o;
 }
@@ -297,7 +322,7 @@ for (const [team, s] of [['red', -1], ['blue', 1]]) {
 }
 function dressMenu() { // the title-screen fighters wear the class you are looking at
   menuMen.splice(0).forEach(m => menuSet.remove(m.root));
-  for (const [team, s] of [['red', -1], ['blue', 1]]) { const m = makeMan(team, false, true, picked); m.root.position.set(s * 3.2, 0, 7); m.root.rotation.y = -s * 0.35; m.root.scale.setScalar(2.1); menuSet.add(m.root); menuMen.push(m); }
+  for (const [team, s] of [['red', -1], ['blue', 1]]) { const m = makeMan(team, false, true, picked, Math.max(1, Wallet.level(picked))); m.root.position.set(s * 3.2, 0, 7); m.root.rotation.y = -s * 0.35; m.root.scale.setScalar(2.1); menuSet.add(m.root); menuMen.push(m); }
 }
 dressMenu();
 scene.add(menuSet); fieldTrees.visible = false;
@@ -306,15 +331,16 @@ scene.add(menuSet); fieldTrees.visible = false;
 let sim = null, mode = 'menu', view = null, team = 'red', yaw = 0, pitch = 0.3, shake = 0, lastLook = 0, clock = 0;
 const sparks = [], ARC = 180;
 const sparkGeo = new THREE.TetrahedronGeometry(0.13);
+const dustMat = new THREE.MeshBasicMaterial({ color: '#ffe35a' });
 function burst(x, y, z, color, n) {
   const mat = new THREE.MeshBasicMaterial({ color });
   for (let i = 0; i < n; i++) { const m = new THREE.Mesh(sparkGeo, mat); m.position.set(x, y, z); scene.add(m); sparks.push({ m, v: new THREE.Vector3((Math.random() - 0.5) * 8, 2 + Math.random() * 5, (Math.random() - 0.5) * 8), t: 0.7 }); }
 }
 function clearMatch() { if (view) scene.remove(view.g); view = null; sparks.splice(0).forEach(s => scene.remove(s.m)); }
 function start(t, saved) {
-  clearMatch(); team = t; sim = new Sim(t, saved, played);
+  clearMatch(); team = t; sim = new Sim(t, saved, played, Math.max(1, Wallet.level(played)));
   const g = new THREE.Group(); view = { g, men: [], castles: [] };
-  for (const f of sim.fighters) { const m = makeMan(f.team, !f.bot, false, f.cls); g.add(m.root); view.men.push(m); }
+  for (const f of sim.fighters) { const m = makeMan(f.team, !f.bot, false, f.cls, f.lvl); g.add(m.root); view.men.push(m); }
   for (const c of sim.castles) {
     const m = makeCastle(c.team); m.position.x = c.x; m.position.z = c.z; m.rotation.y = c.team === 'red' ? Math.PI / 2 : -Math.PI / 2; g.add(m);
     const flat = (r0, r1, color, op, y) => { const r = new THREE.Mesh(new THREE.RingGeometry(r0, r1, ARC, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false })); r.position.set(c.x, y, c.z); g.add(r); return r; };
@@ -327,7 +353,7 @@ function start(t, saved) {
   for (const id of ['menu', 'pause', 'end']) $(id).hidden = true;
   $('hud').hidden = false; held.clear(); stick.x = stick.z = 0; wantHit = wantJump = false;
   $('keys').style.opacity = 1;
-  if (saved) for (const f of sim.fighters) { f.cls ??= 'knight'; f.healed ??= 0; }
+  if (saved) for (const f of sim.fighters) { f.cls ??= 'knight'; f.lvl ??= 1; f.healed ??= 0; }
   if (!saved) note(`Collect the ${team === 'red' ? 'blue' : 'red'} castles`);
 }
 let noteT = 0;
@@ -335,7 +361,7 @@ function note(s) { $('note').textContent = s; $('note').classList.add('on'); not
 function pause(on) {
   if (on && mode === 'play') {
     mode = 'pause'; document.exitPointerLock?.();
-    $('pInfo').textContent = 'Stand in the circle around an enemy castle for ${CLASSES[sim.player.cls].collectTime} seconds. If a defender is in there too, collecting stops until you beat them.';
+    $('pInfo').textContent = 'Stand in the circle around an enemy castle for ${stats(sim.player.cls, sim.player.lvl).collect} seconds. If a defender is in there too, collecting stops until you beat them.';
     $('pause').hidden = false;
   } else if (!on && mode === 'pause') { mode = 'play'; $('pause').hidden = true; }
 }
@@ -347,7 +373,8 @@ function finish(pay) {
   $('eP').textContent = won ? 'Your team collected all three castles.' : 'They collected all three of your castles.';
   const n = sim.castles.filter(c => c.team !== team && c.collected).length;
   $('eS').innerHTML = `<span><b>${n}</b>castles collected</span><span><b>${me.kills}</b>knights you beat</span><span><b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>match time</span>`;
-  if (won && pay) Wallet.earn(WIN_COINS);
+  if (won && pay) Wallet.earn(stats(me.cls, me.lvl).coins);
+  $('eC').textContent = `You earned ${stats(me.cls, me.lvl).coins} coins`;
   $('eC').hidden = !won; if (me.healed >= 1) $('eP').textContent += ` You healed ${Math.round(me.healed)} health.`;
   $('bAgain').className = 'go ' + team; $('end').hidden = false; tune(won ? [523, 659, 784, 1047] : [392, 349, 311, 262], 0.16);
 }
@@ -425,20 +452,27 @@ addEventListener('pointerup', up); addEventListener('pointercancel', up);
 $('hit').addEventListener('pointerdown', () => { wantHit = true; hitHeld = true; });
 for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $('hit').addEventListener(n, () => { hitHeld = false; });
 $('jump').addEventListener('pointerdown', () => { wantJump = true; });
-// class picker and coin purse
+// class picker, levels and coin purse
+const effect = (id, lvl) => {
+  const s = stats(id, lvl);
+  return { knight: `${s.collect} second castles${lvl > 1 ? `, ${+((s.speed - 1) * 100).toFixed(2)}% faster` : ''}`, medic: `Full heal in ${Math.round(100 / s.heal)} seconds`, attacker: `${s.collect} second castles`,
+    speedster: `${s.speed} times speed`, banker: `${s.coins} coins a win` }[id];
+};
 function shop() {
   $('coins').textContent = Wallet.ready ? `${Wallet.coins} coins` : 'Loading coins…';
   for (const id in CLASSES) {
-    const c = CLASSES[id], b = $('k-' + id), own = Wallet.owns(id);
-    b.setAttribute('aria-pressed', id === picked); b.querySelector('i').textContent = own ? (id === 'knight' ? 'Free' : 'Yours') : `${c.price} coins`;
+    const b = $('k-' + id), n = Wallet.level(id);
+    b.setAttribute('aria-pressed', id === picked); b.querySelector('i').textContent = n ? `Level ${n}` : `${CLASSES[id].levels[0].price} coins`;
   }
-  const c = CLASSES[picked], own = Wallet.owns(picked), short = c.price - Wallet.coins; if (own) played = picked;
-  $('buy').hidden = own || !Wallet.ready || short > 0; $('buy').textContent = `Buy ${c.name} for ${c.price} coins`;
-  $('msg').hidden = !$('buy').hidden; $('msg').textContent = Wallet.problem || (own ? `You'll play as ${c.name === 'Attacker' ? 'an Attacker' : 'a ' + c.name}. Every win pays ${WIN_COINS} coins.`
-    : !Wallet.ready ? 'Loading your coins…' : `You need ${short} more coins for the ${c.name}. Every win pays ${WIN_COINS}.`);
+  const c = CLASSES[picked], n = Wallet.level(picked); if (n) played = picked;
+  $('about').textContent = `${c.name}: ${c.about.toLowerCase()}`;
+  c.levels.forEach((l, i) => { const e = $('lv').children[i]; e.className = i < n ? 'have' : i === n ? 'next' : ''; e.children[0].textContent = `Level ${i + 1}`; e.children[1].textContent = effect(picked, i + 1); e.children[2].textContent = i < n ? 'Yours' : `Costs ${l.price}`; });
+  const next = c.levels[n], short = next ? next.price - Wallet.coins : 0, can = next && Wallet.ready && short <= 0;
+  $('buy').hidden = !can; if (can) $('buy').textContent = n ? `Upgrade ${c.name} to level ${n + 1} for ${next.price} coins` : `Buy ${c.name} for ${next.price} coins`;
+  $('msg').hidden = can; $('msg').textContent = Wallet.problem || (!next ? `${c.name} is at the top level!` : !Wallet.ready ? 'Loading your coins…' : `${short} more coins for ${n ? 'level ' + (n + 1) : 'the ' + c.name}. ${n ? 'A win pays' : `Playing as ${CLASSES[played].name} for now. A win pays`} ${stats(played, Wallet.level(played)).coins}.`);
 }
 for (const id in CLASSES) $('k-' + id).onclick = () => { if (picked !== id) { picked = id; dressMenu(); } shop(); };
-$('buy').onclick = () => { audio(); const c = CLASSES[picked]; if (Wallet.buy(picked, c.price)) tune([523, 659, 784, 1047], 0.09); shop(); };
+$('buy').onclick = () => { audio(); const next = CLASSES[picked].levels[Wallet.level(picked)]; if (next && Wallet.buy(picked, next.price)) { tune([523, 659, 784, 1047], 0.09); dressMenu(); } shop(); };
 Wallet.onchange = shop; shop();
 $('pRed').onclick = () => { audio(); start('red'); }; $('pBlue').onclick = () => { audio(); start('blue'); };
 $('bPause').onclick = () => pause(true); $('bResume').onclick = () => { audio(); pause(false); }; $('bQuit').onclick = toMenu; $('bSwap').onclick = toMenu;
@@ -480,7 +514,7 @@ function hud(dt) {
   sim.castles.forEach((c, i) => $('f' + i).setAttribute('transform', `translate(0 ${(1 - c.progress) * 32})`));
   const c = me.dead > 0 ? null : sim.castles.find(c => !c.collected && sim.inRing(me, c)); $('cap').hidden = !c;
   if (c) {
-    const left = Math.ceil((1 - c.progress) * (c.time || CLASSES[me.cls].collectTime)), mine = c.team === team;
+    const left = Math.ceil((1 - c.progress) * (c.time || stats(me.cls, me.lvl).collect)), mine = c.team === team;
     $('capT').textContent = mine ? (c.attackers ? 'Beat the rival in your circle!' : c.progress > 0 ? 'Your castle is recovering' : 'Your castle is safe')
       : c.state === 'blocked' ? 'Blocked! Beat the defender in the circle' : `Collecting castle: ${left} seconds left`;
     $('capB').style.background = RGB[c.team === 'red' ? 'blue' : 'red']; $('capB').style.transform = `scaleX(${c.progress})`;
@@ -509,6 +543,8 @@ function draw(dt) {
     if (m.aura) { m.aura.visible = f.dead <= 0; m.aura.material.opacity = f.healing ? 0.65 + Math.sin(clock * 6) * 0.25 : 0.3; }
     if (m.hp) { m.hp.visible = f.dead <= 0; m.hp.quaternion.copy(r.quaternion).invert().multiply(camera.quaternion); m.fill.scale.x = Math.max(0.01, f.hp / 100); m.fill.position.x = -(1 - f.hp / 100) * HPW / 2; }
   });
+  const me = sim.player; // yellow sparks behind a Speedster
+  if (me.cls === 'speedster' && me.dead <= 0 && me.speed > 11 && (view.dust = (view.dust || 0) + dt) > 0.05) { view.dust = 0; const m = new THREE.Mesh(sparkGeo, dustMat); m.position.set(me.x - Math.sin(me.yaw) * 0.4, me.y + 0.15, me.z - Math.cos(me.yaw) * 0.4); scene.add(m); sparks.push({ m, v: new THREE.Vector3((Math.random() - 0.5) * 2, 1.5 + Math.random() * 2, (Math.random() - 0.5) * 2), t: 0.4 }); }
   sim.castles.forEach((c, i) => {
     const v = view.castles[i]; v.m.userData.set(c.progress);
     v.arc.geometry.setDrawRange(0, Math.round(c.progress * ARC) * 6); v.arc.visible = !c.collected;
@@ -525,7 +561,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt; uTime.value = clock;
   if (mode === 'menu') {
     const a = still ? 0 : Math.sin(clock * 0.35) * 0.1, tall = innerWidth < innerHeight, D = tall ? 46 : 25;
-    camera.position.set(Math.sin(a) * D, tall ? 9 : 5, Math.cos(a) * D); camera.lookAt(0, tall ? 0 : 6, -4);
+    camera.position.set(Math.sin(a) * D, tall ? 9 : 5, Math.cos(a) * D); camera.lookAt(0, tall ? -4 : 6, -4);
     sun.target.position.set(0, 0, -6); sun.position.set(40, 58, 42);
     menuMen.forEach((m, i) => { const s = i ? 1 : -1, half = Math.tan(camera.fov * Math.PI / 360) * 18 * camera.aspect; m.root.position.set(tall ? s * 3.2 : s * half * 0.83, 0, tall ? 25 : 7); m.root.rotation.y = -s * (tall ? 0.35 : 0.75); });
     for (const m of menuMen) pose(m, 0, 0, false, false, dt, clock);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Castle Clash</title>
-<meta name="claude:search" content="Castle Clash is a 3D team battle game: red against blue, three castles each. The player picks a side, fights rival knights with a sword and stands in the circle around an enemy castle for 30 seconds to collect it. Third-person view, storybook toy castles on a green meadow, computer-controlled teammates and rivals, touch and keyboard controls. Winning earns 15 coins, which unlock two extra classes: a medic who heals teammates and an attacker who collects castles in half the time. Also: capture the castle, king of the hill, domination game.">
+<meta name="claude:search" content="Castle Clash is a 3D team battle game: red against blue, three castles each. The player picks a side, fights rival knights with a sword and stands in the circle around an enemy castle for 30 seconds to collect it. Third-person view, storybook toy castles on a green meadow, computer-controlled teammates and rivals, touch and keyboard controls. Winning earns 15 coins, which unlock and level up five classes: Knight, Medic, Attacker, Speedster and Banker. Also: capture the castle, king of the hill, domination game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@700;800&display=swap">
 <style>
@@ -21,10 +21,14 @@ h1,h2{font-family:var(--disp);font-weight:800;margin:0;line-height:1.05}
 #menu h1{font-size:clamp(46px,12vmin,92px);color:var(--ink)}
 #coins{position:absolute;top:calc(14px + var(--t));right:calc(14px + var(--r));background:var(--gold);border-radius:10px;padding:7px 14px;font-weight:800;font-size:18px}
 #base{display:grid;gap:10px;width:min(100%,720px)}
-.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.kinds button{background:var(--paper);border-radius:12px;padding:8px 8px 9px;border:4px solid transparent;font-size:15px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px}
+.kinds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.kinds button{background:var(--paper);border-radius:12px;padding:6px 2px 7px;border:4px solid transparent;font-size:15px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px}
 .kinds button[aria-pressed=true]{border-color:var(--gold);background:#fff}
-.kinds b{font:800 24px/1 var(--disp)}.kinds i{font-style:normal;font-weight:800;background:#2a1a1218;border-radius:6px;padding:1px 9px;margin-top:auto}
+.kinds b{font:800 clamp(17px,4.4vw,24px)/1 var(--disp)}.kinds i{font-style:normal;font-weight:800;background:#2a1a1218;border-radius:6px;padding:1px 7px;margin-top:auto;font-size:14px;white-space:nowrap}
+#card{background:var(--paper);border-radius:12px;padding:7px 8px 8px;display:grid;gap:6px}
+#lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#lv>div{border-radius:8px;background:#2a1a1212;padding:5px 4px;display:flex;flex-direction:column;align-items:center;font-size:14px;line-height:1.2}
+#lv span{flex:1;display:grid;place-items:center}#lv i{font-style:normal;font-weight:800}#lv .have{background:var(--gold)}#lv .next{outline:3px solid var(--ink);outline-offset:-3px}
 #base #msg{margin:0;min-height:44px;display:grid;place-items:center;background:var(--ink);color:#fff;border-radius:10px;padding:4px 12px;font-size:17px;max-width:none}
 #buy{min-height:44px;border-radius:10px;background:var(--gold);font-weight:800;font-size:18px}
 #heal{left:50%;transform:translateX(-50%);bottom:calc(50px + var(--b));background:#1f7a42;color:#fff;border-radius:8px;padding:3px 12px;font-size:15px;white-space:nowrap}
@@ -69,8 +73,8 @@ body.touch #keys{display:none}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 8px}.stats b{display:block;font:800 40px/1 var(--disp)}
 #end,#pause{background:#2a1a1288}
 @media(max-width:560px){#map{width:104px;height:70px}#score{top:calc(88px + var(--t))}#cap{top:calc(160px + var(--t))}#life{width:34vw;bottom:calc(150px + var(--b))}}
-@media(max-height:480px){.sides{width:min(100%,560px)}.sides button{min-height:50px;padding:5px 10px;font-size:19px}.sides small{font-size:14px}#menu{padding-top:8px;padding-bottom:10px}#menu h1{font-size:36px}#menu>div:first-child p,.kinds span{display:none}#base{gap:6px;width:min(100%,560px)}.kinds button{flex-direction:row;justify-content:center;gap:10px;padding:5px}.kinds i{margin:0}#base #msg,#buy{min-height:34px}#cap{padding:4px 12px 8px}#jump{bottom:calc(14px + var(--b))}#cap{top:calc(74px + var(--t))}}
-@media(max-width:560px){#menu>div:first-child{margin-top:46px}#heal{bottom:calc(182px + var(--b))}.kinds{gap:7px}}
+@media(max-height:480px){.sides{width:min(100%,560px)}.sides button{min-height:50px;padding:5px 10px;font-size:19px}.sides small{font-size:14px}#menu{padding-top:8px;padding-bottom:10px}#menu h1{font-size:36px}#menu>div:first-child p,#about{display:none}#card{padding:5px}#lv>div{padding:3px;font-size:13px}#lv b{display:none}#base{gap:6px;width:min(100%,600px)}.kinds button{padding:3px}.kinds b{font-size:19px}.kinds i{margin:0}#base #msg,#buy{min-height:34px}#cap{padding:4px 12px 8px}#jump{bottom:calc(14px + var(--b))}#cap{top:calc(74px + var(--t))}}
+@media(max-width:560px){#menu>div:first-child{margin-top:46px}#heal{bottom:calc(182px + var(--b))}.kinds{gap:5px}.kinds b{font-size:min(17px,3.9vw)}.kinds i{font-size:13px;padding:1px 4px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
 </head>
@@ -98,10 +102,13 @@ body.touch #keys{display:none}
   <div id="coins"></div>
   <div id="base">
   <div class="kinds">
-    <button id="k-knight"><b>Knight</b><span>Collects a castle in 30 seconds</span><i></i></button>
-    <button id="k-medic"><b>Medic</b><span>Heals teammates close by</span><i></i></button>
-    <button id="k-attacker"><b>Attacker</b><span>Collects a castle in 15 seconds</span><i></i></button>
+    <button id="k-knight"><b>Knight</b><i></i></button>
+    <button id="k-medic"><b>Medic</b><i></i></button>
+    <button id="k-attacker"><b>Attacker</b><i></i></button>
+    <button id="k-speedster"><b>Speedster</b><i></i></button>
+    <button id="k-banker"><b>Banker</b><i></i></button>
   </div>
+  <div id="card"><b id="about"></b><div id="lv"><div><b></b><span></span><i></i></div><div><b></b><span></span><i></i></div><div><b></b><span></span><i></i></div></div></div>
   <p id="msg" role="status"></p><button id="buy" hidden></button>
   <div class="sides">
     <button class="red" id="pRed">Play red<small>Collect the blue castles</small></button>
@@ -110,7 +117,7 @@ body.touch #keys{display:none}
   </div>
 </div>
 <div id="pause" class="over" hidden><div class="card"><h2>Paused</h2><p id="pInfo"></p><button class="go plain" id="bResume">Keep playing</button><button class="go red" id="bQuit">Leave match</button></div></div>
-<div id="end" class="over" hidden><div class="card"><h2 id="eT"></h2><p id="eP"></p><div class="stats" id="eS"></div><div id="eC" hidden>You earned 15 coins</div><button class="go" id="bAgain">Play again</button><button class="go plain" id="bSwap">Change team</button></div></div>
+<div id="end" class="over" hidden><div class="card"><h2 id="eT"></h2><p id="eP"></p><div class="stats" id="eS"></div><div id="eC" hidden>You earned 15 coins</div><button class="go" id="bAgain">Play again</button><button class="go plain" id="bSwap">Change team or class</button></div></div>
 <script src="models.js"></script>
 <script src="sim.js"></script>
 <script src="coins.js"></script>

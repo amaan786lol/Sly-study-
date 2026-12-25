@@ -1,8 +1,8 @@
 // Checks the rules and plays bot-only matches. Run: node tools/test-sim.mjs
 import assert from 'assert';
 import '../sim.js';
-const { Sim, CFG } = globalThis.CastleSim;
-const alone = (team, cls) => { const s = new Sim(team, null, cls); s.fighters.forEach(f => { if (f.bot) f.dead = 1e9; }); return s; };
+const { Sim, CFG, CLASSES, stats } = globalThis.CastleSim;
+const alone = (team, cls, lvl) => { const s = new Sim(team, null, cls, lvl); s.fighters.forEach(f => { if (f.bot) f.dead = 1e9; }); return s; };
 const DT = 1 / 60;
 
 let s = alone('blue'), c = s.castles.find(c => c.team === 'red'), p = s.player;
@@ -10,15 +10,26 @@ p.x = c.x + 12; p.z = c.z; let t = 0;
 while (!c.collected && t < 60) { s.step(DT); t += DT; }
 assert(Math.abs(t - 30) < 0.1, 'castle takes 30 s, took ' + t);
 
-s = alone('blue', 'attacker'); c = s.castles.find(c => c.team === 'red'); p = s.player; p.x = c.x + 12; p.z = c.z; t = 0;
-while (!c.collected && t < 60) { s.step(DT); t += DT; }
-assert(Math.abs(t - 15) < 0.1, 'attacker takes 15 s, took ' + t);
+for (const [cls, want] of [['knight', [30, 22, 15]], ['attacker', [15, 10, 5]], ['medic', [30, 30, 30]], ['speedster', [30, 30, 30]], ['banker', [30, 30, 30]]]) want.forEach((secs, i) => {
+  const s = alone('blue', cls, i + 1), c = s.castles.find(c => c.team === 'red'), p = s.player; p.x = c.x + 12; p.z = c.z; let t = 0;
+  while (!c.collected && t < 60) { s.step(DT); t += DT; }
+  assert(Math.abs(t - secs) < 0.1, `${cls} level ${i + 1} takes ${secs} s, took ${t}`);
+});
+const run = (cls, lvl) => { const s = alone('blue', cls, lvl), p = s.player; p.x = 20; p.z = 0; p.in.x = -1; for (let i = 0; i < 60; i++) s.step(DT); return 20 - p.x; };
+const normal = run('knight', 1);
+for (const [cls, lvl, k] of [['speedster', 1, 2], ['speedster', 2, 2.25], ['speedster', 3, 2.5], ['knight', 3, 1.015]]) assert(Math.abs(run(cls, lvl) / normal - k) < 0.001, cls + lvl + ' speed');
+assert.deepEqual([1, 2, 3].map(l => stats('banker', l).coins), [20, 25, 30]); assert.equal(stats('knight', 3).coins, 15);
+{ // level 3 medic: a teammate goes from almost nothing to full in 10 s
+  const s = alone('blue', 'medic', 3), p = s.player, pal = s.fighters[5]; s.think = () => {}; pal.dead = 0; pal.hp = 0.01; pal.hurt = -99; pal.x = p.x; pal.z = p.z + 4;
+  let t = 0; while (pal.hp < 100 && t < 60) { s.step(DT); t += DT; }
+  assert(Math.abs(t - 10) < 0.1, 'full heal took ' + t);
+}
 
 for (const [cls, heals] of [['medic', true], ['knight', false]]) {
   const s = alone('blue', cls), p = s.player, [pal, rival] = [s.fighters[5], s.fighters[0]]; s.think = () => {};
   for (const f of [pal, rival]) { f.dead = 0; f.hp = 20; f.hurt = -99; f.x = p.x; f.z = p.z + 4; } // hurt -99: no natural recovery
   for (let i = 0; i < 120; i++) s.step(DT);
-  assert.equal(pal.hp > 40, heals, cls + ' heals teammate: ' + pal.hp); assert.equal(rival.hp, 20, 'never heals rivals');
+  assert.equal(pal.hp > 29, heals, cls + ' heals teammate: ' + pal.hp); assert.equal(rival.hp, 20, 'never heals rivals');
 }
 
 s = alone('blue'); c = s.castles.find(c => c.team === 'blue'); p = s.player; p.x = c.x - 12; p.z = c.z;

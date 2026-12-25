@@ -2,27 +2,36 @@
 // otherwise in this browser (for example when the game is hosted somewhere else).
 {
 const KEY = 'castle-clash-wallet';
-const clean = d => ({ coins: Math.max(0, Math.floor(Number(d?.coins) || 0)), owned: ['knight', ...['medic', 'attacker'].filter(c => Array.isArray(d?.owned) && d.owned.includes(c))] });
+const PAID = ['medic', 'attacker', 'speedster', 'banker'];
+// Reads today's saves ({coins, levels}) and the first version's ({coins, owned}).
+const clean = d => {
+  const levels = { knight: 1 };
+  for (const c of ['knight', ...PAID]) {
+    const n = Math.min(3, Math.floor(Number(d?.levels?.[c]) || (Array.isArray(d?.owned) && d.owned.includes(c) ? 1 : 0)));
+    if (n > 0) levels[c] = n;
+  }
+  return { coins: Math.max(0, Math.floor(Number(d?.coins) || 0)), levels };
+};
 const W = {
-  coins: 0, owned: ['knight'], ready: false, problem: '', onchange() {},
-  owns: c => W.owned.includes(c),
+  coins: 0, levels: { knight: 1 }, ready: false, problem: '', onchange() {},
+  level: c => W.levels[c] || 0,
   earn(n) { change(d => { d.coins += n; }); },
-  buy(c, price) {
-    if (!W.ready || W.owns(c) || W.coins < price) return false;
-    change(d => { d.coins -= price; d.owned.push(c); }); return true;
+  buy(c, price) { // the next level of a class
+    if (!W.ready || W.level(c) >= 3 || W.coins < price) return false;
+    change(d => { d.coins -= price; d.levels[c] = (d.levels[c] || 0) + 1; }); return true;
   },
 };
 let ref = null, early = [], saving = false, dirty = false;
 const show = d => { Object.assign(W, clean(d)); W.onchange(); };
 function change(fn) {
   if (!W.ready) { early.push(fn); return; } // won before the saved coins arrived: add it once they do
-  const d = { coins: W.coins, owned: [...W.owned] }; fn(d); show(d); save();
+  const d = { coins: W.coins, levels: { ...W.levels } }; fn(d); show(d); save();
 }
 function loaded(d) { W.ready = true; W.problem = ''; show(d); early.splice(0).forEach(change); }
 async function save() {
   dirty = true; if (saving) return; saving = true;
   while (dirty) {
-    dirty = false; const d = { coins: W.coins, owned: W.owned.slice() };
+    dirty = false; const d = { coins: W.coins, levels: { ...W.levels } };
     try { if (ref) await ref.set(d); else localStorage.setItem(KEY, JSON.stringify(d)); W.problem = ''; }
     catch { W.problem = 'Your coins have not saved yet. Trying again.'; dirty = !!ref; W.onchange(); if (!ref) break; await new Promise(r => setTimeout(r, 4000)); }
   }
