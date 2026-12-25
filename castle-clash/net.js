@@ -79,7 +79,7 @@ class Net {
     if (h.phase === 'wait' && this.sim) { this.sim = null; this.beganAs = ''; }
     if (redraw) this.hooks.changed();
     const s = this.room.peers().find(p => p.peer === h.peer)?.presence.s;
-    if (h.phase === 'play' && !this.sim && s) this.hear(s);
+    if (h.phase === 'play' && !this.beganAs && s) this.hear(s); // keep listening until there is a place for me
   }
   takeOver() {
     this.host = true; this.g++; this.lost = 0; this.hostInfo = null; if (this.phase === 'play' && !this.sim) this.phase = 'wait';
