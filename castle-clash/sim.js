@@ -12,7 +12,7 @@ const CFG = {
 // price: coins to reach that level. collect: seconds per castle. speed: times normal. heal: health a second. coins: per win.
 const BASE = { collect: 30, speed: 1, heal: 0, coins: 15 };
 const CLASSES = {
-  knight: { name: 'Knight', about: 'A solid all-rounder', levels: [{ price: 0 }, { price: 20, collect: 22, speed: 1.0075 }, { price: 30, collect: 15, speed: 1.015 }] },
+  knight: { name: 'Knight', about: 'A solid all-rounder', levels: [{ price: 0 }, { price: 20, collect: 22, speed: 1.25 }, { price: 30, collect: 15, speed: 1.5 }] },
   medic: { name: 'Medic', about: 'Heals teammates close by', levels: [{ price: 30, heal: 5 }, { price: 20, heal: 100 / 15 }, { price: 30, heal: 10 }] },
   attacker: { name: 'Attacker', about: 'Collects castles quickly', levels: [{ price: 39, collect: 15 }, { price: 25, collect: 10 }, { price: 40, collect: 5 }] },
   speedster: { name: 'Speedster', about: 'Runs much faster', levels: [{ price: 45, speed: 2 }, { price: 25, speed: 2.25 }, { price: 40, speed: 2.5 }] },

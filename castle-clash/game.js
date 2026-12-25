@@ -455,7 +455,7 @@ $('jump').addEventListener('pointerdown', () => { wantJump = true; });
 // class picker, levels and coin purse
 const effect = (id, lvl) => {
   const s = stats(id, lvl);
-  return { knight: `${s.collect} second castles${lvl > 1 ? `, ${+((s.speed - 1) * 100).toFixed(2)}% faster` : ''}`, medic: `Full heal in ${Math.round(100 / s.heal)} seconds`, attacker: `${s.collect} second castles`,
+  return { knight: `${s.collect} second castles${lvl > 1 ? `, ${s.speed} times speed` : ''}`, medic: `Full heal in ${Math.round(100 / s.heal)} seconds`, attacker: `${s.collect} second castles`,
     speedster: `${s.speed} times speed`, banker: `${s.coins} coins a win` }[id];
 };
 function shop() {

@@ -17,7 +17,7 @@ for (const [cls, want] of [['knight', [30, 22, 15]], ['attacker', [15, 10, 5]], 
 });
 const run = (cls, lvl) => { const s = alone('blue', cls, lvl), p = s.player; p.x = 20; p.z = 0; p.in.x = -1; for (let i = 0; i < 60; i++) s.step(DT); return 20 - p.x; };
 const normal = run('knight', 1);
-for (const [cls, lvl, k] of [['speedster', 1, 2], ['speedster', 2, 2.25], ['speedster', 3, 2.5], ['knight', 3, 1.015]]) assert(Math.abs(run(cls, lvl) / normal - k) < 0.001, cls + lvl + ' speed');
+for (const [cls, lvl, k] of [['speedster', 1, 2], ['speedster', 2, 2.25], ['speedster', 3, 2.5], ['knight', 2, 1.25], ['knight', 3, 1.5]]) assert(Math.abs(run(cls, lvl) / normal - k) < 0.001, cls + lvl + ' speed');
 assert.deepEqual([1, 2, 3].map(l => stats('banker', l).coins), [20, 25, 30]); assert.equal(stats('knight', 3).coins, 15);
 { // level 3 medic: a teammate goes from almost nothing to full in 10 s
   const s = alone('blue', 'medic', 3), p = s.player, pal = s.fighters[5]; s.think = () => {}; pal.dead = 0; pal.hp = 0.01; pal.hurt = -99; pal.x = p.x; pal.z = p.z + 4;
