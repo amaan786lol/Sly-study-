@@ -62,10 +62,10 @@ for (const map of ['snow', 'desert']) { const z = MAPS[map].zones[0], s = new Si
 for (const map in MAPS) for (const f of new Sim(null, null, 'knight', 1, { map }).fighters) { const x = f.x, z = f.z, s = new Sim(null, null, 'knight', 1, { map }); s.block(f); assert(f.x === x && f.z === z, map + ' start spots are clear'); }
 // archer, wizard, guardian
 const duel = (cls, lvl, d, foeCls, n = 1) => { const s = alone('blue', cls, lvl), p = s.player; s.think = () => {}; p.x = 0; p.z = 0; const foes = s.fighters.slice(0, n); foes.forEach((f, i) => { f.dead = 0; f.shield = 0; f.cls = foeCls; f.x = -d; f.z = i * 1.5; f.hurt = -99; f.in = { x: 0, z: 0 }; });
-  p.in.attack = true; let hits = 0, t = 0; while (!foes[0].dead && t < 20) { s.step(DT); t += DT; hits += s.events.splice(0).filter(e => e.t === 'hit' && e.o === foes[0]).length; } return { hits, beaten: foes.filter(f => f.dead > 0).length, left: foes[0].hp }; };
+  p.in.attack = true; let hits = 0, hurt = 0, t = 0; while (!foes[0].dead && t < 20) { s.step(DT); t += DT; for (const e of s.events.splice(0)) if (e.t === 'hit' && e.o === foes[0]) { hits++; hurt = e.n; } } return { hits, hurt, beaten: foes.filter(f => f.dead > 0).length, left: foes[0].hp }; };
 assert.deepEqual([1, 2, 3].map(l => duel('archer', l, 12, 'knight').hits), [4, 3, 2], 'arrows needed'); assert.equal(duel('archer', 1, 25, 'knight').hits, 0, 'too far to shoot');
 assert.deepEqual([1, 2, 3].map(l => duel('wizard', l, 8, 'knight', 3).hits), [4, 3, 2], 'blasts needed'); assert.equal(duel('wizard', 1, 8, 'knight', 3).beaten, 3, 'a blast hits the whole group'); assert.equal(duel('archer', 1, 8, 'knight', 3).beaten, 1, 'an arrow hits one');
-{ const g = duel('knight', 1, 1.5, 'guardian'); assert(Math.abs(g.left - (100 - g.hits * 17)) < 0.01 && g.hits === 3, 'a guardian takes half damage'); } // three hits push him out of reach
+assert.deepEqual([duel('knight', 1, 1.5, 'guardian').hurt, duel('knight', 1, 1.5, 'knight').hurt], [17, 34], 'a guardian takes half damage');
 { const s = new Sim('blue', null, 'archer', 3), c = s.castles[0], a = { x: c.x - 12, z: c.z }, b = { x: c.x + 12, z: c.z }; assert(!s.clear(a, b), 'no shooting through castles'); }
 console.log('rules ok');
 
