@@ -99,7 +99,7 @@ class Sim {
     if (this.winner) return;
     this.time += dt;
     this.flip = !this.flip; // take turns going first, so neither team always hits first
-    for (const f of this.flip ? this.fighters : this.fighters.toReversed()) {
+    for (const f of this.flip ? this.fighters : [...this.fighters].reverse()) {
       if (f.dead > 0) { f.dead -= dt; if (f.dead <= 0) { this.spawn(f); this.events.push({ t: 'spawn', f }); } continue; }
       if (f.bot) this.think(f, dt);
       if (!f.remote) this.move(f, dt); // people online move themselves

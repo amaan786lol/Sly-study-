@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@700;800&display=swap">
 <style>
-:root{color-scheme:light;--red:#cf2e29;--redd:#7d1420;--blue:#2a63c9;--blued:#152f7a;--gold:#f7c23c;--ink:#2a1a12;--paper:#fff8e8;--tan:#ecdfc4;--green:#2f9a48;
+:root{color-scheme:light;--o3:3.2px 0.0px 0 var(--ink),3.0px 1.2px 0 var(--ink),2.3px 2.3px 0 var(--ink),1.2px 3.0px 0 var(--ink),0.0px 3.2px 0 var(--ink),-1.2px 3.0px 0 var(--ink),-2.3px 2.3px 0 var(--ink),-3.0px 1.2px 0 var(--ink),-3.2px 0.0px 0 var(--ink),-3.0px -1.2px 0 var(--ink),-2.3px -2.3px 0 var(--ink),-1.2px -3.0px 0 var(--ink),-0.0px -3.2px 0 var(--ink),1.2px -3.0px 0 var(--ink),2.3px -2.3px 0 var(--ink),3.0px -1.2px 0 var(--ink),1.8px 0.0px 0 var(--ink),1.7px 0.7px 0 var(--ink),1.3px 1.3px 0 var(--ink),0.7px 1.7px 0 var(--ink),0.0px 1.8px 0 var(--ink),-0.7px 1.7px 0 var(--ink),-1.3px 1.3px 0 var(--ink),-1.7px 0.7px 0 var(--ink),-1.8px 0.0px 0 var(--ink),-1.7px -0.7px 0 var(--ink),-1.3px -1.3px 0 var(--ink),-0.7px -1.7px 0 var(--ink),-0.0px -1.8px 0 var(--ink),0.7px -1.7px 0 var(--ink),1.3px -1.3px 0 var(--ink),1.7px -0.7px 0 var(--ink);--red:#cf2e29;--redd:#7d1420;--blue:#2a63c9;--blued:#152f7a;--gold:#f7c23c;--ink:#2a1a12;--paper:#fff8e8;--tan:#ecdfc4;--green:#2f9a48;
   --disp:"Grenze Gotisch","Old English Text MT",Georgia,serif;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:#5fb4d8}
@@ -29,7 +29,7 @@ svg{display:block;fill:currentColor}.ic{width:26px;height:26px;flex:none}
 /* title screen */
 #menu{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,470px);gap:10px 18px;grid-template-areas:"top top" "stage side"}
 #top{grid-area:top;display:flex;align-items:center;gap:10px}
-#top h1{font-size:clamp(34px,7.4vmin,60px);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;padding-left:4px;margin-right:auto;white-space:nowrap}
+#top h1{font-size:clamp(34px,7.4vmin,60px);color:#fff;text-shadow:var(--o3);padding-left:4px;margin-right:auto;white-space:nowrap}
 #coins{display:flex;align-items:center;gap:7px;height:50px;padding:0 14px 0 9px;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 #coins .ic{width:30px;height:30px}
 #stage{grid-area:stage;cursor:grab;touch-action:none;display:flex;align-items:flex-end;justify-content:center}
@@ -45,7 +45,7 @@ svg{display:block;fill:currentColor}.ic{width:26px;height:26px;flex:none}
 #team button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;font-size:19px;font-weight:800;position:relative}
 #team button[aria-pressed=false]{filter:saturate(.55) brightness(1.12);opacity:.78}#team button[aria-pressed=true]{outline:4px solid var(--gold);outline-offset:-7px}
 #play{grid-column:1/-1;min-height:78px;font:800 40px/1 var(--disp)}#play .ic{width:38px;height:38px}.tile .pic.blue{background:var(--blue);color:#fff}.acts{position:sticky;bottom:0;z-index:1}
-.head{display:flex;align-items:center;gap:12px}.head h2{font-size:34px;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+.head{display:flex;align-items:center;gap:12px}.head h2{font-size:34px;color:#fff;text-shadow:var(--o3)}
 .heroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .hero{padding:0;overflow:hidden;position:relative;display:grid;text-align:center}
 .hero .pic{aspect-ratio:1/.86;background:var(--tan);overflow:hidden}.hero[aria-pressed=true]{background:var(--gold)}.hero[aria-pressed=true] .pic{background:#ffe9ab}
@@ -73,7 +73,7 @@ svg{display:block;fill:currentColor}.ic{width:26px;height:26px;flex:none}
 #cap{left:50%;top:calc(88px + var(--t));transform:translateX(-50%);width:min(350px,calc(100vw - 32px));padding:7px 12px 10px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
 #cap>.ic{width:36px;height:36px;grid-row:1/3}#cap .bar{height:14px;border-radius:6px;background:#2a1a1230;overflow:hidden}#cap .bar i{display:block;height:100%;transform-origin:left}
 #heal{left:50%;transform:translateX(-50%);bottom:calc(68px + var(--b));padding:4px 12px 4px 8px;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:7px}#heal .ic{width:20px;height:20px}
-#note{left:50%;top:33%;transform:translateX(-50%) scale(.9);font:800 clamp(30px,6.4vmin,50px)/1.05 var(--disp);color:#fff;text-align:center;width:min(92vw,700px);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;opacity:0;transition:opacity .2s,transform .2s}
+#note{left:50%;top:33%;transform:translateX(-50%) scale(.9);font:800 clamp(30px,6.4vmin,50px)/1.05 var(--disp);color:#fff;text-align:center;width:min(92vw,700px);text-shadow:var(--o3);opacity:0;transition:opacity .2s,transform .2s}
 #note.on{opacity:1;transform:translateX(-50%)}
 #hurt{inset:0;box-shadow:inset 0 0 90px 20px #cf2e29;opacity:0}
 #stick{width:128px;height:128px;border-radius:50%;background:#2a1a1255;border:4px solid var(--paper);box-shadow:0 0 0 3px var(--ink);left:calc(26px + var(--l));bottom:calc(30px + var(--b))}
@@ -102,7 +102,7 @@ body.touch #keys{display:none}
 @media(max-width:760px) and (orientation:portrait){
   #menu{grid-template:auto minmax(150px,1fr) auto/minmax(0,1fr);grid-template-areas:"top" "stage" "side"}#side{max-height:67vh}
   .panel{gap:10px}.tile{min-height:78px;padding:7px;gap:0 9px}.tile .pic{width:60px;height:60px}.tile b{font-size:17px}#play{min-height:68px}
-  #map{width:112px;height:76px}#score{top:calc(98px + var(--t))}#cap{top:calc(172px + var(--t))}#life{width:200px;left:14px;transform:none;bottom:calc(174px + var(--b))}#heal{left:14px;transform:none;bottom:calc(226px + var(--b))}#hit{right:calc(14px + var(--r))}#jump{right:calc(26px + var(--r));bottom:calc(148px + var(--b))}
+  #map{width:112px;height:76px}#score{top:calc(98px + var(--t))}#cap{top:calc(172px + var(--t))}#note{top:max(33%,calc(250px + var(--t)))}#life{width:200px;left:14px;transform:none;bottom:calc(174px + var(--b))}#heal{left:14px;transform:none;bottom:calc(226px + var(--b))}#hit{right:calc(14px + var(--r))}#jump{right:calc(26px + var(--r));bottom:calc(148px + var(--b))}
   #maps .pick .pic{width:112px;height:78px}.pick .pic{width:72px;height:72px}.pick{gap:10px;padding:8px}
 }
 @media(max-height:500px){
@@ -168,6 +168,7 @@ body.touch #keys{display:none}
   <p id="oMsg" role="status"></p><button id="oBack">Back</button></div></div>
 <div id="pause" class="over" hidden><div class="card"><h2>Paused</h2><p id="pInfo"></p><button class="go green" id="bResume"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Keep playing</button><button class="go red" id="bQuit"><svg class="ic" aria-hidden="true"><use href="#i-door"/></svg>Leave match</button></div></div>
 <div id="end" class="over" hidden><div class="card"><h2 id="eT"></h2><p id="eP"></p><div class="stats" id="eS"></div><div id="eC" class="box gold" hidden><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><span></span></div><button class="go green" id="bAgain"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span></span></button><button class="go plain" id="bSwap"><svg class="ic" aria-hidden="true"><use href="#i-door"/></svg><span></span></button></div></div>
+<script>if(!(window.HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap')))document.body.insertAdjacentHTML('beforeend','<div class="over" style="background:#2a1a12cc"><div class="card"><h2>Update needed</h2><p>'+(document.body.classList.contains('app')?'Please update "Android System WebView" and "Chrome" in the Play Store, then open the game again.':'Please update your browser, then open the game again.')+'</p></div></div>')</script>
 <script src="models.js"></script>
 <script src="sim.js"></script>
 <script src="coins.js"></script>

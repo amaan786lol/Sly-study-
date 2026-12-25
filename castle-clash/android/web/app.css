@@ -7,4 +7,4 @@
 /* no online play in the app yet: the hero box takes the free space */
 body.app #bOnline{display:none}body.app #tHero{grid-column:1/-1}
 /* the longer name still fits beside the coins on a small phone */
-@media(max-width:480px){body.app #top h1{font-size:min(34px,7.4vw);-webkit-text-stroke-width:5px}body.app #coins{padding:0 10px 0 7px;font-size:19px}body.app #top{gap:7px}}
+@media(max-width:480px){body.app #top h1{font-size:min(34px,7.4vw);}body.app #coins{padding:0 10px 0 7px;font-size:19px}body.app #top{gap:7px}}
