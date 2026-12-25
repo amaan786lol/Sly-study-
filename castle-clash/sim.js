@@ -1,7 +1,6 @@
 // Game rules, with no drawing code. Works in the page and in Node (tools/test-sim.mjs).
 {
 const CFG = {
-  collectTime: 30,      // seconds to collect one castle
   drainTime: 75,        // seconds for a full castle to drain once nobody is collecting it
   ring: 15, castleHalf: 8, slab: 9, slabH: 0.15,
   halfX: 74, halfZ: 50,
@@ -9,6 +8,13 @@ const CFG = {
   playerDamage: 34, botDamage: 13, reach: 2.7,
   teamSize: 4,
 };
+// Classes the player can pick. The page keeps the coins; these are the rules and prices.
+const CLASSES = {
+  knight: { name: 'Knight', price: 0, collectTime: 30, heal: 0 },
+  medic: { name: 'Medic', price: 30, collectTime: 30, heal: 14, healRange: 8 }, // heals this much health a second
+  attacker: { name: 'Attacker', price: 39, collectTime: 15, heal: 0 },
+};
+const WIN_COINS = 15;
 const TEAMS = ['red', 'blue'];
 const other = t => (t === 'red' ? 'blue' : 'red');
 const LAYOUT = [[36, -32], [55, 0], [36, 32]];
@@ -31,7 +37,7 @@ function makeTrees() {
 }
 
 class Sim {
-  constructor(playerTeam, saved) {
+  constructor(playerTeam, saved, playerClass = 'knight') {
     this.trees = makeTrees();
     this.events = [];
     if (saved) { Object.assign(this, saved); return; }
@@ -42,10 +48,10 @@ class Sim {
       team, i, x: team === 'red' ? -x : x, z, progress: 0, collected: false, state: 'idle', attackers: 0, defenders: 0 }));
     this.fighters = [];
     for (const team of TEAMS) for (let i = 0; i < CFG.teamSize; i++) {
-      const f = { id: this.fighters.length, team, slot: i, name: NAMES[team][i], bot: !(team === playerTeam && i === 0),
+      const f = { id: this.fighters.length, team, slot: i, name: NAMES[team][i], bot: !(team === playerTeam && i === 0), cls: 'knight', healing: 0, healed: 0,
         x: 0, z: 0, y: 0, vy: 0, yaw: 0, speed: 0, hp: 100, dead: 0, cd: 0, swing: 0, hurt: 99, kills: 0, shield: 0,
         in: { x: 0, z: 0, attack: false, jump: false }, ai: { t: 0, gx: 0, gz: 0, stuck: 0, side: 1, castle: -1, foe: -1 } };
-      if (!f.bot) f.name = 'You';
+      if (!f.bot) { f.name = 'You'; f.cls = playerClass; }
       this.spawn(f); this.fighters.push(f);
     }
   }
@@ -69,6 +75,7 @@ class Sim {
       this.move(f, dt); this.fight(f, dt);
     }
     this.separate();
+    this.heal(dt);
     this.collect(dt);
   }
   move(f, dt) {
@@ -141,6 +148,17 @@ class Sim {
       }
     }
   }
+  heal(dt) { // medics heal everyone on their team who is close, even mid-fight, and themselves at half speed
+    for (const m of this.fighters) {
+      m.healing = 0;
+      const k = CLASSES[m.cls]; if (!k.heal || m.dead > 0) continue;
+      for (const f of this.fighters) {
+        if (f.team !== m.team || f.dead > 0 || f.hp >= 100 || Math.hypot(f.x - m.x, f.z - m.z) > k.healRange) continue;
+        const add = Math.min(100 - f.hp, k.heal * (f === m ? 0.5 : 1) * dt);
+        f.hp += add; if (f !== m) { m.healing++; m.healed += add; }
+      }
+    }
+  }
   inRing(f, c, pad = 0) { return Math.hypot(f.x - c.x, f.z - c.z) < CFG.ring + pad; }
   collect(dt) {
     for (const c of this.castles) {
@@ -149,7 +167,10 @@ class Sim {
       c.attackers = here.filter(f => f.team !== c.team).length; c.defenders = here.length - c.attackers;
       const was = c.state;
       if (c.attackers && c.defenders) c.state = 'blocked';
-      else if (c.attackers) { c.state = 'collecting'; c.progress += dt / CFG.collectTime; }
+      else if (c.attackers) {
+        c.state = 'collecting'; // the quickest collector in the circle sets the speed
+        c.time = Math.min(...here.map(f => CLASSES[f.cls].collectTime)); c.progress += dt / c.time;
+      }
       else { c.state = 'idle'; c.progress = Math.max(0, c.progress - dt / CFG.drainTime); }
       if (c.state === 'collecting' && was === 'idle') this.events.push({ t: 'alarm', c });
       if (c.progress >= 1 - 1e-9) {
@@ -211,5 +232,5 @@ class Sim {
     f.in.x = dx; f.in.z = dz;
   }
 }
-globalThis.CastleSim = { Sim, CFG, TEAMS, other };
+globalThis.CastleSim = { Sim, CFG, CLASSES, WIN_COINS, TEAMS, other };
 }

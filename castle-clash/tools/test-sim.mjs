@@ -2,13 +2,24 @@
 import assert from 'assert';
 import '../sim.js';
 const { Sim, CFG } = globalThis.CastleSim;
-const alone = (team) => { const s = new Sim(team); s.fighters.forEach(f => { if (f.bot) f.dead = 1e9; }); return s; };
+const alone = (team, cls) => { const s = new Sim(team, null, cls); s.fighters.forEach(f => { if (f.bot) f.dead = 1e9; }); return s; };
 const DT = 1 / 60;
 
 let s = alone('blue'), c = s.castles.find(c => c.team === 'red'), p = s.player;
 p.x = c.x + 12; p.z = c.z; let t = 0;
 while (!c.collected && t < 60) { s.step(DT); t += DT; }
 assert(Math.abs(t - 30) < 0.1, 'castle takes 30 s, took ' + t);
+
+s = alone('blue', 'attacker'); c = s.castles.find(c => c.team === 'red'); p = s.player; p.x = c.x + 12; p.z = c.z; t = 0;
+while (!c.collected && t < 60) { s.step(DT); t += DT; }
+assert(Math.abs(t - 15) < 0.1, 'attacker takes 15 s, took ' + t);
+
+for (const [cls, heals] of [['medic', true], ['knight', false]]) {
+  const s = alone('blue', cls), p = s.player, [pal, rival] = [s.fighters[5], s.fighters[0]]; s.think = () => {};
+  for (const f of [pal, rival]) { f.dead = 0; f.hp = 20; f.hurt = -99; f.x = p.x; f.z = p.z + 4; } // hurt -99: no natural recovery
+  for (let i = 0; i < 120; i++) s.step(DT);
+  assert.equal(pal.hp > 40, heals, cls + ' heals teammate: ' + pal.hp); assert.equal(rival.hp, 20, 'never heals rivals');
+}
 
 s = alone('blue'); c = s.castles.find(c => c.team === 'blue'); p = s.player; p.x = c.x - 12; p.z = c.z;
 for (let i = 0; i < 600; i++) s.step(DT);

@@ -1,6 +1,6 @@
 // Drawing, controls and sound. The rules live in sim.js.
 import * as THREE from 'three';
-const { Sim, CFG } = globalThis.CastleSim, MODELS = globalThis.MODELS;
+const { Sim, CFG, CLASSES, WIN_COINS } = globalThis.CastleSim, Wallet = globalThis.Wallet, MODELS = globalThis.MODELS;
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -13,7 +13,7 @@ renderer.shadowMap.enabled = true;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog('#bfe3ea', 90, 230);
 const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
-scene.add(new THREE.HemisphereLight('#dff3ff', '#6d8f4a', 1.7));
+scene.add(new THREE.HemisphereLight('#dff3ff', '#6d8f4a', 1.35));
 const sun = new THREE.DirectionalLight('#fff0cf', 2.6);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
 Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 170 });
@@ -37,30 +37,44 @@ scene.add(new THREE.Mesh(new THREE.SphereGeometry(260, 32, 16), new THREE.Shader
 
 // ---------- the user's models ----------
 const lin = (rgb, srgb) => { const c = new THREE.Color(); return srgb ? c.setRGB(...rgb, THREE.SRGBColorSpace) : c.setRGB(...rgb); };
+const KIND = { wall: 1, trim: 2, roof: 3, gold: 4, grass: 5, wood: 6, dark: 7 };
 const castleGeo = (() => {
   const m = MODELS.castle, q = new Int16Array(bytes(m.pos)), n = q.length / 3, S = 1.5;
-  const pos = new Float32Array(q.length), red = new Float32Array(q.length), blue = new Float32Array(q.length);
-  for (let i = 0; i < q.length; i++) pos[i] = q[i] * m.scale * S;
-  for (const p of m.parts) for (const [arr, pal] of [[red, m.red], [blue, m.blue]]) {
-    const c = lin(pal[p.name], true);
-    for (let i = p.start; i < p.start + p.count; i++) arr.set([c.r, c.g, c.b], i * 3);
+  const pos = Float32Array.from(q, v => v * m.scale * S), nrm = Float32Array.from(new Int8Array(bytes(m.nrm)), v => v / 127);
+  const red = new Float32Array(n * 3), blue = new Float32Array(n * 3), kind = new Float32Array(n);
+  for (const p of m.parts) {
+    kind.fill(KIND[p.name], p.start, p.start + p.count);
+    for (const [arr, pal] of [[red, m.red], [blue, m.blue]]) { const c = lin(pal[p.name], true); for (let i = p.start; i < p.start + p.count; i++) arr.set([c.r, c.g, c.b], i * 3); }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('cRed', new THREE.BufferAttribute(red, 3)); g.setAttribute('cBlue', new THREE.BufferAttribute(blue, 3));
-  g.computeVertexNormals();
+  const g = new THREE.BufferGeometry(), set = (k, a, w) => g.setAttribute(k, new THREE.BufferAttribute(a, w));
+  set('position', pos, 3); set('normal', nrm, 3); set('cRed', red, 3); set('cBlue', blue, 3); set('aKind', kind, 1); set('aUv', new Float32Array(bytes(m.uv)), 2);
   return g;
 })();
+const uTime = { value: 0 };
 // The new team's colour climbs the castle as it is collected.
 function makeCastle(team) {
-  const u = { uRise: { value: -1 }, uOwn: { value: team === 'red' ? 0 : 1 } };
-  const mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+  const u = { uRise: { value: -1 }, uOwn: { value: team === 'red' ? 0 : 1 }, uTime };
+  const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.85 });
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 cRed,cBlue;varying vec3 vR,vB;varying float vY;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=cRed;vB=cBlue;vY=position.y;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRise,uOwn;varying vec3 vR,vB;varying float vY;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+      attribute vec3 cRed,cBlue;attribute float aKind;attribute vec2 aUv;uniform float uTime;varying vec3 vR,vB;varying float vY,vK;varying vec2 vU;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vR=cRed;vB=cBlue;vY=position.y;vK=aKind;vU=aUv;
+      if(aKind>3.5&&aKind<4.5){transformed.z+=sin(aUv.x*6.-uTime*5.+position.y)*.22*aUv.x;transformed.y-=aUv.x*aUv.x*.12;}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      uniform float uRise,uOwn;varying vec3 vR,vB;varying float vY,vK;varying vec2 vU;
+      float h2(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+      // stone blocks: x = mortar line, y = random shade per block. Fades out in the distance so it never shimmers.
+      vec2 blocks(vec2 p,vec2 s){p/=s;p.x+=.5*mod(floor(p.y),2.);vec2 f=fract(p),e=min(f,1.-f)*s;float w=max(fwidth(p.x)*s.x,fwidth(p.y)*s.y);
+        return vec2((1.-smoothstep(.02,.035+w,min(e.x,e.y)))*(1.-smoothstep(.08,.25,w)),h2(floor(p))-.5);}`)
       .replace('#include <color_fragment>', `float took=1.-smoothstep(uRise-.15,uRise+.15,vY);diffuseColor.rgb=mix(vR,vB,abs(uOwn-took));
+        if(vK<1.5){vec2 b=blocks(vU,vec2(1.1,.55));diffuseColor.rgb*=(1.+b.y*.16)*(1.-.3*b.x);}
+        else if(vK<2.5){vec2 b=blocks(vU,vec2(1.1,.7));diffuseColor.rgb*=1.+b.y*.08;}
+        else if(vK<3.5){vec2 t=vec2(vU.x/.7,vU.y/.5);t.x+=.5*mod(floor(t.y),2.);vec2 f=fract(t);float w=max(fwidth(t.x),fwidth(t.y)),k=1.-smoothstep(.25,.7,w);
+          float edge=smoothstep(.0,.16+w,f.y-.42*pow(abs(f.x*2.-1.),2.2)*.6);diffuseColor.rgb*=mix(1.,(.62+.5*edge)*(1.+(h2(floor(t))-.5)*.16),k)*1.25;}
+        else if(vK>5.5&&vK<6.5){float p=fract(vU.x/.34);diffuseColor.rgb*=1.-.3*(1.-smoothstep(.03,.1,min(p,1.-p)));}
+        if(vK<2.5)diffuseColor.rgb*=mix(.72,1.,smoothstep(0.,2.4,vY));
         diffuseColor.rgb+=vec3(1.,.75,.2)*(1.-smoothstep(0.,.3,abs(vY-uRise)))*.6;`);
   };
   const mesh = new THREE.Mesh(castleGeo, mat);
@@ -74,10 +88,16 @@ function makeCastle(team) {
 const BONES = [['hips', -1, 0, 0.8, 0], ['chest', 0, 0, 0.88, 0], ['head', 1, 0, 1.24, 0],
   ['armL', 1, 0.23, 1.15, 0], ['foreL', 3, 0.31, 0.88, 0], ['armR', 1, -0.23, 1.15, 0], ['foreR', 5, -0.31, 0.88, 0],
   ['legL', 0, 0.085, 0.78, 0], ['shinL', 7, 0.095, 0.43, 0], ['legR', 0, -0.085, 0.78, 0], ['shinR', 9, -0.095, 0.43, 0]];
-const manGeo = (() => {
-  const m = MODELS.man, q = new Int16Array(bytes(m.pos)), nq = new Int8Array(bytes(m.nrm)), n = q.length / 3;
+const SHINE = { hair: 0.42, white: 0.12, iris: 0.1, black: 0.1, leather: 0.45, shoes: 0.42, trim: 0.3, skin: 0.62, cloth: 0.88, pants: 0.85, brow: 0.8, lips: 0.45 };
+const makeManGeo = (m, hat) => {
+  const q = new Int16Array(bytes(m.pos)), nq = new Int8Array(bytes(m.nrm)), n = q.length / 3;
   const pos = Float32Array.from(q, v => v * m.scale), nrm = Float32Array.from(nq, v => v / 127);
-  const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+  if (hat) for (const p of m.parts) if (p.name === 'hair') for (let i = p.start * 3; i < (p.start + p.count) * 3; i += 3) { // tuck the hair under the hat
+    const x = pos[i], y = pos[i + 1] - 1.575, z = pos[i + 2] + 0.035, d = Math.hypot(x, y, z), up = y * 0.94 - z * 0.33;
+    const k = 1 + (Math.min(1, 0.228 / d) - 1) * smooth(-0.03, 0.03, up);
+    pos[i] = x * k; pos[i + 1] = y * k + 1.575; pos[i + 2] = z * k - 0.035;
+  }
+  const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), rough = new Float32Array(n);
   const cols = { red: new Float32Array(n * 3), blue: new Float32Array(n * 3) };
   for (const p of m.parts) for (let i = p.start; i < p.start + p.count; i++) {
     const x = pos[i * 3], y = pos[i * 3 + 1], ax = Math.abs(x), L = x > 0;
@@ -85,6 +105,7 @@ const manGeo = (() => {
       const c = p.name === 'cloth' && t === 'blue' ? lin([0.16, 0.42, 0.85], true) : lin(p.color);
       cols[t].set([c.r, c.g, c.b], i * 3);
     }
+    rough[i] = SHINE[p.name];
     let w = [];
     if (p.name === 'pants' || p.name === 'shoes') {
       const thigh = p.name === 'shoes' ? 1 : smooth(0.83, 0.68, y) * (y > 0.5 ? 0.5 + 0.5 * smooth(0, 0.03, ax) : 1);
@@ -104,21 +125,77 @@ const manGeo = (() => {
     w.slice(0, 4).forEach(([b, v], k) => { si[i * 4 + k] = b; sw[i * 4 + k] = v / sum; });
   }
   const idx = new THREE.BufferAttribute(new Uint16Array(bytes(m.idx)), 1), out = {};
-  const A = { position: new THREE.BufferAttribute(pos, 3), normal: new THREE.BufferAttribute(nrm, 3), skinIndex: new THREE.BufferAttribute(si, 4), skinWeight: new THREE.BufferAttribute(sw, 4) };
+  const A = { position: new THREE.BufferAttribute(pos, 3), normal: new THREE.BufferAttribute(nrm, 3), skinIndex: new THREE.BufferAttribute(si, 4), skinWeight: new THREE.BufferAttribute(sw, 4), aRough: new THREE.BufferAttribute(rough, 1) };
   for (const t of ['red', 'blue']) {
     const g = out[t] = new THREE.BufferGeometry();
     for (const k in A) g.setAttribute(k, A[k]);
     g.setAttribute('color', new THREE.BufferAttribute(cols[t], 3)); g.setIndex(idx);
   }
   return out;
-})();
-const manMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72 });
-const steel = new THREE.MeshStandardMaterial({ color: '#e4e9ee', roughness: 0.3, metalness: 0.35 });
-const gold = new THREE.MeshStandardMaterial({ color: '#f5c542', roughness: 0.5 });
-const wood = new THREE.MeshLambertMaterial({ color: '#6b4226' });
-const discGeo = new THREE.RingGeometry(0.62, 0.78, 28).rotateX(-Math.PI / 2);
-const HPW = 1.1, bar = c => new THREE.Mesh(new THREE.PlaneGeometry(HPW, 0.13), new THREE.MeshBasicMaterial({ color: c, depthTest: true }));
-function makeMan(team, isYou, plain) {
+};
+const manGeo = { near: makeManGeo(MODELS.man.near), far: makeManGeo(MODELS.man.far), nearhat: makeManGeo(MODELS.man.near, true), farhat: makeManGeo(MODELS.man.far, true) };
+const manMat = new THREE.MeshStandardMaterial({ vertexColors: true });
+manMat.onBeforeCompile = s => {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRough;varying float vRo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRo=aRough;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRo;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vRo;')
+    .replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.)*.55;\n#include <opaque_fragment>'); // soft rim light
+};
+const std = (color, roughness, metalness = 0, more) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...more });
+const steel = std('#dfe6ec', 0.22, 0.75), gold = std('#f5c542', 0.32, 0.45), wood = std('#6b4226', 0.75), leather = std('#4a2b18', 0.5);
+const skinMat = std(new THREE.Color(...MODELS.man.near.parts.find(p => p.name === 'skin').color), 0.62);
+const white = std('#fdfaf0', 0.8), green = std('#2faa5a', 0.5), glow = std('#7dffb0', 0.3, 0, { emissive: '#2fd873', emissiveIntensity: 0.9 });
+const teamMat = { red: std('#c9302c', 0.8, 0, { side: THREE.DoubleSide }), blue: std('#2f68c8', 0.8, 0, { side: THREE.DoubleSide }) };
+const discGeo = new THREE.RingGeometry(0.64, 0.76, 72).rotateX(-Math.PI / 2);
+const HPW = 1.1, bar = c => new THREE.Mesh(new THREE.PlaneGeometry(HPW, 0.13), new THREE.MeshBasicMaterial({ color: c }));
+const part = (parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; parent.add(m); return m; };
+const G = {
+  palm: new THREE.SphereGeometry(0.044, 16, 12).scale(0.8, 1, 1.05), finger: new THREE.CapsuleGeometry(0.0125, 0.032, 4, 8), grip: new THREE.CylinderGeometry(0.017, 0.017, 0.2, 12).rotateX(Math.PI / 2),
+  ball: new THREE.SphereGeometry(0.03, 16, 12), guard: new THREE.CapsuleGeometry(0.02, 0.17, 6, 12), plus: new THREE.BoxGeometry(1, 0.32, 0.2),
+  blade: (() => { // tapered blade with a diamond cross-section
+    const sh = new THREE.Shape([[0, -0.042], [0.68, -0.034], [0.84, 0], [0.68, 0.034], [0, 0.042]].map(p => new THREE.Vector2(...p)));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.004, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.012, bevelSegments: 1 }); return g.rotateY(-Math.PI / 2); })(),
+};
+const cross = (parent, mat, s, ...at) => { const c = new THREE.Group(); c.scale.setScalar(s); c.position.set(at[0], at[1], at[2]); c.rotation.set(at[3] || 0, at[4] || 0, 0); part(c, G.plus, mat); part(c, G.plus, mat, 0, 0, 0, 0, 0, Math.PI / 2); parent.add(c); return c; };
+function fist(bone, s) { // closed hand around the grip
+  const h = new THREE.Group(); h.position.set(s * 0.056, -0.232, 0.006); h.rotation.x = -0.5; bone.add(h);
+  part(h, G.palm, skinMat);
+  for (let i = 0; i < 4; i++) part(h, G.finger, skinMat, -s * 0.026, 0, 0.032 - i * 0.021, 0, 0, 0.15 * s);
+  part(h, G.finger, skinMat, -s * 0.008, 0.03, 0.03, 0, 0, 1.2);
+  return h;
+}
+function dress(B, cls, team, hand) {
+  if (cls === 'medic') { // healing staff, white cap, satchel
+    part(hand, new THREE.CylinderGeometry(0.016, 0.02, 1.15, 12), wood, -0.012, 0, 0.12, Math.PI / 2);
+    part(hand, new THREE.TorusGeometry(0.075, 0.013, 10, 28, 4.4), gold, -0.012, 0, 0.77, Math.PI / 2, Math.PI / 2, 0.95);
+    part(hand, new THREE.SphereGeometry(0.05, 20, 14), glow, -0.012, 0, 0.78);
+    const cap = part(B.head, new THREE.SphereGeometry(0.247, 32, 16, 0, Math.PI * 2, 0, 1.25), white, 0, 0.335, -0.035, -0.32); cap.scale.set(1, 0.98, 1);
+    part(cap, new THREE.TorusGeometry(0.236, 0.018, 10, 48), teamMat[team], 0, 0.077, 0, Math.PI / 2);
+    cross(cap, green, 0.1, 0, 0.13, 0.215, -0.52);
+    const strap = [[-0.13, 1.2, 0.075], [-0.05, 1.12, 0.137], [0.05, 1.01, 0.152], [0.14, 0.9, 0.135], [0.205, 0.83, 0.03], [0.14, 0.9, -0.14], [0.05, 1.01, -0.152], [-0.05, 1.12, -0.13], [-0.13, 1.2, -0.08], [-0.15, 1.232, 0]];
+    part(B.chest, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(strap.map(p => new THREE.Vector3(p[0], p[1] - 0.88, p[2])), true), 80, 0.013, 8, true), leather);
+    const bag = part(B.hips, new THREE.BoxGeometry(0.075, 0.15, 0.18), white, 0.232, -0.06, 0.0, 0, 0, 0.1);
+    part(bag, new THREE.BoxGeometry(0.085, 0.05, 0.19), leather, 0, 0.055, 0); cross(bag, green, 0.075, 0.042, -0.02, 0, 0, Math.PI / 2);
+  } else {
+    const w = new THREE.Group(); w.position.x = -0.012; hand.add(w);
+    part(w, G.grip, leather); part(w, G.ball, gold, 0, 0, -0.115); part(w, G.guard, gold, 0, 0, 0.1); part(w, G.blade, steel, 0.002, 0, 0.115);
+  }
+  if (cls === 'attacker') { // helmet with crest, shoulder plates, cape, shield
+    const helm = part(B.head, new THREE.SphereGeometry(0.252, 36, 18, 0, Math.PI * 2, 0, 1.42), std('#cfd8e0', 0.25, 0.7, { side: THREE.DoubleSide }), 0, 0.33, -0.035, -0.36);
+    part(helm, new THREE.TorusGeometry(0.25, 0.017, 10, 48), gold, 0, 0.038, 0, Math.PI / 2);
+    const crest = new THREE.Shape(); crest.absarc(0, 0, 0.35, -0.15, 2.5); crest.absarc(0, 0, 0.235, 2.5, -0.15, true);
+    part(helm, new THREE.ExtrudeGeometry(crest, { depth: 0.03, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, curveSegments: 24 }), teamMat[team], 0.015, 0, 0, 0, -Math.PI / 2, 0).rotation.set(0, -Math.PI / 2, 0);
+    for (const [b, s] of [[B.armL, 1], [B.armR, -1]]) {
+      const p = part(b, new THREE.SphereGeometry(0.105, 24, 12, 0, Math.PI * 2, 0, 1.45), steel, s * 0.02, -0.03, 0, 0, 0, -s * 0.55); part(p, new THREE.TorusGeometry(0.104, 0.009, 8, 32), gold, 0, 0.012, 0, Math.PI / 2);
+    }
+    const cape = new THREE.PlaneGeometry(0.4, 0.72, 10, 10), a = cape.attributes.position;
+    for (let i = 0; i < a.count; i++) { const t = 0.5 - a.getY(i) / 0.72, x = a.getX(i) * (0.85 + t * 0.5); a.setXYZ(i, x, a.getY(i) - 0.36, -0.045 * t * 2 + Math.cos(x * 32) * 0.013 * t + x * x * 0.8); }
+    cape.computeVertexNormals(); B.cape = part(B.chest, cape, teamMat[team], 0, 0.31, -0.125); B.cape.rotation.x = 0.12;
+    const sh = new THREE.Group(); sh.position.set(0.105, -0.15, 0.02); sh.rotation.set(0, Math.PI / 2, 0); B.foreL.add(sh);
+    part(sh, new THREE.SphereGeometry(0.42, 36, 10, 0, Math.PI * 2, 0, 0.52), teamMat[team], 0, 0, -0.36, Math.PI / 2);
+    part(sh, new THREE.TorusGeometry(0.21, 0.018, 10, 48), gold); part(sh, new THREE.SphereGeometry(0.045, 20, 12), gold, 0, 0, 0.055);
+  }
+}
+function makeMan(team, isYou, plain, cls = 'knight') {
   const root = new THREE.Group(), body = new THREE.Group(), bones = [];
   BONES.forEach(([name, p, x, y, z]) => {
     const b = new THREE.Bone(); b.name = name;
@@ -126,18 +203,13 @@ function makeMan(team, isYou, plain) {
     else { const q = BONES[p]; b.position.set(x - q[2], y - q[3], z - q[4]); bones[p].add(b); }
     bones.push(b);
   });
-  const mesh = new THREE.SkinnedMesh(manGeo[team], manMat);
+  const mesh = new THREE.SkinnedMesh(manGeo[cls === 'knight' ? 'near' : 'nearhat'][team], manMat);
   mesh.castShadow = true; mesh.frustumCulled = false;
   body.add(mesh); body.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones), new THREE.Matrix4());
-  const sword = new THREE.Group();
-  const add = (geo, mat, z) => { const m = new THREE.Mesh(geo, mat); m.position.z = z; m.castShadow = true; sword.add(m); };
-  add(new THREE.BoxGeometry(0.035, 0.035, 0.24), wood, 0); add(new THREE.BoxGeometry(0.05, 0.24, 0.05), gold, 0.13);
-  add(new THREE.BoxGeometry(0.022, 0.085, 0.78), steel, 0.54);
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.0425, 0.14, 4), steel); tip.rotation.x = Math.PI / 2; tip.scale.x = 0.36; tip.position.z = 1; sword.add(tip);
-  sword.position.set(-0.055, -0.25, 0.03); sword.rotation.x = -0.5; bones[6].add(sword);
   root.add(body); root.scale.setScalar(1.12);
   const B = Object.fromEntries(bones.map(b => [b.name, b]));
-  const o = { root, body, B, walk: 0 };
+  const hand = fist(B.foreR, -1); fist(B.foreL, 1); dress(B, cls, team, hand);
+  const o = { root, body, B, mesh, team, hat: cls === 'knight' ? '' : 'hat', walk: 0 };
   if (!plain) {
     o.disc = new THREE.Mesh(discGeo, new THREE.MeshBasicMaterial({ color: isYou ? '#f5c542' : RGB[team], transparent: true, opacity: 0.9, depthWrite: false }));
     o.disc.position.y = 0.06; root.add(o.disc);
@@ -145,6 +217,7 @@ function makeMan(team, isYou, plain) {
       o.hp = new THREE.Group(); o.hp.position.y = 2.1; o.fill = bar(team === 'red' ? '#ff5a4d' : '#58a0ff'); o.fill.position.z = 0.01;
       const back = bar('#2a1a12'); back.scale.set(1.08, 1.5, 1); o.hp.add(back, o.fill); root.add(o.hp);
     }
+    if (cls === 'medic') { const r = CLASSES.medic.healRange / 1.12; o.aura = new THREE.Mesh(new THREE.RingGeometry(r - 0.12, r, 96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#5dff9c', transparent: true, opacity: 0.55, depthWrite: false })); o.aura.position.y = 0.07; root.add(o.aura); }
   }
   return o;
 }
@@ -165,6 +238,7 @@ function pose(m, speed, swing, air, dead, dt, t) {
   } else { to(B.armR, 'x', -s * 0.45 * run - 0.25 - idle); to(B.foreR, 'x', -0.7); to(B.chest, 'y', s * 0.1 * run); }
   to(B.chest, 'x', run * 0.14 + idle * 0.5); to(B.head, 'x', -run * 0.1);
   B.hips.position.y = 0.8 + (air ? 0 : Math.abs(Math.cos(m.walk)) * 0.045 * run);
+  if (B.cape) B.cape.rotation.x = 0.12 + run * 0.55 + Math.sin(t * 7) * 0.05 * run;
   m.body.rotation.x += ((dead ? -Math.PI / 2 : 0) - m.body.rotation.x) * Math.min(1, dt * 9);
   m.body.position.y = dead ? 0.15 : 0;
 }
@@ -199,25 +273,38 @@ const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(11);
   }
   const T = trees.slice(nField).filter(t => t.k === 'tree'), F = Object.assign(trees.slice(0, nField).filter(t => t.k === 'tree'), { group: fieldTrees }), R = Object.assign(trees.filter(t => t.k === 'rock'), { group: fieldTrees }), o = new THREE.Object3D(), col = new THREE.Color();
   const inst = (geo, mat, list, f) => { const m = new THREE.InstancedMesh(geo, mat, list.length); m.castShadow = m.receiveShadow = true; list.forEach((t, i) => { o.rotation.set(0, t.x * 7, 0); f(o, t); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (mat.userData.tint) m.setColorAt(i, col.set(mat.userData.tint[i % 3])); }); m.frustumCulled = false; (list.group || scene).add(m); };
-  const leaf = new THREE.MeshLambertMaterial({ flatShading: true, userData: { tint: ['#3f8a3c', '#4f9d3f', '#367a40'] } });
-  for (const L of [T, F]) inst(new THREE.CylinderGeometry(0.28, 0.42, 2.4, 7), wood, L, (o, t) => { o.position.set(t.x, 1.1 * t.s, t.z); o.scale.setScalar(t.s); });
-  for (const L of [T, F]) [[2.1, 3, 3], [1.7, 2.7, 4.6], [1.15, 2.3, 6.1]].forEach(([r, h, y]) => inst(new THREE.ConeGeometry(r, h, 8), leaf, L, (o, t) => { o.position.set(t.x, y * t.s, t.z); o.scale.setScalar(t.s); }));
-  inst(new THREE.DodecahedronGeometry(1.05), new THREE.MeshLambertMaterial({ color: '#a9a79c', flatShading: true }), R, (o, t) => { o.position.set(t.x, 0.45 * t.s, t.z); o.scale.set(t.s, t.s * 0.8, t.s); });
+  const skirt = (r, h) => { // drooping layer of branches, darker underneath
+    const g = new THREE.LatheGeometry([[r * 0.55, -h * 0.42], [r, -h * 0.5], [r * 0.5, -h * 0.05], [0, h * 0.55]].map(p => new THREE.Vector2(...p)), 16), a = g.attributes.position, c = [];
+    for (let i = 0; i < a.count; i++) {
+      const x = a.getX(i), z = a.getZ(i), t = (a.getY(i) / h + 0.5), k = Math.round(Math.atan2(z, x) / Math.PI * 8) % 2 ? 0.86 : 1.06;
+      a.setXYZ(i, x * k, a.getY(i) + (Math.hypot(x, z) > r * 0.9 ? (k - 1) * h * -0.5 : 0), z * k); const v = 0.62 + t * 0.6; c.push(v, v, v * 0.9);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g;
+  };
+  const leaf = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, userData: { tint: ['#4a9a44', '#5cad48', '#3f8b4a'] } });
+  for (const L of [T, F]) inst(new THREE.CylinderGeometry(0.26, 0.44, 2.4, 14), wood, L, (o, t) => { o.position.set(t.x, 1.1 * t.s, t.z); o.scale.setScalar(t.s); });
+  for (const L of [T, F]) [[2.1, 3, 3], [1.7, 2.7, 4.6], [1.15, 2.3, 6.1]].forEach(([r, h, y]) => inst(skirt(r, h), leaf, L, (o, t) => { o.position.set(t.x, y * t.s, t.z); o.scale.setScalar(t.s); }));
+  inst(new THREE.IcosahedronGeometry(1.05, 1), new THREE.MeshLambertMaterial({ color: '#a9a79c', flatShading: true }), R, (o, t) => { o.position.set(t.x, 0.45 * t.s, t.z); o.scale.set(t.s, t.s * 0.8, t.s); });
   const flowers = Array.from({ length: 700 }, () => ({ x: (rnd() - 0.5) * 156, z: (rnd() - 0.5) * 108 })).filter(f => Math.abs(f.z) > 4);
   inst(new THREE.IcosahedronGeometry(0.09), new THREE.MeshLambertMaterial({ userData: { tint: ['#fffbe8', '#f7cf4d', '#f29bb0'] } }), flowers, (o, t) => { o.position.set(t.x, 0.09, t.z); o.scale.setScalar(1); });
 }
 
 // ---------- title scene: both castles side by side ----------
 const menuSet = new THREE.Group(), menuMen = [];
+let picked = 'knight', played = 'knight';
 for (const [team, s] of [['red', -1], ['blue', 1]]) {
   const c = makeCastle(team); c.position.set(s * 11.5, CFG.slabH, -14); menuSet.add(c);
-  const m = makeMan(team, false, true); m.root.position.set(s * 3.2, 0, 7); m.root.rotation.y = -s * 0.35; m.root.scale.setScalar(2.1); menuSet.add(m.root); menuMen.push(m);
 }
+function dressMenu() { // the title-screen fighters wear the class you are looking at
+  menuMen.splice(0).forEach(m => menuSet.remove(m.root));
+  for (const [team, s] of [['red', -1], ['blue', 1]]) { const m = makeMan(team, false, true, picked); m.root.position.set(s * 3.2, 0, 7); m.root.rotation.y = -s * 0.35; m.root.scale.setScalar(2.1); menuSet.add(m.root); menuMen.push(m); }
+}
+dressMenu();
 scene.add(menuSet); fieldTrees.visible = false;
 
 // ---------- match ----------
 let sim = null, mode = 'menu', view = null, team = 'red', yaw = 0, pitch = 0.3, shake = 0, lastLook = 0, clock = 0;
-const sparks = [];
+const sparks = [], ARC = 180;
 const sparkGeo = new THREE.TetrahedronGeometry(0.13);
 function burst(x, y, z, color, n) {
   const mat = new THREE.MeshBasicMaterial({ color });
@@ -225,12 +312,12 @@ function burst(x, y, z, color, n) {
 }
 function clearMatch() { if (view) scene.remove(view.g); view = null; sparks.splice(0).forEach(s => scene.remove(s.m)); }
 function start(t, saved) {
-  clearMatch(); team = t; sim = new Sim(t, saved);
+  clearMatch(); team = t; sim = new Sim(t, saved, played);
   const g = new THREE.Group(); view = { g, men: [], castles: [] };
-  for (const f of sim.fighters) { const m = makeMan(f.team, !f.bot); g.add(m.root); view.men.push(m); }
+  for (const f of sim.fighters) { const m = makeMan(f.team, !f.bot, false, f.cls); g.add(m.root); view.men.push(m); }
   for (const c of sim.castles) {
     const m = makeCastle(c.team); m.position.x = c.x; m.position.z = c.z; m.rotation.y = c.team === 'red' ? Math.PI / 2 : -Math.PI / 2; g.add(m);
-    const flat = (r0, r1, color, op, y) => { const r = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 96, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false })); r.position.set(c.x, y, c.z); g.add(r); return r; };
+    const flat = (r0, r1, color, op, y) => { const r = new THREE.Mesh(new THREE.RingGeometry(r0, r1, ARC, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false })); r.position.set(c.x, y, c.z); g.add(r); return r; };
     const zone = flat(0.1, CFG.ring - 0.6, RGB[c.team], 0.2, 0.03), edge = flat(CFG.ring - 0.6, CFG.ring, '#fff6df', 0.9, 0.04), arc = flat(CFG.ring - 0.75, CFG.ring + 0.15, RGB[c.team === 'red' ? 'blue' : 'red'], 1, 0.05);
     view.castles.push({ m, zone, edge, arc });
   }
@@ -240,6 +327,7 @@ function start(t, saved) {
   for (const id of ['menu', 'pause', 'end']) $(id).hidden = true;
   $('hud').hidden = false; held.clear(); stick.x = stick.z = 0; wantHit = wantJump = false;
   $('keys').style.opacity = 1;
+  if (saved) for (const f of sim.fighters) { f.cls ??= 'knight'; f.healed ??= 0; }
   if (!saved) note(`Collect the ${team === 'red' ? 'blue' : 'red'} castles`);
 }
 let noteT = 0;
@@ -247,18 +335,20 @@ function note(s) { $('note').textContent = s; $('note').classList.add('on'); not
 function pause(on) {
   if (on && mode === 'play') {
     mode = 'pause'; document.exitPointerLock?.();
-    $('pInfo').textContent = 'Stand in the circle around an enemy castle for 30 seconds. If a defender is in there too, collecting stops until you beat them.';
+    $('pInfo').textContent = 'Stand in the circle around an enemy castle for ${CLASSES[sim.player.cls].collectTime} seconds. If a defender is in there too, collecting stops until you beat them.';
     $('pause').hidden = false;
   } else if (!on && mode === 'pause') { mode = 'play'; $('pause').hidden = true; }
 }
-function toMenu() { clearMatch(); sim = null; mode = 'menu'; menuSet.visible = true; fieldTrees.visible = false; $('hud').hidden = $('pause').hidden = $('end').hidden = true; $('menu').hidden = false; }
-function finish() {
+function toMenu() { clearMatch(); sim = null; mode = 'menu'; menuSet.visible = true; fieldTrees.visible = false; shop(); $('hud').hidden = $('pause').hidden = $('end').hidden = true; $('menu').hidden = false; }
+function finish(pay) {
   mode = 'end'; document.exitPointerLock?.();
   const won = sim.winner === team, me = sim.player, s = Math.round(sim.time);
   $('eT').textContent = won ? 'You won!' : `${sim.winner === 'red' ? 'Red' : 'Blue'} wins`; $('eT').style.color = RGB[sim.winner];
   $('eP').textContent = won ? 'Your team collected all three castles.' : 'They collected all three of your castles.';
   const n = sim.castles.filter(c => c.team !== team && c.collected).length;
   $('eS').innerHTML = `<span><b>${n}</b>castles collected</span><span><b>${me.kills}</b>knights you beat</span><span><b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>match time</span>`;
+  if (won && pay) Wallet.earn(WIN_COINS);
+  $('eC').hidden = !won; if (me.healed >= 1) $('eP').textContent += ` You healed ${Math.round(me.healed)} health.`;
   $('bAgain').className = 'go ' + team; $('end').hidden = false; tune(won ? [523, 659, 784, 1047] : [392, 349, 311, 262], 0.16);
 }
 
@@ -335,6 +425,21 @@ addEventListener('pointerup', up); addEventListener('pointercancel', up);
 $('hit').addEventListener('pointerdown', () => { wantHit = true; hitHeld = true; });
 for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $('hit').addEventListener(n, () => { hitHeld = false; });
 $('jump').addEventListener('pointerdown', () => { wantJump = true; });
+// class picker and coin purse
+function shop() {
+  $('coins').textContent = Wallet.ready ? `${Wallet.coins} coins` : 'Loading coins…';
+  for (const id in CLASSES) {
+    const c = CLASSES[id], b = $('k-' + id), own = Wallet.owns(id);
+    b.setAttribute('aria-pressed', id === picked); b.querySelector('i').textContent = own ? (id === 'knight' ? 'Free' : 'Yours') : `${c.price} coins`;
+  }
+  const c = CLASSES[picked], own = Wallet.owns(picked), short = c.price - Wallet.coins; if (own) played = picked;
+  $('buy').hidden = own || !Wallet.ready || short > 0; $('buy').textContent = `Buy ${c.name} for ${c.price} coins`;
+  $('msg').hidden = !$('buy').hidden; $('msg').textContent = Wallet.problem || (own ? `You'll play as ${c.name === 'Attacker' ? 'an Attacker' : 'a ' + c.name}. Every win pays ${WIN_COINS} coins.`
+    : !Wallet.ready ? 'Loading your coins…' : `You need ${short} more coins for the ${c.name}. Every win pays ${WIN_COINS}.`);
+}
+for (const id in CLASSES) $('k-' + id).onclick = () => { if (picked !== id) { picked = id; dressMenu(); } shop(); };
+$('buy').onclick = () => { audio(); const c = CLASSES[picked]; if (Wallet.buy(picked, c.price)) tune([523, 659, 784, 1047], 0.09); shop(); };
+Wallet.onchange = shop; shop();
 $('pRed').onclick = () => { audio(); start('red'); }; $('pBlue').onclick = () => { audio(); start('blue'); };
 $('bPause').onclick = () => pause(true); $('bResume').onclick = () => { audio(); pause(false); }; $('bQuit').onclick = toMenu; $('bSwap').onclick = toMenu;
 $('bAgain').onclick = () => start(team);
@@ -371,11 +476,12 @@ function hud(dt) {
   if ((hudT -= dt) > 0) return; hudT = 0.08;
   $('life').firstElementChild.style.transform = `scaleX(${me.hp / 100})`;
   $('life').lastElementChild.textContent = me.dead > 0 ? `Back in ${Math.ceil(me.dead)}` : `Health ${Math.ceil(me.hp)}`;
+  $('heal').hidden = me.cls !== 'medic' || me.dead > 0; $('heal').textContent = me.healing ? `Healing ${me.healing} teammate${me.healing > 1 ? 's' : ''}` : 'Stay near teammates to heal them';
   sim.castles.forEach((c, i) => $('f' + i).setAttribute('transform', `translate(0 ${(1 - c.progress) * 32})`));
   const c = me.dead > 0 ? null : sim.castles.find(c => !c.collected && sim.inRing(me, c)); $('cap').hidden = !c;
   if (c) {
-    const left = Math.ceil((1 - c.progress) * CFG.collectTime), mine = c.team === team;
-    $('capT').textContent = mine ? (c.attackers ? 'Beat the attacker in your circle!' : c.progress > 0 ? 'Your castle is recovering' : 'Your castle is safe')
+    const left = Math.ceil((1 - c.progress) * (c.time || CLASSES[me.cls].collectTime)), mine = c.team === team;
+    $('capT').textContent = mine ? (c.attackers ? 'Beat the rival in your circle!' : c.progress > 0 ? 'Your castle is recovering' : 'Your castle is safe')
       : c.state === 'blocked' ? 'Blocked! Beat the defender in the circle' : `Collecting castle: ${left} seconds left`;
     $('capB').style.background = RGB[c.team === 'red' ? 'blue' : 'red']; $('capB').style.transform = `scaleX(${c.progress})`;
   }
@@ -399,11 +505,13 @@ function draw(dt) {
     const m = view.men[i], r = m.root; r.position.set(f.x, f.y, f.z); r.rotation.y = f.yaw;
     pose(m, f.dead > 0 ? 0 : f.speed, f.swing, f.y > sim.ground(f.x, f.z) + 0.05, f.dead > 0, dt, clock);
     r.visible = f.dead <= 0 || f.dead > CFG.respawn - 2.2; m.disc.visible = f.dead <= 0;
+    m.mesh.geometry = manGeo[(camera.position.distanceToSquared(r.position) < 200 ? 'near' : 'far') + m.hat][m.team];
+    if (m.aura) { m.aura.visible = f.dead <= 0; m.aura.material.opacity = f.healing ? 0.65 + Math.sin(clock * 6) * 0.25 : 0.3; }
     if (m.hp) { m.hp.visible = f.dead <= 0; m.hp.quaternion.copy(r.quaternion).invert().multiply(camera.quaternion); m.fill.scale.x = Math.max(0.01, f.hp / 100); m.fill.position.x = -(1 - f.hp / 100) * HPW / 2; }
   });
   sim.castles.forEach((c, i) => {
     const v = view.castles[i]; v.m.userData.set(c.progress);
-    v.arc.geometry.setDrawRange(0, Math.round(c.progress * 96) * 6); v.arc.visible = !c.collected;
+    v.arc.geometry.setDrawRange(0, Math.round(c.progress * ARC) * 6); v.arc.visible = !c.collected;
     v.zone.visible = v.edge.visible = !c.collected;
     v.zone.material.opacity = c.state === 'collecting' ? 0.28 + Math.sin(clock * 5) * 0.1 : 0.2;
     v.edge.material.color.set(c.state === 'blocked' ? '#f5c542' : '#fff6df');
@@ -414,12 +522,12 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt; uTime.value = clock;
   if (mode === 'menu') {
     const a = still ? 0 : Math.sin(clock * 0.35) * 0.1, tall = innerWidth < innerHeight, D = tall ? 46 : 25;
-    camera.position.set(Math.sin(a) * D, tall ? 9 : 5, Math.cos(a) * D); camera.lookAt(0, tall ? 7 : 8, -4);
+    camera.position.set(Math.sin(a) * D, tall ? 9 : 5, Math.cos(a) * D); camera.lookAt(0, tall ? 0 : 6, -4);
     sun.target.position.set(0, 0, -6); sun.position.set(40, 58, 42);
-    menuMen.forEach(m => { m.root.position.z = tall ? 25 : 7; });
+    menuMen.forEach((m, i) => { const s = i ? 1 : -1, half = Math.tan(camera.fov * Math.PI / 360) * 18 * camera.aspect; m.root.position.set(tall ? s * 3.2 : s * half * 0.83, 0, tall ? 25 : 7); m.root.rotation.y = -s * (tall ? 0.35 : 0.75); });
     for (const m of menuMen) pose(m, 0, 0, false, false, dt, clock);
   } else if (mode !== 'pause') {
     const side = readInput();
@@ -430,14 +538,21 @@ function frame(now) {
     }
     for (const e of sim.events.splice(0)) handle(e);
     follow(dt); draw(dt); hud(dt);
-    if (view.endIn > 0 && (view.endIn -= dt) <= 0) finish();
+    if (view.endIn > 0 && (view.endIn -= dt) <= 0) finish(true);
   }
+  if (globalThis.__game.cam) { const c = globalThis.__game.cam; camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); }
   renderer.render(scene, camera);
+}
+{ // soft sky reflections for metal, hair and eyes
+  const sky = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer);
+  sky.add(new THREE.Mesh(new THREE.SphereGeometry(50, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'varying vec3 p;void main(){vec3 c=p.y<0.?mix(vec3(.5,.55,.35),vec3(.16,.28,.1),-p.y):mix(vec3(1.,.96,.85),vec3(.3,.55,.85),smoothstep(0.,.7,p.y));c+=vec3(5.,4.4,3.2)*smoothstep(.93,.98,dot(p,normalize(vec3(.5,.7,.6))));gl_FragColor=vec4(c,1.);}' })));
+  scene.environment = pm.fromScene(sky, 0.02).texture; scene.environmentIntensity = 0.45; pm.dispose();
 }
 resize();
 // If the page is updated mid-match, carry on from the same spot (paused).
-function boot(d) { if (d?.sim) { start(d.team, d.sim); if (sim.winner) finish(); else pause(true); } requestAnimationFrame(frame); }
+function boot(d) { if (d?.sim) { played = d.sim.fighters?.find(f => !f.bot)?.cls || 'knight'; start(d.team, d.sim); if (sim.winner) finish(!d.paid); else pause(true); } requestAnimationFrame(frame); }
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => (sim ? { team, sim: JSON.parse(JSON.stringify(sim.save())) } : {}));
+hot?.snapshot?.(() => (sim ? { team, paid: mode === 'end', sim: JSON.parse(JSON.stringify(sim.save())) } : {}));
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
 globalThis.__game = { get sim() { return sim; }, get mode() { return mode; }, look: (y, p) => { yaw = y; pitch = p; lastLook = clock; } };
