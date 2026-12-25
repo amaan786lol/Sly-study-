@@ -8,5 +8,5 @@ The same game as `../`, inside an Android app. The build copies the game in, so 
 - Name: `gameName` in `gradle.properties` (also in `store/`). `applicationId` can never change after the first upload.
 - Every upload needs a higher `versionCode` in `app/build.gradle`.
 - Signing: put `keystore.properties` (storeFile, storePassword, keyAlias, keyPassword) here. It and the key are ignored by git; never commit them.
-- No online play yet: the web version's runs through Claude, so the button is hidden in the app (`web/app.css`).
+- Online play: `onlineServer` in `gradle.properties` is the address of the server in `../server`. Left empty, the app is built without it.
 - Icon, banner and screenshots: `../tools/make-store-pictures.cjs`. Listing text: `store/`.

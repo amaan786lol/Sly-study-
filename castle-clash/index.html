@@ -94,10 +94,10 @@ body.touch #keys{display:none}
 .f{display:grid;gap:4px;text-align:left;margin-top:10px}.f input{height:52px;border:3px solid var(--ink);border-radius:12px;padding:4px 12px;font:800 19px "Alegreya Sans",system-ui,sans-serif;background:#fff;color:var(--ink);width:100%;user-select:text;-webkit-user-select:text}
 #oForm{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:end}#oForm .go{margin:0 0 4px;min-height:48px}#oCode{letter-spacing:.2em}
 .row{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:12px;background:var(--gold);border:3px solid var(--ink);padding:6px 12px;text-align:left}
-#oShow{display:block;font:800 54px/1 var(--disp);letter-spacing:.12em;user-select:text;-webkit-user-select:text}#oRoom>p{margin:4px 0 8px;font-size:15px}
+#oShow{display:block;font:800 54px/1.05 "Alegreya Sans",system-ui,sans-serif;letter-spacing:.12em;user-select:text;-webkit-user-select:text}#oRoom>p{margin:4px 0 8px;font-size:15px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}.seg button{border:3px solid var(--ink);border-radius:11px;background:#fff;overflow:hidden;font-size:14px;line-height:1.1;display:grid;justify-items:center;align-content:center;gap:3px;padding:6px 3px;min-height:62px}.seg img{width:100%;height:34px;object-fit:cover;border-radius:5px}.seg button[aria-pressed=true]{background:var(--gold)}
 #oTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}#oTeams>div{border-radius:11px;padding:7px;min-height:58px;font-size:15px}#oTeams h3{font-size:22px}#oTeams span{display:block;overflow-wrap:anywhere}
-.two{display:flex;gap:10px}.two .go{flex:1;font-size:18px;line-height:1.1;padding:6px 8px}#oMsg{margin:12px 0 0}#oBack{min-height:44px;padding:0 24px;text-decoration:underline}
+.two{display:flex;gap:10px}.two .go{flex:1;font-size:18px;line-height:1.1;padding:6px 8px}#oMsg{margin:12px 0 0}#oBack,#oDice{min-height:44px;padding:0 24px;text-decoration:underline}
 
 @media(max-width:760px) and (orientation:portrait){
   #menu{grid-template:auto minmax(150px,1fr) auto/minmax(0,1fr);grid-template-areas:"top" "stage" "side"}#side{max-height:67vh}
@@ -154,7 +154,7 @@ body.touch #keys{display:none}
 </div>
 <div id="online" class="over" hidden><div class="card"><h2 id="oTitle">Play online</h2>
   <div id="oLobby">
-    <label class="f">Your name<input id="oName" maxlength="14" autocomplete="off"></label>
+    <label class="f">Your name<input id="oName" maxlength="14" autocomplete="off"></label><button type="button" id="oDice" hidden>Give me another name</button>
     <button class="go green" id="oNew"><svg class="ic" aria-hidden="true"><use href="#i-castle"/></svg>Create a game</button>
     <form id="oForm"><label class="f">Friend's code<input id="oCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="go blue" id="oJoin"><svg class="ic" aria-hidden="true"><use href="#i-people"/></svg>Join</button></form>
     <div id="oGames"></div>

@@ -1,6 +1,7 @@
 plugins { id 'com.android.application' }
 
 def gameName = providers.gradleProperty('gameName').get()
+def server = providers.gradleProperty('onlineServer').getOrElse('')
 def keyFile = rootProject.file('keystore.properties')
 def key = new Properties()
 if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
@@ -8,10 +9,11 @@ if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
 // Copies the game into the app and swaps everything that came from the internet for files inside it.
 def web = tasks.register('copyGame', Sync) {
     inputs.property('gameName', gameName)
+    inputs.property('server', server)
     into layout.buildDirectory.dir('game')
     into('www') {
         from(rootProject.file('..')) {
-            include 'index.html', 'models.js', 'sim.js', 'coins.js', 'net.js', 'music.js', 'people.js', 'world.js', 'game.js', 'img/**'
+            include 'index.html', 'models.js', 'sim.js', 'coins.js', 'net.js', 'music.js', 'relay.js', 'people.js', 'world.js', 'game.js', 'img/**'
             filesMatching('index.html') {
                 filteringCharset = 'UTF-8'
                 filter { String l ->
@@ -19,7 +21,9 @@ def web = tasks.register('copyGame', Sync) {
                      .replaceAll('<meta name="claude:search"[^>]*>', '')
                      .replaceAll('<link rel="stylesheet" href="https://fonts[^>]*>', '<link rel="stylesheet" href="app.css">')
                      .replaceAll('https://cdn.jsdelivr.net/npm/three@[0-9.]+/build/three.module.js', './three.module.js')
-                     .replace('<body>', '<body class="app">')
+                     .replace('<head>', "<head>\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' ${server ? server.replaceFirst('http', 'ws') : ''}\">")
+                     .replace('<body>', server ? "<body class=\"app net\">\n<script>CASTLE_SERVER='${server}'</script>" : '<body class="app">')
+                     .replace('<script src="net.js"></script>', '<script src="net.js"></script>\n<script src="relay.js"></script>')
                 }
             }
         }
@@ -34,8 +38,8 @@ android {
         applicationId 'com.castlesnatchers.game' // can never change after the first upload to Google Play
         minSdk 26
         targetSdk 36
-        versionCode 1 // add 1 for every upload
-        versionName '1.0'
+        versionCode 2 // add 1 for every upload
+        versionName '1.1'
         resValue 'string', 'app_name', gameName
     }
     sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('game')]

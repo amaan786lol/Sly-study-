@@ -8,7 +8,12 @@ const IDS = Object.keys(CLASSES), STATES = ['idle', 'collecting', 'blocked', 'co
 const num = (v, lo, hi, d = 0) => (typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 const r2 = v => Math.round(v * 100) / 100;
 const has = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
-const cleanName = s => String(s ?? '').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').trim().slice(0, 14) || 'Player';
+// Ready-made names. In the app these are the only names anyone can have or see, so nobody can write to a stranger.
+const FIRST = ['Brave', 'Swift', 'Lucky', 'Mighty', 'Clever', 'Royal', 'Sunny', 'Silent', 'Golden', 'Jolly', 'Rapid', 'Bold'], SECOND = ['Fox', 'Bear', 'Owl', 'Wolf', 'Lion', 'Hawk', 'Otter', 'Tiger', 'Panda', 'Dragon', 'Falcon', 'Badger'];
+const pick = a => a[Math.floor(Math.random() * a.length)], madeUp = () => `${pick(FIRST)} ${pick(SECOND)}`;
+const allowed = n => { const [a, b, c] = n.split(' '); return c === undefined && FIRST.includes(a) && SECOND.includes(b); };
+const cleanName = s => { const n = tidy(s); return globalThis.CASTLE_SERVER && !allowed(n) ? 'Player' : n; };
+const tidy = s => String(s ?? '').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').trim().slice(0, 14) || 'Player';
 const cleanCode = s => String(s ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 const newCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join('');
 const side = t => (t === 'blue' ? 'blue' : 'red');
@@ -30,8 +35,11 @@ class Net {
   }
   async open(code, who, setup) { // setup given: host a new game. Otherwise join one.
     await this.leave();
-    this.code = setup ? newCode() : cleanCode(code);
-    const room = await this.lobby.join('castle-' + this.code.toLowerCase());
+    let room; for (let go = 0; !room; go++) {
+      const c = setup ? newCode() : cleanCode(code);
+      try { room = await this.lobby.join('castle-' + c.toLowerCase(), { create: !!setup }); this.code = c; }
+      catch (e) { if (e?.why !== 'taken' || go > 4) throw e; } // somebody has that code: pick another
+    }
     this.room = room; this.who = who; this.joined = this.now();
     if (setup) { this.host = true; this.g = 1; this.setup = { ...setup }; this.sawHost = true; }
     this.off = room.onPeers(() => this.hooks.changed(), () => this.leave().then(() => this.hooks.changed()));
@@ -198,5 +206,5 @@ class Net {
   }
   step(dt) { if (this.host) this.hostStep(dt); else this.clientStep(dt); }
 }
-globalThis.CastleNet = { Net, cleanName, cleanCode };
+globalThis.CastleNet = { Net, madeUp, allowed, cleanName, cleanCode };
 }

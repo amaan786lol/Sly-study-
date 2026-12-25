@@ -28,17 +28,20 @@ THREE WAYS TO PLAY
 THREE MAPS
 Green Meadow, Frozen Pass with its speedy ice, and Desert Dunes with its slow quicksand.
 
-Play with a full team of computer players. No internet needed, no ads, nothing to buy.
+PLAY WITH FRIENDS
+Start an online game, share the 4-letter code and battle with up to 8 people. Or play with a full team of computer players, no internet needed.
+
+No ads and nothing to buy.
 
 | Question in Play Console | Answer |
 |---|---|
 | App or game / free or paid | Game (Action) / Free |
 | Contains ads | No |
-| Data collected or shared | None |
+| Data collected or shared | None saved. Online matches pass moves through our server and keep nothing |
 | Sign-in needed to review the app | No |
 | Violence (age rating form) | Yes: mild cartoon fighting, no blood |
-| Players can talk to each other | No |
+| Players can talk to each other | No. They can play together online, with ready-made names and no chat |
 | Buying things with real money, or gambling | No |
-| Privacy policy | A public web link to `privacy.html` |
+| Privacy policy | The online server's address with `/privacy` on the end |
 
 Pictures: `icon-512.png`, `banner-1024x500.png` (feature graphic) and the five `screenshot-*.png` files.

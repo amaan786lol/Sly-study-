@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { makeWorld, skyDome, slabColor } from './world.js';
 import { makeMan, pose, RGB, HPW } from './people.js';
-const { Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats } = globalThis.CastleSim, Wallet = globalThis.Wallet, { Net, cleanName, cleanCode } = globalThis.CastleNet, MODELS = globalThis.MODELS;
+const { Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats } = globalThis.CastleSim, Wallet = globalThis.Wallet, { Net, madeUp, allowed, cleanName, cleanCode } = globalThis.CastleNet, MODELS = globalThis.MODELS;
 const icon = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const ICON = { knight: 'sword', attacker: 'swords', medic: 'cross', speedster: 'bolt', archer: 'bow', guardian: 'shield', wizard: 'wand', banker: 'coin' }, MODEI = { collect: 'castle', battle: 'swords', king: 'crown' };
 const $ = id => document.getElementById(id);
@@ -207,13 +207,15 @@ function finish(pay) {
 // ---------- online ----------
 let net = null, online = false, netState = 'wait';
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const inApp = !!globalThis.CASTLE_SERVER; // the Android app: our own server, and ready-made names only
 let nick = ''; try { nick = localStorage.getItem('castle-clash-name') || ''; } catch { /* ask again */ }
-nick = cleanName(nick || ['Brave', 'Swift', 'Lucky', 'Mighty'][Math.floor(Math.random() * 4)] + ' ' + ['Fox', 'Bear', 'Owl', 'Wolf'][Math.floor(Math.random() * 4)]);
-$('oName').value = nick;
-$('oName').onchange = () => { nick = $('oName').value = cleanName($('oName').value); try { localStorage.setItem('castle-clash-name', nick); } catch { /* not remembered */ } };
+if (!nick || (inApp && !allowed(nick))) nick = madeUp();
+const setNick = n => { nick = $('oName').value = cleanName(n); try { localStorage.setItem('castle-clash-name', nick); } catch { /* not remembered */ } };
+nick = $('oName').value = cleanName(nick); $('oName').onchange = () => setNick($('oName').value);
+$('oName').readOnly = inApp; $('oDice').hidden = !inApp; $('oDice').onclick = () => { audio(); let n; do n = madeUp(); while (n === nick); setNick(n); };
 $('oCode').oninput = () => { $('oCode').value = cleanCode($('oCode').value); };
 (async () => {
-  let room = null; try { room = window.claude?.use ? await window.claude.use('room') : null; } catch { /* stays null */ }
+  let room = null; try { room = inApp ? CastleRelay(CASTLE_SERVER) : window.claude?.use ? await window.claude.use('room') : null; } catch { /* stays null */ }
   if (!room) { netState = 'none'; showOnline(true); return; }
   net = new Net(room, {
     begin(s) { online = true; sim = s; team = s.player.team; begin(); },
@@ -246,7 +248,7 @@ function showOnline(quiet) { // quiet: only refresh it if it is already open
 async function goOnline(code, make) {
   audio(); $('oName').onchange(); $('oMsg').textContent = 'Connecting…'; $('oNew').disabled = $('oJoin').disabled = true;
   try { await net.open(code, { name: nick, cls: played, lvl: Math.max(1, Wallet.level(played)), team: setup.team }, make ? setup : null); }
-  catch { await net.leave(); showOnline(); $('oMsg').textContent = 'That did not connect. Please try again.'; return; }
+  catch (e) { await net.leave(); showOnline(); $('oMsg').textContent = e?.why === 'full' ? 'That game is full. 8 people can play at once.' : inApp ? 'That did not connect. Check your internet and try again.' : 'That did not connect. Please try again.'; return; }
   if (!make) { // join the smaller team
     setTimeout(() => { if (!net.on || net.sim) return; const o = net.players().filter(p => p.peer !== net.me), r = o.filter(p => p.team === 'red').length; if (r * 2 > o.length) net.setWho({ team: 'blue' }); }, 900);
   }
