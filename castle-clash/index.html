@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Castle Clash</title>
+<meta name="claude:search" content="Castle Clash is a 3D team battle game: red against blue, three castles each. The player picks a side, fights rival knights with a sword and stands in the circle around an enemy castle for 30 seconds to collect it. Third-person view, storybook toy castles on a green meadow, computer-controlled teammates and rivals, touch and keyboard controls. Also: capture the castle, king of the hill, domination game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light;--red:#c9302c;--redd:#7d1420;--blue:#2f68c8;--blued:#152f7a;--gold:#f5c542;--ink:#2a1a12;--paper:#fff6df;
+  --disp:"Grenze Gotisch","Old English Text MT",Georgia,serif;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#5fb4d8}
+body{font:700 17px/1.35 "Alegreya Sans",system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+h1,h2{font-family:var(--disp);font-weight:800;margin:0;line-height:1.05}
+.over{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(18px + var(--t)) calc(16px + var(--r)) calc(18px + var(--b)) calc(16px + var(--l))}
+#menu{justify-content:space-between;text-align:center}
+#menu h1{font-size:clamp(46px,12vmin,92px);color:var(--ink)}
+#menu p{margin:4px auto 0;max-width:34em;font-size:18px;color:var(--ink)}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,720px)}
+.sides button,.go{min-height:64px;border-radius:12px;color:#fff;font-size:21px;font-weight:800;padding:10px 12px;border-bottom:6px solid #0004}
+.sides small{display:block;font-size:15px;font-weight:700}
+.red{background:var(--red)}.blue{background:var(--blue)}
+.sides button:active,.go:active{transform:translateY(3px);border-bottom-width:3px}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud>*{position:absolute}
+#score{top:calc(10px + var(--t));left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.team{display:grid;justify-items:center;padding:5px 9px 6px;border-radius:10px;color:#fff;font-size:14px;line-height:1.2}
+.team div{display:flex;gap:5px}
+.team{flex:none}.team svg{flex:none;width:32px;height:32px;display:block}
+#btns{top:calc(10px + var(--t));left:calc(10px + var(--l));display:flex;gap:8px;pointer-events:auto}
+#btns button{width:44px;height:44px;border-radius:10px;background:var(--paper);display:grid;place-items:center}
+#btns svg{width:24px;height:24px}
+#map{top:calc(10px + var(--t));right:calc(10px + var(--r));width:148px;height:100px;border-radius:10px;border:3px solid var(--paper)}
+#life{left:50%;transform:translateX(-50%);bottom:calc(16px + var(--b));width:min(280px,38vw);height:26px;border-radius:8px;background:#2a1a12cc;overflow:hidden}
+#life i{display:block;height:100%;background:#4fae3c;transform-origin:left}
+#life b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:15px}
+#cap{left:50%;top:calc(82px + var(--t));transform:translateX(-50%);width:min(340px,calc(100vw - 32px));background:var(--paper);border-radius:12px;padding:8px 14px 12px;text-align:center}
+#cap .bar{height:14px;border-radius:7px;background:#2a1a1230;overflow:hidden;margin-top:6px}
+#cap .bar i{display:block;height:100%;transform-origin:left}
+#note{left:50%;top:34%;transform:translateX(-50%);font:800 clamp(28px,6vmin,46px)/1.05 var(--disp);color:#fff;text-align:center;width:min(92vw,700px);text-shadow:0 2px 0 var(--ink),0 0 12px #2a1a12aa;opacity:0;transition:opacity .25s}
+#note.on{opacity:1}
+#hurt{inset:0;box-shadow:inset 0 0 90px 20px #c9302c;opacity:0}
+#stick{width:120px;height:120px;border-radius:50%;background:#fff6df55;border:3px solid #fff6dfaa;left:calc(26px + var(--l));bottom:calc(34px + var(--b))}
+#stick i{position:absolute;left:33px;top:33px;width:48px;height:48px;border-radius:50%;background:var(--paper)}
+.act{pointer-events:auto;border-radius:50%;background:var(--paper);display:grid;place-items:center;touch-action:none}
+#hit{width:92px;height:92px;right:calc(22px + var(--r));bottom:calc(30px + var(--b));background:var(--gold)}
+#jump{width:64px;height:64px;right:calc(124px + var(--r));bottom:calc(22px + var(--b))}
+.act svg{width:56%;height:56%}
+body:not(.touch) .act,body:not(.touch) #stick{display:none}
+#keys{left:0;right:0;text-align:center;bottom:calc(50px + var(--b));color:#fff;text-shadow:0 1px 3px #000a;font-size:15px}
+body.touch #keys{display:none}
+.card{margin:auto;background:var(--paper);border-radius:18px;padding:24px 24px 22px;width:min(440px,100%);max-height:100%;overflow:auto;text-align:center}
+.card h2{font-size:46px}.card p{margin:8px 0 16px}
+.card .go{width:100%;margin-top:10px}.plain{background:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 8px}.stats b{display:block;font:800 40px/1 var(--disp)}
+#end,#pause{background:#2a1a1288}
+@media(max-width:560px){#map{width:104px;height:70px}#score{top:calc(88px + var(--t))}#cap{top:calc(160px + var(--t))}#life{width:34vw;bottom:calc(150px + var(--b))}}
+@media(max-height:480px){.sides{width:min(100%,560px)}.sides button{min-height:50px;padding:5px 10px;font-size:19px}.sides small{font-size:14px}#menu h1{font-size:44px}#menu p{font-size:16px}#cap{padding:4px 12px 8px}#jump{bottom:calc(14px + var(--b))}#cap{top:calc(74px + var(--t))}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div id="hurt"></div>
+  <div id="score"></div>
+  <div id="btns">
+    <button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <button id="bSound" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9z"/><path id="wave" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></svg></button>
+  </div>
+  <canvas id="map" width="444" height="300"></canvas>
+  <div id="cap" hidden><span id="capT"></span><div class="bar"><i id="capB"></i></div></div>
+  <div id="note" role="status"></div>
+  <div id="life"><i></i><b></b></div>
+  <div id="stick"><i></i></div>
+  <button class="act" id="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M5 13l7-8 7 8M12 6v14"/></svg></button>
+  <button class="act" id="hit" aria-label="Swing sword"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 2l-1 6-9 9-3-3 9-9zM5 13l6 6-1.6 1.6-2-2L4.500 21.500 2.500 19.500 5.400 16.600 3.400 14.600z"/></svg></button>
+  <div id="keys">WASD to move, mouse to look, click to swing, Space to jump</div>
+</div>
+<div id="menu" class="over">
+  <div><h1>Castle Clash</h1><p>Beat the other team's knights. Stand in the circle around an enemy castle for 30 seconds to collect it. Collect all three to win.</p></div>
+  <div class="sides">
+    <button class="red" id="pRed">Play red<small>Collect the blue castles</small></button>
+    <button class="blue" id="pBlue">Play blue<small>Collect the red castles</small></button>
+  </div>
+</div>
+<div id="pause" class="over" hidden><div class="card"><h2>Paused</h2><p id="pInfo"></p><button class="go plain" id="bResume">Keep playing</button><button class="go red" id="bQuit">Leave match</button></div></div>
+<div id="end" class="over" hidden><div class="card"><h2 id="eT"></h2><p id="eP"></p><div class="stats" id="eS"></div><button class="go" id="bAgain">Play again</button><button class="go plain" id="bSwap">Change team</button></div></div>
+<script src="models.js"></script>
+<script src="sim.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

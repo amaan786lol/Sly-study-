@@ -1,0 +1,40 @@
+// Checks the rules and plays bot-only matches. Run: node tools/test-sim.mjs
+import assert from 'assert';
+import '../sim.js';
+const { Sim, CFG } = globalThis.CastleSim;
+const alone = (team) => { const s = new Sim(team); s.fighters.forEach(f => { if (f.bot) f.dead = 1e9; }); return s; };
+const DT = 1 / 60;
+
+let s = alone('blue'), c = s.castles.find(c => c.team === 'red'), p = s.player;
+p.x = c.x + 12; p.z = c.z; let t = 0;
+while (!c.collected && t < 60) { s.step(DT); t += DT; }
+assert(Math.abs(t - 30) < 0.1, 'castle takes 30 s, took ' + t);
+
+s = alone('blue'); c = s.castles.find(c => c.team === 'blue'); p = s.player; p.x = c.x - 12; p.z = c.z;
+for (let i = 0; i < 600; i++) s.step(DT);
+assert.equal(c.progress, 0, 'own castle cannot be collected');
+
+s = alone('red'); c = s.castles.find(c => c.team === 'blue'); p = s.player; p.x = c.x - 12; p.z = c.z;
+const d = s.fighters.find(f => f.team === 'blue'); d.dead = 0; d.bot = false; d.x = c.x + 12; d.z = c.z;
+for (let i = 0; i < 300; i++) s.step(DT);
+assert.equal(c.progress, 0, 'defender blocks'); assert.equal(c.state, 'blocked');
+
+s = alone('red'); p = s.player;
+for (const c of s.castles.filter(c => c.team === 'blue')) { p.x = c.x - 12; p.z = c.z; for (let i = 0; i < 31 * 60; i++) s.step(DT); }
+assert.equal(s.winner, 'red', 'three castles win');
+
+s = alone('blue'); p = s.player; const foe = s.fighters[0]; s.think = () => {};
+foe.dead = 0; foe.shield = 0; p.x = 0; p.z = 0; foe.x = -1.5; foe.z = 0; p.in.attack = true;
+for (let i = 0; i < 100; i++) s.step(DT);
+assert.equal(p.kills, 1, 'three sword hits beat a rival'); assert(foe.dead > 0);
+for (let i = 0; i < 300; i++) s.step(DT);
+assert(foe.dead <= 0 && foe.hp > 0, 'beaten fighters come back');
+
+const wins = { red: 0, blue: 0, none: 0 }, times = []; let stuck = 0;
+for (let g = 0; g < 40; g++) {
+  const s = new Sim(null);
+  while (!s.winner && s.time < 1200) { s.step(1 / 30); for (const f of s.fighters) if (f.ai.stuck > 1.5) stuck++; s.events.length = 0; }
+  wins[s.winner ?? 'none']++; times.push(Math.round(s.time));
+}
+times.sort((a, b) => a - b);
+console.log('rules ok', wins, 'match seconds min/median/max', times[0], times[20], times[39], 'stuck moments', stuck);
