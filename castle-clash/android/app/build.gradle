@@ -1,0 +1,55 @@
+plugins { id 'com.android.application' }
+
+def gameName = providers.gradleProperty('gameName').get()
+def keyFile = rootProject.file('keystore.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+// Copies the game into the app and swaps everything that came from the internet for files inside it.
+def web = tasks.register('copyGame', Sync) {
+    inputs.property('gameName', gameName)
+    into layout.buildDirectory.dir('game')
+    into('www') {
+        from(rootProject.file('..')) {
+            include 'index.html', 'models.js', 'sim.js', 'coins.js', 'net.js', 'music.js', 'people.js', 'world.js', 'game.js', 'img/**'
+            filesMatching('index.html') {
+                filteringCharset = 'UTF-8'
+                filter { String l ->
+                    l.replace('<title>Castle Clash<', "<title>${gameName}<").replace('<h1>Castle Clash<', "<h1>${gameName}<")
+                     .replaceAll('<meta name="claude:search"[^>]*>', '')
+                     .replaceAll('<link rel="stylesheet" href="https://fonts[^>]*>', '<link rel="stylesheet" href="app.css">')
+                     .replaceAll('https://cdn.jsdelivr.net/npm/three@[0-9.]+/build/three.module.js', './three.module.js')
+                     .replace('<body>', '<body class="app">')
+                }
+            }
+        }
+        from(rootProject.file('web'))
+    }
+}
+
+android {
+    namespace 'com.castlesnatchers.game'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.castlesnatchers.game' // can never change after the first upload to Google Play
+        minSdk 26
+        targetSdk 36
+        versionCode 1 // add 1 for every upload
+        versionName '1.0'
+        resValue 'string', 'app_name', gameName
+    }
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('game')]
+    signingConfigs {
+        if (keyFile.exists()) upload { storeFile rootProject.file(key.storeFile); storePassword key.storePassword; keyAlias key.keyAlias; keyPassword key.keyPassword }
+    }
+    buildTypes {
+        release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'); signingConfig signingConfigs.findByName('upload') }
+        debug { applicationIdSuffix '.debug' }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildFeatures { resValues true }
+    lint { abortOnError true }
+}
+tasks.configureEach { if (name != 'copyGame') { if (name == 'preBuild' || name.contains('Assets') || name.toLowerCase().contains('lint')) dependsOn web } }
+
+dependencies { implementation 'androidx.webkit:webkit:1.14.0' }

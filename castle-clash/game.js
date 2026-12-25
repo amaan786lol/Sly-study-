@@ -262,12 +262,15 @@ $('oBack').onclick = async () => { if (net?.on) { await net.leave(); online = fa
 
 // ---------- sound ----------
 let ac = null, muted = false;
-const audio = () => { try { ac ??= new AudioContext(); ac.resume(); } catch { /* no sound */ } };
+const audio = () => { try { if (!ac) { ac = new AudioContext(); Music.setup(ac); } if (!document.hidden) ac.resume(); } catch { /* no sound */ } };
 function beep(f, d, type = 'triangle', v = 0.12, to = f, at = 0) {
   if (!ac || muted) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
   o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d);
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
 }
+setInterval(() => { if (!document.hidden) Music.play(mode === 'play' ? 'match' : mode === 'menu' ? 'menu' : ''); }, 200);
+for (const n of ['pointerup', 'keydown']) addEventListener(n, () => { if (ac?.state !== 'running') audio(); }); // browsers want a tap before any sound
+document.addEventListener('visibilitychange', () => { if (document.hidden) ac?.suspend(); else if (ac) audio(); });
 const tune = (n, gap) => n.forEach((f, i) => beep(f, 0.35, 'triangle', 0.14, f, i * gap));
 
 function handle(e) {
@@ -390,7 +393,7 @@ $('play').onclick = () => { audio(); start(setup.team); };
   for (const n of ['pointerup', 'pointercancel']) st.addEventListener(n, () => { grab = null; }); }
 $('bPause').onclick = () => pause(true); $('bResume').onclick = () => { audio(); pause(false); }; $('bQuit').onclick = toMenu; $('bSwap').onclick = toMenu;
 $('bAgain').onclick = () => { if (!online) { start(team); return; } net.toWaiting(); clearMatch(); sim = null; mode = 'menu'; menuSet.visible = true; showMap(setup.map); world.userData.field.visible = false; $('hud').hidden = $('end').hidden = true; showOnline(); };
-for (const b of document.querySelectorAll('.bs')) b.onclick = () => { muted = !muted; document.querySelectorAll('.bs use').forEach(u => u.setAttribute('href', muted ? '#i-mute' : '#i-sound')); b.blur(); };
+for (const b of document.querySelectorAll('.bs')) b.onclick = () => { muted = !muted; Music.mute(muted); document.querySelectorAll('.bs use').forEach(u => u.setAttribute('href', muted ? '#i-mute' : '#i-sound')); b.blur(); };
 
 function readInput() {
   if (!$('pause').hidden) { Object.assign(sim.player.in, { x: 0, z: 0, attack: false, jump: false }); return 0; }
@@ -511,6 +514,12 @@ function frame(now) {
 resize();
 // If the page is updated mid-match, carry on from the same spot (paused).
 function boot(d) { if (d?.sim) { played = d.sim.fighters?.find(f => !f.bot)?.cls || 'knight'; start(d.team, d.sim); if (sim.winner) finish(!d.paid); else pause(true); } requestAnimationFrame(frame); }
+// The phone's Back button in the Android app. Says false when there is nothing left to go back to.
+if (document.body.classList.contains('app')) audio(); // the app may play from the start
+globalThis.goBack = () => {
+  if (!$('online').hidden) $('oBack').click(); else if (mode === 'play') pause(true); else if (mode === 'pause' || mode === 'end') toMenu(); else if ($('home').hidden) panel('home'); else return false;
+  return true;
+};
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => (sim && !online ? { team, paid: mode === 'end', sim: JSON.parse(JSON.stringify(sim.save())) } : {}));
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
