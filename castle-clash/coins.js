@@ -21,7 +21,7 @@ const W = {
     change(d => { d.coins -= price; d.levels[c] = (d.levels[c] || 0) + 1; }); return true;
   },
 };
-let ref = null, early = [], saving = false, dirty = false;
+let ref = null, early = [], saving = false, dirty = false, tries = 0;
 const show = d => { Object.assign(W, clean(d)); W.onchange(); };
 function change(fn) {
   if (!W.ready) { early.push(fn); return; } // won before the saved coins arrived: add it once they do
@@ -32,11 +32,14 @@ async function save() {
   dirty = true; if (saving) return; saving = true;
   while (dirty) {
     dirty = false; const d = { coins: W.coins, levels: { ...W.levels } };
-    try { if (ref) await ref.set(d); else localStorage.setItem(KEY, JSON.stringify(d)); W.problem = ''; }
-    catch { W.problem = 'Your coins have not saved yet. Trying again.'; dirty = !!ref; W.onchange(); if (!ref) break; await new Promise(r => setTimeout(r, 4000)); }
+    try { if (ref && tries < 3) await ref.set(d); else localStorage.setItem(KEY, JSON.stringify(d)); W.problem = ''; tries = ref ? 0 : tries; }
+    catch {
+      if (++tries >= 3) { ref = null; dirty = true; continue; } // guests may not be allowed to save here: keep the coins in this browser
+      W.problem = 'Your coins have not saved yet. Trying again.'; dirty = !!ref; W.onchange(); if (!ref) break; await new Promise(r => setTimeout(r, 4000)); }
   }
   saving = false; W.onchange();
 }
+const backup = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 const local = () => { let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch { /* start fresh */ } loaded(d); };
 (async () => {
   if (!window.claude?.use) { local(); return; }
@@ -48,7 +51,7 @@ const local = () => { let d = null; try { d = JSON.parse(localStorage.getItem(KE
     ref.onSnapshot(s => {
       if (s.metadata?.fromCache || saving) return; // only trust what the server holds, and never undo a save in progress
       clearTimeout(slow); const d = s.exists ? s.data() : null;
-      if (W.ready) show(d); else loaded(d);
+      if (!ref) return; if (W.ready) show(d); else loaded(d || backup());
     }, () => { W.problem = 'Your coins could not load. Reopen the game to try again.'; W.onchange(); });
   } catch { W.problem = 'Your coins could not load. Reopen the game to try again.'; W.onchange(); }
 })();

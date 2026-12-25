@@ -1,7 +1,7 @@
 // Drawing, controls and sound. The rules live in sim.js.
 import * as THREE from 'three';
 import { makeWorld, skyDome, slabColor } from './world.js';
-const { Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats } = globalThis.CastleSim, Wallet = globalThis.Wallet, MODELS = globalThis.MODELS;
+const { Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats } = globalThis.CastleSim, Wallet = globalThis.Wallet, { Net, cleanName, cleanCode } = globalThis.CastleNet, MODELS = globalThis.MODELS;
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -300,9 +300,22 @@ function burst(x, y, z, color, n) {
 }
 function clearMatch() { if (view) scene.remove(view.g); view = null; sparks.splice(0).forEach(s => scene.remove(s.m)); }
 function start(t, saved) {
-  clearMatch(); team = t; sim = new Sim(t, saved, played, Math.max(1, Wallet.level(played)), setup); showMap(sim.map);
+  team = t; sim = new Sim(t, saved, played, Math.max(1, Wallet.level(played)), setup); begin(saved);
+}
+function addMan(f) {
+  const you = f === sim.player, m = makeMan(f.team, you, false, f.cls, f.lvl); m.key = manKey(f); if (online && f.owner && !you) m.root.add(nameTag(f.name)); return m;
+}
+const manKey = f => [f.cls, f.lvl, f === sim.player, f.owner ? f.name : ''].join();
+function nameTag(text) {
+  const c = document.createElement('canvas'); c.width = 384; c.height = 72; const g = c.getContext('2d');
+  g.font = '800 46px "Alegreya Sans",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 9; g.lineJoin = 'round'; g.strokeStyle = '#2a1a12'; g.strokeText(text, 192, 38, 370); g.fillStyle = '#fff'; g.fillText(text, 192, 38, 370);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false })); s.scale.set(2, 0.375, 1); s.position.y = 2.42; return s;
+}
+function begin(saved) {
+  clearMatch(); showMap(sim.map);
   const g = new THREE.Group(); view = { g, men: [], castles: [] };
-  for (const f of sim.fighters) { const m = makeMan(f.team, !f.bot, false, f.cls, f.lvl); g.add(m.root); view.men.push(m); }
+  if (saved) for (const f of sim.fighters) { f.cls ??= 'knight'; f.lvl ??= 1; f.healed ??= 0; f.swc ??= 0; f.sp ??= 0; }
+  for (const f of sim.fighters) { const m = addMan(f); g.add(m.root); view.men.push(m); }
   for (const c of sim.castles) {
     const m = makeCastle(c.team); m.position.x = c.x; m.position.z = c.z; m.rotation.y = c.team === 'red' ? Math.PI / 2 : -Math.PI / 2; g.add(m);
     if (c.goal === false) { view.castles.push({ m }); continue; }
@@ -314,22 +327,24 @@ function start(t, saved) {
   yaw = sim.player.yaw; pitch = 0.3; lastLook = -9; fresh = true;
   if (sim.mode !== 'collect') $('score').innerHTML = [team, team === 'red' ? 'blue' : 'red'].map((t, i) => `<div class="team pts" style="background:${RGB[t]}">${i ? 'Them' : 'You'}<b id="pt-${t}">0</b></div>`).join('');
   else $('score').innerHTML = [team === 'red' ? 'blue' : 'red', team].map((t, i) => `<div class="team" style="background:${RGB[t]}">${i ? 'Protect' : 'Collect'}<div>${sim.castles.filter(c => c.team === t).map(c => { const n = sim.castles.indexOf(c); return `<svg viewBox="0 0 32 32"><defs><clipPath id="k${n}"><path d="M3 29V9h4v3h3V9h3l3-6 3 6h3v3h3V9h4v20z"/></clipPath></defs><g clip-path="url(#k${n})"><path fill="${t === 'red' ? '#7d1420' : '#152f7a'}" d="M0 0h32v32H0z"/><path id="f${n}" fill="#f5c542" d="M0 0h32v32H0z"/></g></svg>`; }).join('')}</div></div>`).join('');
-  for (const id of ['menu', 'pause', 'end']) $(id).hidden = true;
+  for (const id of ['menu', 'pause', 'end', 'online']) $(id).hidden = true;
   $('hud').hidden = false; held.clear(); stick.x = stick.z = 0; wantHit = wantJump = false;
   $('keys').style.opacity = 1;
-  if (saved) for (const f of sim.fighters) { f.cls ??= 'knight'; f.lvl ??= 1; f.healed ??= 0; }
   if (!saved) note(sim.mode === 'king' ? 'Hold the golden castle!' : sim.mode === 'battle' ? `First to ${MODES.battle.goal} wins!` : `Collect the ${team === 'red' ? 'blue' : 'red'} castles`);
 }
 let noteT = 0;
 function note(s) { $('note').textContent = s; $('note').classList.add('on'); noteT = 2.4; }
 function pause(on) {
+  if (online && mode === 'play') { // other people are playing, so the match carries on
+    $('pInfo').textContent = MODES[sim.mode].how + ' The match keeps going while this is open.'; $('pause').hidden = !on; if (on) document.exitPointerLock?.(); return;
+  }
   if (on && mode === 'play') {
     mode = 'pause'; document.exitPointerLock?.();
     $('pInfo').textContent = MODES[sim.mode].how + (sim.mode === 'collect' ? ` It takes you ${stats(sim.player.cls, sim.player.lvl).collect} seconds.` : '') + (sim.mode !== 'collect' ? '' : ' If a rival is in the circle too, it stops until you beat them.');
     $('pause').hidden = false;
   } else if (!on && mode === 'pause') { mode = 'play'; $('pause').hidden = true; }
 }
-function toMenu() { clearMatch(); sim = null; mode = 'menu'; menuSet.visible = true; showMap(setup.map); world.userData.field.visible = false; shop(); $('hud').hidden = $('pause').hidden = $('end').hidden = true; $('menu').hidden = false; }
+function toMenu() { if (online) { online = false; net.leave(); } clearMatch(); sim = null; mode = 'menu'; menuSet.visible = true; showMap(setup.map); world.userData.field.visible = false; shop(); $('hud').hidden = $('pause').hidden = $('end').hidden = true; $('menu').hidden = false; }
 function finish(pay) {
   mode = 'end'; document.exitPointerLock?.();
   const won = sim.winner === team, me = sim.player, s = Math.round(sim.time);
@@ -341,8 +356,65 @@ function finish(pay) {
   if (won && pay) Wallet.earn(stats(me.cls, me.lvl).coins);
   $('eC').textContent = `You earned ${stats(me.cls, me.lvl).coins} coins`;
   $('eC').hidden = !won; if (me.healed >= 1) $('eP').textContent += ` You healed ${Math.round(me.healed)} health.`;
-  $('bAgain').className = 'go ' + team; $('end').hidden = false; tune(won ? [523, 659, 784, 1047] : [392, 349, 311, 262], 0.16);
+  $('bAgain').textContent = online ? 'Back to the waiting room' : 'Play again'; $('bSwap').textContent = online ? 'Leave online game' : 'Change team or class';
+  $('pause').hidden = true; $('bAgain').className = 'go ' + team; $('end').hidden = false; tune(won ? [523, 659, 784, 1047] : [392, 349, 311, 262], 0.16);
 }
+
+// ---------- online ----------
+let net = null, online = false, netState = 'wait';
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+let nick = ''; try { nick = localStorage.getItem('castle-clash-name') || ''; } catch { /* ask again */ }
+nick = cleanName(nick || ['Brave', 'Swift', 'Lucky', 'Mighty'][Math.floor(Math.random() * 4)] + ' ' + ['Fox', 'Bear', 'Owl', 'Wolf'][Math.floor(Math.random() * 4)]);
+$('oName').value = nick;
+$('oName').onchange = () => { nick = $('oName').value = cleanName($('oName').value); try { localStorage.setItem('castle-clash-name', nick); } catch { /* not remembered */ } };
+$('oCode').oninput = () => { $('oCode').value = cleanCode($('oCode').value); };
+(async () => {
+  let room = null; try { room = window.claude?.use ? await window.claude.use('room') : null; } catch { /* stays null */ }
+  if (!room) { netState = 'none'; showOnline(true); return; }
+  net = new Net(room, {
+    begin(s) { online = true; sim = s; team = s.player.team; begin(); },
+    changed() { if (online && !net.on) { toMenu(); $('oMsg').textContent = 'You lost the connection to that game.'; $('online').hidden = false; $('menu').hidden = true; } showOnline(true); },
+  });
+  netState = 'ready'; room.onPeers(() => showOnline(true), () => { netState = 'none'; showOnline(true); });
+  setInterval(() => { if (!(document.hidden && online)) net.poll(); }, 250); // tab in the background: go quiet so someone else runs the match
+  showOnline(true);
+})();
+function showOnline(quiet) { // quiet: only refresh it if it is already open
+  if (quiet && $('online').hidden) return;
+  $('menu').hidden = true; $('online').hidden = false;
+  const inRoom = !!net?.on; $('oLobby').hidden = inRoom; $('oRoom').hidden = !inRoom; $('oTitle').textContent = inRoom ? 'Waiting room' : 'Play online';
+  $('oNew').disabled = $('oJoin').disabled = netState !== 'ready';
+  if (!inRoom) {
+    $('oGames').replaceChildren(...(net ? net.games() : []).slice(0, 5).map(g => { const b = el('button', `Join ${g.name}: ${MODES[g.mode].name}, ${MAPS[g.map].name} (${g.count} of 8)`, 'row'); b.onclick = () => goOnline(g.code); return b; }));
+    if (netState === 'wait') $('oMsg').textContent = 'Connecting…';
+    else if (netState === 'none') $('oMsg').textContent = 'Online play needs the game open on claude.ai while signed in, by someone it has been shared with.';
+    else if ($('oMsg').textContent === 'Connecting…') $('oMsg').textContent = '';
+    return;
+  }
+  const P = net.players(), found = net.host || net.hostInfo;
+  $('oShow').textContent = net.code;
+  for (const t of ['red', 'blue']) $('o-' + t).replaceChildren(...P.filter(p => p.team === t).map(p => el('span', `${p.name}${p.peer === net.me ? ' (you)' : ''}, ${CLASSES[p.cls].name} ${p.lvl}`)));
+  $('oSetup').hidden = !net.host; if (net.setup) { $('oMode').value = net.setup.mode; $('oMap').value = net.setup.map; }
+  $('oStart').hidden = !net.host; $('oStart').textContent = P.length > 1 ? `Start with ${P.length} players` : 'Start (computer players fill in)';
+  const boss = !net.host && net.hostInfo && P.find(p => p.peer === net.hostInfo.peer);
+  $('oMsg').textContent = !found ? `Nobody is in game ${net.code} yet. Check the code, or wait for your friend.` : net.host ? '' : net.phase === 'play' ? 'A match is on. You will join as soon as there is a free place.' : `${MODES[net.setup.mode].name} on ${MAPS[net.setup.map].name}. Waiting for ${boss ? boss.name : 'the host'} to start.`;
+}
+async function goOnline(code, make) {
+  audio(); $('oName').onchange(); $('oMsg').textContent = 'Connecting…'; $('oNew').disabled = $('oJoin').disabled = true;
+  try { await net.open(code, { name: nick, cls: played, lvl: Math.max(1, Wallet.level(played)), team: net.team || 'red' }, make ? setup : null); }
+  catch { await net.leave(); showOnline(); $('oMsg').textContent = 'That did not connect. Please try again.'; return; }
+  if (!make) { // join the smaller team
+    setTimeout(() => { if (!net.on || net.sim) return; const o = net.players().filter(p => p.peer !== net.me), r = o.filter(p => p.team === 'red').length; if (r * 2 > o.length) net.setWho({ team: 'blue' }); }, 900);
+  }
+  showOnline();
+}
+for (const [id, key, list] of [['oMode', 'mode', MODES], ['oMap', 'map', MAPS]]) { for (const k in list) $(id).add(new Option(list[k].name, k)); $(id).onchange = () => net.setSetup({ [key]: $(id).value }); }
+$('bOnline').onclick = () => { audio(); $('oMsg').textContent = ''; showOnline(); };
+$('oNew').onclick = () => goOnline('', true);
+$('oForm').onsubmit = e => { e.preventDefault(); if ($('oCode').value.length === 4) goOnline($('oCode').value); else $('oMsg').textContent = 'The code is 4 letters.'; };
+$('oSwap').onclick = () => net.setWho({ team: net.who.team === 'red' ? 'blue' : 'red' });
+$('oStart').onclick = () => { audio(); net.start(); };
+$('oBack').onclick = async () => { if (net?.on) { await net.leave(); online = false; $('oMsg').textContent = ''; showOnline(); } else { $('online').hidden = true; $('menu').hidden = false; shop(); } };
 
 // ---------- sound ----------
 let ac = null, muted = false;
@@ -382,8 +454,8 @@ addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup', e => held.delete(e.code));
-addEventListener('blur', () => { held.clear(); hitHeld = false; pause(true); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+addEventListener('blur', () => { held.clear(); hitHeld = false; if (!online) pause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && !online) pause(true); });
 const turnBy = (dx, dy, k) => { yaw -= dx * k; pitch = clamp(pitch + dy * k * 0.7, 0.05, 1.05); lastLook = clock; };
 const cv = $('c'), knob = $('stick').firstElementChild;
 cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -453,10 +525,11 @@ function showSetup() {
 showSetup();
 $('pRed').onclick = () => { audio(); start('red'); }; $('pBlue').onclick = () => { audio(); start('blue'); };
 $('bPause').onclick = () => pause(true); $('bResume').onclick = () => { audio(); pause(false); }; $('bQuit').onclick = toMenu; $('bSwap').onclick = toMenu;
-$('bAgain').onclick = () => start(team);
+$('bAgain').onclick = () => { if (!online) { start(team); return; } net.toWaiting(); clearMatch(); sim = null; mode = 'menu'; menuSet.visible = true; showMap(setup.map); world.userData.field.visible = false; $('hud').hidden = $('end').hidden = true; showOnline(); };
 $('bSound').onclick = () => { muted = !muted; $('wave').style.display = muted ? 'none' : ''; $('bSound').blur(); };
 
 function readInput() {
+  if (!$('pause').hidden) { Object.assign(sim.player.in, { x: 0, z: 0, attack: false, jump: false }); return 0; }
   let x = stick.x, z = stick.z;
   for (const k of held) if (MOVE[k]) { x += MOVE[k][0]; z += MOVE[k][1]; }
   const i = sim.player.in, s = Math.sin(yaw), c = Math.cos(yaw);
@@ -518,6 +591,7 @@ function follow(dt) {
 }
 function draw(dt) {
   sim.fighters.forEach((f, i) => {
+    if (view.men[i].key !== manKey(f)) { view.g.remove(view.men[i].root); view.g.add((view.men[i] = addMan(f)).root); } // someone joined, left or changed class
     const m = view.men[i], r = m.root; r.position.set(f.x, f.y, f.z); r.rotation.y = f.yaw;
     pose(m, f.dead > 0 ? 0 : f.speed, f.swing, f.y > sim.ground(f.x, f.z) + 0.05, f.dead > 0, dt, clock);
     r.visible = f.dead <= 0 || f.dead > CFG.respawn - 2.2; m.disc.visible = f.dead <= 0;
@@ -552,7 +626,7 @@ function frame(now) {
     const side = readInput();
     if (mode === 'play') {
       if (clock - lastLook > 1.2 && Math.abs(side) > 0.15 && sim.player.dead <= 0) yaw -= side * dt * 1.3; // camera drifts with you if you aren't steering it
-      for (let n = Math.max(1, Math.round(dt * 60)), i = 0; i < n; i++) { sim.step(dt / n); if (i === 0) { sim.player.in.jump = false; } }
+      for (let n = Math.max(1, Math.round(dt * 60)), i = 0; i < n; i++) { if (online) net.step(dt / n); else sim.step(dt / n); if (i === 0) { sim.player.in.jump = false; } }
       wantHit = wantJump = false;
     }
     for (const e of sim.events.splice(0)) handle(e);
@@ -572,6 +646,6 @@ resize();
 // If the page is updated mid-match, carry on from the same spot (paused).
 function boot(d) { if (d?.sim) { played = d.sim.fighters?.find(f => !f.bot)?.cls || 'knight'; start(d.team, d.sim); if (sim.winner) finish(!d.paid); else pause(true); } requestAnimationFrame(frame); }
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => (sim ? { team, paid: mode === 'end', sim: JSON.parse(JSON.stringify(sim.save())) } : {}));
+hot?.snapshot?.(() => (sim && !online ? { team, paid: mode === 'end', sim: JSON.parse(JSON.stringify(sim.save())) } : {}));
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
-globalThis.__game = { get sim() { return sim; }, get mode() { return mode; }, look: (y, p) => { yaw = y; pitch = p; lastLook = clock; } };
+globalThis.__game = { get net() { return net; }, get sim() { return sim; }, get mode() { return mode; }, look: (y, p) => { yaw = y; pitch = p; lastLook = clock; } };

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Castle Clash</title>
-<meta name="claude:search" content="Castle Clash is a 3D team battle game: red against blue, three castles each. The player picks a side, fights rival knights with a sword and stands in the circle around an enemy castle for 30 seconds to collect it. Three maps (green meadow, frozen pass, desert dunes) and three game modes (collecting castles, a knight battle, holding one golden castle). Third-person view, storybook toy castles, computer-controlled teammates and rivals, touch and keyboard controls. Winning earns 15 coins, which unlock and level up five classes: Knight, Medic, Attacker, Speedster and Banker. Also: capture the castle, king of the hill, domination game.">
+<meta name="claude:search" content="Castle Clash is a 3D team battle game: red against blue, three castles each. The player picks a side, fights rival knights with a sword and stands in the circle around an enemy castle for 30 seconds to collect it. Three maps (green meadow, frozen pass, desert dunes) and three game modes (collecting castles, a knight battle, holding one golden castle). Third-person view, storybook toy castles, online matches with other people through a 4-letter code, computer-controlled fighters filling empty places, touch and keyboard controls. Winning earns 15 coins, which unlock and level up five classes: Knight, Medic, Attacker, Speedster and Banker. Also: capture the castle, king of the hill, domination game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@700;800&display=swap">
 <style>
@@ -40,7 +40,7 @@ h1,h2{font-family:var(--disp);font-weight:800;margin:0;line-height:1.05}
 #heal{left:50%;transform:translateX(-50%);bottom:calc(50px + var(--b));background:#1f7a42;color:#fff;border-radius:8px;padding:3px 12px;font-size:15px;white-space:nowrap}
 #eC{background:var(--gold);border-radius:10px;padding:8px;font-weight:800;font-size:20px}
 #menu p{margin:4px auto 0;max-width:34em;font-size:18px;color:var(--ink)}
-.sides{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,720px)}
+.sides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,720px)}
 .sides button,.go{min-height:64px;border-radius:12px;color:#fff;font-size:21px;font-weight:800;padding:10px 12px;border-bottom:6px solid #0004}
 .sides small{display:block;font-size:15px;font-weight:700}
 .red{background:var(--red)}.blue{background:var(--blue)}
@@ -77,11 +77,20 @@ body.touch #keys{display:none}
 .card h2{font-size:46px}.card p{margin:8px 0 16px}
 .card .go{width:100%;margin-top:10px}.plain{background:var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 8px}.stats b{display:block;font:800 40px/1 var(--disp)}
+#online{background:#2a1a1288}.card{touch-action:pan-y}.card button:disabled{opacity:.5}
+.f{display:grid;gap:4px;text-align:left;margin-top:10px}.f input{min-height:46px;border:3px solid var(--ink);border-radius:10px;padding:4px 12px;font:800 18px "Alegreya Sans",system-ui,sans-serif;background:#fff;color:var(--ink);width:100%;user-select:text;-webkit-user-select:text}
+#oForm{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:end}#oForm .go{margin:0;min-height:46px;padding:4px;border-bottom-width:4px}#oCode{letter-spacing:.2em}
+.row{display:block;width:100%;min-height:46px;margin-top:8px;border-radius:10px;background:var(--gold);padding:8px 12px;text-align:left}
+#oShow{display:block;font:800 52px/1 var(--disp);letter-spacing:.12em;user-select:text;-webkit-user-select:text}
+#oTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}#oTeams>div{border-radius:10px;color:#fff;padding:8px;min-height:64px;font-size:15px}#oTeams>div>b{font:800 22px/1 var(--disp)}#oTeams span{display:block;overflow-wrap:anywhere}
+.two{display:flex;gap:8px}.two .go{flex:1;font-size:18px;min-height:56px;padding:6px 8px}
+#online .setup label{background:#2a1a1212}#oMsg{margin:10px 0 0}#oRoom>p{margin:4px 0 8px;font-size:15px}@media(max-height:520px){#online .card{padding:12px 20px}#online h2{font-size:30px}}#oBack{background:none;min-height:44px;padding:0 24px;text-decoration:underline}
 #end,#pause{background:#2a1a1288}
 @media(max-width:560px){#map{width:104px;height:70px}#score{top:calc(88px + var(--t))}#cap{top:calc(160px + var(--t))}#life{width:34vw;bottom:calc(150px + var(--b))}}
-@media(max-height:480px){.sides{width:min(100%,560px)}.sides button{min-height:50px;padding:5px 10px;font-size:19px}.sides small{font-size:14px}#menu{padding-top:8px;padding-bottom:10px}#menu h1{font-size:36px}#menu>div:first-child p,#about{display:none}#card{padding:5px}#lv>div{padding:3px;font-size:13px}#lv b{display:none}#base{gap:6px;width:min(100%,600px)}.kinds button{padding:3px}.setup select{min-height:36px}.sides button{min-height:44px;padding:3px 10px}.kinds b{font-size:19px}.kinds i{margin:0}#base #msg,#buy{min-height:34px}#cap{padding:4px 12px 8px}#jump{bottom:calc(14px + var(--b))}#cap{top:calc(74px + var(--t))}}
+@media(max-height:480px){.sides button{min-height:50px;padding:5px 10px;font-size:19px}.sides small{font-size:14px}#menu{padding-top:8px;padding-bottom:10px}#menu h1{font-size:36px}#menu>div:first-child p,#about{display:none}#card{padding:5px}#lv>div{padding:3px;font-size:13px}#lv b{display:none}#base{gap:6px;width:min(100%,600px)}.kinds button{padding:3px}.setup select{min-height:36px}.sides button{min-height:44px;padding:3px 10px}.kinds b{font-size:19px}.kinds i{margin:0}#base #msg,#buy{min-height:34px}#cap{padding:4px 12px 8px}#jump{bottom:calc(14px + var(--b))}#cap{top:calc(74px + var(--t))}}
 @media(max-width:560px){#menu>div:first-child{margin-top:46px}#heal{bottom:calc(182px + var(--b))}.kinds{gap:5px}.kinds b{font-size:min(17px,3.9vw)}.kinds i{font-size:13px;padding:1px 4px}}
 @media(min-width:561px) and (min-height:481px){#base{width:clamp(520px,64vw,720px)}}
+@media(max-width:560px){.card{padding:16px}.sides button{font-size:18px;padding:8px 4px}.sides small{font-size:13px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
 </head>
@@ -121,14 +130,30 @@ body.touch #keys{display:none}
   <div class="sides">
     <button class="red" id="pRed">Play red<small>Collect the blue castles</small></button>
     <button class="blue" id="pBlue">Play blue<small>Collect the red castles</small></button>
+    <button class="plain" id="bOnline">Online<small>With real people</small></button>
   </div>
   </div>
 </div>
+<div id="online" class="over" hidden><div class="card"><h2 id="oTitle">Play online</h2>
+  <div id="oLobby">
+    <label class="f">Your name<input id="oName" maxlength="14" autocomplete="off"></label>
+    <button class="go red" id="oNew">Create a game</button>
+    <form id="oForm"><label class="f">Friend's code<input id="oCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="go blue" id="oJoin">Join</button></form>
+    <div id="oGames"></div>
+  </div>
+  <div id="oRoom" hidden>
+    <p>Game code <b id="oShow"></b>Friends open this same game, tap Online and type the code.</p>
+    <div class="setup" id="oSetup"><label>Game<select id="oMode"></select></label><label>Map<select id="oMap"></select></label></div>
+    <div id="oTeams"><div class="red"><b>Red</b><div id="o-red"></div></div><div class="blue"><b>Blue</b><div id="o-blue"></div></div></div>
+    <div class="two"><button class="go plain" id="oSwap">Switch team</button><button class="go red" id="oStart">Start</button></div>
+  </div>
+  <p id="oMsg" role="status"></p><button id="oBack">Back</button></div></div>
 <div id="pause" class="over" hidden><div class="card"><h2>Paused</h2><p id="pInfo"></p><button class="go plain" id="bResume">Keep playing</button><button class="go red" id="bQuit">Leave match</button></div></div>
 <div id="end" class="over" hidden><div class="card"><h2 id="eT"></h2><p id="eP"></p><div class="stats" id="eS"></div><div id="eC" hidden>You earned 15 coins</div><button class="go" id="bAgain">Play again</button><button class="go plain" id="bSwap">Change team or class</button></div></div>
 <script src="models.js"></script>
 <script src="sim.js"></script>
 <script src="coins.js"></script>
+<script src="net.js"></script>
 <script type="module" src="game.js"></script>
 </body>
 </html>

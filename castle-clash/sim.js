@@ -72,7 +72,8 @@ class Sim {
     this.fighters = [];
     for (const team of TEAMS) for (let i = 0; i < CFG.teamSize; i++) {
       const f = { id: this.fighters.length, team, slot: i, name: NAMES[team][i], bot: !(team === playerTeam && i === 0), cls: 'knight', lvl: 1, healing: 0, healed: 0,
-        x: 0, z: 0, y: 0, vy: 0, yaw: 0, speed: 0, hp: 100, dead: 0, cd: 0, swing: 0, hurt: 99, kills: 0, shield: 0,
+        x: 0, z: 0, y: 0, vy: 0, yaw: 0, speed: 0, hp: 100, dead: 0, cd: 0, swing: 0, hurt: 99, kills: 0, shield: 0, swc: 0, sp: 0, by: -1, // swc, sp: how many swings and spawns so far (online play)
+       
         in: { x: 0, z: 0, attack: false, jump: false }, ai: { t: 0, gx: 0, gz: 0, stuck: 0, side: 1, castle: -1, foe: -1 } };
       if (!f.bot) { f.name = 'You'; f.cls = playerClass; f.lvl = playerLevel; }
       this.spawn(f); this.fighters.push(f);
@@ -80,14 +81,14 @@ class Sim {
   }
   save() { const { playerTeam, time, winner, castles, fighters, mode, map, score } = this; return { playerTeam, time, winner, castles, fighters, mode, map, score }; }
   zone(f) { return MAPS[this.map].zones.find(o => Math.hypot(f.x - o.x, f.z - o.z) < o.r); }
-  get player() { return this.fighters.find(f => !f.bot); }
+  get player() { return this.fighters[this.me] || this.fighters.find(f => !f.bot); }
   ground(x, z) {
     return this.castles.some(c => Math.max(Math.abs(x - c.x), Math.abs(z - c.z)) < CFG.slab) ? CFG.slabH : 0;
   }
   spawn(f) {
     const s = f.team === 'red' ? -1 : 1;
     f.x = s * (MAPS[this.map].spawnX + (f.slot % 2) * 3); f.z = s * (f.slot - 1.5) * 3.2; f.y = 0; f.vy = 0;
-    f.yaw = -s * Math.PI / 2; f.hp = 100; f.dead = 0; f.swing = 0; f.shield = 1.5; f.ai.t = 0;
+    f.yaw = -s * Math.PI / 2; f.hp = 100; f.dead = 0; f.swing = 0; f.shield = 1.5; f.ai.t = 0; f.sp++;
   }
   step(dt) {
     if (this.winner) return;
@@ -96,7 +97,8 @@ class Sim {
     for (const f of this.flip ? this.fighters : this.fighters.toReversed()) {
       if (f.dead > 0) { f.dead -= dt; if (f.dead <= 0) { this.spawn(f); this.events.push({ t: 'spawn', f }); } continue; }
       if (f.bot) this.think(f, dt);
-      this.move(f, dt); this.fight(f, dt);
+      if (!f.remote) this.move(f, dt); // people online move themselves
+      this.fight(f, dt);
     }
     this.separate();
     this.heal(dt);
@@ -153,7 +155,7 @@ class Sim {
     if (f.in.attack && f.cd <= 0) {
       const foe = this.nearestFoe(f, 4);
       if (foe) f.yaw = Math.atan2(foe.x - f.x, foe.z - f.z);
-      f.swing = 0.4; f.hit = false; f.cd = f.bot ? 0.95 + Math.random() * 0.35 : 0.48;
+      f.swing = 0.4; f.hit = false; f.swc++; f.cd = f.bot ? 0.95 + Math.random() * 0.35 : 0.48;
       this.events.push({ t: 'swing', f });
     }
     if (f.swing > 0) {
@@ -167,7 +169,7 @@ class Sim {
           o.hp -= f.bot ? CFG.botDamage : CFG.playerDamage; o.hurt = 0;
           o.x += dx / (d || 1) * 0.5; o.z += dz / (d || 1) * 0.5; this.block(o);
           this.events.push({ t: 'hit', f, o });
-          if (o.hp <= 0) { o.hp = 0; o.dead = CFG.respawn; o.swing = 0; o.speed = 0; f.kills++; this.events.push({ t: 'defeat', f, o }); if (this.mode === 'battle') this.addScore(f.team, 1); }
+          if (o.hp <= 0) { o.hp = 0; o.dead = CFG.respawn; o.swing = 0; o.speed = 0; o.by = f.id; f.kills++; this.events.push({ t: 'defeat', f, o }); if (this.mode === 'battle') this.addScore(f.team, 1); }
         }
       }
     }
