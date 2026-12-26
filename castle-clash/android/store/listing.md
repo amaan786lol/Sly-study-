@@ -21,7 +21,7 @@ PICK YOUR HERO
 Win matches, earn coins, and level every hero up to level 3.
 
 MAKE IT YOU
-Choose your skin, hair, eyes and trousers. Then visit the shop for hats, masks, capes, wings and trails, all paid for with coins you win.
+Choose your skin, hair, eyes and trousers. Then visit the shop for hats, masks, capes, wings and trails, all free right now.
 
 FOUR ABILITIES
 Dash away, build a wall, open a shield bubble or push everyone back with a shockwave.
@@ -41,7 +41,7 @@ Green Meadow, Frozen Pass with its speedy ice, Desert Dunes with its slow quicks
 PLAY WITH FRIENDS
 Start an online game, share the 4-letter code and battle with up to 8 people. Or play with a full team of computer players, no internet needed.
 
-No ads. Nothing costs real money: everything in the shop is bought with coins you win.
+No ads. Nothing costs real money: everything in the shop is free, and heroes level up with coins you win.
 
 | Question in Play Console | Answer |
 |---|---|

@@ -3,7 +3,7 @@
 {
 const KEY = 'castle-clash-wallet';
 const PAID = ['medic', 'attacker', 'speedster', 'banker', 'archer', 'guardian', 'wizard'];
-const { ITEMS, PARTS, read, write, PLAIN } = globalThis.CastleLooks, ABILITY = { build: 1, shield: 1, pulse: 1 };
+const { ITEMS, STORE, PARTS, read, write, PLAIN } = globalThis.CastleLooks, ABILITY = { build: 1, shield: 1, pulse: 1 };
 const COUNT = v => Math.max(0, Math.min(1e9, Math.floor(Number(v) || 0)));
 // Everything that can be owned, as "hat:crown" or "ability:build".
 const known = id => { const [k, n] = String(id).split(':'); return k === 'ability' ? Object.hasOwn(ABILITY, n) : Object.hasOwn(ITEMS, k) && ITEMS[k].some(i => i.id === n && i.price > 0); };
@@ -24,9 +24,9 @@ const W = {
   level: c => W.levels[c] || 0,
   owns: (kind, id) => W.items.includes(kind + ':' + id),
   earn(n, xp = 0, cup = 0) { change(d => { d.coins += n; d.xp += xp; d.cups += cup; }); },
-  buyItem(kind, id, price) {
-    const key = kind + ':' + id; if (!W.ready || !known(key) || W.items.includes(key) || W.coins < price) return false;
-    change(d => { d.coins -= price; d.items = [...d.items, key]; }); return true;
+  buyItem(kind, id) { // shop things never cost coins
+    const key = kind + ':' + id; if (!W.ready || !known(key) || W.items.includes(key) || !STORE.free) return false;
+    change(d => { d.items = [...d.items, key]; }); return true;
   },
   wear(patch) { change(d => Object.assign(d, patch)); }, // look, car or ability
   buy(c, price) { // the next level of a class

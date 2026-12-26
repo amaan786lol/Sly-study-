@@ -6,7 +6,10 @@ const HAIRS = ['#2a1712', '#9a4a1f', '#17100e', '#d9a83f', '#6b4226', '#c7472a',
 const EYES = ['#6a3a1a', '#3f7a4a', '#2f6fa8', '#3a2012', '#6d6f78', '#8a4fc0', '#c08a1f', '#c23b3b'];
 const PANTS = ['', '#3b2a5c', '#1f4a3a', '#6b3f22', '#8a8f98', '#7a2440', '#d8cdb4', '#1c4d78'];
 const STYLES = ['short', 'tail', 'long', 'beard', 'spiky', 'curly', 'bun', 'mohawk', 'buzz', 'bald'];
-// Things to buy. The first of each kind is free and means "nothing extra".
+// The shop uses real-money prices, but for now everything in it is free and no payment code exists.
+// Turning `free` off closes the shop to new items until a real payment system (Google Play Billing in the app) is connected in Wallet.buyItem.
+const STORE = { free: true, price: g => (g.price ? '$' + (g.price <= 20 ? 0.99 : g.price <= 35 ? 1.99 : 2.99) : '') };
+// Things to buy. The last number is a value: STORE.price turns it into dollars. The first of each kind is always free and means "nothing extra".
 const ITEMS = {
   hat: [['none', 'No hat', 0], ['cap', 'Cap', 15], ['party', 'Party hat', 20], ['flower', 'Flower crown', 25], ['headset', 'Headset', 30], ['tophat', 'Top hat', 35], ['horns', 'Viking helmet', 45], ['halo', 'Halo', 50], ['crown', 'Royal crown', 60]],
   face: [['none', 'Nothing', 0], ['glasses', 'Glasses', 15], ['patch', 'Eye patch', 20], ['shades', 'Sunglasses', 25], ['mask', 'Hero mask', 30]],
@@ -26,5 +29,5 @@ const PLAIN = write({});
 // Player ranks, from experience earned by playing.
 const RANKS = ['Rookie', 'Squire', 'Scout', 'Soldier', 'Knight', 'Captain', 'Champion', 'Hero', 'Legend'];
 const rank = xp => { let level = 1, need = 60, left = Math.max(0, xp || 0); while (left >= need && level < 99) { left -= need; level++; need += 20; } return { level, name: RANKS[Math.min(RANKS.length - 1, Math.floor(level / 3))], part: Math.min(1, left / need) }; };
-globalThis.CastleLooks = { SKINS, HAIRS, EYES, PANTS, STYLES, ITEMS, PARTS, read, write, PLAIN, rank };
+globalThis.CastleLooks = { SKINS, HAIRS, EYES, PANTS, STYLES, ITEMS, STORE, PARTS, read, write, PLAIN, rank };
 }

@@ -28,9 +28,9 @@ assert(box.ls.v && JSON.parse(box.ls.v).coins === 15 && box.data === null, 'a gu
   const hat = L.ITEMS.hat.findIndex(i => i.id === 'crown'), crown = L.write({ skin: 2, hat });
   ({ W, box } = open({ coins: 100, levels: { knight: 2 }, items: ['hat:crown2', '__proto__:x', 'hat:none', 7], look: crown, car: 'tub', ability: 'build', xp: -4 })); await wait(20);
   assert(W.items.length === 0 && L.read(W.look).hat === 0 && L.read(W.look).skin === 2 && W.car === 'fort' && W.ability === 'dash' && W.xp === 0 && W.level('knight') === 2, 'a cheated save is cleaned');
-  assert.equal(W.buyItem('hat', 'nope', 1), false); assert(W.buyItem('hat', 'crown', 60)); assert.equal(W.buyItem('hat', 'crown', 5), false, 'never pay twice'); assert.equal(W.buyItem('car', 'tub', 60), false, 'not enough coins');
-  W.wear({ look: crown }); assert.equal(W.look, crown); assert(W.buyItem('ability', 'build', 25)); W.wear({ ability: 'build' }); W.earn(5, 50, 1); await wait(20);
-  assert(W.coins === 20 && box.data.look === crown && box.data.ability === 'build' && box.data.xp === 50 && box.data.cups === 1);
+  assert.equal(W.buyItem('hat', 'nope'), false); assert(W.buyItem('hat', 'crown')); assert.equal(W.buyItem('hat', 'crown'), false, 'never get it twice'); assert.equal(W.coins, 100, 'the shop takes no coins'); L.STORE.free = false; assert.equal(W.buyItem('car', 'tub'), false, 'closed until payments exist'); L.STORE.free = true;
+  W.wear({ look: crown }); assert.equal(W.look, crown); assert(W.buyItem('ability', 'build')); W.wear({ ability: 'build' }); W.earn(5, 50, 1); await wait(20);
+  assert(W.coins === 105 && box.data.look === crown && box.data.ability === 'build' && box.data.xp === 50 && box.data.cups === 1);
   for (const bad of ['', '9', '99.0.0.0.0.0.0.0.0', '0.0.0.0.0.0.0.0', '<b>', null, {}, '0.0.0.0.0.0.0.0.0.0']) assert.equal(L.read(bad), null);
   assert.equal(L.rank(0).name, 'Rookie'); assert.equal(L.rank(60).level, 2);
 }

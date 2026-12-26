@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { makeWorld, setSky, skyDome, slabColor } from './world.js';
 import { makeCar, makeRally } from './rally.js';
 import { makeMan, pose, RGB, HPW } from './people.js';
-const { Race, CAR, LAPS } = globalThis.CastleRace, { SKINS, HAIRS, EYES, PANTS, STYLES, ITEMS, PARTS, read, write, PLAIN, rank } = globalThis.CastleLooks;
+const { Race, CAR, LAPS } = globalThis.CastleRace, { SKINS, HAIRS, EYES, PANTS, STYLES, ITEMS, STORE, PARTS, read, write, PLAIN, rank } = globalThis.CastleLooks;
 const { ABILITIES, RUSH, TOWER, VOID, Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats } = globalThis.CastleSim, Wallet = globalThis.Wallet, { Net, madeUp, allowed, cleanName, cleanCode } = globalThis.CastleNet, MODELS = globalThis.MODELS;
 const icon = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const ICON = { knight: 'sword', attacker: 'swords', medic: 'cross', speedster: 'bolt', archer: 'bow', guardian: 'shield', wizard: 'wand', banker: 'coin' }, MODEI = { collect: 'castle', battle: 'swords', king: 'crown', towers: 'tower', siege: 'shield', rally: 'car', cup: 'trophy' }, ABI = { dash: 'dash', build: 'wall', shield: 'dome', pulse: 'rings' };
@@ -552,12 +552,12 @@ function openTab(k, quiet) {
 const have = (k, g) => !g.price || Wallet.owns(k, g.id);
 function showStore() {
   for (const k in TABS) $('t-' + k).setAttribute('aria-pressed', k === tab);
-  const G = goods(tab), on = worn(tab), g = G[trying.i]; G.forEach((g, i) => { const b = $('goods').children[i]; b.setAttribute('aria-pressed', i === trying.i); b.lastElementChild.innerHTML = i === on ? `${icon('check')}On` : have(tab, g) ? 'Yours' : `${icon('coin')}${g.price}`; });
-  $('gT').textContent = g.name; $('gP').textContent = tab === 'ability' ? `${g.about}. Ready again after ${g.wait} seconds.` : tab === 'car' ? `${CAR[g.id].about}. For Fort Rally.` : Wallet.problem || (have(tab, g) ? 'Shows in every game and online.' : 'Try it on for free. Shows in every game and online.');
-  const mine = have(tab, g), short = g.price - Wallet.coins, b = $('gBuy'); b.className = `go ${mine ? 'green' : 'gold'}`; b.disabled = (mine && trying.i === on) || (!mine && (short > 0 || !Wallet.ready)); b.innerHTML = mine ? `${icon('check')}<span>${trying.i === on ? 'Using this' : 'Use it'}</span>` : `${icon('coin')}<span>${short > 0 ? `${short} more coins needed` : `Buy for ${g.price}`}</span>`;
+  const G = goods(tab), on = worn(tab), g = G[trying.i]; G.forEach((g, i) => { const b = $('goods').children[i]; b.setAttribute('aria-pressed', i === trying.i); b.lastElementChild.innerHTML = i === on ? `${icon('check')}On` : have(tab, g) ? 'Yours' : STORE.free ? 'Free' : STORE.price(g); });
+  $('gT').textContent = g.name; const cost = have(tab, g) ? '' : STORE.free ? ` Free for now. Later: ${STORE.price(g)}.` : ` ${STORE.price(g)}`; $('gP').textContent = (tab === 'ability' ? `${g.about}. Ready again after ${g.wait} seconds.` : tab === 'car' ? `${CAR[g.id].about}. For Fort Rally.` : Wallet.problem || 'Shows in every game and online.') + cost;
+  const mine = have(tab, g), b = $('gBuy'); b.className = `go ${mine ? 'green' : 'gold'}`; b.disabled = mine ? trying.i === on : !Wallet.ready || !STORE.free; b.innerHTML = mine ? `${icon('check')}<span>${trying.i === on ? 'Using this' : 'Use it'}</span>` : `${icon('shop')}<span>${STORE.free ? 'Get it free' : 'Coming soon'}</span>`;
 }
 $('gBuy').onclick = () => {
-  audio(); const g = goods(tab)[trying.i]; if (!have(tab, g)) { if (!Wallet.buyItem(tab, g.id, g.price)) return; tune([523, 659, 784, 1047], 0.09); heroSwing = 0.4; }
+  audio(); const g = goods(tab)[trying.i]; if (!have(tab, g)) { if (!Wallet.buyItem(tab, g.id)) return; tune([523, 659, 784, 1047], 0.09); heroSwing = 0.4; }
   if (tab === 'car' || tab === 'ability') Wallet.wear({ [tab]: g.id }); else { const o = read(Wallet.look); o[tab] = trying.i; Wallet.wear({ look: write(o) }); }
 };
 $('tDesign').onclick = () => { audio(); panel('design'); }; $('tShop').onclick = () => { audio(); panel('store'); }; $('dShop').onclick = () => { audio(); panel('store'); };
