@@ -39,10 +39,10 @@ FOUR DIFFICULTY LEVELS
 Easy, Medium, Hard and Impossible. The tougher the rivals, the more coins you win.
 
 SIX MAPS
-Green Meadow, Frozen Pass with its speedy ice, Desert Dunes with its slow quicksand, Sky Islands high in the clouds, River Run where you can swim, and Temple Leap with its jump pads.
+Green Meadow, Frozen Pass with its speedy ice, Desert Dunes with its slow quicksand, Sky Islands high in the clouds, River Run where you can swim, and Temple Leap with its jump pads. Play them Normal, 4 against 4, or Big, 6 against 6 on twice the land.
 
-PLAY WITH FRIENDS
-Start an online game, share the 4-letter code and battle with up to 8 people. Or play with a full team of computer players, no internet needed.
+NO INTERNET NEEDED
+Play anywhere with a full team of computer players.
 
 No ads. Nothing costs real money: everything in the shop is free, and heroes level up with coins you win.
 
@@ -50,11 +50,11 @@ No ads. Nothing costs real money: everything in the shop is free, and heroes lev
 |---|---|
 | App or game / free or paid | Game (Action) / Free |
 | Contains ads | No |
-| Data collected or shared | None saved. Online matches pass moves through our server and keep nothing |
+| Data collected or shared | None. The game works without the internet |
 | Sign-in needed to review the app | No |
 | Violence (age rating form) | Yes: mild cartoon fighting, no blood |
-| Players can talk to each other | No. They can play together online, with ready-made names and no chat |
+| Players can talk to each other | No. It is a one-player game |
 | Buying things with real money, or gambling | No |
-| Privacy policy | The online server's address with `/privacy` on the end |
+| Privacy policy | https://github.com/amaan786lol/Sly-study-/blob/claude/trusting-mendel-rxk3th/castle-clash/PRIVACY.md |
 
 Pictures: `icon-512.png`, `banner-1024x500.png` (feature graphic) and the eight `screenshot-*.png` files.

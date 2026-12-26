@@ -18,7 +18,9 @@ async function icon(b) {
       g.strokeStyle = '#f7c23c'; g.lineWidth = h * 0.022; g.beginPath(); g.moveTo(w / 2 + h * 0.13, -9); g.lineTo(w / 2 - h * 0.13, h + 9); g.stroke(); };
     // adaptive icon: 108 units wide, the middle 66 always shows
     const [back, bg] = cv(432, 432); ground(bg, 432, 432, 216, 200);
-    const [front, fg] = cv(432, 432), man = shot(864, 864, [['attacker', 'red', 0, 0, 0.35, 0]], 1.76, 4.6, 24);
+    const [front, fg] = cv(432, 432), man = shot(864, 864, [['guardian', 'red', 0, 0, 0.22, 0]], 1.82, 4.5, 24);
+    { // a cream castle standing behind the hero
+      const p = new Path2D('M2,22V9h3.2v2.2h2V9h2V6.5L12,1.5l2.8,5V9h2v2.2h2V9H22v13z'); bg.save(); bg.translate(216, 226); bg.scale(13, 13); bg.translate(-12, -12); bg.lineJoin = 'round'; bg.shadowColor = '#2a1a1288'; bg.shadowBlur = 16; bg.shadowOffsetY = 6; bg.strokeStyle = '#2a1a12'; bg.lineWidth = 1.1; bg.stroke(p); bg.shadowColor = 'transparent'; const q = bg.createLinearGradient(0, 1, 0, 22); q.addColorStop(0, '#fff3cf'); q.addColorStop(1, '#f2b733'); bg.fillStyle = q; bg.fill(p); bg.restore(); }
     fg.shadowColor = '#2a1a12aa'; fg.shadowBlur = 14; fg.shadowOffsetY = 6; fg.drawImage(man, 0, 0, 432, 432);
     const [ic, ig] = cv(512, 512); const k = 512 / 288; ig.drawImage(back, -72 * k, -72 * k, 432 * k, 432 * k); ig.shadowColor = '#2a1a12aa'; ig.shadowBlur = 20; ig.shadowOffsetY = 8; ig.drawImage(man, -72 * k, -72 * k, 432 * k, 432 * k);
     const [ban, g] = cv(1024, 500); ground(g, 1024, 500, 512, 200);

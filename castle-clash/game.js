@@ -4,7 +4,7 @@ import { makeWorld, setSky, skyDome, slabColor } from './world.js';
 import { makeCar, makeRally } from './rally.js';
 import { makeMan, pose, RGB, HPW } from './people.js';
 const { Race, CAR, LAPS } = globalThis.CastleRace, { SKINS, HAIRS, EYES, PANTS, STYLES, ITEMS, STORE, PARTS, read, write, PLAIN, rank } = globalThis.CastleLooks;
-const { LEVELS, ABILITIES, RUSH, TOWER, VOID, Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats } = globalThis.CastleSim, Wallet = globalThis.Wallet, { Net, madeUp, allowed, cleanName, cleanCode } = globalThis.CastleNet, MODELS = globalThis.MODELS;
+const { LEVELS, SIZES, LANDS, ABILITIES, RUSH, TOWER, VOID, Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats } = globalThis.CastleSim, Wallet = globalThis.Wallet, { Net, madeUp, allowed, cleanName, cleanCode } = globalThis.CastleNet, MODELS = globalThis.MODELS;
 const icon = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const ICON = { knight: 'sword', attacker: 'swords', medic: 'cross', speedster: 'bolt', archer: 'bow', guardian: 'shield', wizard: 'wand', banker: 'coin' }, MODEI = { collect: 'castle', battle: 'swords', king: 'crown', towers: 'tower', siege: 'shield', rally: 'car', cup: 'trophy' }, ABI = { dash: 'dash', build: 'wall', shield: 'dome', pulse: 'rings' };
 // Two games live only here: a race and a tournament. Everything in MODES can also be played online.
@@ -91,13 +91,13 @@ function makeCastle(team) {
 const wood = new THREE.MeshStandardMaterial({ color: '#6b4226', roughness: 0.75 });
 
 // ---------- maps and modes ----------
-const setup = { mode: 'collect', map: 'meadow', team: 'red', level: 'easy' }; // remembered in this browser, only for convenience
-try { const o = JSON.parse(localStorage.getItem('castle-clash-setup')); if (GAMES[o?.mode]) setup.mode = o.mode; if (MAPS[o?.map]) setup.map = o.map; if (o?.team === 'blue') setup.team = 'blue'; if (Object.hasOwn(LEVELS, o?.level)) setup.level = o.level; } catch { /* use the defaults */ }
+const setup = { mode: 'collect', map: 'meadow', team: 'red', level: 'easy', size: 'big' }; // remembered in this browser, only for convenience
+try { const o = JSON.parse(localStorage.getItem('castle-clash-setup')); if (GAMES[o?.mode]) setup.mode = o.mode; if (MAPS[o?.map]) setup.map = o.map; if (o?.team === 'blue') setup.team = 'blue'; if (Object.hasOwn(LEVELS, o?.level)) setup.level = o.level; if (Object.hasOwn(SIZES, o?.size)) setup.size = o.size; } catch { /* use the defaults */ }
 let world = null, worldId = '';
-function showMap(id, plain) { // plain: the ground behind the title screen, with no gaps or river
-  const m = MAPS[id], cut = plain && (m.void || m.river), key = id + (cut ? '-plain' : ''); if (key === worldId) return;
+function showMap(id, plain, size = 'normal') { // plain: the ground behind the title screen, with no gaps or river
+  const m = LANDS[size][id], cut = plain && (m.void || m.river), key = id + size + (cut ? '-plain' : ''); if (key === worldId) return;
   world?.userData.dispose(); worldId = key;
-  world = makeWorld(id, cut ? { ...m, void: false, holes: null, river: null, pads: null } : m, new Sim(null, null, 'knight', 1, { map: id }).trees, { hemi, sun, scene, wood, time: uTime });
+  world = makeWorld(id, cut ? { ...m, void: false, holes: null, river: null, pads: null } : m, new Sim(null, null, 'knight', 1, { map: id, size }).trees, { hemi, sun, scene, wood, time: uTime });
 }
 showMap(setup.map, true);
 
@@ -198,7 +198,7 @@ function start(t, saved) {
   const lvl = Math.max(1, Wallet.level(played)), kit = { ab: Wallet.ability, look: Wallet.look, level: setup.level }; team = t; trying = null;
   if (!saved && setup.mode === 'cup' && !cup) { cup = { results: [] }; showCup(); return; }
   if (!saved && setup.mode === 'rally') { startRally(t, lvl); return; }
-  sim = new Sim(t, saved, played, lvl, cup ? { ...cupMatch(), ...kit } : { mode: setup.mode, map: setup.map, ...kit });
+  sim = new Sim(t, saved, played, lvl, cup ? { ...cupMatch(), ...kit } : { mode: setup.mode, map: setup.map, size: setup.size, ...kit });
   if (cup && !saved && cup.results.length > 2) for (const f of sim.fighters) if (f.team !== t) f.lvl = Math.max(2, f.lvl); // tougher rivals in the final
   begin(saved);
 }
@@ -280,7 +280,7 @@ function nameTag(text) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false })); s.scale.set(2, 0.375, 1); s.position.y = 2.42; return s;
 }
 function begin(saved) {
-  clearMatch(); showMap(sim.map); paperBits.visible = false;
+  clearMatch(); showMap(sim.map, false, sim.size); paperBits.visible = false;
   const g = new THREE.Group(); view = { g, men: [], castles: [], shots: new Map(), things: new Map() };
   if (saved) for (const f of sim.fighters) { f.cls ??= 'knight'; f.lvl ??= 1; f.healed ??= 0; f.swc ??= 0; f.sp ??= 0; f.ab ??= 'dash'; f.acd ??= 0; f.uses ??= 0; f.px ??= 0; f.pz ??= 0; f.look ??= ''; }
   for (const f of sim.fighters) { const m = addMan(f); g.add(m.root); view.men.push(m); }
@@ -330,7 +330,7 @@ function finish(pay) {
   if (me.healed >= 1) $('eP').textContent += ` You healed ${Math.round(me.healed)} health.`;
   $('bAgain').lastElementChild.textContent = online ? 'Back to the waiting room' : cup ? (cup.results.length > 3 ? 'New tournament' : 'Next') : 'Play again'; $('bSwap').lastElementChild.textContent = online ? 'Leave online game' : 'Main menu';
   const mates = sim.fighters.filter(f => f.team === team && f !== me).slice(0, 3); $('hud').hidden = true; const S = sim; clearMatch(); sim = S;
-  endScene([{ f: me, x: 0, z: 0.75 }, ...mates.map((f, i) => ({ f, x: [-1.3, 1.3, -2.45][i], z: i === 2 ? -0.4 : 0 }))].map(({ f, x, z }) => ({ team, cls: f.cls, lvl: f.lvl, look: f.look && (f === me || f.look !== PLAIN) ? f.look : f === me ? 0 : (f.slot + (team === 'red' ? 0 : 2)) % 4, x: x + (mates.length > 2 ? 0.55 : 0), z })), won, champion);
+  endScene([{ f: me, x: 0, z: 0.75 }, ...mates.map((f, i) => ({ f, x: [-1.3, 1.3, -2.45, 2.45, 0][i], z: [0, 0, -0.4, -0.4, -1.4][i] }))].map(({ f, x, z }) => ({ team, cls: f.cls, lvl: f.lvl, look: f.look && (f === me || f.look !== PLAIN) ? f.look : f === me ? 0 : (f.slot + (team === 'red' ? 0 : 2)) % 4, x: x + (mates.length === 3 ? 0.55 : 0), z })), won, champion);
   $('pause').hidden = true; $('end').hidden = false; tune(won ? [523, 659, 784, 1047] : [392, 349, 311, 262], 0.16);
 }
 
@@ -416,7 +416,7 @@ function handle(e) {
   if (e.t === 'safe' && near(e.o)) pop('Safe', '#9be8ff', e.o.x, 2.3 + e.o.y, e.o.z);
   if (e.t === 'pad' && near(e.f)) { beep(300, 0.4, 'triangle', 0.1, 1200); burst(e.f.x, 0.4, e.f.z, '#7fe6ff', 10); }
   if (e.t === 'fell') { if (e.f === me) { note('Whoops! Back soon…'); beep(500, 0.7, 'triangle', 0.1, 80); } }
-  if (e.t === 'switch') { const q = MAPS[sim.map].switches[e.i]; burst(q.x, 1, q.z, '#ffd34d', 24); note(e.team === team ? 'Rush! Faster and double collecting' : 'They hit the switch!'); tune(e.team === team ? [523, 784, 1047] : [330, 262], 0.09); }
+  if (e.t === 'switch') { const q = sim.land.switches[e.i]; burst(q.x, 1, q.z, '#ffd34d', 24); note(e.team === team ? 'Rush! Faster and double collecting' : 'They hit the switch!'); tune(e.team === team ? [523, 784, 1047] : [330, 262], 0.09); }
   if (e.t === 'extra') { note('It is a draw: next one wins!'); tune([660, 660, 880], 0.12); }
   if (e.t === 'smash') { const c = e.c; if (Math.random() < 0.5) burst(c.x + (Math.random() - 0.5) * 3, 2 + Math.random() * 3, c.z + (Math.random() - 0.5) * 3, '#cfc6bd', 4); if (e.n && near(c)) pop(String(Math.round(e.n)), '#ffe08a', c.x, 5, c.z); if (near(c)) beep(110, 0.15, 'square', 0.07, 60); }
   if (e.t === 'jump') beep(260, 0.15, 'triangle', 0.06, 480);
@@ -519,6 +519,7 @@ function shop() {
   const h = $('tHero'), hs = face(played, setup.team); if (h.querySelector('img').getAttribute('src') !== hs) h.querySelector('img').src = hs; h.querySelector('b').textContent = CLASSES[played].name;
   $('tMode').querySelector('use').setAttribute('href', '#i-' + MODEI[setup.mode]); $('tMode').querySelector('b').textContent = GAMES[setup.mode].name; const own = !MODES[setup.mode]; $('tMap').disabled = own; $('tMap').querySelector('img').src = `img/map-${own ? setup.mode : setup.map}.webp`; $('tMap').querySelector('b').textContent = own ? { rally: 'Race track', cup: 'Three maps' }[setup.mode] : MAPS[setup.map].name;
   { const b = $('tLevel'), L = LEVELS[setup.level]; b.dataset.l = setup.level; b.querySelector('use').setAttribute('href', '#i-lv-' + setup.level); b.querySelector('b').textContent = L.name; b.querySelector('small').lastChild.textContent = prize(setup.level, played); b.setAttribute('aria-label', `Difficulty: ${L.name}. A win pays ${prize(setup.level, played)} coins.`); }
+  for (const k in SIZES) $('size-' + k).setAttribute('aria-pressed', setup.size === k); $('tMap').querySelector('small').textContent = own ? 'Map' : setup.size === 'big' ? 'Big map' : 'Map';
   for (const [id, k] of [['levels', 'level'], ['modes', 'mode'], ['maps', 'map']]) for (const b of $(id).querySelectorAll('.pick')) b.setAttribute('aria-pressed', b.id === `${id}-${setup[k]}`);
   $('tRed').setAttribute('aria-pressed', setup.team === 'red'); $('tBlue').setAttribute('aria-pressed', setup.team === 'blue');
   $('about').innerHTML = `${icon(ICON[picked])}<b>${c.name}</b><span>${c.about}</span>`;
@@ -571,6 +572,7 @@ Wallet.onchange = shop; shop();
 $('tHero').onclick = () => { audio(); panel('heroes'); }; $('tMode').onclick = () => { audio(); panel('modes'); }; $('tMap').onclick = () => { audio(); panel('maps'); };
 for (const b of document.querySelectorAll('.back')) b.onclick = () => { audio(); panel('home'); };
 for (const [id, t] of [['tRed', 'red'], ['tBlue', 'blue']]) $(id).onclick = () => { audio(); setup.team = t; keep(); dressMenu(true); shop(); };
+for (const k in SIZES) $('size-' + k).onclick = () => { audio(); setup.size = k; keep(); shop(); };
 $('tLevel').onclick = () => { audio(); panel('levels'); };
 $('play').onclick = () => { audio(); start(setup.team); };
 { let grab = null; const st = $('stage'); // turn your hero round
@@ -592,17 +594,17 @@ function readInput() {
 // ---------- each frame ----------
 const mapG = $('map').getContext('2d');
 function drawMap() {
-  const g = mapG, X = x => 222 + x * 2.9, Z = z => 150 + z * 2.9;
+  const g = mapG, S = 2.9 / sim.land.k, X = x => 222 + x * S, Z = z => 150 + z * S;
   g.fillStyle = world.userData.mini; g.fillRect(0, 0, 444, 300);
-  for (const z of MAPS[sim.map].zones) { g.fillStyle = z.kind === 'ice' ? '#d9f3ff' : '#96672f'; g.beginPath(); g.arc(X(z.x), Z(z.z), z.r * 2.9, 0, 7); g.fill(); }
-  const W = MAPS[sim.map]; if (W.void) { g.fillStyle = '#bfe3f5'; for (const h of W.holes) { g.beginPath(); g.arc(X(h.x), Z(h.z), h.r * 2.9, 0, 7); g.fill(); } }
-  if (W.river) { const r = W.river; g.fillStyle = '#4fa8d8'; for (const s of [-1, 1]) g.fillRect(X(-r.half), s > 0 ? Z(r.isle) : 0, r.half * 5.8, 150 - r.isle * 2.9); g.fillStyle = '#b98a55'; for (const b of r.bridges) g.fillRect(X(-r.half - 1), Z(b - r.wide), r.half * 5.8 + 6, r.wide * 5.8); }
+  for (const z of sim.land.zones) { g.fillStyle = z.kind === 'ice' ? '#d9f3ff' : '#96672f'; g.beginPath(); g.arc(X(z.x), Z(z.z), z.r * S, 0, 7); g.fill(); }
+  const W = sim.land; if (W.void) { g.fillStyle = '#bfe3f5'; for (const h of W.holes) { g.beginPath(); g.arc(X(h.x), Z(h.z), h.r * S, 0, 7); g.fill(); } }
+  if (W.river) { const r = W.river; g.fillStyle = '#4fa8d8'; for (const s of [-1, 1]) g.fillRect(X(-r.half), s > 0 ? Z(r.isle) : 0, r.half * 2 * S, 150 - r.isle * S); g.fillStyle = '#b98a55'; for (const b of r.bridges) g.fillRect(X(-r.half - 1), Z(b - r.wide), r.half * 2 * S + 6, r.wide * 2 * S); }
   for (const p of W.pads || []) { g.fillStyle = '#2f7f9a'; g.beginPath(); g.arc(X(p.x), Z(p.z), 6, 0, 7); g.fill(); } (W.switches || []).forEach((p, i) => { g.fillStyle = sim.sw[i] > 0 ? '#8a7a70' : '#ffc21f'; g.fillRect(X(p.x) - 8, Z(p.z) - 8, 16, 16); });
   for (const c of sim.castles) {
-    if (c.tower) { const hot = c.state === 'collecting' && Math.sin(clock * 10) > 0; g.fillStyle = hot ? '#f5c542' : '#ffffff66'; g.beginPath(); g.arc(X(c.x), Z(c.z), c.ring * 2.9, 0, 7); g.fill(); g.fillStyle = RGB[c.team || c.holder] || '#fff6df'; g.strokeStyle = '#2a1a12'; g.lineWidth = 3; g.beginPath(); g.arc(X(c.x), Z(c.z), 11, 0, 7); g.fill(); g.stroke(); continue; }
+    if (c.tower) { const hot = c.state === 'collecting' && Math.sin(clock * 10) > 0; g.fillStyle = hot ? '#f5c542' : '#ffffff66'; g.beginPath(); g.arc(X(c.x), Z(c.z), c.ring * S, 0, 7); g.fill(); g.fillStyle = RGB[c.team || c.holder] || '#fff6df'; g.strokeStyle = '#2a1a12'; g.lineWidth = 3; g.beginPath(); g.arc(X(c.x), Z(c.z), 11, 0, 7); g.fill(); g.stroke(); continue; }
     const own = c.collected ? (c.team === 'red' ? 'blue' : 'red') : c.team || c.holder, hot = c.state === 'collecting' && Math.sin(clock * 10) > 0;
-    if (c.goal !== false) { g.fillStyle = hot ? '#f5c542' : '#ffffff55'; g.beginPath(); g.arc(X(c.x), Z(c.z), 43, 0, 7); g.fill(); }
-    g.fillStyle = RGB[own] || '#f5c542'; g.fillRect(X(c.x) - 21, Z(c.z) - 21, 42, 42);
+    if (c.goal !== false) { g.fillStyle = hot ? '#f5c542' : '#ffffff55'; g.beginPath(); g.arc(X(c.x), Z(c.z), CFG.ring * S, 0, 7); g.fill(); }
+    g.fillStyle = RGB[own] || '#f5c542'; g.fillRect(X(c.x) - 7.25 * S, Z(c.z) - 7.25 * S, 14.5 * S, 14.5 * S);
   }
   for (const f of sim.fighters) if (f.dead <= 0 && f.bot) { g.fillStyle = f.team === 'red' ? '#ffb3a8' : '#bcd9ff'; g.strokeStyle = '#2a1a12'; g.lineWidth = 3; g.beginPath(); g.arc(X(f.x), Z(f.z), 8, 0, 7); g.fill(); g.stroke(); }
   const p = sim.player; g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(-yaw); g.fillStyle = '#f5c542'; g.strokeStyle = '#2a1a12'; g.lineWidth = 4;
