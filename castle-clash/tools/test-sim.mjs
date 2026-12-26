@@ -1,7 +1,7 @@
 // Checks the rules and plays bot-only matches. Run: node tools/test-sim.mjs
 import assert from 'assert';
 import '../sim.js';
-const { Sim, CFG, CLASSES, MAPS, MODES, stats } = globalThis.CastleSim;
+const { Sim, CFG, CLASSES, MAPS, MODES, ABILITIES, TOWER, RUSH, VOID, stats } = globalThis.CastleSim;
 const alone = (team, cls, lvl) => { const s = new Sim(team, null, cls, lvl); s.fighters.forEach(f => { if (f.bot) f.dead = 1e9; }); return s; };
 const DT = 1 / 60;
 
@@ -67,13 +67,30 @@ assert.deepEqual([1, 2, 3].map(l => duel('archer', l, 12, 'knight').hits), [4, 3
 assert.deepEqual([1, 2, 3].map(l => duel('wizard', l, 8, 'knight', 3).hits), [4, 3, 2], 'blasts needed'); assert.equal(duel('wizard', 1, 8, 'knight', 3).beaten, 3, 'a blast hits the whole group'); assert.equal(duel('archer', 1, 8, 'knight', 3).beaten, 1, 'an arrow hits one');
 assert.deepEqual([duel('knight', 1, 1.5, 'guardian').hurt, duel('knight', 1, 1.5, 'knight').hurt], [17, 34], 'a guardian takes half damage');
 { const s = new Sim('blue', null, 'archer', 3), c = s.castles[0], a = { x: c.x - 12, z: c.z }, b = { x: c.x + 12, z: c.z }; assert(!s.clear(a, b), 'no shooting through castles'); }
+// abilities
+const at = (map, mode, ab, team = 'blue') => { const s = new Sim(team, null, 'knight', 1, { map, mode, ab }); s.trees = []; s.fighters.forEach(f => { if (f.bot) f.dead = 1e9; }); return s; };
+const go = (s, t) => { const ev = []; for (let k = 0; k < t; k += DT) { s.step(DT); ev.push(...s.events.splice(0)); } return ev; };
+const rival = (s, x, z) => { const o = s.fighters.find(f => f.team !== s.player.team); Object.assign(o, { dead: 0, shield: 0, x, z, y: 0, hp: 100 }); s.think = () => {}; o.in = { x: 0, z: 0 }; return o; };
+{ const s = at('meadow', 'battle', 'dash'), p = s.player; p.x = 0; p.z = 0; p.yaw = 0; p.in.use = true; const ev = go(s, 0.4); assert(p.z > 6 && p.z < 8, 'dash length ' + p.z); assert(ev.some(e => e.t === 'use') && p.uses === 1); go(s, 1); assert.equal(p.uses, 1, 'has to recharge'); go(s, ABILITIES.dash.wait); assert.equal(p.uses, 2); }
+{ const s = at('meadow', 'battle', 'build'), p = s.player; p.x = 0; p.z = 0; p.yaw = 0; p.in.use = true; go(s, 0.1); p.in.use = false; assert.equal(s.things.length, 1); p.in.z = 1; go(s, 2); assert(p.z < 2, 'a wall stops people'); go(s, ABILITIES.build.life); assert.equal(s.things.length, 0); assert(p.z > 5, 'and goes away again'); }
+{ const s = at('meadow', 'battle', 'pulse'), p = s.player, o = rival(s, 0, 4); p.x = 0; p.z = 0; p.in.use = true; go(s, 1); assert(o.hp <= 100 - ABILITIES.pulse.damage && o.hp > 0 && o.z > 7, 'pushed back'); }
+{ const s = at('meadow', 'battle', 'shield'), p = s.player, o = rival(s, 0, 6); p.shield = 0; p.x = 0; p.z = 0; p.in.use = true; go(s, 0.1); assert(s.safe(p, o), 'safe from outside'); o.z = 2; assert(!s.safe(p, o), 'not from inside'); }
+// towers: take one, take it back, and the home tower
+{ const s = at('meadow', 'towers'), c = s.castles.find(c => !c.holder), p = s.player; assert.equal(s.castles.length, 5); p.x = c.x + 4; p.z = c.z; const ev = go(s, 40); assert.equal(c.holder, 'blue'); assert(ev.some(e => e.t === 'taken') && s.score.blue === 2 && s.score.red === 1); go(s, 150); assert.equal(s.winner, 'blue', 'most towers when the time is up'); }
+{ const s = at('meadow', 'towers'); const ev = go(s, 185); assert(!s.winner && s.extra && ev.some(e => e.t === 'extra'), 'a draw plays on'); s.player.kills = 1; go(s, 60); assert.equal(s.winner, 'blue', 'then the rivals beaten decide'); }
+{ const s = at('meadow', 'siege'), c = s.castles.find(c => c.team === 'red'), p = s.player; p.x = c.x + 3.4; p.z = c.z; go(s, 1); assert.equal(s.score.blue, 0); p.in.attack = true; go(s, 5); p.in.attack = false; assert(s.score.blue > 0 && s.score.red === 0, 'damage counts'); go(s, 236); assert.equal(s.winner, 'blue'); }
+// the new maps: falling, swimming, jump pads, switches
+{ const s = at('sky', 'battle'), p = s.player, h = MAPS.sky.holes[0]; p.x = h.x; p.z = h.z; const ev = go(s, 4); assert(ev.some(e => e.t === 'fell'), 'fell through'); assert.equal(s.ground(h.x, h.z), VOID); go(s, 10); assert(p.dead <= 0 && p.y > -1, 'and came back'); }
+{ const s = at('river', 'battle'), p = s.player; p.x = 0; p.z = 26; go(s, 3); assert(p.y < -1.5 && s.wet(p), 'under water'); p.in.x = 1; p.in.jump = true; go(s, 6); assert(p.x > MAPS.river.river.half && p.y > -0.1, 'climbed out'); }
+{ const s = at('temple', 'battle'), p = s.player, d = MAPS.temple.pads[0]; p.x = d.x; p.z = d.z; p.in.x = 1; p.in.z = 0; const ev = go(s, 0.6); assert(ev.some(e => e.t === 'pad') && p.y > 2, 'flying');
+  const q = MAPS.temple.switches[0], t = at('temple', 'battle'); t.player.x = q.x; t.player.z = q.z; const e2 = go(t, 0.1); assert(e2.some(e => e.t === 'switch') && t.rush.blue > RUSH.time - 1 && t.rush.red === 0); }
 console.log('rules ok');
 
-// bot-only matches. "node tools/test-sim.mjs king snow" plays one pairing; with no names, every pairing.
+// bot-only matches. "node tools/test-sim.mjs king snow" plays one pairing 60 times; "king" every map 12 times; with no names, everything.
 const [onlyMode, onlyMap] = process.argv.slice(2);
 for (const mode in MODES) for (const map in MAPS) {
   if ((onlyMode && mode !== onlyMode) || (onlyMap && map !== onlyMap)) continue;
-  const wins = { red: 0, blue: 0, none: 0 }, times = [], N = onlyMode ? 60 : 12; let stuck = 0;
+  const wins = { red: 0, blue: 0, none: 0 }, times = [], N = onlyMap ? 60 : 12; let stuck = 0;
   for (let g = 0; g < N; g++) {
     const s = new Sim(null, null, 'knight', 1, { mode, map });
     while (!s.winner && s.time < 1200) { s.step(1 / 30); for (const f of s.fighters) if (f.ai.stuck > 1.5) stuck++; s.events.length = 0; }

@@ -29,7 +29,7 @@ async function icon(b) {
   });
   for (const n in r) save(n, r[n]);
 }
-const phone = { viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, hasTouch: true, isMobile: true };
+const phone = { viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, hasTouch: true, isMobile: true, bypassCSP: true };
 const setup = (cls, map, mode, team = 'red') => `localStorage.setItem('castle-clash-wallet', JSON.stringify({coins:85,levels:{knight:3,archer:2,wizard:3,guardian:1,medic:1}}));localStorage.setItem('castle-clash-setup', JSON.stringify({map:'${map}',mode:'${mode}',team:'${team}'}));`;
 const scenes = [
   ['1-heroes', 'knight', 'meadow', 'collect', async (g, end) => { await g.tap('#tHero'); await g.tap('#k-wizard'); await g.waitForTimeout(900); await end(); }],
@@ -37,15 +37,18 @@ const scenes = [
   ['3-castle', 'knight', 'desert', 'collect', async (g, end) => { await g.evaluate(() => { const S = __game.sim; S.think = () => {}; const c = S.castles.find(c => c.team === 'blue'), p = S.player; p.x = c.x - 10.5; p.z = c.z + 6; p.hp = 82; c.progress = 0.6; __game.look(1.9, 0.3); }); await g.waitForTimeout(1500); await end(); }],
   ['4-snow', 'archer', 'snow', 'battle', async (g, end) => { await fight(g, 6, false); await end(); }],
   ['5-home', 'guardian', 'desert', 'king', async (g, end) => { await end(); }],
+  ['6-towers', 'knight', 'sky', 'towers', async (g, end) => { await g.evaluate(() => { const S = __game.sim, c = S.castles.find(c => !c.holder), p = S.player; S.think = () => {}; S.fighters.forEach((f, i) => { f.in = { x: 0, z: 0 }; if (f.bot && f.team !== 'red') f.dead = 999; else if (f.bot) { f.x = c.x + 4.5 - i * 2.5; f.z = c.z + 4.5; f.yaw = 3; } }); p.x = c.x - 3.5; p.z = c.z - 6; c.progress = 0.55; __game.look(0.35, 0.16); }); await g.waitForTimeout(1500); await end(); }],
+  ['7-rally', 'knight', 'sky', 'rally', async (g, end) => { await g.evaluate(() => { while (__game.race.time < 0.5) __game.race.step(1 / 60); }); await g.waitForTimeout(400); await end(); }],
+  ['8-design', 'knight', 'meadow', 'collect', async (g, end) => { await g.evaluate(() => Wallet.wear({ look: '4.4.8.2.5.0.0.0.0' })); await g.tap('#tDesign'); await g.waitForTimeout(1500); await end(); }],
 ];
 async function fight(g, d, magic) {
   await g.evaluate(d => { const S = __game.sim, p = S.player; S.think = () => {}; S.fighters.forEach(f => { f.in = { x: 0, z: 0, attack: false, jump: false }; f.shield = 0; if (f.bot && f.id < 6) f.dead = 999; }); p.x = 0; p.z = 0; p.yaw = 0.6;
     [5, 6, 7].forEach((i, n) => { const f = S.fighters[i]; f.x = Math.sin(0.6) * d + n * 1.5 - 1.6; f.z = Math.cos(0.6) * d - n * 1.1; f.yaw = 3.7; f.dead = 0; f.hurt = 0; f.cls = ['guardian', 'knight', 'archer'][n]; }); __game.look(0.95, 0.24); }, d);
-  await g.waitForTimeout(2600); await g.keyboard.down('KeyF');
-  await g.waitForFunction(magic ? '__game.sim.fighters[6].hp<100' : '__game.sim.shots.length', null, { polling: 20 });
+  await g.waitForTimeout(1200); // fast-forward the rules to the moment of the shot
+  await g.evaluate(magic => { const S = __game.sim, p = S.player; for (let i = 0; i < 600; i++) { p.in.attack = true; S.step(1 / 60); if (magic ? S.fighters[6].hp < 100 : S.shots.length && S.shots[0].t !== undefined && i > 14) break; } }, magic);
 }
 async function shots(b, list) {
   await Promise.all(list.map(async ([n, cls, map, mode, go]) => { const c = await b.newContext(phone), g = await c.newPage(); g.on('pageerror', e => console.log(n, e.message)); await g.goto(url); await g.evaluate(setup(cls, map, mode)); await g.reload(); await g.waitForFunction('window.__game');
-    if (cls !== 'knight') { await g.tap('#tHero'); await g.tap('#k-' + cls); await g.tap('#use'); } if (n[0] > 1 && n[0] < 5) { await g.tap('#play'); } await g.waitForTimeout(700); await go(g, () => g.screenshot({ path: `${A}store/screenshot-${n}.png` })); await c.close(); }));
+    if (cls !== 'knight') { await g.tap('#tHero'); await g.tap('#k-' + cls); await g.tap('#use'); } if (n[0] > 1 && n[0] < 8 && n[0] !== '5') { await g.evaluate(() => document.querySelector('#play').click()); } await g.waitForTimeout(700); await go(g, () => g.screenshot({ path: `${A}store/screenshot-${n}.png` })); await c.close(); }));
 }
 (async () => { const b = await chromium.launch({ args }); if (what === 'icon') await icon(b); else await shots(b, scenes.filter(s => !process.argv[4] || process.argv[4].includes(s[0][0]))); await b.close(); })();

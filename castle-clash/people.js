@@ -1,6 +1,6 @@
 // The people: the user's man, given a skeleton, detailed skin and cloth, hairstyles and an outfit for every class.
 import * as THREE from 'three';
-const { HEAL_RANGE } = globalThis.CastleSim, MAN = globalThis.MODELS.man;
+const { HEAL_RANGE } = globalThis.CastleSim, { SKINS, HAIRS, EYES, PANTS, STYLES, ITEMS, read } = globalThis.CastleLooks, MAN = globalThis.MODELS.man;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
@@ -14,6 +14,14 @@ const LOOKS = [
   { skin: '#7a4a2e', hair: '#17100e', iris: '#3a2012', style: 'beard' },
   { skin: '#e0a878', hair: '#d9a83f', iris: '#2f6fa8', style: 'long' },
 ];
+// A look is one of those four, or a code from the character designer (looks.js).
+const OWNHAIR = new Set(['spiky', 'curly', 'mohawk', 'buzz', 'bald']); // these replace the man's own hair
+const design = (look, cls) => {
+  const o = typeof look === 'string' ? read(look) : null, wise = cls === 'wizard' && !(o && (o.style || o.hair)); // wizards have a long white beard unless you chose your own hair
+  const L = o ? { skin: SKINS[o.skin], hair: HAIRS[o.hair], iris: EYES[o.eyes], style: STYLES[o.style], pants: PANTS[o.pants], hat: ITEMS.hat[o.hat].id, face: ITEMS.face[o.face].id, back: ITEMS.back[o.back].id } : { ...LOOKS[look] || LOOKS[0], hat: 'none', face: 'none', back: 'none' };
+  if (wise) { L.style = 'wise'; L.hair = '#d9d4c8'; }
+  L.under = L.hat === 'none' ? HATS.has(cls) : !['halo', 'headset'].includes(L.hat); L.tuck = L.under || OWNHAIR.has(L.style); return L;
+};
 const KITS = ['knight', 'attacker', 'medic', 'speedster', 'archer', 'guardian', 'wizard', 'banker'];
 
 // ---------- skeleton: [name, parent, x, y, z] ----------
@@ -90,7 +98,7 @@ const BODY = `
     col*=mix(.72,1.,smoothstep(1.27,1.36,p.y+max(0.,p.z)*.12));col*=.97+.06*ns(p*60.);
     float socket=exp(-(pow((ax-.08)/.05,2.)+pow((p.y-1.55)/.035,2.)))*step(0.,p.z);col*=1.-.22*socket;
   }else if(part<1.5){ // hair: strands
-    float a=atan(p.x,p.z+.02)*26.+ns(p*18.)*3.+p.y*14.,s=ns(vec3(a*2.2,p.y*7.,1.));col=uHair*(.62+.85*s);ro=.38+.2*s;H=s*.006*(1.-far*.6);
+    float a=atan(p.x,p.z+.02)*26.+ns(p*18.)*3.+p.y*14.,s=ns(vec3(a*2.2,p.y*7.,1.));col=uHair*(.62+.85*s);ro=.38+.2*s;H=s*.006*(1.-far*.6);if(distance(uHair,uSkin)<.001){col=uSkin*(.98+.05*ns(p*60.));ro=.42;H=0.;}
   }else if(part<2.5){ // tunic and sleeves
     float fold=sin(ang*13.+sin(p.y*21.)*.7)*smoothstep(.86,.68,p.y)*(1.-arm);
     float sf=sin(p.y*95.+p.z*30.)*arm*smoothstep(.12,.0,abs(p.y-.93));
@@ -136,7 +144,7 @@ const BODY = `
   }else if(part<3.5){ // trousers
     col=vec3(.05,.053,.07);ro=.9;H=weave+sin(p.y*120.+p.x*20.)*.0012*smoothstep(.1,.0,abs(p.y-.46));
     if(uKit>1.5&&uKit<2.5)col=vec3(.42,.4,.36);if(uKit>3.5&&uKit<4.5)col=vec3(.09,.075,.045);if(uKit>6.5)col=vec3(.03,.032,.05);
-    if(uKit>2.5&&uKit<3.5)col=mix(col,vec3(1.,.62,.03),LINE(ax-.165,.012));
+    if(uPants.r>=0.)col=uPants;if(uKit>2.5&&uKit<3.5)col=mix(col,vec3(1.,.62,.03),LINE(ax-.165,.012));
     if(uKit<1.5||(uKit>4.5&&uKit<5.5)){if(p.y<.6){float f=fract(p.y*17.);col=steel*(.55+.45*smoothstep(0.,.12,f));ro=.3;me=.9;H=smoothstep(0.,.12,f)*.002;}else{MAIL}}
     col*=mix(.55,1.,smoothstep(.0,.05,ax));
   }else if(part<4.5){ // boots
@@ -159,9 +167,9 @@ const GEAR = `
     col=mix(col,vec3(.004),smoothstep(.0,.08,q.y-.6+q.x*q.x*.3));if(q.y>uOpen){col=uSkin*.82;ro=.6;}
     glow=0.;vec2 a=q-vec2(-.2,.3),b=q-vec2(.2,-.22);if(q.y<uOpen){float w=1.-smoothstep(.13,.17,length(a));w=max(w,.6*(1.-smoothstep(.06,.09,length(b))));col=mix(col,vec3(1.),w);glow=w*.7;}
   }`;
-const HEAD = 'uniform vec3 uSkin,uHair,uTeam,uIris;uniform float uKit,uOpen;\n';
-function materials(look, team, cls) {
-  const L = LOOKS[look], c = s => ({ value: new THREE.Color(s) }), u = { uSkin: c(L.skin), uHair: c(cls === 'wizard' ? '#d9d4c8' : L.hair), uIris: c(L.iris), uTeam: c(TEAM[team]), uKit: { value: KITS.indexOf(cls) }, uOpen: { value: 2 } };
+const HEAD = 'uniform vec3 uSkin,uHair,uTeam,uIris,uPants;uniform float uKit,uOpen;\n';
+function materials(L, team, cls) {
+  const c = s => ({ value: new THREE.Color(s) }), u = { uSkin: c(L.skin), uHair: c(L.style === 'bald' ? L.skin : L.hair), uPants: L.pants ? c(L.pants) : { value: new THREE.Color(-1, -1, -1) }, uIris: c(L.iris), uTeam: c(TEAM[team]), uKit: { value: KITS.indexOf(cls) }, uOpen: { value: 2 } };
   const body = new THREE.MeshStandardMaterial(), gear = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
   body.onBeforeCompile = s => patch(s, u, ['attribute vec2 aInfo;', 'vP=position;vI=aInfo;'], 'varying vec3 vP;varying vec2 vI;\n', HEAD, BODY);
   gear.onBeforeCompile = s => patch(s, u, ['attribute vec4 aMat;attribute vec2 aEye;', 'vP=position;vM=aMat;vE=aEye;'], 'varying vec3 vP;varying vec4 vM;varying vec2 vE;\n', HEAD, GEAR);
@@ -238,25 +246,65 @@ function hairstyle(H, style, covered) {
     for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), k = 1 + 0.07 * smooth(1.2, 0.5, Math.abs(Math.atan2(x, a.getZ(i)))) + Math.sin(x * 160) * 0.008; const mouth = smooth(0.055, 0.03, Math.abs(x)) * smooth(-0.095, -0.075, y); a.setXYZ(i, x * k, y * k * (wise ? 1 + smooth(0.13, 0, Math.abs(x)) * 0.75 : 1.02) - mouth * 0.02, a.getZ(i) * k * (1 - mouth * 0.06)); }
     g.computeVertexNormals(); add(H, g, hair, 0, 0.265, -0.002); for (const s of [-1, 1]) add(H, tube([[s * 0.006, 0.198, 0.198], [s * 0.04, 0.196, 0.196], [s * 0.078, 0.172, 0.18]], 0.0125, false, 14), hair); }
 }
+function spikes(H, list, r, h) { for (const [phi, th] of list) { const g = new THREE.ConeGeometry(r, h, 7).translate(0, h * 0.4, 0), m = add(H, g, hair, ...onHead(phi, th, 0.2).map((v, i) => (i === 1 ? v - 1.24 : v))), n = V3(...onHead(phi, th, 1)).sub(V3(...HC)); m.quaternion.setFromUnitVectors(V3(0, 1, 0), n.add(V3(0, 0.35, -0.2)).normalize()); } }
+function ownhair(H, style) { // whole new hairstyles on a shaved head
+  const around = []; for (let ring = 0; ring < 5; ring++) for (let i = 0, n = [1, 6, 10, 13, 12][ring]; i < n; i++) { const phi = i / n * Math.PI * 2 + ring, th = ring * 0.36; if (Math.sin(phi) > 0.25 && th > 1.2) continue; around.push([phi, th]); }
+  if (style === 'spiky') spikes(H, around, 0.062, 0.2);
+  if (style === 'curly') for (const [phi, th] of around) { const p = onHead(phi, th, 0.225); add(H, ball(0.068, 12, 8), hair, p[0], p[1] - 1.24, p[2]); }
+  if (style === 'mohawk') { const pts = []; for (let i = 0; i <= 20; i++) { const a = 0.35 + 2.35 * i / 20, k = i % 2 ? 0.42 : 0.35; pts.push([Math.cos(a) * k, Math.sin(a) * k]); } for (let i = 20; i >= 0; i--) { const a = 0.35 + 2.35 * i / 20; pts.push([Math.cos(a) * 0.2, Math.sin(a) * 0.2]); } add(H, plate(pts, 0.05, 0.012), hair, 0, 0.33, -0.035).rotation.y = -Math.PI / 2; }
+}
+const purple = M('#5b2a9a', 0.75), pink = M('#f07fb0', 0.7), dark = M('#14141c', 0.12, 0.3), fire = M('#ff9a2e', 0.4, 0, 1), light = M('#fff2b0', 0.3, 0, 0.8), leaf = M('#4f9a45', 0.7);
+function wearHat(H, id, T, D) {
+  const Y = 0.33, Z = -0.035;
+  if (id === 'cap') { add(H, sph(0.24, 36, 14, 0, Math.PI * 2, 0, 1.4), T, 0, Y + 0.012, Z); const b = add(H, cyl(0.17, 0.17, 0.018, 34), D, 0, Y + 0.075, Z + 0.215, 0.16); b.scale.z = 1.05; add(H, ball(0.02, 12, 8), D, 0, Y + 0.252, Z); add(H, plate([[-0.03, 0.05], [0.01, 0.01], [-0.012, 0.01], [0.022, -0.05], [-0.012, -0.012], [0.012, -0.008]], 0.012, 0.004), sun, 0, Y + 0.15, Z + 0.2, -0.65); }
+  if (id === 'party') { const g = group(H, 0, Y + 0.17, Z - 0.01, -0.12); add(g, new THREE.ConeGeometry(0.15, 0.36, q(28, 9)).translate(0, 0.18, 0), pink); for (const y of [0.06, 0.15, 0.24]) add(g, donut(0.152 * (1 - y / 0.36), 0.013, 28), y === 0.15 ? sun : glowB, 0, y, 0, Math.PI / 2); add(g, ball(0.045, 14, 10), sun, 0, 0.37, 0); add(H, tube([[-0.16, Y + 0.12, 0], [-0.2, 0.2, 0.06], [-0.1, 0.03, 0.14], [0, 0, 0.17], [0.1, 0.03, 0.14], [0.2, 0.2, 0.06], [0.16, Y + 0.12, 0]], 0.0035), white); }
+  if (id === 'flower') { const g = group(H, 0, Y + 0.09, Z, -0.14); add(g, donut(0.232, 0.016, 48), leaf, 0, 0, 0, Math.PI / 2); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, f = group(g, Math.sin(a) * 0.243, 0.012, Math.cos(a) * 0.243, 0, a), m = [pink, white, sun][i % 3]; for (let k = 0; k < 5; k++) { const b = k / 5 * Math.PI * 2; add(f, ball(0.021, 10, 7), m, Math.sin(b) * 0.026, Math.cos(b) * 0.026, 0.008).scale.z = 0.5; } add(f, ball(0.014, 10, 7), i % 3 === 2 ? hide : gold, 0, 0, 0.018); } }
+  if (id === 'headset') { const g = group(H, 0, Y - 0.02, Z); add(g, new THREE.TorusGeometry(0.29, 0.02, 8, q(40, 12), Math.PI), black); add(g, new THREE.TorusGeometry(0.29, 0.0225, 8, q(40, 12), Math.PI * 0.6), T).rotation.z = Math.PI * 0.2; for (const s of [-1, 1]) { add(g, cyl(0.082, 0.082, 0.06, 28), black, s * 0.262, -0.01, 0.02, 0, 0, Math.PI / 2); add(g, donut(0.07, 0.011, 30), T, s * 0.294, -0.01, 0.02, 0, Math.PI / 2); add(g, plate([[0.01, 0.045], [-0.028, -0.006], [-0.004, -0.006], [-0.012, -0.045], [0.028, 0.01], [0.004, 0.01]], 0.01, 0.003), sun, s * 0.296, -0.01, 0.02, 0, Math.PI / 2); } add(g, tube([[0.27, -0.06, 0.04], [0.25, -0.15, 0.14], [0.13, -0.17, 0.235]], 0.009, false, 18), black); add(g, ball(0.024, 12, 8), black, 0.12, -0.17, 0.237); }
+  if (id === 'tophat') { const g = group(H, 0, Y + 0.02, Z, -0.12); add(g, lathe([[0, 0.45], [0.2, 0.45], [0.212, 0.44], [0.205, 0.28], [0.226, 0.09], [0.33, 0.082], [0.352, 0.105], [0.345, 0.07], [0.215, 0.065]], 48), black); add(g, cyl(0.219, 0.229, 0.065, 44), T, 0, 0.13, 0); add(g, donut(0.024, 0.006, 4), gold, 0, 0.13, 0.229); }
+  if (id === 'horns') { add(H, sph(0.246, 40, 14, 0, Math.PI * 2, 0, 1.36), steel, 0, Y + 0.01, Z); add(H, donut(0.243, 0.02, 48), gold, 0, Y + 0.065, Z, Math.PI / 2); add(H, tube([[0, Y + 0.07, Z - 0.245], [0, Y + 0.262, Z], [0, Y + 0.07, Z + 0.245]], 0.016), gold); for (const s of [-1, 1]) { const g = group(H, s * 0.22, Y + 0.12, Z); add(g, donut(0.05, 0.016, 22), gold, 0, 0, 0, 0, Math.PI / 2); add(g, tube([[0, 0, 0], [s * 0.09, 0.02, 0], [s * 0.15, 0.09, 0.01]], 0.04, false, 14), cream); const c = add(g, new THREE.ConeGeometry(0.041, 0.17, q(14, 7)).translate(0, 0.075, 0), cream, s * 0.148, 0.085, 0.01); c.rotation.z = -s * 0.25; } }
+  if (id === 'halo') { const m = add(H, donut(0.17, 0.02, 56), light, 0, Y + 0.38, Z - 0.02, Math.PI / 2 - 0.14); m.scale.z = 1.1; }
+  if (id === 'crown') { const c = group(H, 0, Y + 0.12, Z, -0.12); add(c, cyl(0.228, 0.234, 0.075, 44), gold); for (const y of [-0.036, 0.036]) add(c, donut(0.232, 0.009, 44), gold, 0, y, 0, Math.PI / 2); add(c, sph(0.215, 26, 10, 0, Math.PI * 2, 0, 1.5), T, 0, 0.0, 0).scale.y = 0.75; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; add(c, new THREE.ConeGeometry(0.045, 0.13, 4), gold, Math.sin(a) * 0.226, 0.095, Math.cos(a) * 0.226); add(c, ball(0.018, 12, 8), gold, Math.sin(a) * 0.226, 0.168, Math.cos(a) * 0.226); add(c, ball(0.017, 12, 8), [glowG, pink, glowB][i % 3], Math.sin(a) * 0.236, 0, Math.cos(a) * 0.236).scale.z = 0.6; } }
+}
+function wearFace(H, id, T) {
+  const ey = 0.276; if (id === 'patch') { add(H, sph(0.052, 20, 8, 0, Math.PI * 2, 0, 1.3).scale(1, 0.45, 1), black, 0.081, ey, 0.196, Math.PI / 2, 0, -0.32); add(H, tube([[0.1, ey + 0.045, 0.19], [-0.05, ey + 0.115, 0.2], [-0.19, ey + 0.13, 0.05], [-0.15, ey + 0.09, -0.2], [0.1, ey, -0.25], [0.215, ey - 0.02, 0.02], [0.13, ey - 0.005, 0.17]], 0.007, false, 50), black); return; }
+  if (id === 'none') return; const shades = id === 'shades', mask = id === 'mask';
+  for (const s of [-1, 1]) { const g = group(H, s * 0.081, ey, mask ? 0.189 : 0.214, 0, s * 0.33);
+    if (shades) { add(g, plate([[-0.056, 0.036], [0.058, 0.04], [0.054, -0.022], [0.022, -0.046], [-0.03, -0.042], [-0.054, -0.012]].map(([x, y]) => [x * s, y]), 0.012, 0.006), dark); }
+    else add(g, donut(mask ? 0.062 : 0.056, mask ? 0.021 : 0.0075, 32), mask ? T : black).scale.set(1.05, mask ? 0.95 : 1, mask ? 0.8 : 1);
+    add(H, tube(mask ? [[s * 0.135, ey, 0.17], [s * 0.2, ey + 0.01, 0.07], [s * 0.215, ey + 0.02, -0.05]] : [[s * 0.135, ey + 0.015, 0.193], [s * 0.2, ey + 0.015, 0.1], [s * 0.222, ey + 0.01, -0.02]], mask ? 0.022 : 0.007, false, 16), mask ? T : black); }
+  add(H, tube([[-0.03, ey + 0.012, mask ? 0.208 : 0.224], [0, ey + 0.02, mask ? 0.214 : 0.229], [0.03, ey + 0.012, mask ? 0.208 : 0.224]], mask ? 0.02 : shades ? 0.009 : 0.0065, false, 10), mask ? T : black);
+}
+function wearBack(B, id, T, D) {
+  const C = B.chest;
+  if (id === 'royal') { cape(B, purple, gold, 0.98, 1.3); add(C, lathe([[0.215, 0.22], [0.225, 0.25], [0.19, 0.31], [0.12, 0.36], [0.11, 0.33]], 36), white).scale.z = 0.82; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; add(C, ball(0.011, 8, 6), black, Math.sin(a) * 0.212, 0.268, Math.cos(a) * 0.174); } return; }
+  if (id === 'none') return; const strap = m => { for (const s of [-1, 1]) add(C, tube([[s * 0.11, 0.29, -0.14], [s * 0.125, 0.345, 0], [s * 0.125, 0.25, 0.135], [s * 0.14, 0.08, 0.13], [s * 0.18, 0.02, -0.02], [s * 0.12, 0.02, -0.16]], 0.014, false, 44), m); };
+  if (id === 'pack') { strap(hide); const g = group(C, 0, 0.13, -0.225); add(g, plate([[-0.14, -0.16], [0.14, -0.16], [0.15, 0.1], [0.1, 0.18], [-0.1, 0.18], [-0.15, 0.1]], 0.12, 0.025), T); add(g, plate([[-0.095, -0.12], [0.095, -0.12], [0.095, 0.02], [-0.095, 0.02]], 0.06, 0.018), D, 0, 0, -0.08); add(g, cyl(0.045, 0.045, 0.32, 20), cream, 0, 0.225, 0, 0, 0, Math.PI / 2); add(g, plate([[-0.02, -0.03], [0.02, -0.03], [0.02, 0.03], [-0.02, 0.03]], 0.02, 0.004), gold, 0, 0.01, -0.115); }
+  if (id === 'jet') { strap(black); const g = group(C, 0, 0.12, -0.225); add(g, plate([[-0.07, -0.13], [0.07, -0.13], [0.07, 0.13], [-0.07, 0.13]], 0.07, 0.015), dim); for (const s of [-1, 1]) { const t = group(g, s * 0.105, 0, -0.02); add(t, cyl(0.075, 0.075, 0.3, 24), T); add(t, sph(0.075, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2), steel, 0, 0.15, 0).scale.y = 1.2; for (const y of [0.1, -0.1]) add(t, donut(0.076, 0.009, 26), gold, 0, y, 0, Math.PI / 2); add(t, cyl(0.045, 0.068, 0.07, 20), dim, 0, -0.18, 0); add(t, new THREE.ConeGeometry(0.05, 0.17, q(16, 7)), fire, 0, -0.28, 0, Math.PI); } }
+  if (id === 'wings') for (const s of [-1, 1]) { const g = group(C, s * 0.05, 0.22, -0.165, 0.1, s * 0.5, 0); add(g, tube([[0, 0, 0], [s * 0.2, 0.17, -0.02], [s * 0.44, 0.24, 0]], 0.026, false, 20), white); for (let i = 0; i < 8; i++) { const t = i / 7, x = 0.06 + t * 0.38, y = 0.05 + Math.sqrt(t) * 0.18, l = 0.3 + Math.sin(t * 2.4) * 0.26, f = add(g, sph(1, 14, 8), i % 2 ? white : cream, s * (x + 0.05 * t), y - l * 0.45, -0.004 * i); f.scale.set(0.045, l * 0.55, 0.014); f.rotation.z = s * (0.12 + t * 0.55); } }
+}
 function dress(B, cls, team, lvl, look) {
-  const T = teamM[team], D = deep[team], rim = lvl >= 2 ? gold : dim, H = B.head, C = B.chest, style = cls === 'wizard' ? 'wise' : LOOKS[look].style, hat = HATS.has(cls);
+  const T = teamM[team], D = deep[team], rim = lvl >= 2 ? gold : dim, H = B.head, C = B.chest, W = design(look, cls), { style, under: hat } = W;
   for (const s of [-1, 1]) { const g = ball(1, 26, 18), e = add(H, g, eye, s * 0.079, 0.276, 0.17, -0.03, s * 0.36); e.scale.set(0.037, 0.044, 0.032); e.userData.eye = true;
     add(H, tube([[s * 0.036, 0.298, 0.2], [s * 0.056, 0.318, 0.2], [s * 0.084, 0.323, 0.19], [s * 0.112, 0.308, 0.172], [s * 0.126, 0.298, 0.158]], 0.0045, false, 16), black); }
-  if (!(hat && (style === 'tail' || style === 'long'))) hairstyle(H, style, hat); else if (style === 'tail') { add(H, tube([[0, 0.2, -0.26], [0, 0.1, -0.29], [0.01, 0, -0.27], [0, -0.09, -0.28]], 0.038), hair); add(H, ball(0.0385, 14, 10), hair, 0, -0.09, -0.28).scale.set(1, 1.8, 1); } else for (const s of [-1, 1]) add(H, tube([[s * 0.17, 0.24, -0.09], [s * 0.18, 0.08, -0.1], [s * 0.14, -0.05, -0.12]], 0.055), hair);
+  if (OWNHAIR.has(style)) { if (!hat) ownhair(H, style); else if (style === 'curly') for (let i = 0; i < 11; i++) { const p = onHead(Math.PI + i / 10 * Math.PI, 1.75, 0.215); add(H, ball(0.055, 12, 8), hair, p[0], p[1] - 1.24, p[2]); } }
+  else if (style === 'bun') { add(H, ball(0.095, 18, 12), hair, 0, hat ? 0.2 : 0.56, hat ? -0.27 : -0.14); add(H, donut(0.062, 0.017, 24), T, 0, hat ? 0.22 : 0.5, hat ? -0.225 : -0.115, hat ? 0.2 : Math.PI / 2 - 0.4); }
+  else if (!(hat && (style === 'tail' || style === 'long'))) hairstyle(H, style, hat); else if (style === 'tail') { add(H, tube([[0, 0.2, -0.26], [0, 0.1, -0.29], [0.01, 0, -0.27], [0, -0.09, -0.28]], 0.038), hair); add(H, ball(0.0385, 14, 10), hair, 0, -0.09, -0.28).scale.set(1, 1.8, 1); } else for (const s of [-1, 1]) add(H, tube([[s * 0.17, 0.24, -0.09], [s * 0.18, 0.08, -0.1], [s * 0.14, -0.05, -0.12]], 0.055), hair);
   const R = fist(B.foreR, -1), L = fist(B.foreL, 1);
+  if (W.hat !== 'none') wearHat(H, W.hat, T, D); wearFace(H, W.face, T); wearBack(B, W.back, T, D);
+  const K = W.hat === 'none' ? H : new THREE.Group(); if (W.back !== 'none') B = { ...B, cape: new THREE.Group() }; // shop things replace the outfit's own hat and cape
   if (cls === 'knight') {
     gorget(B, steel, rim); shoulders(B, steel, rim); bracers(B, steel, rim); knees(B, steel, rim); sword(R, lvl); cape(B, T, lvl >= 2 ? gold : null, 0.8);
     const sh = group(B.foreL, 0.1, -0.13, 0.02, 0, Math.PI / 2), pts = []; for (let i = 0; i <= 10; i++) pts.push([-0.17 + 0.34 * i / 10, 0.2 + 0.012 * Math.cos(i / 10 * Math.PI * 2)]); for (const [x, y] of [[0.172, 0.02], [0.14, -0.1], [0.075, -0.2], [0, -0.265], [-0.075, -0.2], [-0.14, -0.1], [-0.172, 0.02]]) pts.push([x, y]);
     add(sh, plate(pts, 0.018, 0.012), rim); add(sh, plate(pts.map(([x, y]) => [x * 0.87, y * 0.87 - 0.004]), 0.034, 0.006), T); add(sh, plate([[-0.02, 0.16], [0.02, 0.16], [0.02, -0.2], [-0.02, -0.2]], 0.05, 0.003), white); add(sh, plate([[-0.13, 0.06], [0.13, 0.06], [0.13, 0.02], [-0.13, 0.02]], 0.05, 0.003), white); add(sh, ball(0.028, 16, 10), gold, 0, 0.04, 0.03);
-    if (lvl >= 3) { const c = group(H, 0, 0.44, -0.035, -0.12); add(c, cyl(0.226, 0.232, 0.035, 40).translate(0, 0, 0), gold); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; add(c, new THREE.ConeGeometry(0.03, 0.07, 4), gold, Math.sin(a) * 0.222, 0.048, Math.cos(a) * 0.222); add(c, ball(0.011, 10, 8), i % 2 ? T : white, Math.sin(a) * 0.222, 0.088, Math.cos(a) * 0.222); } }
+    if (lvl >= 3) { const c = group(K, 0, 0.44, -0.035, -0.12); add(c, cyl(0.226, 0.232, 0.035, 40).translate(0, 0, 0), gold); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; add(c, new THREE.ConeGeometry(0.03, 0.07, 4), gold, Math.sin(a) * 0.222, 0.048, Math.cos(a) * 0.222); add(c, ball(0.011, 10, 8), i % 2 ? T : white, Math.sin(a) * 0.222, 0.088, Math.cos(a) * 0.222); } }
   }
   if (cls === 'attacker') {
-    const h = shell(H, steel, rim); const crest = []; for (let i = 0; i <= 18; i++) { const a = 0.62 + 1.95 * i / 18; crest.push([Math.cos(a) * 0.36, Math.sin(a) * 0.36]); } for (let i = 18; i >= 0; i--) { const a = 0.62 + 1.95 * i / 18; crest.push([Math.cos(a) * 0.245, Math.sin(a) * 0.245]); }
-    add(h, plate(crest, 0.03, 0.012), T, 0, 0, 0, 0, -Math.PI / 2); add(h, new THREE.TorusGeometry(0.25, 0.012, 8, 40, 2.6), gold, 0, 0, 0, 0, -Math.PI / 2, 0).rotation.set(0, -Math.PI / 2, 0); add(H, plate([[-0.014, 0.05], [0.014, 0.05], [0.01, -0.05], [-0.01, -0.05]], 0.012), rim, 0, 0.375, 0.205, -0.15);
+    const h = shell(K, steel, rim); const crest = []; for (let i = 0; i <= 18; i++) { const a = 0.62 + 1.95 * i / 18; crest.push([Math.cos(a) * 0.36, Math.sin(a) * 0.36]); } for (let i = 18; i >= 0; i--) { const a = 0.62 + 1.95 * i / 18; crest.push([Math.cos(a) * 0.245, Math.sin(a) * 0.245]); }
+    add(h, plate(crest, 0.03, 0.012), T, 0, 0, 0, 0, -Math.PI / 2); add(h, new THREE.TorusGeometry(0.25, 0.012, 8, 40, 2.6), gold, 0, 0, 0, 0, -Math.PI / 2, 0).rotation.set(0, -Math.PI / 2, 0); add(K, plate([[-0.014, 0.05], [0.014, 0.05], [0.01, -0.05], [-0.01, -0.05]], 0.012), rim, 0, 0.375, 0.205, -0.15);
     gorget(B, steel, rim); shoulders(B, steel, gold, 1.1); bracers(B, steel, gold); knees(B, steel, gold); cape(B, T, gold, 0.92, 1.1); sword(R, lvl, 1.12); sword(L, lvl, 0.8);
   }
   if (cls === 'medic') {
-    shell(H, white, T, { open: 0.95, brow: 0.98, r: 0.252 }); cross(H, green, 0.075, 0, 0.5, 0.17, -0.85); robe(B, white, T, 0.36, 0.25);
+    shell(K, white, T, { open: 0.95, brow: 0.98, r: 0.252 }); cross(K, green, 0.075, 0, 0.5, 0.17, -0.85); robe(B, white, T, 0.36, 0.25);
     add(C, plate([[-0.05, -0.075], [0.05, -0.075], [0.05, 0.075], [-0.05, 0.075]], 0.004), white, 0.09, 0.2, 0.118, 0, 0.25); cross(C, green, 0.07, 0.09, 0.2, 0.128, 0, 0.25);
     add(C, tube([[-0.13, 0.32, 0.075], [-0.05, 0.24, 0.142], [0.05, 0.13, 0.152], [0.14, 0.02, 0.142], [0.215, -0.05, 0.03], [0.14, 0.02, -0.15], [0.05, 0.13, -0.155], [-0.05, 0.24, -0.135], [-0.13, 0.32, -0.08], [-0.15, 0.352, 0]], 0.013, true, 80), hide);
     const bag = group(B.hips, 0.24, -0.06, 0.02, 0, 0, 0.12); add(bag, plate([[-0.09, -0.075], [0.09, -0.075], [0.09, 0.075], [-0.09, 0.075]], 0.06, 0.012), hide, 0, 0, 0, 0, Math.PI / 2); add(bag, plate([[-0.092, -0.01], [0.092, -0.01], [0.092, 0.078], [-0.092, 0.078]], 0.072, 0.012), M('#8a5430', 0.55, 0, 0, 4), 0, 0.006, 0, 0, Math.PI / 2); cross(bag, white, 0.07, 0.056, 0.035, 0, 0, Math.PI / 2); for (const z of [-0.06, 0, 0.06]) add(B.hips, cyl(0.016, 0.016, 0.06, 12), z ? glowG : glowB, -0.19 - Math.abs(z) * -0.3, 0.035, z + 0.02);
@@ -264,7 +312,7 @@ function dress(B, cls, team, lvl, look) {
     add(w, tube([[0, 0.012, 0.7], [0, 0.085, 0.76], [0, 0.09, 0.86], [0, 0.02, 0.92], [0, -0.06, 0.89], [0, -0.075, 0.8]], 0.014, false, 30), rim); add(w, new THREE.OctahedronGeometry(0.05 + lvl * 0.006, 1), lvl >= 3 ? goldBlade : glowG, 0, 0.005, 0.82).scale.z = 1.25;
   }
   if (cls === 'speedster') {
-    const band = add(H, donut(0.226, 0.017, 48), T, 0, 0.4, -0.032, Math.PI / 2 - 0.2); band.scale.set(1.02, 1, 1.6); for (const s of [-1, 1]) { const g = group(H, s * 0.068, 0.445, 0.158, -0.42, s * 0.36); add(g, cyl(0.053, 0.056, 0.035, 26), black, 0, 0, 0, Math.PI / 2); add(g, donut(0.052, 0.009, 28), rim, 0, 0, 0.018); add(g, sph(0.052, 22, 8, 0, Math.PI * 2, 0, 1.2).scale(1, 0.4, 1), glass, 0, 0, 0, Math.PI / 2); }
+    const band = add(K, donut(0.226, 0.017, 48), T, 0, 0.4, -0.032, Math.PI / 2 - 0.2); band.scale.set(1.02, 1, 1.6); for (const s of [-1, 1]) { const g = group(K, s * 0.068, 0.445, 0.158, -0.42, s * 0.36); add(g, cyl(0.053, 0.056, 0.035, 26), black, 0, 0, 0, Math.PI / 2); add(g, donut(0.052, 0.009, 28), rim, 0, 0, 0.018); add(g, sph(0.052, 22, 8, 0, Math.PI * 2, 0, 1.2).scale(1, 0.4, 1), glass, 0, 0, 0, Math.PI / 2); }
     const wrap = add(C, donut(0.1, 0.034), sun, 0, 0.35, 0, Math.PI / 2 + 0.12); wrap.scale.set(1.1, 1, 1.15); add(C, donut(0.108, 0.024), sun, 0.004, 0.318, 0.01, Math.PI / 2 + 0.3);
     for (const [x, l, r] of [[0.05, 0.5, 0.14], [-0.05, 0.4, -0.12]]) { const g = new THREE.PlaneGeometry(0.085, l, 3, 12), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const t = 0.5 - a.getY(i) / l; a.setXYZ(i, a.getX(i) * (1 + t * 0.3), -t * l, -0.03 - Math.sin(t * 7) * 0.03); } g.computeVertexNormals(); add(B.cape, g, sun, x, 0.02, 0, 0.1, 0, r); }
     add(C, plate([[0.02, 0.09], [-0.055, -0.012], [-0.008, -0.012], [-0.026, -0.09], [0.055, 0.02], [0.008, 0.02], [0.045, 0.09]], 0.012, 0.004), sun, -0.075, 0.2, 0.128, -0.1, -0.15).scale.setScalar(0.75);
@@ -272,8 +320,8 @@ function dress(B, cls, team, lvl, look) {
     bracers(B, black, sun); sword(R, lvl, 0.82);
   }
   if (cls === 'archer') {
-    const h = shell(H, D, rim, { open: 1.02, brow: 0.9, low: 2.15, r: 0.256 }); add(h, new THREE.ConeGeometry(0.17, 0.3, 24, 1, true), D, 0, 0.09, -0.24, -2.15); add(C, lathe([[0.215, 0.23], [0.19, 0.29], [0.13, 0.34], [0.1, 0.375]]), D).scale.z = 0.78; add(C, donut(0.215, 0.009, 44), rim, 0, 0.23, 0, Math.PI / 2).scale.y = 0.78;
-    for (const [x, m] of [[0, white], [0.03, T]]) add(H, plate([[0, 0], [0.03, 0.06], [0.026, 0.17], [0, 0.23], [-0.018, 0.12]], 0.004, 0.003), m, 0.2 - x * 0.4, 0.42 + x, -0.06, -0.5, Math.PI / 2, 0.1);
+    const h = shell(K, D, rim, { open: 1.02, brow: 0.9, low: 2.15, r: 0.256 }); add(h, new THREE.ConeGeometry(0.17, 0.3, 24, 1, true), D, 0, 0.09, -0.24, -2.15); add(C, lathe([[0.215, 0.23], [0.19, 0.29], [0.13, 0.34], [0.1, 0.375]]), D).scale.z = 0.78; add(C, donut(0.215, 0.009, 44), rim, 0, 0.23, 0, Math.PI / 2).scale.y = 0.78;
+    for (const [x, m] of [[0, white], [0.03, T]]) add(K, plate([[0, 0], [0.03, 0.06], [0.026, 0.17], [0, 0.23], [-0.018, 0.12]], 0.004, 0.003), m, 0.2 - x * 0.4, 0.42 + x, -0.06, -0.5, Math.PI / 2, 0.1);
     const q = group(C, -0.06, 0.12, -0.185, 0.12, 0, -0.42); add(q, cyl(0.058, 0.045, 0.42, 22), hide); for (const y of [0.2, 0.02, -0.19]) add(q, donut(0.06 - (0.2 - y) * 0.03, 0.008, 26), rim, 0, y, 0, Math.PI / 2);
     for (let i = 0; i < 6; i++) { const a = i * 1.05, x = Math.sin(a) * 0.03, z = Math.cos(a) * 0.03, y = 0.3 + (i % 3) * 0.018; add(q, cyl(0.0045, 0.0045, 0.3, 6), wood, x, y - 0.08, z); for (let k = 0; k < 3; k++) add(q, plate([[0, -0.035], [0.018, -0.02], [0.018, 0.03], [0, 0.04]], 0.001, 0.001), i % 2 ? white : T, x, y + 0.04, z, 0, k * 2.1); }
     add(C, tube([[0.13, 0.32, 0.075], [0.05, 0.24, 0.142], [-0.05, 0.13, 0.15], [-0.14, 0.02, 0.14], [-0.2, -0.02, 0], [-0.1, 0.05, -0.15], [0.05, 0.24, -0.14], [0.13, 0.32, -0.07]], 0.013, true, 70), hide);
@@ -281,7 +329,7 @@ function dress(B, cls, team, lvl, look) {
     add(w, tube(bow, 0.0145, false, 60), lvl >= 3 ? goldBlade : wood); add(w, cyl(0.021, 0.021, 0.13, 14), hide); for (const y of [0.09, -0.09]) add(w, donut(0.02, 0.006, 16), rim, 0, y, 0.026, Math.PI / 2); add(w, tube([[0, 0.495, -0.115], [0, 0, -0.118], [0, -0.495, -0.115]], 0.003, false, 4), cream);
   }
   if (cls === 'guardian') {
-    const h = shell(H, steel, rim, { open: 0.72, brow: 1.18, low: 2.2, r: 0.258 }); add(h, new THREE.TorusGeometry(0.26, 0.016, 8, 40, Math.PI), rim, 0, 0, 0).rotation.set(0, Math.PI / 2, 0); add(H, plate([[-0.016, 0.07], [0.016, 0.07], [0.012, -0.055], [-0.012, -0.055]], 0.014), rim, 0, 0.34, 0.222, -0.05);
+    const h = shell(K, steel, rim, { open: 0.72, brow: 1.18, low: 2.2, r: 0.258 }); add(h, new THREE.TorusGeometry(0.26, 0.016, 8, 40, Math.PI), rim, 0, 0, 0).rotation.set(0, Math.PI / 2, 0); add(K, plate([[-0.016, 0.07], [0.016, 0.07], [0.012, -0.055], [-0.012, -0.055]], 0.014), rim, 0, 0.34, 0.222, -0.05);
     for (const s of [-1, 1]) { add(h, tube([[s * 0.24, 0.05, 0.02], [s * 0.34, 0.09, 0.03], [s * 0.37, 0.2, 0.04], [s * 0.33, 0.3, 0.06]], 0.028, false, 24), cream); add(h, ball(0.028, 12, 8), gold, s * 0.33, 0.3, 0.06).scale.y = 1.6; add(h, donut(0.045, 0.014, 22), gold, s * 0.245, 0.05, 0.02, 0, Math.PI / 2); }
     gorget(B, steel, gold); shoulders(B, steel, gold, 1.38); bracers(B, steel, gold); knees(B, steel, gold); cape(B, D, rim, 0.7, 1.15);
     const sh = group(B.foreL, 0.12, -0.08, 0.06, 0, Math.PI / 2), o = [[-0.24, 0.36], [0, 0.42], [0.24, 0.36], [0.255, 0], [0.21, -0.36], [0, -0.46], [-0.21, -0.36], [-0.255, 0]], sc = (a, b) => o.map(([x, y]) => [x * a, y * b]);
@@ -289,7 +337,7 @@ function dress(B, cls, team, lvl, look) {
     const w = group(R, -0.012); add(w, cyl(0.017, 0.019, 0.62, 12), wood, 0, 0, 0.14, Math.PI / 2); for (const z of [-0.15, 0.3]) add(w, donut(0.02, 0.007, 16), gold, 0, 0, z); add(w, ball(0.085, 20, 14), lvl >= 3 ? goldBlade : steel, 0, 0, 0.47); for (let i = 0; i < 6; i++) add(w, plate([[-0.05, 0.05], [0.05, 0.05], [0.065, 0.13], [-0.065, 0.13]], 0.012, 0.004), lvl >= 3 ? goldBlade : steel, 0, 0, 0.47, 0, 0, 0).rotation.set(0, Math.PI / 2, i * Math.PI / 3, 'ZYX');
   }
   if (cls === 'wizard') {
-    const h = group(H, 0, 0.385, -0.035, -0.2), bend = lathe([[0.42, 0], [0.4, 0.012], [0.25, 0.05], [0.232, 0.07], [0.2, 0.18], [0.14, 0.33], [0.085, 0.48], [0.03, 0.62], [0, 0.66]], 44), a = bend.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i), t = Math.max(0, y - 0.25), an = Math.atan2(a.getX(i), a.getZ(i)); a.setZ(i, a.getZ(i) - t * t * 1.5); a.setX(i, a.getX(i) + t * t * 0.5); if (y < 0.03) a.setY(i, y + Math.sin(an * 2 + 0.6) * 0.03); } bend.computeVertexNormals();
+    const h = group(K, 0, 0.385, -0.035, -0.2), bend = lathe([[0.42, 0], [0.4, 0.012], [0.25, 0.05], [0.232, 0.07], [0.2, 0.18], [0.14, 0.33], [0.085, 0.48], [0.03, 0.62], [0, 0.66]], 44), a = bend.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i), t = Math.max(0, y - 0.25), an = Math.atan2(a.getX(i), a.getZ(i)); a.setZ(i, a.getZ(i) - t * t * 1.5); a.setX(i, a.getX(i) + t * t * 0.5); if (y < 0.03) a.setY(i, y + Math.sin(an * 2 + 0.6) * 0.03); } bend.computeVertexNormals();
     add(h, bend, D); add(h, cyl(0.236, 0.243, 0.05, 40), gold, 0, 0.075, 0); const st = []; for (let i = 0; i < 10; i++) { const an = i * Math.PI / 5, r = i % 2 ? 0.022 : 0.052; st.push([Math.sin(an) * r, Math.cos(an) * r]); } add(h, plate(st, 0.012), goldBlade, 0, 0.085, 0.25, -0.1); for (const [x, y, z, s] of [[0.15, 0.2, 0.12, 0.6], [-0.1, 0.28, 0.13, 0.7], [0.02, 0.4, 0.075, 0.5]]) add(h, plate(st, 0.008), gold, x, y, z, -0.35, x * 5).scale.setScalar(s);
     robe(B, D, gold, 0.12, 0.3); add(C, lathe([[0.225, 0.23], [0.19, 0.3], [0.12, 0.35]]), T).scale.z = 0.78; add(C, donut(0.225, 0.011, 44), gold, 0, 0.23, 0, Math.PI / 2).scale.y = 0.78;
     for (const [b, s] of [[B.foreL, 1], [B.foreR, -1]]) add(b, lathe([[0.062, 0.02], [0.085, -0.1], [0.105, -0.17]], 26), D, s * 0.028, 0, 0.004, 0, 0, s * 0.17);
@@ -297,8 +345,8 @@ function dress(B, cls, team, lvl, look) {
     add(B.hips, plate([[-0.06, -0.075], [0.06, -0.075], [0.06, 0.075], [-0.06, 0.075]], 0.04, 0.006), hide, 0.21, -0.06, 0.06, 0, 1.3, 0.1); add(B.hips, plate(st, 0.006), gold, 0.238, -0.06, 0.068, 0, 1.3, 0.1).scale.setScalar(0.8);
   }
   if (cls === 'banker') {
-    const h = group(H, 0, 0.335, -0.035, -0.2); add(h, lathe([[0, 0.36], [0.24, 0.36], [0.252, 0.35], [0.236, 0.2], [0.228, 0.07], [0.33, 0.062], [0.352, 0.085], [0.345, 0.05], [0.22, 0.045]], 48), black); add(h, cyl(0.236, 0.233, 0.055, 44), lvl >= 2 ? gold : T, 0, 0.105, 0);
-    add(H, donut(0.05, 0.006, 30), gold, 0.079, 0.279, 0.212, 0, 0.32); add(H, tube([[0.125, 0.26, 0.19], [0.15, 0.12, 0.17], [0.1, -0.02, 0.13]], 0.003, false, 20), gold); for (const s of [-1, 1]) add(H, tube([[0, 0.192, 0.197], [s * 0.04, 0.19, 0.196], [s * 0.085, 0.215, 0.18]], 0.011, false, 16), hair);
+    const h = group(K, 0, 0.335, -0.035, -0.2); add(h, lathe([[0, 0.36], [0.24, 0.36], [0.252, 0.35], [0.236, 0.2], [0.228, 0.07], [0.33, 0.062], [0.352, 0.085], [0.345, 0.05], [0.22, 0.045]], 48), black); add(h, cyl(0.236, 0.233, 0.055, 44), lvl >= 2 ? gold : T, 0, 0.105, 0);
+    if (W.face === 'none') add(K, donut(0.05, 0.006, 30), gold, 0.079, 0.279, 0.212, 0, 0.32); add(K, tube([[0.125, 0.26, 0.19], [0.15, 0.12, 0.17], [0.1, -0.02, 0.13]], 0.003, false, 20), gold); for (const s of [-1, 1]) add(K, tube([[0, 0.192, 0.197], [s * 0.04, 0.19, 0.196], [s * 0.085, 0.215, 0.18]], 0.011, false, 16), hair);
     for (const s of [-1, 1]) add(C, plate([[0, 0], [0.045, 0.012], [0.05, -0.035], [0, -0.012]].map(([x, y]) => [x * s, y]), 0.014), T, 0, 0.305, 0.115, -0.3); add(C, ball(0.014, 12, 8), gold, 0, 0.298, 0.128);
     add(C, tube([[0.02, 0.06, 0.142], [0.07, 0.02, 0.146], [0.12, 0.05, 0.128]], 0.005, false, 20), gold); const bag = group(B.hips, 0.225, -0.05, -0.02); add(bag, ball(0.1, 24, 18), sack, 0, -0.03, 0).scale.set(1, 1.08, 0.95); add(bag, cyl(0.06, 0.028, 0.06, 20), sack, 0, 0.1, 0); add(bag, donut(0.034, 0.011, 24), gold, 0, 0.072, 0, Math.PI / 2); for (const [x, z] of [[0.02, 0.02], [-0.025, 0], [0.01, -0.025]]) add(bag, cyl(0.03, 0.03, 0.009, 20), gold, x, 0.13, z, 0.6, 0, x * 20); add(bag, cyl(0.036, 0.036, 0.01, 24), gold, 0.096, -0.03, 0.02, 0, 0, Math.PI / 2);
     const w = group(R, -0.012); add(w, cyl(0.013, 0.011, 0.82, 12), black, 0, 0, 0.3, Math.PI / 2); add(w, cyl(0.016, 0.016, 0.05, 12), gold, 0, 0, 0.7, Math.PI / 2); add(w, ball(0.036, 18, 12), lvl >= 3 ? goldBlade : gold, 0, 0, -0.12);
@@ -329,7 +377,7 @@ function outfit(cls, team, lvl, look, detail) {
 const discGeo = new THREE.RingGeometry(0.62, 0.76, 72).rotateX(-Math.PI / 2);
 export const HPW = 1.1; const bar = c => new THREE.Mesh(new THREE.PlaneGeometry(HPW, 0.13), new THREE.MeshBasicMaterial({ color: c }));
 export function makeMan(team, isYou, plain, cls = 'knight', lvl = 1, look = 0) {
-  const hat = HATS.has(cls) ? 'hat' : '', root = new THREE.Group(), body = new THREE.Group(), bones = skeleton(THREE.Bone), mats = materials(look, team, cls);
+  const W = design(look, cls), hat = W.tuck ? 'hat' : '', root = new THREE.Group(), body = new THREE.Group(), bones = skeleton(THREE.Bone), mats = materials(W, team, cls);
   const mesh = new THREE.SkinnedMesh(manGeo['near' + hat], mats.body), gear = new THREE.SkinnedMesh(outfit(cls, team, lvl, look, 0.8), mats.gear);
   body.add(bones[0], mesh, gear); body.updateMatrixWorld(true); const sk = new THREE.Skeleton(bones);
   for (const m of [mesh, gear]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.bind(sk, new THREE.Matrix4()); }
@@ -365,5 +413,6 @@ export function pose(m, speed, swing, air, dead, dt, t) {
   B.hips.position.y = 0.8 + (air ? 0 : Math.abs(Math.cos(m.walk)) * 0.045 * run);
   B.cape.rotation.x = 0.1 + run * 0.75 + Math.sin(t * 7) * 0.05 * run + idle * 0.6;
   m.blink -= dt; if (m.blink < -0.13) m.blink = 1.5 + Math.random() * 3.5; m.u.uOpen.value = dead ? -1 : m.blink < 0 ? -1 + Math.abs(m.blink + 0.065) * 25 : 2;
+  if (m.cheer) { const c = Math.sin(t * 9 + m.root.id); B.armL.rotation.set(-2.7 + c * 0.25, 0, 0.35); B.armR.rotation.set(-2.7 - c * 0.25, 0, -0.35); B.foreL.rotation.x = B.foreR.rotation.x = -0.3; B.hips.position.y += Math.abs(c) * 0.09; }
   m.body.rotation.x += ((dead ? -Math.PI / 2 : 0) - m.body.rotation.x) * Math.min(1, dt * 9); m.body.position.y = dead ? 0.15 : 0;
 }

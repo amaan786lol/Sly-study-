@@ -1,5 +1,5 @@
 // Plays online matches between simulated players on a slow pretend network. Run: node tools/test-net.mjs
-import assert from 'assert'; import '../sim.js'; import '../net.js'; import './mock-room.js';
+import assert from 'assert'; import '../sim.js'; import '../looks.js'; import '../net.js'; import './mock-room.js';
 const { Net } = globalThis.CastleNet, M = globalThis.makeMockRooms(80), DT = 1 / 30;
 const all = [];
 const player = (id, team, cls = 'knight', lvl = 1) => { const u = { id, began: 0, ev: [], who: { name: id, cls, lvl, team } }; u.lobby = M.page(id); u.net = new Net(u.lobby, { begin(s) { u.began++; u.sim = s; }, changed() {} }, () => M.clock.t); all.push(u); return u; };
@@ -54,5 +54,14 @@ await c.net.open(a.net.code, c.who); run(3); assert.equal(c.began, 1, 'a late fr
 
 { // eight people, longest names: still fits in one message
   for (let i = 0; i < 6; i++) { const u = player('extra-peer-label-' + i, i % 2 ? 'red' : 'blue', 'banker', 3); u.who.name = '🏰'.repeat(7); await u.net.open(all.find(u => u.net.host).net.code, u.who); }
+  for (const u of all) u.net.setWho({ look: '7.9.9.7.7.8.4.4.4', ab: 'build' });
   run(4); const h = all.find(u => u.net.host); assert.equal(h.net.sim.fighters.filter(f => f.owner).length, 8, 'eight seats, ninth waits'); }
+{ // abilities, falling, tower captures and designs travel too (a fresh pair of players on Sky Islands)
+  all.length = 0; const d = player('dan', 'red'), e = player('eve', 'blue'); d.who.ab = 'build'; e.who.ab = 'pulse'; e.who.look = '1.2.3.0.0.8.1.4.2'; await d.net.open('', d.who, { mode: 'towers', map: 'sky' }); run(0.5); await e.net.open(d.net.code, e.who); run(2); d.net.start(); run(2);
+  for (const u of all) u.net.sim.think = () => {}; const D = mine(d), E = mine(e), S = d.net.sim, eve = S.fighters[E.id]; S.fighters.forEach(f => { if (f.bot) f.dead = 1e9; f.in = { x: 0, z: 0 }; }); eve.shield = D.shield = 0;
+  assert.equal(eve.look, '1.2.3.0.0.8.1.4.2'); assert.equal(e.net.sim.fighters[E.id].ab, 'pulse'); assert.equal(d.net.sim.castles.length, 5);
+  D.x = -30; D.z = 0; D.yaw = 1; D.acd = 0; D.in.use = true; run(DT); D.in.use = false; run(0.4); assert(e.net.sim.things.length === 1 && e.net.sim.things[0].k === 'wall', 'the wall shows on both'); assert(e.ev.some(v => v.t === 'use' && v.f.id === D.id));
+  E.x = eve.x = eve.tx = -30; E.z = eve.z = eve.tz = 4; D.hp = 100; const x0 = Math.hypot(D.x + 30, D.z - 4); run(0.5); E.acd = eve.acd = 0; E.in.use = true; run(0.9); assert(D.hp < 90 && Math.hypot(D.x - E.x, D.z - E.z) > x0 + 2, 'a shockwave from far away pushes: ' + D.hp);
+  D.x = -30; D.z = 0; D.px = D.pz = 0; E.x = eve.x = eve.tx = 0; E.z = eve.z = eve.tz = 4.5; run(9); assert(S.castles[2].holder === 'blue' && e.net.sim.castles[2].holder === 'blue' && S.score.blue === 2 && e.net.sim.score.blue === 2, 'a tower is taken by someone far away');
+  E.x = eve.x = eve.tx = 0; E.z = eve.z = eve.tz = 30; run(0.3); E.in.z = 1; run(1.9); E.in.z = 0; assert(E.dead > 0 && e.ev.some(v => v.t === 'fell'), 'falling through a gap counts'); run(4); assert(E.dead <= 0 && E.y > -1, 'and you come back'); }
 console.log('online ok. Biggest message', M.page.max, 'of 4096 characters');

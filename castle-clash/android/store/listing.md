@@ -2,7 +2,7 @@
 
 **App name:** Castle Snatchers
 
-**Short description:** Grab the enemy's castles before they grab yours! 8 heroes, 3 maps, no ads.
+**Short description:** Grab the enemy's castles before they grab yours! 8 heroes, 6 maps, no ads.
 
 **Full description:**
 
@@ -20,18 +20,28 @@ PICK YOUR HERO
 
 Win matches, earn coins, and level every hero up to level 3.
 
-THREE WAYS TO PLAY
+MAKE IT YOU
+Choose your skin, hair, eyes and trousers. Then visit the shop for hats, masks, capes, wings and trails, all paid for with coins you win.
+
+FOUR ABILITIES
+Dash away, build a wall, open a shield bubble or push everyone back with a shockwave.
+
+SEVEN WAYS TO PLAY
 • Castle Collect: take all three enemy castles
 • Knight Battle: first team to 50 wins
 • King of the Castle: hold the golden castle
+• Tower Rush: grab the most of five towers in three minutes
+• Home Tower: break theirs before they break yours
+• Tournament: win the qualifiers, then the final, and lift the trophy
+• Fort Rally: race castles on wheels
 
-THREE MAPS
-Green Meadow, Frozen Pass with its speedy ice, and Desert Dunes with its slow quicksand.
+SIX MAPS
+Green Meadow, Frozen Pass with its speedy ice, Desert Dunes with its slow quicksand, Sky Islands high in the clouds, River Run where you can swim, and Temple Leap with its jump pads.
 
 PLAY WITH FRIENDS
 Start an online game, share the 4-letter code and battle with up to 8 people. Or play with a full team of computer players, no internet needed.
 
-No ads and nothing to buy.
+No ads. Nothing costs real money: everything in the shop is bought with coins you win.
 
 | Question in Play Console | Answer |
 |---|---|
@@ -44,4 +54,4 @@ No ads and nothing to buy.
 | Buying things with real money, or gambling | No |
 | Privacy policy | The online server's address with `/privacy` on the end |
 
-Pictures: `icon-512.png`, `banner-1024x500.png` (feature graphic) and the five `screenshot-*.png` files.
+Pictures: `icon-512.png`, `banner-1024x500.png` (feature graphic) and the eight `screenshot-*.png` files.

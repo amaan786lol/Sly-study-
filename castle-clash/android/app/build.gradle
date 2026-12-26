@@ -13,7 +13,7 @@ def web = tasks.register('copyGame', Sync) {
     into layout.buildDirectory.dir('game')
     into('www') {
         from(rootProject.file('..')) {
-            include 'index.html', 'models.js', 'sim.js', 'coins.js', 'net.js', 'music.js', 'relay.js', 'people.js', 'world.js', 'game.js', 'img/**'
+            include 'index.html', 'models.js', 'sim.js', 'race.js', 'looks.js', 'coins.js', 'net.js', 'music.js', 'relay.js', 'people.js', 'world.js', 'rally.js', 'game.js', 'img/**'
             filesMatching('index.html') {
                 filteringCharset = 'UTF-8'
                 filter { String l ->
@@ -38,8 +38,8 @@ android {
         applicationId 'com.castlesnatchers.game' // can never change after the first upload to Google Play
         minSdk 26
         targetSdk 36
-        versionCode 2 // add 1 for every upload
-        versionName '1.1'
+        versionCode 3 // add 1 for every upload
+        versionName '1.2'
         resValue 'string', 'app_name', gameName
     }
     sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('game')]

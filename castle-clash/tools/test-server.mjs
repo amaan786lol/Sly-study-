@@ -1,5 +1,5 @@
 // Plays a real match through the online server, and tries to misuse it. Run: node tools/test-server.mjs http://localhost:8787
-import assert from 'assert'; import '../sim.js'; import '../net.js'; import '../relay.js';
+import assert from 'assert'; import '../sim.js'; import '../looks.js'; import '../net.js'; import '../relay.js';
 const url = process.argv[2], { Net } = globalThis.CastleNet, sleep = ms => new Promise(r => setTimeout(r, ms)), ORIGIN = 'https://appassets.androidplatform.net', socks = [];
 class WS extends WebSocket { constructor(u) { super(u, { headers: { origin: ORIGIN } }); socks.push(this); } }
 const until = async (f, why, ms = 8000) => { for (const t = Date.now(); Date.now() - t < ms; await sleep(30)) if (f()) return; assert.fail('waited too long: ' + why); };
