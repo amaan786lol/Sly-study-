@@ -1,7 +1,7 @@
 // Checks the rules and plays bot-only matches. Run: node tools/test-sim.mjs
 import assert from 'assert';
 import '../sim.js';
-const { Sim, CFG, CLASSES, MAPS, MODES, ABILITIES, TOWER, RUSH, VOID, stats } = globalThis.CastleSim;
+const { LEVELS, Sim, CFG, CLASSES, MAPS, MODES, ABILITIES, TOWER, RUSH, VOID, stats } = globalThis.CastleSim;
 const alone = (team, cls, lvl) => { const s = new Sim(team, null, cls, lvl); s.fighters.forEach(f => { if (f.bot) f.dead = 1e9; }); return s; };
 const DT = 1 / 60;
 
@@ -84,6 +84,12 @@ const rival = (s, x, z) => { const o = s.fighters.find(f => f.team !== s.player.
 { const s = at('river', 'battle'), p = s.player; p.x = 0; p.z = 26; go(s, 3); assert(p.y < -1.5 && s.wet(p), 'under water'); p.in.x = 1; p.in.jump = true; go(s, 6); assert(p.x > MAPS.river.river.half && p.y > -0.1, 'climbed out'); }
 { const s = at('temple', 'battle'), p = s.player, d = MAPS.temple.pads[0]; p.x = d.x; p.z = d.z; p.in.x = 1; p.in.z = 0; const ev = go(s, 0.6); assert(ev.some(e => e.t === 'pad') && p.y > 2, 'flying');
   const q = MAPS.temple.switches[0], t = at('temple', 'battle'); t.player.x = q.x; t.player.z = q.z; const e2 = go(t, 0.1); assert(e2.some(e => e.t === 'switch') && t.rush.blue > RUSH.time - 1 && t.rush.red === 0); }
+// difficulty: only the computer rivals change, never your own team
+assert.deepEqual(Object.values(LEVELS).map(l => l.coins), [15, 25, 35, 100]);
+{ const L = ['easy', 'medium', 'hard', 'impossible'].map(level => { const s = new Sim('blue', null, 'knight', 1, { mode: 'battle', level }), p = s.player, o = s.fighters.find(f => f.team === 'red' && f.cls === 'knight'), m = s.fighters.find(f => f.team === 'blue' && f.bot); o.shield = p.shield = 0;
+    s.strike(o, p, 34, 0, 0); s.strike(p, o, 34, 0, 0); assert(Math.abs(s.power(m) - CFG.botDamage / CFG.playerDamage) < 1e-9 && m.lvl === 1, 'team mates stay the same'); assert.equal(new Sim('blue', JSON.parse(JSON.stringify(s.save()))).level, level); return [100 - p.hp, 100 - o.hp]; });
+  for (let i = 1; i < 4; i++) assert(L[i][0] > L[i - 1][0] && L[i][1] < L[i - 1][1], 'each level hits harder and falls slower'); assert(Math.abs(L[0][0] - 13) < 1e-9 && L[0][1] === 34);
+  assert.equal(new Sim('red', null, 'knight', 1, { level: 'constructor' }).level, 'easy'); const b = new Sim(null, null, 'knight', 1, { level: 'impossible' }); assert(b.fighters.every(f => f.lvl === 1 && b.power(f) < 0.4), 'online stays fair'); }
 console.log('rules ok');
 
 // bot-only matches. "node tools/test-sim.mjs king snow" plays one pairing 60 times; "king" every map 12 times; with no names, everything.

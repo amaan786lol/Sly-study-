@@ -35,6 +35,9 @@ SEVEN WAYS TO PLAY
 • Tournament: win the qualifiers, then the final, and lift the trophy
 • Fort Rally: race castles on wheels
 
+FOUR DIFFICULTY LEVELS
+Easy, Medium, Hard and Impossible. The tougher the rivals, the more coins you win.
+
 SIX MAPS
 Green Meadow, Frozen Pass with its speedy ice, Desert Dunes with its slow quicksand, Sky Islands high in the clouds, River Run where you can swim, and Temple Leap with its jump pads.
 

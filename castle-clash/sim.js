@@ -30,6 +30,14 @@ const ABILITIES = {
   pulse: { name: 'Shockwave', price: 35, wait: 12, r: 8, damage: 20, about: 'Rings that knock every rival back' },
 };
 const BOT_ABILITY = ['dash', 'build', 'shield', 'pulse'];
+// How good the rivals are when you play the computer. coins: for a win. damage, speed: times normal. armor: share of damage they take. wait: seconds between hits, times normal.
+// pierce: heavy armor cannot block more than this lets it. lvl: the level of their heroes. back: seconds until a beaten rival returns. pace: how fast they drive in Fort Rally.
+const LEVELS = {
+  easy: { name: 'Easy', coins: 15, damage: 1, speed: 1, armor: 1, wait: 1, lvl: 1, back: 5, pace: 0, about: 'Relaxed rivals. A good place to start.' },
+  medium: { name: 'Medium', coins: 25, damage: 1.25, speed: 1.05, armor: 0.85, wait: 0.95, lvl: 1, back: 5, pace: 0.02, about: 'Rivals hit harder and run a little faster.' },
+  hard: { name: 'Hard', coins: 35, damage: 1.4, speed: 1.08, armor: 0.76, wait: 0.9, lvl: 1, back: 5, pace: 0.032, about: 'Quick, tough rivals. Bring your best hero.' },
+  impossible: { name: 'Impossible', coins: 100, damage: 1.6, speed: 1.14, armor: 0.62, wait: 0.82, lvl: 2, back: 4, pace: 0.055, pierce: 0.4, about: 'Level 2 rivals at full power. Very, very hard to win.' },
+};
 const HEAL_RANGE = 8;
 const BOT_CLASS = ['knight', 'archer', 'medic', 'guardian']; // computer players: the same four on each team
 const stats = (cls, lvl = 1) => ({ ...BASE, ...(CLASSES[cls] || CLASSES.knight).levels[lvl - 1] });
@@ -100,6 +108,7 @@ class Sim {
     this.events = []; this.shots = []; this.things = []; this.nid = 0; this.rush = { red: 0, blue: 0 }; this.sw = (MAPS[this.map].switches || []).map(() => 0);
     if (saved) { const { mode, map, ...rest } = saved; Object.assign(this, rest); return; }
     this.playerTeam = playerTeam;   // null = bots only
+    this.level = Object.hasOwn(LEVELS, setup.level) ? setup.level : 'easy';
     this.time = 0; this.winner = null;
     this.castles = [];
     if (this.mode === 'towers') TOWERS.forEach(([x, z, home], i) => this.castles.push({ team: null, tower: true, i, goal: true, holder: home || null, by: null, x, z, half: TOWER.half, ring: TOWER.ring, progress: 0, collected: false, state: 'idle' }));
@@ -110,7 +119,7 @@ class Sim {
     if (this.mode === 'king') this.castles.push({ team: null, i: 0, goal: true, holder: null, x: 0, z: 0, progress: 0, collected: false, state: 'idle' });
     this.fighters = [];
     for (const team of TEAMS) for (let i = 0; i < CFG.teamSize; i++) {
-      const f = { id: this.fighters.length, team, slot: i, name: NAMES[team][i], bot: !(team === playerTeam && i === 0), cls: BOT_CLASS[i], lvl: 1, healing: 0, healed: 0,
+      const f = { id: this.fighters.length, team, slot: i, name: NAMES[team][i], bot: !(team === playerTeam && i === 0), cls: BOT_CLASS[i], lvl: playerTeam && team !== playerTeam ? LEVELS[this.level].lvl : 1, healing: 0, healed: 0,
         x: 0, z: 0, y: 0, vy: 0, yaw: 0, speed: 0, hp: 100, dead: 0, cd: 0, swing: 0, hurt: 99, kills: 0, shield: 0, swc: 0, sp: 0, by: -1, // swc, sp: how many swings and spawns so far (online play)
         ab: BOT_ABILITY[i], acd: 5 + Math.random() * 8, uses: 0, dash: 0, px: 0, pz: 0, boost: false, look: '',
         in: { x: 0, z: 0, attack: false, jump: false, use: false }, ai: { t: 0, gx: 0, gz: 0, stuck: 0, side: 1, castle: -1, foe: -1 } };
@@ -118,7 +127,8 @@ class Sim {
       this.spawn(f); this.fighters.push(f);
     }
   }
-  save() { const { playerTeam, time, winner, castles, fighters, mode, map, score, things, nid, rush, sw } = this; return { playerTeam, time, winner, castles, fighters, mode, map, score, things, nid, rush, sw }; }
+  boss(f) { return f.bot && this.playerTeam && f.team !== this.playerTeam ? LEVELS[this.level] || LEVELS.easy : LEVELS.easy; }
+  save() { const { level, playerTeam, time, winner, castles, fighters, mode, map, score, things, nid, rush, sw } = this; return { level, playerTeam, time, winner, castles, fighters, mode, map, score, things, nid, rush, sw }; }
   get left() { const l = MODES[this.mode].limit; return l ? Math.max(0, l - this.time) : null; } // seconds on the clock
   wet(f) { return !!MAPS[this.map].river && f.y < -0.7; }
   zone(f) { return MAPS[this.map].zones.find(o => Math.hypot(f.x - o.x, f.z - o.z) < o.r); }
@@ -181,7 +191,7 @@ class Sim {
   safe(o, f) { return this.things.some(d => d.k === 'dome' && d.team === o.team && Math.hypot(o.x - d.x, o.z - d.z) < ABILITIES.shield.r && Math.hypot(f.x - d.x, f.z - d.z) > ABILITIES.shield.r); }
   move(f, dt) {
     const i = f.in, len = Math.hypot(i.x, i.z), k = len > 1 ? 1 / len : 1;
-    const max = (f.bot ? CFG.botSpeed : CFG.playerSpeed) * stats(f.cls, f.lvl).speed * (f.swing > 0 ? 0.55 : 1) * (f.y < 0.3 ? this.zone(f)?.k ?? 1 : 1);
+    const max = (f.bot ? CFG.botSpeed * this.boss(f).speed : CFG.playerSpeed) * stats(f.cls, f.lvl).speed * (f.swing > 0 ? 0.55 : 1) * (f.y < 0.3 ? this.zone(f)?.k ?? 1 : 1);
     const wet = this.wet(f); let vx = i.x * k * max, vz = i.z * k * max;
     if (wet) { vx *= 0.6; vz *= 0.6; } if (this.rush[f.team] > 0) { vx *= RUSH.speed; vz *= RUSH.speed; }
     if (f.boost) { const l = Math.hypot(vx, vz) || 1; vx *= 14.5 / l; vz *= 14.5 / l; }
@@ -239,7 +249,7 @@ class Sim {
     if (f.hurt > 4 && f.hp < 100) f.hp = Math.min(100, f.hp + 14 * dt);
     if (f.in.attack && f.cd <= 0) {
       this.face(f);
-      f.swing = 0.4; f.hit = false; f.swc++; f.cd = f.bot ? 0.95 + Math.random() * 0.35 : k.wait;
+      f.swing = 0.4; f.hit = false; f.swc++; f.cd = f.bot ? (0.95 + Math.random() * 0.35) * this.boss(f).wait : k.wait;
       this.events.push({ t: 'swing', f });
     }
     if (f.swing > 0) {
@@ -257,18 +267,18 @@ class Sim {
       }
     }
   }
-  power(f) { return (f.bot ? CFG.botDamage / CFG.playerDamage : 1) * (this.rush[f.team] > 0 ? RUSH.damage : 1); }
+  power(f) { return (f.bot ? CFG.botDamage / CFG.playerDamage * this.boss(f).damage : 1) * (this.rush[f.team] > 0 ? RUSH.damage : 1); }
   smash(f, c, damage) { // Home Tower: walls take damage
-    const n = damage * this.power(f); c.progress = Math.min(1, c.progress + n / TOWER.hp); if (c.hot <= 0 && c.progress > 0.02) this.events.push({ t: 'alarm', c }); c.hot = 6; c.state = 'collecting';
+    const n = damage * this.power(f) * (this.playerTeam && c.team !== this.playerTeam ? (LEVELS[this.level] || LEVELS.easy).armor : 1); c.progress = Math.min(1, c.progress + n / TOWER.hp); if (c.hot <= 0 && c.progress > 0.02) this.events.push({ t: 'alarm', c }); c.hot = 6; c.state = 'collecting';
     this.score[f.team] = Math.round(c.progress * 1000) / 10; this.events.push({ t: 'smash', f, c, n });
     if (c.progress >= 1 && !this.winner) { c.collected = true; c.state = 'collected'; this.score[f.team] = 100; this.winner = f.team; this.events.push({ t: 'collected', c }, { t: 'win' }); }
   }
   strike(f, o, damage, dx, dz) {
     if (this.safe(o, f)) { this.events.push({ t: 'safe', o }); return; }
-    const n = damage * this.power(f) * stats(o.cls, o.lvl).armor; o.hp -= n; o.hurt = 0;
+    const n = damage * this.power(f) * Math.max(stats(o.cls, o.lvl).armor, this.boss(f).pierce || 0) * this.boss(o).armor; o.hp -= n; o.hurt = 0;
     o.x += dx * 0.5; o.z += dz * 0.5; this.block(o);
     this.events.push({ t: 'hit', f, o, n });
-    if (o.hp <= 0.01) { o.hp = 0; o.dead = CFG.respawn; o.swing = 0; o.speed = 0; o.by = f.id; f.kills++; this.events.push({ t: 'defeat', f, o }); if (this.mode === 'battle') this.addScore(f.team, 1); }
+    if (o.hp <= 0.01) { o.hp = 0; o.dead = this.boss(o).back; o.swing = 0; o.speed = 0; o.by = f.id; f.kills++; this.events.push({ t: 'defeat', f, o }); if (this.mode === 'battle') this.addScore(f.team, 1); }
   }
   // ---- arrows and magic ----
   face(f) { const foe = this.target(f); if (foe) f.yaw = Math.atan2(foe.x - f.x, foe.z - f.z); }
@@ -469,5 +479,5 @@ class Sim {
     f.in.x = dx; f.in.z = dz;
   }
 }
-globalThis.CastleSim = { BOT_CLASS, BOT_ABILITY, ABILITIES, TOWER, RUSH, VOID, height, Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats, TEAMS, other };
+globalThis.CastleSim = { LEVELS, BOT_CLASS, BOT_ABILITY, ABILITIES, TOWER, RUSH, VOID, height, Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats, TEAMS, other };
 }

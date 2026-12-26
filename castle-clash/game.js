@@ -4,7 +4,7 @@ import { makeWorld, setSky, skyDome, slabColor } from './world.js';
 import { makeCar, makeRally } from './rally.js';
 import { makeMan, pose, RGB, HPW } from './people.js';
 const { Race, CAR, LAPS } = globalThis.CastleRace, { SKINS, HAIRS, EYES, PANTS, STYLES, ITEMS, STORE, PARTS, read, write, PLAIN, rank } = globalThis.CastleLooks;
-const { ABILITIES, RUSH, TOWER, VOID, Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats } = globalThis.CastleSim, Wallet = globalThis.Wallet, { Net, madeUp, allowed, cleanName, cleanCode } = globalThis.CastleNet, MODELS = globalThis.MODELS;
+const { LEVELS, ABILITIES, RUSH, TOWER, VOID, Sim, CFG, CLASSES, MAPS, MODES, HEAL_RANGE, stats } = globalThis.CastleSim, Wallet = globalThis.Wallet, { Net, madeUp, allowed, cleanName, cleanCode } = globalThis.CastleNet, MODELS = globalThis.MODELS;
 const icon = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const ICON = { knight: 'sword', attacker: 'swords', medic: 'cross', speedster: 'bolt', archer: 'bow', guardian: 'shield', wizard: 'wand', banker: 'coin' }, MODEI = { collect: 'castle', battle: 'swords', king: 'crown', towers: 'tower', siege: 'shield', rally: 'car', cup: 'trophy' }, ABI = { dash: 'dash', build: 'wall', shield: 'dome', pulse: 'rings' };
 // Two games live only here: a race and a tournament. Everything in MODES can also be played online.
@@ -91,8 +91,8 @@ function makeCastle(team) {
 const wood = new THREE.MeshStandardMaterial({ color: '#6b4226', roughness: 0.75 });
 
 // ---------- maps and modes ----------
-const setup = { mode: 'collect', map: 'meadow', team: 'red' }; // remembered in this browser, only for convenience
-try { const o = JSON.parse(localStorage.getItem('castle-clash-setup')); if (GAMES[o?.mode]) setup.mode = o.mode; if (MAPS[o?.map]) setup.map = o.map; if (o?.team === 'blue') setup.team = 'blue'; } catch { /* use the defaults */ }
+const setup = { mode: 'collect', map: 'meadow', team: 'red', level: 'easy' }; // remembered in this browser, only for convenience
+try { const o = JSON.parse(localStorage.getItem('castle-clash-setup')); if (GAMES[o?.mode]) setup.mode = o.mode; if (MAPS[o?.map]) setup.map = o.map; if (o?.team === 'blue') setup.team = 'blue'; if (Object.hasOwn(LEVELS, o?.level)) setup.level = o.level; } catch { /* use the defaults */ }
 let world = null, worldId = '';
 function showMap(id, plain) { // plain: the ground behind the title screen, with no gaps or river
   const m = MAPS[id], cut = plain && (m.void || m.river), key = id + (cut ? '-plain' : ''); if (key === worldId) return;
@@ -195,11 +195,11 @@ function leaveTrail(id, x, y, z, yaw, dt, who, drift = 0) {
 const starGeo = (() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? 0.45 : 1; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } return new THREE.ShapeGeometry(s); })();
 function clearMatch() { rally?.dispose(); if (rally) worldId = ''; rally = race = null; clearEnd(); if (view) { scene.remove(view.g); view.men.forEach(m => m.dispose()); view.shots.forEach(m => scene.remove(m)); view.things.forEach(m => scene.remove(m)); } view = null; fx.splice(0).forEach(f => scene.remove(f.m)); sparks.splice(0).forEach(s => scene.remove(s.m)); }
 function start(t, saved) {
-  const lvl = Math.max(1, Wallet.level(played)), kit = { ab: Wallet.ability, look: Wallet.look }; team = t; trying = null;
+  const lvl = Math.max(1, Wallet.level(played)), kit = { ab: Wallet.ability, look: Wallet.look, level: setup.level }; team = t; trying = null;
   if (!saved && setup.mode === 'cup' && !cup) { cup = { results: [] }; showCup(); return; }
   if (!saved && setup.mode === 'rally') { startRally(t, lvl); return; }
   sim = new Sim(t, saved, played, lvl, cup ? { ...cupMatch(), ...kit } : { mode: setup.mode, map: setup.map, ...kit });
-  if (cup && !saved && cup.results.length > 2) for (const f of sim.fighters) if (f.team !== t) f.lvl = 2; // tougher rivals in the final
+  if (cup && !saved && cup.results.length > 2) for (const f of sim.fighters) if (f.team !== t) f.lvl = Math.max(2, f.lvl); // tougher rivals in the final
   begin(saved);
 }
 // ---------- tournament ----------
@@ -210,16 +210,16 @@ function showCup() {
   const out = cupLost() > 1, final = cupWins() > 1, R = cup.results; if (final) while (R.length < 3) R.push(-1); // two wins: straight to the final
   $('cT').textContent = out ? 'Tournament over' : final ? 'Grand final!' : 'Qualifiers';
   $('cB').innerHTML = [0, 1, 2, 3].map(i => { const m = i > 2 ? FINAL : CUPS[i], r = R[i], now = !out && i === (final ? 3 : R.length); return `<div class="${r === 1 ? 'have' : r === 0 ? 'lost' : now ? 'next' : r === -1 ? 'skip' : ''}"><b>${i > 2 ? 'Final' : '0' + (i + 1)}</b>${icon(r === 1 ? 'check' : r === 0 ? 'x' : i > 2 ? 'trophy' : MODEI[m.mode])}<span>${MODES[m.mode].name}</span></div>`; }).join('');
-  $('cP').textContent = out ? 'Two losses and you are out. Every champion lost a few first.' : `${final ? 'Win this one and the trophy is yours.' : cupLost() ? 'One loss already. Win the rest!' : 'Win two of three to reach the final.'} Next: ${MODES[cupMatch().mode].name} on ${MAPS[cupMatch().map].name}.`;
+  $('cL').textContent = `${LEVELS[setup.level].name}: ${prize(setup.level, played)} coins a win`; $('cP').textContent = out ? 'Two losses and you are out. Every champion lost a few first.' : `${final ? 'Win this one and the trophy is yours.' : cupLost() ? 'One loss already. Win the rest!' : 'Win two of three to reach the final.'} Next: ${MODES[cupMatch().mode].name} on ${MAPS[cupMatch().map].name}.`;
   $('cGo').lastElementChild.textContent = out ? 'Start again' : 'Play match'; $('menu').hidden = true; $('end').hidden = true; $('cup').hidden = false;
 }
 // ---------- rally ----------
 let race = null, rally = null;
 function startRally(t, lvl) {
-  clearMatch(); world?.userData.dispose(); world = null; worldId = 'rally'; menuSet.visible = false; race = new Race(Wallet.car);
+  clearMatch(); world?.userData.dispose(); world = null; worldId = 'rally'; menuSet.visible = false; race = new Race(Wallet.car, true, LEVELS[setup.level].pace); race.level = setup.level;
   rally = makeRally({ scene, hemi, sun, sky: (c, f) => setSky(scene, c, f), makeCastle, makeMan, pose, team: t, look: Wallet.look, cls: played, lvl, race }); mode = 'play'; camera.clearViewOffset(); resize(); view = null; sim = null;
   $('score').innerHTML = `<div class="team pts box plain">Place<b id="rP"></b></div><div class="team pts box plain">Lap<b id="rL"></b></div><div class="team pts box plain">Time<b id="rT"></b></div>`;
-  $('hitI').setAttribute('href', '#i-flame'); $('hitT').textContent = 'Boost'; $('where').textContent = 'Fort Rally'; for (const id of ['menu', 'pause', 'end', 'cup', 'online']) $(id).hidden = true;
+  $('hitI').setAttribute('href', '#i-flame'); $('hitT').textContent = 'Boost'; $('where').textContent = `Fort Rally, ${LEVELS[race.level].name}`; for (const id of ['menu', 'pause', 'end', 'cup', 'online']) $(id).hidden = true;
   $('hud').hidden = false; document.body.classList.add('racing'); $('gems').hidden = false; $('heal').hidden = $('cap').hidden = $('rush').hidden = true; $('hurt').style.opacity = 0; $('wet').style.opacity = 0; held.clear(); stick.x = stick.z = 0; wantHit = wantJump = wantUse = false; $('keys').style.opacity = 1; $('keys').innerHTML = KEYS.rally; note('Get ready!');
 }
 const nth = n => n + (['', 'st', 'nd', 'rd'][n] || 'th');
@@ -243,8 +243,10 @@ function rallyFrame(dt) {
   if (race.over && mode === 'play') finishRally();
 }
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+// Coins for a win: set by the difficulty, plus whatever a Banker adds.
+const prize = (level, cls, lvl = Math.max(1, Wallet.level(cls))) => (LEVELS[level] || LEVELS.easy).coins + stats(cls, lvl).coins - LEVELS.easy.coins;
 function finishRally() {
-  const me = race.player, best = [...race.cars].sort((a, b) => a.place - b.place).slice(0, 3), pay = Math.round(stats(played, Math.max(1, Wallet.level(played))).coins * ([0, 1, 0.5, 0.25][me.place] || 0)); mode = 'end'; document.exitPointerLock?.();
+  const me = race.player, best = [...race.cars].sort((a, b) => a.place - b.place).slice(0, 3), pay = Math.round(prize(race.level, played) * ([0, 1, 0.5, 0.25][me.place] || 0)); mode = 'end'; document.exitPointerLock?.();
   $('eT').textContent = me.place === 1 ? 'You won the race!' : `You came ${nth(me.place)}`; $('eT').style.color = me.place === 1 ? '#b57a00' : ''; $('eP').textContent = me.place === 1 ? 'First across the line.' : me.place < 4 ? 'A place on the podium.' : 'The top three get coins. Save your gems for a boost near the end.';
   $('eS').innerHTML = `<span><b>${mmss(me.done)}</b>your time</span><span><b>${me.got}</b>gems</span><span><b>${nth(me.place)}</b>of ${race.cars.length}</span>`;
   const men = best.map((c, i) => ({ team: c.me ? team : c.id % 2 ? 'blue' : 'red', cls: c.me ? played : ['knight', 'speedster', 'attacker', 'knight', 'speedster'][c.id % 5], look: c.me ? Wallet.look : c.id % 4, x: [0, -1.55, 1.55][i], y: [1, 0.65, 0.4][i], step: i + 1 }));
@@ -292,7 +294,7 @@ function begin(saved) {
   scene.add(g); menuSet.visible = false; world.userData.field.visible = true; mode = 'play'; camera.clearViewOffset(); resize();
   $('hitI').setAttribute('href', '#i-' + ICON[sim.player.cls]); $('hitT').textContent = { archer: 'Shoot', wizard: 'Magic' }[sim.player.cls] || 'Attack';
   yaw = sim.player.yaw; pitch = 0.3; lastLook = -9; fresh = true;
-  $('abiI').setAttribute('href', '#i-' + ABI[sim.player.ab]); $('abiT').textContent = ABILITIES[sim.player.ab].name; $('where').textContent = MAPS[sim.map].name; $('keys').innerHTML = KEYS.play; $('gems').hidden = true; $('hit').classList.remove('dim'); document.body.classList.remove('racing');
+  $('abiI').setAttribute('href', '#i-' + ABI[sim.player.ab]); $('abiT').textContent = ABILITIES[sim.player.ab].name; $('where').textContent = MAPS[sim.map].name + (online ? '' : `, ${(LEVELS[sim.level] || LEVELS.easy).name}`); $('keys').innerHTML = KEYS.play; $('gems').hidden = true; $('hit').classList.remove('dim'); document.body.classList.remove('racing');
   if (sim.mode !== 'collect') $('score').innerHTML = [team, team === 'red' ? 'blue' : 'red'].map((t, i) => `<div class="team pts box ${t}">${i ? 'Them' : 'You'}<b id="pt-${t}">0</b></div>`).join(MODES[sim.mode].limit ? '<div class="team pts box plain" id="clock">Time<b></b></div>' : '');
   else $('score').innerHTML = [team === 'red' ? 'blue' : 'red', team].map((t, i) => `<div class="team box ${t}">${i ? 'Protect' : 'Collect'}<div>${sim.castles.filter(c => c.team === t).map(c => { const n = sim.castles.indexOf(c); return `<svg viewBox="0 0 32 32"><defs><clipPath id="k${n}"><path d="M3 29V9h4v3h3V9h3l3-6 3 6h3v3h3V9h4v20z"/></clipPath></defs><g clip-path="url(#k${n})"><path fill="${t === 'red' ? '#7d1420' : '#152f7a'}" d="M0 0h32v32H0z"/><path id="f${n}" fill="#f5c542" d="M0 0h32v32H0z"/></g></svg>`; }).join('')}</div></div>`).join('');
   for (const id of ['menu', 'pause', 'end', 'online', 'cup']) $(id).hidden = true;
@@ -322,7 +324,7 @@ function finish(pay) {
     : won ? 'Your team collected all three castles.' : 'They collected all three of your castles.';
   const n = sim.castles.filter(c => c.team !== team && c.collected).length;
   $('eS').innerHTML = `${sim.mode === 'collect' ? `<span><b>${n}</b>castles collected</span>` : `<span><b>${Math.floor(sim.score[team])}${sim.mode === 'siege' ? '%' : ''}</b>${{ towers: 'towers held', siege: 'damage done' }[sim.mode] || 'team score'}</span>`}<span><b>${me.kills}</b>rivals you beat</span><span><b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b>match time</span>`;
-  const champion = cup && won && cup.results.length > 2, coins = stats(me.cls, me.lvl).coins + (champion ? 60 : 0);
+  const champion = cup && won && cup.results.length > 2, coins = prize(online ? 'easy' : sim.level, me.cls, me.lvl) + (champion ? 60 : 0);
   if (pay) reward(won ? coins : 0, won ? 50 : 20, champion ? 1 : 0); else { $('eC').hidden = !won; $('eC').lastElementChild.textContent = `You earned ${coins} coins`; $('eR').hidden = true; }
   if (cup) { cup.results.push(won ? 1 : 0); if (cup.results.length > 3) { $('eT').textContent = champion ? 'Champions!' : 'Second place'; $('eP').textContent = champion ? 'You won the whole tournament. The trophy is yours.' : 'So close! You made it all the way to the final.'; } }
   if (me.healed >= 1) $('eP').textContent += ` You healed ${Math.round(me.healed)} health.`;
@@ -489,7 +491,7 @@ const effect = (id, lvl) => {
     speedster: `${s.speed} times speed`, banker: `${s.coins} coins a win`, archer: `${hits} arrows beat a rival`, guardian: `Blocks ${Math.round(100 - s.armor * 100)}% of damage`, wizard: `${hits} blasts beat a group` }[id];
 };
 function panel(id) {
-  for (const p of ['home', 'heroes', 'modes', 'maps', 'design', 'store']) $(p).hidden = p !== id;
+  for (const p of ['home', 'heroes', 'modes', 'maps', 'design', 'store', 'levels']) $(p).hidden = p !== id;
   trying = null; if (id === 'home' || id === 'design' || id === 'store') picked = played; if (id === 'store') openTab(tab, true); else aimStage(id === 'design' ? 'face' : 'body');
   $('side').scrollTop = 0; shop();
 }
@@ -498,6 +500,7 @@ for (const id in CLASSES) { const b = document.createElement('button'); b.classN
 function choices(id, key, list, pic, text) {
   for (const k in list) { const b = document.createElement('button'); b.className = 'pick'; b.id = `${id}-${k}`; b.innerHTML = `${pic(k)}<span><h3>${list[k].name}</h3>${text(k)}</span>${icon('check')}`; b.onclick = () => { audio(); setup[key] = k; keep(); if (key === 'map') { showMap(k, true); world.userData.field.visible = false; } panel('home'); }; $(id).append(b); }
 }
+choices('levels', 'level', LEVELS, k => `<span class="pic ${{ easy: 'green', medium: 'gold', hard: 'red', impossible: 'dark' }[k]}">${icon('lv-' + k)}</span>`, k => `${LEVELS[k].about}<b class="prize">${icon('coin')}${LEVELS[k].coins} a win</b>`);
 choices('modes', 'mode', GAMES, k => `<span class="pic ${{ collect: 'red', battle: 'plain', king: 'gold', towers: 'blue', siege: 'plain', rally: 'green', cup: 'gold' }[k]}">${icon(MODEI[k])}</span>`, k => GAMES[k].how);
 choices('maps', 'map', MAPS, k => `<span class="pic"><img alt="" src="img/map-${k}.webp"></span>`, k => ({ meadow: 'Wide open grass. No surprises.', snow: 'Frozen ponds make you run faster.', desert: 'Quicksand slows you right down.', sky: 'Floating islands. Do not fall through the gaps!', river: 'Two bridges and a river deep enough to swim in.', temple: 'Jump pads fly you over the gaps. Hit a switch for a team rush.' })[k]);
 const keep = () => { try { localStorage.setItem('castle-clash-setup', JSON.stringify(setup)); } catch { /* not remembered */ } };
@@ -515,14 +518,15 @@ function shop() {
   $('tag').firstElementChild.textContent = c.name; $('tag').lastElementChild.textContent = n ? `Level ${n}` : 'Locked';
   const h = $('tHero'), hs = face(played, setup.team); if (h.querySelector('img').getAttribute('src') !== hs) h.querySelector('img').src = hs; h.querySelector('b').textContent = CLASSES[played].name;
   $('tMode').querySelector('use').setAttribute('href', '#i-' + MODEI[setup.mode]); $('tMode').querySelector('b').textContent = GAMES[setup.mode].name; const own = !MODES[setup.mode]; $('tMap').disabled = own; $('tMap').querySelector('img').src = `img/map-${own ? setup.mode : setup.map}.webp`; $('tMap').querySelector('b').textContent = own ? { rally: 'Race track', cup: 'Three maps' }[setup.mode] : MAPS[setup.map].name;
-  for (const [id, k] of [['modes', 'mode'], ['maps', 'map']]) for (const b of $(id).querySelectorAll('.pick')) b.setAttribute('aria-pressed', b.id === `${id}-${setup[k]}`);
+  { const b = $('tLevel'), L = LEVELS[setup.level]; b.dataset.l = setup.level; b.querySelector('use').setAttribute('href', '#i-lv-' + setup.level); b.querySelector('b').textContent = L.name; b.querySelector('small').lastChild.textContent = prize(setup.level, played); b.setAttribute('aria-label', `Difficulty: ${L.name}. A win pays ${prize(setup.level, played)} coins.`); }
+  for (const [id, k] of [['levels', 'level'], ['modes', 'mode'], ['maps', 'map']]) for (const b of $(id).querySelectorAll('.pick')) b.setAttribute('aria-pressed', b.id === `${id}-${setup[k]}`);
   $('tRed').setAttribute('aria-pressed', setup.team === 'red'); $('tBlue').setAttribute('aria-pressed', setup.team === 'blue');
   $('about').innerHTML = `${icon(ICON[picked])}<b>${c.name}</b><span>${c.about}</span>`;
   c.levels.forEach((l, i) => { const e = $('lv').children[i]; e.className = i < n ? 'have' : i === n ? 'next' : ''; e.children[0].textContent = `Level ${i + 1}`; e.children[1].textContent = effect(picked, i + 1); e.children[2].innerHTML = i < n ? icon('check') : `${icon('coin')}${l.price}`; });
   const next = c.levels[n], short = next ? next.price - Wallet.coins : 0, can = next && Wallet.ready && short <= 0;
   $('buy').hidden = !can; if (can) $('buy').innerHTML = `${icon('coin')}<span>${n ? `Level ${n + 1}` : `Unlock ${c.name}`} for ${next.price}</span>`;
   $('use').hidden = !n; $('use').lastElementChild.textContent = `Play as ${c.name}`;
-  $('msg').hidden = !!can && !Wallet.problem; $('msg').textContent = Wallet.problem || (!next ? 'Top level reached!' : !Wallet.ready ? 'Loading your coins…' : `${short} more coins to ${n ? 'upgrade' : 'unlock'}. A win pays ${stats(played, Wallet.level(played)).coins}.`);
+  $('msg').hidden = !!can && !Wallet.problem; $('msg').textContent = Wallet.problem || (!next ? 'Top level reached!' : !Wallet.ready ? 'Loading your coins…' : `${short} more coins to ${n ? 'upgrade' : 'unlock'}. A win pays ${prize(setup.level, played)}.`);
 }
 // ---------- character designer ----------
 function aimStage(what) {
@@ -567,6 +571,7 @@ Wallet.onchange = shop; shop();
 $('tHero').onclick = () => { audio(); panel('heroes'); }; $('tMode').onclick = () => { audio(); panel('modes'); }; $('tMap').onclick = () => { audio(); panel('maps'); };
 for (const b of document.querySelectorAll('.back')) b.onclick = () => { audio(); panel('home'); };
 for (const [id, t] of [['tRed', 'red'], ['tBlue', 'blue']]) $(id).onclick = () => { audio(); setup.team = t; keep(); dressMenu(true); shop(); };
+$('tLevel').onclick = () => { audio(); panel('levels'); };
 $('play').onclick = () => { audio(); start(setup.team); };
 { let grab = null; const st = $('stage'); // turn your hero round
   st.addEventListener('pointerdown', e => { grab = e.clientX; st.setPointerCapture(e.pointerId); }); st.addEventListener('pointermove', e => { if (grab !== null) { heroYaw += (e.clientX - grab) * 0.012; grab = e.clientX; } });

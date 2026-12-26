@@ -27,13 +27,13 @@ const CAR = {
 const NAMES = ['Garnet', 'River', 'Rusty', 'Indigo', 'Ember'];
 
 class Race {
-  constructor(car = 'fort', player = true) {
+  constructor(car = 'fort', player = true, pace = 0) { // pace: how much quicker the rivals are
     this.time = -3.6; this.events = []; this.over = false; this.count = 4;
     const kinds = Object.keys(CAR);
     this.cars = Array.from({ length: CARS }, (_, i) => {
       const me = player && i === CARS - 1, s = spot(-5 - Math.floor(i / 2) * 9, i % 2 ? 3.6 : -3.6); // you start at the back
       return { id: i, me, name: me ? 'You' : NAMES[i % 5], kind: me ? car : kinds[i % 4], x: s.x, z: s.z, yaw: s.yaw, v: 0, at: N - 5 - Math.floor(i / 2) * 9, lap: -1, gems: 0, got: 0, boost: 0, jolt: 0, done: 0, side: 0, place: i + 1,
-        in: { steer: 0, brake: false, boost: false }, lane: (i % 3 - 1) * 4, think: 0, skill: 0.93 + ((i * 7) % 5) * 0.014 };
+        in: { steer: 0, brake: false, boost: false }, lane: (i % 3 - 1) * 4, think: 0, skill: 0.93 + ((i * 7) % 5) * 0.014 + (player ? pace : 0) };
     });
     this.gems = []; this.walls = [];
     for (let i = 24, k = 0; i < N - 12; i += 25, k++) {
