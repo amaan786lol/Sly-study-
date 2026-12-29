@@ -24,6 +24,15 @@ Uses three.js and PeerJS (both MIT, licences in `vendor/`).
 
 The menu has a Phone / PC switch (it follows what you use: touch, or mouse and keyboard; Settings can pin one). Phone mode adds the thumb controls, auto-fire, aim help and automatic bridges. `icon-phone.png` and `manifest.json` are for adding a hosted copy to a phone's home screen.
 
+## Sending a change to the app
+
+The Android app (1.2.0 and later) looks for a newer game when it opens or comes back to the front. To send a change to every phone:
+
+    node volthold/apps/live.mjs      # raises the build number and lists the files
+    git commit and push to the branch claude/jolly-ptolemy-8mioxc
+
+The branch address is inside every installed app (`SOURCE` in `MainActivity.java`), so do not delete or rename that branch, and only push work there that is ready to play. GitHub can take about 5 minutes to show a push. A changed game needs no new APK; only changes in `apps/android` do. The Settings page shows the build number.
+
 ## Apps
 
 `apps/build.sh` packs this same game as a Windows installer (Electron) and an Android APK (one WebView, no Gradle). Its first lines list the tools it needs. The Android signing key is not in this repository: every update must be signed with the key used for 1.0.0, and `versionCode` in the manifest has to go up. Fonts are Saira and Saira Condensed (SIL Open Font License, `fonts/OFL.txt`).

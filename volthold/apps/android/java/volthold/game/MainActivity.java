@@ -4,6 +4,10 @@ import android.app.Activity;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.RenderProcessGoneDetail;
@@ -14,12 +18,22 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
+import java.util.Collections;
 
-/** One full-screen web view that plays the game from the files inside the app. */
+/** One full-screen web view that plays the game from files on the phone, and fetches newer versions of them. */
 public class MainActivity extends Activity {
     /** Address reserved by Android for files packed in an app. Nothing is fetched from it. */
     private static final String HOST = "appassets.androidplatform.net";
+    /** Where new versions come from. Written into every installed app, so this address has to stay alive. */
+    private static final String SOURCE = "https://raw.githubusercontent.com/amaan786lol/Sly-study-/refs/heads/claude/jolly-ptolemy-8mioxc/volthold/";
+    private static final long CHECK_EVERY = 60000;
+    private static Live live;
+    private static boolean checking;
+    private static long checkedAt = -CHECK_EVERY;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private Live.Build waiting;
     private WebView web;
 
     @Override protected void onCreate(Bundle state) {
@@ -30,6 +44,9 @@ public class MainActivity extends Activity {
             p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             getWindow().setAttributes(p);
         }
+        if (live == null) try {
+            live = new Live(p -> getAssets().open("game/" + p), new File(getFilesDir(), "live"), SOURCE);
+        } catch (IOException e) { throw new IllegalStateException(e); }
         web = new WebView(this);
         web.setBackgroundColor(0xFFE2AB87);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -46,7 +63,7 @@ public class MainActivity extends Activity {
                 if (!HOST.equals(u.getHost())) return null;
                 String path = u.getPath();
                 try {
-                    return new WebResourceResponse(type(path), null, getAssets().open("game" + path));
+                    return new WebResourceResponse(type(path), null, 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), live.open(path.substring(1)));
                 } catch (IOException e) {
                     return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
                 }
@@ -58,6 +75,29 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         hideBars();
         web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    /** Look for a newer game in the background. With no internet, the version on the phone keeps working. */
+    private void check() {
+        if (checking || waiting != null || SystemClock.elapsedRealtime() - checkedAt < CHECK_EVERY) return;
+        checking = true; checkedAt = SystemClock.elapsedRealtime();
+        new Thread(() -> {
+            Live.Build b = null;
+            try { b = live.fetch(); } catch (IOException e) { Log.i("Volthold", "No update: " + e.getMessage()); }
+            final Live.Build got = b;
+            main.post(() -> { checking = false; waiting = got; swap(); });
+        }).start();
+    }
+
+    /** Change to the new version, but never in the middle of a match or an online room. */
+    private void swap() {
+        if (waiting == null || isDestroyed()) return;
+        web.evaluateJavascript("window.voltBusy ? voltBusy() : false", busy -> {
+            if (waiting == null || isDestroyed()) return;
+            if ("true".equals(busy)) { main.postDelayed(this::swap, 3000); return; }
+            try { live.use(waiting); web.reload(); } catch (IOException e) { Log.w("Volthold", "Update not saved", e); }
+            waiting = null;
+        });
     }
 
     private static String type(String p) {
@@ -76,8 +116,8 @@ public class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) hideBars(); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); check(); }
+    @Override protected void onDestroy() { main.removeCallbacksAndMessages(null); web.destroy(); super.onDestroy(); }
 
     /** Android 12 and older. Newer versions use the callback set in onCreate. */
     @SuppressWarnings("deprecation")

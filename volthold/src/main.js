@@ -116,6 +116,8 @@ click('resume', () => pause(false)); click('quit', () => toMenu()); click('tomen
 click('again', () => { if (!game) return; if (game.match.online) { if (online.host) online.begin(); else $('end-p').textContent = 'Waiting for the host to start the next match.'; } else local(false); });
 function pause(on) { if (mode !== 'game' || !$('end').hidden) return; paused = on; $('pause').hidden = !on; if (on) { keys.clear(); hold.fire = hold.aim = hold.bridge = false; document.exitPointerLock?.(); toggleShop(false); } else lock(); }
 /** Android's back button. Returns false when there is nothing left to close, so the app may exit. */
+window.voltBusy = () => mode !== 'menu' || panel !== 'home' || online.state !== 'idle'; // the Android app asks before it changes to a new version
+fetch('live.txt').then(r => r.text()).then(t => { const n = /^build (\d+)/.exec(t); if (n) $('build').textContent = `Build ${n[1]}`; }).catch(() => {});
 window.voltBack = () => { if (mode === 'menu') { if (panel === 'home') return false; if (online.state !== 'idle') online.leave(); show(panel === 'privacy' ? 'set' : 'home'); } else if (!$('end').hidden) toMenu(); else if (shopOpen) toggleShop(false); else pause(!paused); return true; };
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'game' && !paused && !game?.match.online) pause(true); });
 function endScreen() {
