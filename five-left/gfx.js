@@ -31,12 +31,12 @@ function groundMaterial(map){const m=new T3.MeshStandardMaterial({map,roughness:
    .replace('#include <map_fragment>','#include <map_fragment>\nfloat big=vn(vG*.16)*.6+vn(vG*.5)*.4;diffuseColor.rgb*=(.8+.36*big)*(.94+.12*h13(vec3(floor(vG*7.),3.)));float pud=smoothstep(.56,.66,vn(vG*.33+9.))*wet;diffuseColor.rgb*=mix(1.,.62,wet*.6+pud*.4);')
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.62,wet);roughnessFactor=mix(roughnessFactor,.16,pud);')};return m}
 /* Grass: one tuft of curved blades, thousands of copies, bent by wind in the shader. */
-function grass(list,scene){const p=[],g=new T3.BufferGeometry();for(let i=0;i<6;i++){const a=i*1.05+.3,c=Math.cos(a),s=Math.sin(a),r=.1,w=.055,h=.34+(i*37%5)*.06,l=.16;p.push(c*r-s*w,0,s*r+c*w, c*r+s*w,0,s*r-c*w, c*(r+l),h,s*(r+l))}
+function grass(list,scene){const p=[],g=new T3.BufferGeometry();for(let i=0;i<9;i++){const a=i*.7+.3,c=Math.cos(a),s=Math.sin(a),r=.1,w=.028,h=.34+(i*37%5)*.06,l=.16;p.push(c*r-s*w,0,s*r+c*w, c*r+s*w,0,s*r-c*w, c*(r+l),h,s*(r+l))}
  g.setAttribute('position',new T3.Float32BufferAttribute(p,3));g.setAttribute('normal',new T3.Float32BufferAttribute(p.map((_,i)=>i%3===1?1:0),3));
- const m=new T3.MeshLambertMaterial({color:0xffffff,side:T3.DoubleSide});m.onBeforeCompile=s=>{s.uniforms.time=time;s.uniforms.wind=wind;
+ const m=new T3.MeshStandardMaterial({color:0xffffff,side:T3.DoubleSide,roughness:.95,envMapIntensity:.3});m.onBeforeCompile=s=>{s.uniforms.time=time;s.uniforms.wind=wind;
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float time,wind;varying float vY;').replace('#include <defaultnormal_vertex>','vec3 transformedNormal=normalize(normalMatrix*vec3(0.,1.,.15));')
    .replace('#include <begin_vertex>','vec3 transformed=position;vY=position.y;vec2 w0=vec2(instanceMatrix[3][0],instanceMatrix[3][2]);transformed.x+=(sin(time*1.7+w0.x*.35+w0.y*.2)+.4*sin(time*4.1+w0.x))*.3*position.y*wind;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vY;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(.62,1.3,smoothstep(0.,.5,vY));')};
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vY;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(.6,1.15,smoothstep(0.,.4,vY));').replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;')};
  const im=new T3.InstancedMesh(g,m,list.length),M=new T3.Matrix4(),Q=new T3.Quaternion(),U=new T3.Vector3(0,1,0);
  list.forEach((b,i)=>{Q.setFromAxisAngle(U,b.a);im.setMatrixAt(i,M.compose(new T3.Vector3(b.x,0,b.z),Q,new T3.Vector3(b.s,b.s*b.h,b.s)));im.setColorAt(i,new T3.Color(b.c).convertSRGBToLinear())});im.frustumCulled=false;im.receiveShadow=true;scene.add(im);return im}
 function rain(scene){const n=900,p=[];for(let i=0;i<n;i++){const x=Math.random()*60-30,z=Math.random()*60-30,y=Math.random()*24;p.push(x,y,z,x+.12,y+.95,z)}const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(p,3));
@@ -60,7 +60,7 @@ function post(R){
   vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
   void main(){vec3 c=texture2D(t,u).rgb;if(useAo>.5){float a=0.;for(int i=0;i<4;i++)for(int j=0;j<4;j++)a+=texture2D(ao,u+(vec2(float(i),float(j))-1.5)*px).r;a/=16.;c*=mix(vec3(.3,.26,.36),vec3(1.),a);}
    c+=texture2D(b1,u).rgb*.55+texture2D(b2,u).rgb*.75;c=aces(c*.88);
-   float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.16);c=mix(c*vec3(.93,.98,1.08),c*vec3(1.05,1.01,.94),smoothstep(.1,.65,l)*warm+(1.-warm)*.2);
+   float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.02);c=mix(c*vec3(.93,.98,1.08),c*vec3(1.03,1.0,.96),smoothstep(.1,.65,l)*warm+(1.-warm)*.2);
    vec2 q=u-.5;c*=1.-dot(q,q)*.55;c=mix(c*12.92,1.055*pow(max(c,vec3(.0001)),vec3(1./2.4))-.055,step(.0031308,c));
    gl_FragColor=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)-.5)/255.,1.);}`,{t:U(null),ao:U(null),b1:U(null),b2:U(null),px:U(new T3.Vector2()),useAo:U(1),warm:U(1)});
  const gl2=R.capabilities.isWebGL2;let hdr=gl2?T3.HalfFloatType:T3.UnsignedByteType,main,ao,q1,q2,e1,e2,W=0,H=0,level=2;
@@ -75,6 +75,6 @@ function post(R){
  return{set level(v){level=v},get level(){return level},render(scene,c,warm){R.getDrawingBufferSize(size);if(size.x!==W||size.y!==H)build(size.x,size.y);
   R.setRenderTarget(main);R.render(scene,c);
   if(level>1){const x=aoM.uniforms;x.d.value=main.depthTexture;x.ip.value.copy(c.projectionMatrixInverse);x.px.value.set(1/W,1/H);x.foc.value.set(c.projectionMatrix.elements[0]/2,c.projectionMatrix.elements[5]/2);pass(aoM,ao)}
-  brM.uniforms.t.value=main.texture;pass(brM,q2);blur(q2.texture,q1,q2);blur(q1.texture,e1,e2);blur(e1.texture,e1,e2);
+  brM.uniforms.t.value=main.texture;pass(brM,q1);blur(q1.texture,q1,q2);blur(q1.texture,e1,e2);blur(e1.texture,e1,e2);
   const f=fiM.uniforms;f.t.value=main.texture;f.ao.value=ao.texture;f.b1.value=q1.texture;f.b2.value=e1.texture;f.px.value.set(2/W,2/H);f.useAo.value=level>1?1:0;f.warm.value=warm;pass(fiM,null)}}}
 return{time,wind,wet,bevelBox,boxMaterial,groundMaterial,grass,rain,post}})();
