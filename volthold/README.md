@@ -11,7 +11,10 @@
 | `src/bots.js` | Bot decisions |
 | `src/net.js` | Online play (PeerJS on websites, shared room on Claude pages) |
 | `src/robot.js`, `src/castle.js`, `src/world.js`, `src/kit.js` | 3D models, all made in code |
-| `src/skins.js`, `src/skinshop.js` | The 13 skins, volts (earned by playing) and the skin shop |
+| `src/maps.js` | The ten arenas: islands, cover, bot routes, colours |
+| `src/story.js` | The Zay and MN story: chapters, scenes, rewards |
+| `src/skins.js`, `skins2.js`, `skins3.js`, `duo.js`, `skinshop.js` | The 34 skins (Zay and MN are in `duo.js`), volts and the skin shop. New skins go at the end of the list |
+| `src/shapes.js` | Sculpting helpers for skins |
 | `src/fx.js`, `src/audio.js` | Effects and sound |
 | `src/main.js` | Camera, controls, menus, heads-up display |
 | `post/` | Cover, screenshots and text for publishing |
