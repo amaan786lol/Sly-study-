@@ -6,8 +6,9 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const flat = g => (g.index ? g.toNonIndexed() : g);
-export const rb = (w, h, d, r = 0.03, s = 2) => new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
-export const sph = (r, w = 18, h = 12) => flat(new THREE.SphereGeometry(r, w, h));
+/** Bevelled box. s = 1 is a plain box, for small or faraway parts. */
+export const rb = (w, h, d, r = 0.03, s = 2) => s === 1 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
+export const sph = (r, w = 18, h = 12) => { const c = r < 0.013 ? 7 : r < 0.024 ? 10 : r < 0.04 ? 14 : 99; return flat(new THREE.SphereGeometry(r, Math.min(w, c), Math.min(h, Math.ceil(c * 0.7)))); }; // small ones need fewer sides
 export const dome = (r, a = Math.PI / 2) => flat(new THREE.SphereGeometry(r, 24, 10, 0, Math.PI * 2, 0, a));
 export const cap = (r, l) => flat(new THREE.CapsuleGeometry(r, l, r < 0.02 ? 2 : 5, r < 0.02 ? 6 : 16));
 export const tor = (r, t, arc = Math.PI * 2, seg = 40) => flat(new THREE.TorusGeometry(r, t, t < 0.015 ? 6 : 8, r < 0.09 ? Math.min(seg, 24) : seg, arc));
@@ -35,7 +36,7 @@ export function warp(g, fn) {
     a.fromBufferAttribute(p, i); N.fromBufferAttribute(n, i);
     t1.set(Math.abs(N.x) > 0.9 ? 0 : 1, Math.abs(N.x) > 0.9 ? 1 : 0, 0).cross(N).normalize();
     t2.crossVectors(N, t1);
-    const o = f(a), u = f(t1.multiplyScalar(e).add(a)).sub(o), w = f(t2.multiplyScalar(e).add(a)).sub(o);
+    const o = f(a), side = d => { const s = f(d.clone().multiplyScalar(e).add(a)).sub(o); return s.lengthSq() > 1e-15 ? s : o.clone().sub(f(d.multiplyScalar(-e).add(a))); }, u = side(t1), w = side(t2); // at a clamped edge, look the other way
     N.crossVectors(u, w).normalize();
     p.setXYZ(i, o.x, o.y, o.z); n.setXYZ(i, N.x, N.y, N.z);
   }

@@ -3,30 +3,10 @@
 import * as THREE from 'three';
 import { Kit, rb, sph, dome, cap, tor, cyl, tube, lathe, ext, warp, taper, wrap } from './kit.js';
 
-const H = Math.PI / 2, flat = g => (g.index ? g.toNonIndexed() : g);
-const mt = (c, m = 0, r = 0.5, e = 0) => ({ c, m, r, e });
-/** Where the back plate sits on each frame. */
-const BZ = [-0.24, -0.33, -0.18, -0.2];
-
-// ---------- shapes the skins share ----------
-const cone = (r, h, seg = 10) => lathe([[0, 0], [r, 0], [r * 0.5, h * 0.5], [0, h]], seg, 0.9);
-/** Horn, claw or tail that starts at the origin, points up and curls towards +z. */
-function horn(len, r, curl) {
-  const pts = [[0, 0]]; for (let i = 0; i <= 9; i++) pts.push([r * (1 - i / 9.4), len * i / 9]); const R = len / curl;
-  return warp(lathe(pts, 12, 1), (x, y, z) => { const a = y / len * curl; return [x, Math.sin(a) * (R - z), R - Math.cos(a) * (R - z)]; });
-}
-/** Thick curved shell, open at the front: hoods and helmets. a: half width, v0..v1: height angles. */
-const shell = (r, a, v0, v1, t = 0.02) => warp(flat(new THREE.BoxGeometry(2, 2, 2, 26, 14, 1)), (x, y, z) => { const A = Math.PI + x * a, v = v0 + (v1 - v0) * (y + 1) / 2, R = r + z * t / 2; return [Math.sin(A) * Math.cos(v) * R, Math.sin(v) * R, Math.cos(A) * Math.cos(v) * R]; });
-/** Hanging cloth, pinned at its top edge. torn: how ragged the hem is. */
-const cloth = (w, len, flare = 1.5, torn = 0) => warp(flat(new THREE.BoxGeometry(2, 1, 1, 30, 14, 1)), (x, y, z) => { const k = 0.5 - y, hem = 1 - torn * k * (0.5 + 0.5 * Math.sin(x * 11 + Math.sin(x * 23) * 1.4)); return [x * w / 2 * (1 + (flare - 1) * k), -k * len * hem, z * 0.018 + Math.sin(x * 9) * 0.035 * k * 1.3 + (1 - x * x) * -0.05 - k * 0.1]; });
-function gear(r, teeth, depth, hole = 0.5) {
-  const p = []; for (let i = 0; i < teeth; i++) for (const [o, q] of [[-0.3, 0.84], [-0.17, 1], [0.17, 1], [0.3, 0.84]]) { const a = (i + o) / teeth * Math.PI * 2; p.push([Math.cos(a) * r * q, Math.sin(a) * r * q]); }
-  const h = []; for (let i = 0; i < 24; i++) h.push([Math.cos(-i / 24 * Math.PI * 2) * r * hole, Math.sin(-i / 24 * Math.PI * 2) * r * hole]); return ext(p, depth, 0.008, [h]);
-}
-const leaf = (l, w) => ext([[0, 0], [w * 0.8, l * 0.35], [w * 0.6, l * 0.7], [0, l], [-w * 0.6, l * 0.7], [-w * 0.8, l * 0.35]], 0.014, 0.004);
-const zig = (l, w = 0.012) => ext([[0, 0], [w * 2.4, l * 0.24], [w * 0.5, l * 0.42], [w * 2.6, l * 0.7], [w, l], [w * 0.6, l * 0.72], [-w * 1.4, l * 0.44], [w * 0.4, l * 0.26]], 0.016, 0.003);
-const gem = r => flat(new THREE.OctahedronGeometry(r));
-const sword = (k, p, r, handle, metal, blade) => { const g = new Kit(); g.add(rb(0.03, 0.62, 0.05, 0.012), blade, [0, 0, 0]); g.add(tor(0.036, 0.009), metal, [0, 0.33, 0], [H, 0, 0]); g.add(cyl(0.015, 0.015, 0.2, 10), handle, [0, 0.44, 0]); g.add(sph(0.02, 10, 8), metal, [0, 0.55, 0]); const M = new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(1, 1, 1)); for (const q of g.parts) k.parts.push({ ...q, M: M.clone().multiply(q.M) }); };
+import { H, BZ, mt, flat, cone, horn, shell, cloth, gear, leaf, zig, gem, sword } from './shapes.js';
+import { NOMAD_SKIN, ZAY_SKIN } from './duo.js';
+import { MORE_SKINS } from './skins2.js';
+import { MODERN_SKINS } from './skins3.js';
 
 /* look: parts and pattern. mat: P main, S second, X Y Z extra materials, L the skin's own light.
    head / chest / hips / shoulder / arm add pieces; cape hangs and swings; spin turns; orbit is the level 3 aura. */
@@ -95,25 +75,9 @@ export const SKINS = [
     chest: (k, l, z) => { const w = ext([[0, 0.02], [0.3, 0.3], [0.72, 0.42], [0.98, 0.3], [0.86, 0.12], [0.84, -0.12], [0.66, -0.02], [0.56, -0.26], [0.4, -0.08], [0.26, -0.26], [0.1, -0.08]], 0.02, 0.006); k.both(w, 'Y', [0.06, 0.58, z - 0.05], [0, 0.5, 0.12]); for (const [x, y] of [[0.98, 0.3], [0.84, -0.12], [0.56, -0.26], [0.26, -0.26]]) { const dx = x - 0.3, dy = y - 0.3, L = Math.hypot(dx, dy); k.both(warp(cyl(0.008, 0.016, L, 8), (a, b, c) => { const u = 0.3 + dx * (b / L + 0.5) + a, v = 0.3 + dy * (b / L + 0.5) + c * 0.6; return [u, v, c]; }), 'X', [0.06, 0.58, z - 0.05], [0, 0.5, 0.12]); } k.both(warp(cyl(0.022, 0.026, 0.42, 10), (a, b, c) => [0.15 + (b / 0.42) * 0.3 + a, 0.15 + (b / 0.42) * 0.3 - a, c]), 'X', [0.06, 0.58, z - 0.05], [0, 0.5, 0.12]); for (let i = 0; i < 4; i++) k.add(cone(0.04, 0.16, 5), 'X', [0, 0.7 - i * 0.13, z - 0.02], [-1.15, 0, 0]); for (let i = 0; i < 4; i++) k.add(wrap(rb(0.2 - i * 0.02, 0.055, 0.02, 0.01), 0.3), 'X', [0, 0.36 - i * 0.065, 0.165 - i * 0.012]); },
     hips: k => { let x = 0, y = 0.0, z = -0.12, a = -2.0; for (let i = 0; i < 12; i++) { const s = 1 - i / 13; k.add(sph(0.095 * s + 0.012, 14, 10), i % 2 ? 'S' : 'P', [x, y, z], [a, 0, 0], [1, 1.25, 1]); if (i < 11) k.add(cone(0.026 * s + 0.008, 0.11 * s + 0.03, 5), 'X', [x, y + 0.07 * s, z - 0.02], [-0.7, 0, 0]); y -= Math.max(-0.05, 0.095 - i * 0.014); z -= 0.075; x += Math.sin(i * 0.5) * 0.022; } k.add(ext([[0, 0], [0.09, 0.1], [0, 0.26], [-0.09, 0.1]], 0.02, 0.006), 'X', [x, y + 0.02, z + 0.085], [-1.2, H, 0]); },
     orbit: k => { k.add(sph(0.034, 12, 10), 'L'); k.add(horn(0.14, 0.03, 1), 'L', [0, 0.01, 0]); } },
-  { name: 'Mechanical Nomad', tag: 'MN', special: true, price: 2000, glow: '#4fe3d2', note: "Zay's rival. Crossed every desert to take the crown.", look: { head: 1, shoulder: 0, legs: 1, back: 5, pattern: 5 },
-    mat: { P: mt('#a4703c', 0.95, 0.36), S: mt('#5a3a20', 0.8, 0.45), X: mt('#c7a477', 0, 0.95), Y: mt('#d9a24c', 1, 0.28), Z: mt('#2c6f6b', 0, 0.85), W: mt('#6b4a2c', 0, 0.7) },
-    head: k => { k.add(shell(0.235, 2.2, -0.65, 1.5, 0.024), 'X', [0, 0.14, -0.02], [-0.06, 0, 0], [0.95, 1.12, 1.05]); k.add(tor(0.17, 0.055, Math.PI * 2, 34), 'Z', [0, 0.0, 0], [H + 0.12, 0, 0], [1.05, 1, 0.9]); k.add(tor(0.155, 0.045, Math.PI * 2, 34), 'Z', [0, 0.055, 0.015], [H - 0.1, 0, 0]); k.add(tor(0.09, 0.014), 'Y', [0, 0.15, 0.166]); for (let i = 0; i < 8; i++) k.add(rb(0.02, 0.026, 0.02, 0.004), 'Y', [Math.cos(i * 0.785) * 0.105, 0.15 + Math.sin(i * 0.785) * 0.105, 0.166], [0, 0, i * 0.785]); k.add(tube(0.045, 0.028, 0.05, 20), 'Y', [0.105, 0.255, 0.13], [H, 0, 0]); k.add(cyl(0.03, 0.03, 0.03, 18), 'L', [0.105, 0.255, 0.13], [H, 0, 0]); },
-    chest: (k, l, z) => { k.add(rb(0.42, 0.42, 0.18, 0.05, 3), 'W', [0, 0.42, z - 0.1]); k.both(rb(0.035, 0.44, 0.2, 0.012), 'S', [0.12, 0.42, z - 0.1]); k.both(rb(0.05, 0.04, 0.02, 0.006), 'Y', [0.12, 0.45, z - 0.205]); k.add(cyl(0.085, 0.085, 0.62, 24, 0.03), 'Z', [0, 0.72, z - 0.11], [0, 0, H]); for (const x of [-0.2, 0.2]) k.add(tor(0.088, 0.013), 'S', [x, 0.72, z - 0.11], [0, H, 0]); k.add(lathe([[0, -0.07], [0.06, -0.06], [0.07, 0], [0.05, 0.06], [0.02, 0.075], [0.02, 0.1], [0, 0.1]], 18), 'Y', [0.27, 0.3, z - 0.1]); k.add(gear(0.095, 12, 0.03), 'Y', [0, 0.46, -z + 0.03]); k.add(cloth(0.2, 0.52, 1.5, 0.35), 'Z', [-0.16, 0.74, -z - 0.03], [-0.16, 0, -0.1]); },
-    spin: { p: l => [0, 1.02, BZ[l.frame] - 0.14], speed: 0.5, fn: k => { k.add(gear(0.4, 20, 0.035, 0.8), 'Y'); k.add(gear(0.4, 20, 0.02, 0.86), 'L', [0, 0, 0.0], [0, 0, 0], [0.86, 0.86, 1.9]); for (let i = 0; i < 4; i++) k.add(rb(0.035, 0.62, 0.02, 0.006), 'S', [0, 0, 0], [0, 0, i * 0.785]); k.add(gear(0.12, 10, 0.05, 0.4), 'Y'); } },
-    shoulder: k => { k.add(gear(0.12, 12, 0.035, 0.45), 'Y', [0.165, 0.03, 0], [0, H, 0]); k.add(cyl(0.05, 0.05, 0.03, 20), 'L', [0.165, 0.03, 0], [0, 0, H]); },
-    arm: k => { for (let i = 0; i < 4; i++) k.add(tor(0.07, 0.014), 'X', [0.01, -0.12 - i * 0.045, 0], [H + (i % 2 ? 0.2 : -0.2), 0, 0]); },
-    orbit: k => k.add(gear(0.07, 10, 0.022), 'Y') },
-  { name: 'Zay', special: true, best: true, price: 2500, glow: '#ffd23c', note: 'The king. Solid gold, one crown, no equals.', look: { head: 0, shoulder: 0, legs: 3, back: 5, pattern: 0 },
-    mat: { P: mt('#ffb822', 1, 0.24), S: mt('#fff0c2', 0.55, 0.2), X: mt('#8c1030', 0, 0.75), Y: mt('#ffcf4a', 1, 0.08), Z: mt('#e01f3f', 0.2, 0.04, 0.5), W: mt('#fbf6ec', 0, 0.95), V: mt('#2b66ff', 0.2, 0.04, 0.5), M: mt('#ffd980', 1, 0.18), D: mt('#3a2a18', 0.8, 0.42) },
-    head: k => { k.add(sph(0.142, 26, 18), 'X', [0, 0.315, -0.02], [0, 0, 0], [1, 0.72, 1]); k.add(tube(0.172, 0.15, 0.07, 48, 0.006), 'Y', [0, 0.275, -0.02], [-0.06, 0, 0]); k.add(tor(0.17, 0.011, Math.PI * 2, 50), 'Y', [0, 0.242, -0.018], [H - 0.06, 0, 0]); k.add(tor(0.17, 0.009, Math.PI * 2, 50), 'Y', [0, 0.31, -0.022], [H - 0.06, 0, 0]); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, b = i % 2, h = b ? 0.12 : 0.18, x = Math.sin(a) * 0.162, z = Math.cos(a) * 0.162 - 0.022; k.add(wrap(ext([[-0.055, 0], [0.055, 0], [0.018, h * 0.55], [0, h], [-0.018, h * 0.55]], 0.018, 0.005), 0.165), 'Y', [x, 0.3, z], [0, a, 0]); k.add(sph(0.02, 14, 10), b ? 'W' : 'Y', [x, 0.31 + h, z]); k.add(gem(0.023), b ? 'V' : 'Z', [Math.sin(a) * 0.178, 0.276, Math.cos(a) * 0.178 - 0.02], [0, a, 0], [1, 1.2, 0.6]); } },
-    chest: (k, l, z) => { for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283; k.add(sph(0.062, 12, 9), 'W', [Math.sin(a) * 0.235, 0.735 - Math.cos(a) * 0.045, Math.cos(a) * 0.185]); if (i % 3 === 0) k.add(sph(0.017, 8, 6), 'B', [Math.sin(a) * 0.285, 0.76 - Math.cos(a) * 0.045, Math.cos(a) * 0.235]); } k.both(cyl(0.011, 0.011, 0.3, 8), 'Y', [0.075, 0.6, -z + 0.035], [0.08, 0, -0.5]); k.add(cyl(0.085, 0.085, 0.03, 36), 'Y', [0, 0.46, -z + 0.035], [H, 0, 0]); k.add(gem(0.055), 'Z', [0, 0.46, -z + 0.055], [0, 0, 0], [1, 1.15, 0.6]); for (let i = 0; i < 8; i++) k.add(cone(0.016, 0.05, 6), 'Y', [Math.sin(i * 0.785) * 0.085, 0.46 + Math.cos(i * 0.785) * 0.085, -z + 0.035], [0, 0, -i * 0.785]); },
-    cape: k => { k.add(cloth(0.7, 1.14, 1.75, 0), 'X'); for (let i = 0; i < 15; i++) { const x = (i / 7 - 1); k.add(sph(0.05, 10, 8), 'W', [x * 0.35 * 1.75, -1.14, -0.1 + Math.sin(x * 9) * 0.045 - (1 - x * x) * 0.05]); if (i % 3 === 1) k.add(sph(0.018, 8, 6), 'B', [x * 0.35 * 1.75, -1.13, -0.155 + Math.sin(x * 9) * 0.045 - (1 - x * x) * 0.05]); } },
-    shoulder: k => { k.add(tor(0.13, 0.014, Math.PI * 2, 34), 'Y', [0.05, 0.02, 0], [H, 0, -0.35]); for (let i = 0; i < 3; i++) k.add(cone(0.026, 0.12, 6), 'Y', [0.11, 0.11, (i - 1) * 0.075], [(i - 1) * 0.35, 0, -0.55]); k.add(gem(0.034), 'Z', [0.155, 0.03, 0], [0, 0, 0], [0.6, 1.2, 1]); },
-    arm: k => { k.add(tube(0.092, 0.07, 0.05, 26), 'Y', [0.012, -0.05, 0]); k.add(tube(0.086, 0.064, 0.04, 26), 'Y', [0.012, -0.27, 0]); k.add(gem(0.022), 'Z', [0.098, -0.05, 0], [0, 0, 0], [0.6, 1.2, 1]); },
-    hips: k => { k.add(tube(0.225, 0.17, 0.06, 34), 'Y', [0, 0.05, 0], [0, 0, 0], [1, 1, 0.82]); k.add(gem(0.04), 'Z', [0, 0.05, 0.19], [0, 0, 0], [1.2, 1, 0.6]); k.add(cloth(0.17, 0.42, 1.15, 0), 'X', [0, 0.02, 0.2], [0.14, 0, 0]); },
-    orbit: (k, i) => { k.add(tube(0.045, 0.035, 0.022, 20, 0.004), 'Y'); for (let j = 0; j < 5; j++) k.add(cone(0.014, 0.05, 6), 'Y', [Math.sin(j * 1.2566) * 0.04, 0.008, Math.cos(j * 1.2566) * 0.04]); k.add(gem(0.02), i % 2 ? 'V' : 'Z', [0, 0.03, 0]); } },
+  NOMAD_SKIN, ZAY_SKIN, ...MORE_SKINS, ...MODERN_SKINS, // saves store a skin by its place in this list: only ever add to the end
 ];
-export const NOMAD = 12, ZAY = 13;
+export const NOMAD = 12, ZAY = 13, LAVA = 20;
 export const LEVELS = ['Basic', 'Glow', 'Aura'];
 /** Price of the next level, counted from the skin's own price. */
 export const upgradeCost = (id, level) => Math.round(SKINS[id - 1].price * (level === 1 ? 0.4 : 0.7) / 10) * 10;

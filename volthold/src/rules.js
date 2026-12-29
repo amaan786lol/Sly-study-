@@ -1,4 +1,6 @@
 // Game rules with no graphics: islands, fort and gadget pieces, collision, rays, weapons, shop.
+import { MAPS, home } from './maps.js';
+export { MAPS };
 export const CELL = 4, HALF = 14, GRID = 7, LEVELS = 3, STEP = 0.6;
 /** One building grid covers the whole map. Corner of cell (0,0): */
 export const X0 = -92, Z0 = -54, GX = 46, GZ = 27;
@@ -62,8 +64,8 @@ export function pieceBox(t, x, z, l, r) {
 export const pieceCentre = p => [(p.a[0] + p.b[0]) / 2, (p.a[1] + p.b[1]) / 2, (p.a[2] + p.b[2]) / 2];
 
 // ---------- islands ----------
-/** [x, z, width, depth] of every platform; tops are at y = 0. */
-export const ISLANDS = [[-62, 0, 36, 36], [62, 0, 36, 36], [0, 0, 32, 28], [0, 42, 16, 16], [0, -42, 16, 16], [-30, 24, 4, 4], [30, 24, 4, 4], [-30, -24, 4, 4], [30, -24, 4, 4]];
+/** [x, z, width, depth] of every platform; tops are at y = 0. Filled in by setMap. */
+export const ISLANDS = [];
 export const onIsland = (x, z, m = 0) => ISLANDS.some(([a, b, w, d]) => Math.abs(x - a) <= w / 2 - m && Math.abs(z - b) <= d / 2 - m);
 const cornerGround = c => { const [x, z, l] = c.split(','); return l === '0' && onIsland(X0 + x * CELL, Z0 + z * CELL, -0.01); };
 export const cellAt = (x, z) => [Math.floor((x - X0) / CELL), Math.floor((z - Z0) / CELL)];
@@ -127,15 +129,22 @@ export function fortPlan(team) {
 }
 
 // ---------- fixed arena pieces: boxes {a, b} and ramps ----------
-export const STATIC = [];
-const box = (x, z, w, d, h, y = 0, kind = 'crate') => { const o = { a: [x - w / 2, y, z - d / 2], b: [x + w / 2, y + h, z + d / 2], kind, solidFor: -1 }; STATIC.push(o); return o; };
-const ramp = (x, z, w, d, h, r) => { const o = { a: [x - w / 2, 0, z - d / 2], b: [x + w / 2, h, z + d / 2], ramp: r, kind: 'ramp', solidFor: -1 }; STATIC.push(o); };
-for (const [x, z, w, d] of ISLANDS) box(x, z, w, d, 3, -3, 'island');
-box(0, 0, 14, 14, 2.4, 0, 'dais'); ramp(9.5, 0, 5, 5, 2.4, 3); ramp(-9.5, 0, 5, 5, 2.4, 1); box(0, 0, 4.4, 4.4, 9, 2.4, 'spire');
-for (const [x, z] of [[5.6, 5.6], [-5.6, 5.6], [5.6, -5.6], [-5.6, -5.6]]) box(x, z, 1.9, 1.9, 1.4, 2.4, 'block');
-for (const s of [-1, 1]) { box(s * 13, 10, 2, 5, 2.7, 0, 'barrier'); box(s * 13, -10, 2, 5, 2.7, 0, 'barrier'); box(0, s * 47, 7, 2, 2.7, 0, 'barrier'); box(s * 5, 37.4, 2.4, 2.4, 1.6, 0, 'crate'); box(s * 5, -37.4, 2.4, 2.4, 1.6, 0, 'crate');
-  for (const z of [9, -9]) box(s * 49, z, 2, 6, 2.7, 0, 'barrier'); for (const z of [15.4, -15.4]) box(s * 46.6, z, 3, 3, 13, 0, 'pylon'); for (const z of [15.6, -15.6]) box(s * 57, z, 2.6, 2.6, 1.6, 0, 'crate'); }
-export const SHARDS = [[0, 4.2, 30], [4.2, 0, 30], [0, -4.2, 30], [-4.2, 0, 30], [-3, 42, 60], [3, 42, 60], [-3, -42, 60], [3, -42, 60], [-30, 24, 25], [30, 24, 25], [-30, -24, 25], [30, -24, 25]].map(([x, z, v], i) => ({ x, z, y: i < 4 ? 2.4 : 0, v }));
+export const STATIC = [], SHARDS = [];
+export let MAP = null, mapId = -1;
+/** Swap the arena. Everything that reads ISLANDS, STATIC and SHARDS follows. */
+export function setMap(i) {
+  i = MAPS[i] ? i : 0; if (i === mapId) return i; mapId = i; MAP = MAPS[i]; ISLANDS.splice(0, 99, ...MAP.islands); STATIC.length = 0;
+  const box = (x, z, w, d, h, y = 0, kind = 'crate') => STATIC.push({ a: [x - w / 2, y, z - d / 2], b: [x + w / 2, y + h, z + d / 2], kind, solidFor: -1 });
+  for (const [x, z, w, d] of ISLANDS) box(x, z, w, d, 3, -3, 'island');
+  const b = { box, ramp: (x, z, s, h, r) => STATIC.push({ a: [x - s / 2, 0, z - s / 2], b: [x + s / 2, h, z + s / 2], ramp: r, kind: 'ramp', solidFor: -1 }) }; MAP.build(b); home(b);
+  SHARDS.splice(0, 99, ...MAP.shards.map(([x, z, v, y = 0]) => ({ x, z, y, v }))); return i;
+}
+/** Where a lane runs across the middle, at a given x. */
+export function laneZ(lane, x) {
+  const p = MAP.paths[lane ? 1 : 0], k = Math.abs(x), s = lane < 0 ? -1 : 1; if (k >= p[0][0]) return p.length > 1 ? lane : p[0][1] * s;
+  for (let i = 1; i < p.length; i++) if (k >= p[i][0]) { const [a, b] = p[i - 1], [c, d] = p[i]; return (d + (b - d) * (k - c) / (a - c)) * s; } return p.at(-1)[1] * s;
+}
+setMap(0);
 export const coreBox = i => ({ a: [PLOTS[i].x - 1.35, 0, PLOTS[i].z - 1.35], b: [PLOTS[i].x + 1.35, 3.6, PLOTS[i].z + 1.35], core: i, solidFor: -1 });
 export const spawnPoint = i => { const p = PLOTS[teamOf(i)], d = DIRS[p.rot], s = ((i % 3) - 1) * 2.7; return { x: p.x + d[0] * 4.4 + d[1] * s, y: 0.1, z: p.z + d[1] * 4.4 + d[0] * s, yaw: Math.atan2(d[0], d[1]) }; };
 

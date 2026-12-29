@@ -196,4 +196,6 @@ export class Game {
     }
   }
 }
-export function botMaker(self, rnd = Math.random) { const names = [...BOT_NAMES].sort(() => rnd() - 0.5); return i => ({ owner: self, name: names[i], look: encodeLook({ ...randomLook(rnd), skin: rnd() < 0.3 ? 1 + Math.floor(rnd() * 11) : 0, lvl: Math.floor(rnd() * 3) }), bot: true }); }
+/** Bots wear anything except the three story characters. */
+const BOT_SKINS = SKINS.map((s, i) => i + 1).filter(i => !SKINS[i - 1].special);
+export function botMaker(self, rnd = Math.random) { const names = [...BOT_NAMES].sort(() => rnd() - 0.5); return i => ({ owner: self, name: names[i], look: encodeLook({ ...randomLook(rnd), skin: rnd() < 0.55 ? BOT_SKINS[Math.floor(rnd() * BOT_SKINS.length)] : 0, lvl: Math.floor(rnd() * 3) }), bot: true }); }

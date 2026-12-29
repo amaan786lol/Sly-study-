@@ -21,8 +21,8 @@
     <h1>Volthold</h1>
     <p class="lead">Guard your core. Bridge the gap. Break theirs.</p>
     <nav>
-      <button id="go-bots" class="big hot">Play with bots</button>
-      <button id="go-online" class="big">Play online</button>
+      <button id="go-story" class="big hot">Story: Zay and the Nomad</button>
+      <div class="pair"><button id="go-bots" class="big">Play with bots</button><button id="go-online" class="big">Play online</button></div>
       <div class="pair"><button id="go-robot" class="big">Customize robot</button><button id="go-skins" class="big">Skin shop</button></div>
       <div class="pair"><button id="go-yard">Training</button><button id="go-help">How to play</button><button id="go-set">Settings</button></div>
     </nav>
@@ -30,12 +30,14 @@
     <div id="device" role="group" aria-label="How do you play?"><button data-device="phone"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="13" width="38" height="22" rx="4"/><path class="v" d="M18 18l6 12 6-12h-3.6L24 23.6 21.6 18z"/><circle cx="12" cy="24" r="2.4"/><circle cx="36" cy="24" r="2.4"/></svg><span>Phone</span></button><button data-device="pc"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="26" rx="2"/><path class="v" d="M18 14l6 12 6-12h-3.6L24 19.6 21.6 14z"/><path d="M24 33v7M14 41h20"/></svg><span>PC</span></button></div>
   </section>
   <section id="p-bots" class="panel" hidden><header><button class="back">Back</button><h2>Play with bots</h2></header>
-    <h3>Squad size</h3><div class="chips" id="o-count"></div><h3>Difficulty</h3><div class="chips" id="o-diff"></div>
+    <h3>Arena</h3><div class="chips" id="o-map"></div><p class="note" id="o-map-note"></p><h3>Squad size</h3><div class="chips" id="o-count"></div><h3>Difficulty</h3><div class="chips" id="o-diff"></div>
     <p class="hint">Bots fill your squad and the other one.</p><button id="start-bots" class="big hot">Start match</button></section>
+  <section id="p-story" class="panel wide" hidden><header><button class="back">Back</button><h2>Zay and the Nomad</h2></header><div id="story-list"></div><p class="hint">You play as Zay. Winning a chapter opens the next one.</p></section>
+  <section id="p-scene" hidden><button id="sc-skip">Skip</button><div class="say"><b id="sc-who"></b><p id="sc-text" aria-live="polite"></p><button id="sc-next" class="big hot">Next</button></div></section>
   <section id="p-online" class="panel" hidden><header><button class="back">Back</button><h2>Play online</h2></header>
     <div id="on-pick" class="stack"><button id="on-quick" class="big hot">Quick match</button><p class="hint">Drop into a public 3v3. Bots hold the empty seats. You get a random call sign, so strangers never see your name.</p>
       <button id="on-host" class="big">Make a private room</button><div class="join"><input id="on-code" maxlength="4" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button id="on-join">Join</button></div><p class="hint" id="on-where"></p></div>
-    <div id="on-room" class="stack" hidden><p class="hint">Give your friends this code</p><div class="code"><b id="room-code"></b><button id="room-copy">Copy</button></div><div id="room-teams"></div><button id="room-swap">Switch team</button><div id="room-host"><h3>Bot difficulty</h3><div class="chips" id="r-diff"></div></div><button id="room-start" class="big hot">Start match</button><p class="hint" id="room-wait"></p></div>
+    <div id="on-room" class="stack" hidden><p class="hint">Give your friends this code</p><div class="code"><b id="room-code"></b><button id="room-copy">Copy</button></div><div id="room-teams"></div><button id="room-swap">Switch team</button><div id="room-host"><h3>Arena</h3><div class="chips" id="r-map"></div><p class="note" id="r-map-note"></p><h3>Bot difficulty</h3><div class="chips" id="r-diff"></div></div><button id="room-start" class="big hot">Start match</button><p class="hint" id="room-wait"></p></div>
     <p id="on-msg" role="status"></p></section>
   <section id="p-robot" class="panel wide" hidden><header><button class="back">Done</button><h2>Your robot</h2><button id="rnd">Surprise me</button></header>
     <label class="namebox">Name <input id="name" maxlength="14" autocomplete="off" spellcheck="false"></label>

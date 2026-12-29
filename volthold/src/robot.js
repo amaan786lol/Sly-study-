@@ -46,8 +46,10 @@ const palette = l => {
 const H = Math.PI / 2;
 
 // ---------- torsos ----------
-function chest(l) {
+function chest(l, bare) {
   const k = new Kit(), f = l.frame, F = FRAMES[f];
+  // clothed skins hide the frame; `bare` then names the material of the shoulders
+  if (bare && bare !== true) { k.both(cyl(0.088, 0.088, 0.16, 24), bare, [F.sx - 0.07, F.sy, 0], [0, 0, H]); return k; }
   // spine and waist, shared
   for (let i = 0; i < 4; i++) k.add(warp(rb((l.frame === 1 ? 0.38 : l.frame === 2 ? 0.23 : 0.3) - i * 0.012, 0.062, l.frame === 1 ? 0.27 : 0.215, 0.025), (x, y, z) => [x, y, z]), i % 2 ? 'B' : 'D', [0, 0.03 + i * 0.062, -0.01]);
   const wx = l.frame === 1 ? 0.17 : l.frame === 2 ? 0.12 : 0.15; k.both(cyl(0.018, 0.018, 0.26, 10), 'M', [wx, 0.12, 0.05], [0.12, 0, -0.16]);
@@ -58,6 +60,7 @@ function chest(l) {
   // neck
   k.add(cyl(0.07, 0.085, 0.12, 20), 'D', [0, 0.72, -0.01]);
   k.add(tor(0.078, 0.014), 'B', [0, 0.71, -0.01], [H, 0, 0]);
+  if (bare) return k;
   if (f === 0) {
     k.add(taper(rb(0.6, 0.4, 0.36, 0.06, 3), 0.4, [1, 1], [0.62, 0.78]), 'D', [0, 0.45, -0.01]);
     // chest plates: two halves that wrap around, with a gap for the core
@@ -103,10 +106,10 @@ function chest(l) {
   }
   return k;
 }
-function hips(l) {
+function hips(l, bare) {
   const k = new Kit(), big = l.frame === 1 ? 1.2 : l.frame === 2 ? 0.9 : 1;
   k.add(taper(rb(0.28 * big, 0.15, 0.22, 0.04), 0.15, [1, 1], [0.7, 0.8]), 'D', [0, 0, 0]);
-  k.both(cyl(0.075, 0.075, 0.1, 22), 'M', [0.14 * big, -0.03, 0], [0, 0, H]);
+  if (bare) return k; k.both(cyl(0.075, 0.075, 0.1, 22), 'M', [0.14 * big, -0.03, 0], [0, 0, H]);
   k.add(ext([[-0.085, 0.07], [0.085, 0.07], [0.07, -0.05], [0, -0.13], [-0.07, -0.05]], 0.05, 0.014), 'P', [0, -0.005, 0.125], [0.08, 0, 0]);
   k.add(ext([[-0.03, 0.03], [0.03, 0.03], [0, -0.05]], 0.02, 0.004), 'G', [0, 0.0, 0.155], [0.08, 0, 0]);
   k.add(ext([[-0.1, 0.07], [0.1, 0.07], [0.06, -0.1], [-0.06, -0.1]], 0.05, 0.014), 'P', [0, -0.005, -0.12], [-0.08, 0, 0]);
@@ -167,10 +170,10 @@ function head(l) {
 
 // ---------- limbs (left side; the right is mirrored) ----------
 const UA = 0.33, FA = 0.33, TH = 0.52, SH = 0.52, ANK = 0.15;
-function upperArm(l) {
+function upperArm(l, bare) {
   const k = new Kit(), big = l.frame === 1 ? 1.22 : l.frame === 2 ? 0.86 : 1;
   k.add(sph(0.082 * big), 'D'); k.add(cyl(0.05 * big, 0.044 * big, UA, 18), 'D', [0, -UA / 2, 0]);
-  k.add(cyl(0.015, 0.015, UA * 0.8, 10), 'M', [0.02, -UA / 2, -0.055 * big]);
+  if (bare) return k; k.add(cyl(0.015, 0.015, UA * 0.8, 10), 'M', [0.02, -UA / 2, -0.055 * big]);
   k.add(taper(rb(0.125 * big, 0.19, 0.135 * big, 0.035), 0.19, [1, 1], [0.78, 0.82]), l.frame === 3 ? 'S' : 'P', [0.012, -0.2, 0]);
   return k;
 }
@@ -192,10 +195,10 @@ function pauldron(l) {
   } else k.add(tor(0.075 * big, 0.014), 'S', [0.045, 0.0, 0], [0, H, 0]);
   return k;
 }
-function foreArm(l) {
+function foreArm(l, bare) {
   const k = new Kit(), big = l.frame === 1 ? 1.25 : l.frame === 2 ? 0.88 : 1;
   k.add(cyl(0.056 * big, 0.056 * big, 0.12 * big, 20), 'D', [0, 0, 0], [0, 0, H]); k.add(cyl(0.034 * big, 0.034 * big, 0.135 * big, 18), 'M', [0, 0, 0], [0, 0, H]);
-  k.add(cyl(0.042 * big, 0.036 * big, FA, 18), 'D', [0, -FA / 2, 0]);
+  k.add(cyl(0.042 * big, 0.036 * big, FA, 18), 'D', [0, -FA / 2, 0]); if (bare) return k;
   if (l.frame === 3) k.add(warp(cap(0.066, 0.14), (x, y, z) => [x * (1 + y * 0.9), y, z * (1 + y * 0.9)]), 'P', [0, -0.18, 0]);
   else {
     k.add(taper(rb(0.13 * big, 0.23, 0.14 * big, 0.034), 0.23, [1.05, 1.08], [0.72, 0.75]), 'P', [0.008, -0.175, 0]);
@@ -209,10 +212,10 @@ function foreArm(l) {
   k.add(cap(0.011, 0.04), 'D', [-0.03, y - 0.05, 0.045 * big], [0.7, 0, 0.6]);
   return k;
 }
-function thigh(l) {
+function thigh(l, bare) {
   const k = new Kit(), t = l.legs, big = t === 2 ? 1.25 : t === 3 ? 0.82 : 1;
   k.add(sph(0.075 * big), 'D'); k.add(cyl(0.058 * big, 0.046 * big, TH, 18), 'D', [0, -TH / 2, 0]);
-  k.add(cyl(0.016, 0.016, TH * 0.7, 10), 'M', [0, -TH * 0.55, -0.07 * big]); k.add(cyl(0.025, 0.025, TH * 0.34, 12), 'D', [0, -TH * 0.4, -0.07 * big]);
+  if (bare) return k; k.add(cyl(0.016, 0.016, TH * 0.7, 10), 'M', [0, -TH * 0.55, -0.07 * big]); k.add(cyl(0.025, 0.025, TH * 0.34, 12), 'D', [0, -TH * 0.4, -0.07 * big]);
   if (t === 3) { k.add(warp(cap(0.078, 0.25), (x, y, z) => [x * (0.86 + y * 0.8), y, z * (0.95 + y * 0.9)]), 'P', [0.005, -0.23, 0.008]); k.add(ext([[-0.02, 0.14], [0.02, 0.14], [0.012, -0.14], [-0.012, -0.14]], 0.02, 0.006), 'S', [0, -0.24, 0.092], [0.09, 0, 0]); }
   else {
     k.add(taper(rb(0.17 * big, 0.33, 0.19 * big, 0.05, 3), 0.33, [1, 1], [0.76, 0.76]), 'P', [0.008, -0.21, 0.01]);
@@ -222,10 +225,10 @@ function thigh(l) {
   }
   return k;
 }
-function shin(l) {
+function shin(l, bare) {
   const k = new Kit(), t = l.legs, big = t === 2 ? 1.28 : t === 3 ? 0.82 : 1, b = t === 1 ? -1 : 1;
   k.add(cyl(0.066 * big, 0.066 * big, 0.14 * big, 22), 'D', [0, 0, 0], [0, 0, H]); k.add(cyl(0.038 * big, 0.038 * big, 0.16 * big, 18), 'M', [0, 0, 0], [0, 0, H]);
-  k.add(cyl(0.045 * big, 0.036 * big, SH, 18), 'D', [0, -SH / 2, 0]);
+  k.add(cyl(0.045 * big, 0.036 * big, SH, 18), 'D', [0, -SH / 2, 0]); if (bare) return k;
   if (t === 1) {
     k.add(cyl(0.017, 0.017, 0.34, 10), 'M', [0, -0.25, 0.065]); k.add(cyl(0.027, 0.027, 0.17, 12), 'D', [0, -0.17, 0.065]);
     k.add(ext([[-0.02, 0.05], [0.1, 0.04], [0.135, -0.1], [0.075, -0.4], [0.03, -0.42], [0.0, -0.2]], 0.13, 0.025), 'P', [0, 0, 0], [0, H, 0]);
@@ -243,9 +246,9 @@ function shin(l) {
   }
   return k;
 }
-function foot(l) {
+function foot(l, bare) {
   const k = new Kit(), t = l.legs, big = t === 2 ? 1.3 : t === 3 ? 0.85 : 1, y = -ANK;
-  k.add(sph(0.05 * big), 'M'); k.add(taper(rb(0.09 * big, 0.11, 0.11 * big, 0.025), 0.11, [0.8, 0.7]), 'D', [0, -0.05, 0]);
+  k.add(sph(0.05 * big), 'M'); k.add(taper(rb(0.09 * big, 0.11, 0.11 * big, 0.025), 0.11, [0.8, 0.7]), 'D', [0, -0.05, 0]); if (bare) return k;
   if (t === 1) for (const a of [-0.32, 0.32, Math.PI]) {
     const L = a > 1 ? 0.13 : 0.22; k.add(ext([[0, 0], [0, 0.065], [L * 0.45, 0.055], [L, 0.012], [L, 0]], 0.062, 0.014), 'P', [Math.sin(a) * 0.03, y + 0.002, Math.cos(a) * 0.03], [0, a - H, 0]);
     k.add(ext([[0, 0], [0, 0.028], [0.055, 0]], 0.04, 0.006), 'M', [Math.sin(a) * L * 1.08, y, Math.cos(a) * L * 1.08], [0, a - H, 0]);
@@ -334,11 +337,11 @@ export class Robot {
   setLook(lk) {
     const sk = SKINS[lk.skin - 1], l = this.look = sk ? { ...lk, ...sk.look } : { ...lk }; const pal = palette(l), F = this.frame = FRAMES[l.frame], N = this.n;
     this.dispose(false); this.guns = [];
-    const put = (parent, kit, mir) => { const m = new THREE.Mesh(kit.build(pal, mir), this.mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); this.meshes.push(m); return m; };
+    const own = sk?.own || {}, put = (parent, kit, mir) => { const m = new THREE.Mesh(kit.build(pal, mir), this.mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); this.meshes.push(m); return m; };
     const dress = (kit, part, ...a) => { sk?.[part]?.(kit, l, ...a); return kit; }, z = BZ[l.frame];
-    put(N.hips, dress(hips(l), 'hips')); put(N.chest, dress(chest(l), 'chest', z)); if (l.back !== 5) put(N.chest, back(l)); put(N.head, dress(head(l), 'head'));
+    put(N.hips, dress(hips(l, own.limbs), 'hips')); put(N.chest, dress(chest(l, own.chest), 'chest', z)); if (l.back !== 5) put(N.chest, back(l)); put(N.head, dress(own.head ? new Kit() : head(l), 'head'));
     const L = (k, par, kit, mir) => { const g = this.bones[k] = new THREE.Group(); par.add(g); this.limbs.push([par, g]); put(g, kit, mir); return g; };
-    const pd = dress(pauldron(l), 'shoulder'), ua = upperArm(l), fa = dress(foreArm(l), 'arm'), th = thigh(l), sh = shin(l), ft = foot(l);
+    const pd = dress(own.shoulder ? new Kit() : pauldron(l), 'shoulder'), ua = dress(upperArm(l, own.limbs), 'upper'), fa = dress(foreArm(l, own.limbs), 'arm'), th = dress(thigh(l, own.limbs), 'thigh'), sh = dress(shin(l, own.limbs), 'shin'), ft = dress(foot(l, own.limbs), 'foot');
     for (const [s, x, mir] of [['L', 1, false], ['R', -1, true]]) {
       const a = L('ua' + s, N.chest, ua, mir); a.position.set(x * (F.sx + 0.02), F.sy, 0); L('pd' + s, N.chest, pd, mir).position.copy(a.position); L('fa' + s, a, fa, mir).position.y = -UA;
       const t = L('th' + s, N.hips, th, mir); t.position.set(x * (l.frame === 1 ? 0.2 : l.frame === 2 ? 0.145 : 0.165), -0.03, 0); const q = L('sh' + s, t, sh, mir); q.position.y = -TH; L('ft' + s, q, ft, mir).position.y = -SH;
@@ -346,7 +349,8 @@ export class Robot {
     if (sk) {
       const add = (name, par, kit, p) => { L(name, par, kit, false).position.set(...p); };
       if (sk.cape) { const k = new Kit(); sk.cape(k, l); add('cape', N.chest, k, capeAt(l)); }
-      if (sk.spin) { const k = new Kit(); sk.spin.fn(k, l); add('spin', N.chest, k, sk.spin.p(l)); }
+      if (sk.left) put(B2(this, 'faL'), dress(new Kit(), 'left'));
+      (sk.spins || []).forEach((q, i) => { const k = new Kit(); q.fn(k, l); add('spin' + i, N.chest, k, q.p(l)); this.bones['spin' + i].userData.speed = q.speed; });
       if (l.lvl > 0) for (const s of ['L', 'R']) { put(B2(this, 'ua' + s), bands(0.075, [-0.2])); put(B2(this, 'th' + s), bands(0.095, [-0.3])); put(B2(this, 'sh' + s), bands(0.085, [-0.32])); }
       if (l.lvl > 1) { add('orbit', this.root, orbitKit(sk), [0, 1.15, 0]); add('floor', this.root, floorRing(), [0, 0.03, 0]); }
     }
@@ -380,7 +384,7 @@ export class Robot {
     B.pdL.quaternion.identity().slerp(B.uaL.quaternion, 0.22); B.pdR.quaternion.identity().slerp(B.uaR.quaternion, 0.22);
     // skin pieces that move
     if (B.cape) { const w = Math.min(1.15, 0.1 + Math.max(0, vz) * 0.085 + (ground ? 0 : 0.35 - vy * 0.03)); this.flow = (this.flow ?? 0.1) + (w - (this.flow ?? 0.1)) * Math.min(1, dt * 7); B.cape.rotation.set(Math.max(0.03, this.flow) + Math.sin(this.t * 2.3 + this.phase) * 0.03 * (1 + run), 0, Math.sin(this.t * 1.7) * 0.03 - this.lean.x * 0.6); }
-    if (B.spin) B.spin.rotation.z = this.t * 0.5;
+    for (let i = 0; B['spin' + i]; i++) B['spin' + i].rotation.z = this.t * B['spin' + i].userData.speed;
     if (B.orbit) { B.orbit.rotation.y = this.t * 1.1; B.orbit.position.y = 1.15 + Math.sin(this.t * 1.6) * 0.07; B.floor.rotation.y = -this.t * 0.5; }
     // legs
     for (const [sd, x, off] of [['L', 1, 0], ['R', -1, Math.PI]]) {
