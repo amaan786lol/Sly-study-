@@ -18,3 +18,7 @@
 Online play connects players directly and uses the free public PeerJS server to find each other. One player's browser hosts the match, so it suits friendly games, not cheat-proof ranked play.
 
 Uses three.js and PeerJS (both MIT, licences in `vendor/`).
+
+## Apps
+
+`apps/build.sh` packs this same game as a Windows installer (Electron) and an Android APK (one WebView, no Gradle). Its first lines list the tools it needs. The Android signing key is not in this repository: every update must be signed with the key used for 1.0.0, and `versionCode` in the manifest has to go up. Fonts are Saira and Saira Condensed (SIL Open Font License, `fonts/OFL.txt`).

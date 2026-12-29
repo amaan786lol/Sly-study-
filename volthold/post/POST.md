@@ -25,3 +25,6 @@ Lay light bridges across the gap, break the other squad's power core, and finish
 
 ## Tags
 multiplayer, 3d, shooter, robots, team-based, pvp, sci-fi, third-person
+
+## Adding the app downloads
+On the same itch.io page, upload `Volthold-Setup.exe` (tick **Windows**) and `Volthold-Android.apk` (tick **Android**) next to the web zip.
