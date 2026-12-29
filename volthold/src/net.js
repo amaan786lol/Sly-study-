@@ -51,17 +51,19 @@ export class Online {
   /** app: {profile(), start(match, host), game(), lobby(), fill(i), note(text)} */
   constructor(app) { this.app = app; this.state = 'idle'; this.lost = new Map(); this.diff = 1; this.team = 0; }
   get id() { return this.link?.id; }
+  /** Strangers in public matches see a random call sign, never the name somebody typed. */
+  who() { const p = this.app.profile(); return this.public ? { ...p, name: this.alias } : p; }
   get where() { return window.claude?.use ? 'claude' : 'web'; }
   async open(kind, code) {
     this.leave(); this.state = 'connecting'; const turn = (this.turn = {}), link = await (this.where === 'claude' ? ClaudeLink : PeerLink).make(); if (this.turn !== turn) return link?.close(); if (!link) { this.state = 'idle'; throw new Error(this.where === 'claude' ? 'Online play is not available in this view. Open the page on claude.ai while signed in.' : 'Could not load the online part of the game.'); }
-    this.public = kind === 'quick'; this.code = this.public ? 'PUBLIC' : code || Array.from({ length: 4 }, () => 'BCDFGHJKLMNPQRSTVWXZ'[Math.floor(Math.random() * 20)]).join('');
+    this.public = kind === 'quick'; this.alias = ['Rook', 'Comet', 'Bishop', 'Pylon', 'Astra', 'Rebel', 'Orbit', 'Flint'][Math.floor(Math.random() * 8)] + '-' + (10 + Math.floor(Math.random() * 90)); this.code = this.public ? 'PUBLIC' : code || Array.from({ length: 4 }, () => 'BCDFGHJKLMNPQRSTVWXZ'[Math.floor(Math.random() * 20)]).join('');
     try { const h = await link.open(kind, this.code); if (this.turn !== turn) return link.close(); this.host = h; } catch (e) { if (this.turn === turn) this.state = 'idle'; throw e; }
     this.link = link; this.state = 'lobby'; this.since = performance.now(); this.lost.clear(); this.app.lobby(); if (this.host && this.public) this.begin();
   }
-  leave() { this.turn = null; this.link?.close(); this.link = null; this.state = 'idle'; this.host = false; this.match = null; }
+  leave() { this.public = false; this.turn = null; this.link?.close(); this.link = null; this.state = 'idle'; this.host = false; this.match = null; }
   /** Other people in the same room. */
   peers() { const o = []; if (!this.link) return o; for (const [id, d] of this.link.docs()) if (d && typeof d === 'object' && (this.where === 'web' || d.c === this.code)) o.push({ id, d }); return o.sort((a, b) => (a.id < b.id ? -1 : 1)); }
-  players() { const p = this.app.profile(); return [{ id: this.id, name: p.name, look: p.look, me: true, host: this.host, team: this.team }, ...this.peers().filter(q => q.d.n).map(q => ({ id: q.id, name: cleanName(q.d.n), look: String(q.d.l || ''), host: !!q.d.h, team: q.d.g ? 1 : 0 }))]; }
+  players() { const p = this.who(); return [{ id: this.id, name: p.name, look: p.look, me: true, host: this.host, team: this.team }, ...this.peers().filter(q => q.d.n).map(q => ({ id: q.id, name: cleanName(q.d.n), look: String(q.d.l || ''), host: !!q.d.h, team: q.d.g ? 1 : 0 }))]; }
   begin() {
     if (!this.host) return; const s = Array(SLOTS), order = t => (t ? [4, 3, 5, 1, 0, 2] : [1, 0, 2, 4, 3, 5]); this.players().slice(0, SLOTS).forEach((p, n) => { const t = this.public ? n % 2 : p.team, i = order(t).find(q => !s[q]); s[i] = { owner: p.id, name: p.name, look: p.look, bot: false }; });
     for (let i = 0; i < SLOTS; i++) s[i] ||= this.app.fill(i, this.id); this.run({ id: Math.random().toString(36).slice(2, 8), slots: s, diff: this.diff, elapsed: 0 });
@@ -69,7 +71,7 @@ export class Online {
   run(m) { this.match = m; this.state = 'match'; this.lost.clear(); this.app.start({ ...m, self: this.id, me: m.slots.findIndex(s => s.owner === this.id && !s.bot), online: true }, this.host); }
   wire(m, clock) { return { id: m.id, d: m.diff, t: Math.round(clock * 10) / 10, s: m.slots.map(s => [s.owner, s.name, s.look, s.bot ? 1 : 0]) }; }
   tick(now) {
-    if (!this.link || this.state === 'idle' || this.state === 'connecting' || now - (this.last || 0) < 64) return; this.last = now; const cur = () => { const G = this.app.game(); return G && this.match && G.match.id === this.match.id ? G : null; }; let g = cur(); const p = this.app.profile(), peers = this.peers(), H = peers.find(q => q.d.h);
+    if (!this.link || this.state === 'idle' || this.state === 'connecting' || now - (this.last || 0) < 64) return; this.last = now; const cur = () => { const G = this.app.game(); return G && this.match && G.match.id === this.match.id ? G : null; }; let g = cur(); const p = this.who(), peers = this.peers(), H = peers.find(q => q.d.h);
     if (this.host && H && H.id < this.id && now - this.since < 6000 && this.where === 'claude') { this.host = false; this.match = null; g = null; } // two people opened the same room at once
     if (!this.host && H?.d.m && Array.isArray(H.d.m.s) && H.d.m.s.length === SLOTS) {
       const w = H.d.m, slots = w.s.map(s => ({ owner: String(s?.[0]), name: cleanName(s?.[1]), look: String(s?.[2] || '').slice(0, 12), bot: !!s?.[3] })), mine = slots.findIndex(s => s.owner === this.id && !s.bot);
