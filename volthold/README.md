@@ -1,0 +1,20 @@
+# Volthold
+
+3v3 robot battles on floating islands, in the browser. No build step: serve this folder and open `index.html`.
+
+    python3 -m http.server 8000
+
+| File | What it does |
+|---|---|
+| `src/rules.js` | Numbers, map, building rules, movement, collision |
+| `src/game.js` | The match: health, weapons, cores, shop, syncing |
+| `src/bots.js` | Bot decisions |
+| `src/net.js` | Online play (PeerJS on websites, shared room on Claude pages) |
+| `src/robot.js`, `src/castle.js`, `src/world.js`, `src/kit.js` | 3D models, all made in code |
+| `src/fx.js`, `src/audio.js` | Effects and sound |
+| `src/main.js` | Camera, controls, menus, heads-up display |
+| `post/` | Cover, screenshots and text for publishing |
+
+Online play connects players directly and uses the free public PeerJS server to find each other. One player's browser hosts the match, so it suits friendly games, not cheat-proof ranked play.
+
+Uses three.js and PeerJS (both MIT, licences in `vendor/`).
