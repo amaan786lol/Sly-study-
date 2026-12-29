@@ -1,5 +1,6 @@
 // One match: two squads, two forts, combat. Each player's device runs their own robot.
 // The host's device also runs the bots, both cores and everything built on the map.
+import { SKINS } from './skins.js';
 import * as THREE from 'three';
 import * as R from './rules.js';
 import { Robot, FRAMES, GLOWS, decodeLook, encodeLook, randomLook } from './robot.js';
@@ -13,7 +14,7 @@ export const BOT_NAMES = ['Rivet', 'Old Copper', 'Halogen', 'Mags', 'Tin Saint',
 /** In a match the second colour and the lights show the team; the rest stays the player's own. */
 /** In a match, second colour and lights are the team's, and a main colour that reads as the other team turns neutral. */
 const NEUTRAL = [{ 9: 1, 10: 2, 11: 3, 12: 3, 4: 0 }, { 4: 0, 5: 1, 6: 0, 13: 1, 14: 3, 10: 0 }];
-export const teamLook = (l, team) => ({ ...l, c2: team ? 10 : 4, c1: NEUTRAL[team][l.c1] ?? l.c1, glow: team ? 5 : 0 });
+export const teamLook = (l, team) => l.skin ? { ...l, team, glow: team ? 5 : 0 } : ({ ...l, c2: team ? 10 : 4, c1: NEUTRAL[team][l.c1] ?? l.c1, glow: team ? 5 : 0 });
 
 export class Game {
   /** match: {id, self, me, slots:[{owner,name,look,bot}|null x6], diff, yard, elapsed}; env: scene, fx, sound, ui, castles, world, host */
@@ -28,10 +29,12 @@ export class Game {
   makeEnt(s, i) {
     const look = decodeLook(s.look), F = FRAMES[look.frame], team = R.teamOf(i), local = s.owner === this.match.self;
     const e = { slot: i, team, name: cleanName(s.name), look, bot: !!s.bot, owner: s.owner, local, F, ...R.spawnPoint(i), vx: 0, vy: 0, vz: 0, pitch: 0, ground: true, hp: F.hp, sh: F.sh, alive: true, respawn: 0, weapon: 0, owned: this.match.yard ? [1, 1, 1, 1] : [1, 0, 0, 0], armor: 0, ammo: R.WEAPONS.map(w => w.mag), reload: 0, cool: 0, shots: 0, kills: 0, deaths: 0, smashed: 0, alloy: this.match.yard ? 99999 : 80, out: false, hurtAt: -99, jumps: 0, dash: 0, dashT: 0, bloom: 0, safe: 2, in: { mx: 0, mz: 0 }, net: null, mem: {}, building: false, zoom: false, glow: GLOWS[team ? 5 : 0] };
-    e.robot = new Robot(teamLook(look, team)); e.robot.mat.userData.u.uRim.value.set(R.TEAM[team]).multiplyScalar(0.55); this.scene.add(e.robot.root); return e;
+    e.robot = new Robot(teamLook(look, team)); this.rim(e); this.scene.add(e.robot.root); return e;
   }
+  /** Team-coloured edge light. Skins keep their own colours, so theirs is stronger. */
+  rim(e) { e.robot.mat.userData.u.uRim.value.set(R.TEAM[e.team]).multiplyScalar(e.look.skin ? 1.1 : 0.55); }
   adopt(i, owner, bot, name) { const e = this.ents[i], s = this.match.slots[i]; if (!e) return; s.owner = e.owner = owner; s.bot = e.bot = bot; e.local = owner === this.match.self; e.net = null; e.mem = {}; e.in = { mx: 0, mz: 0 }; if (name) s.name = e.name = cleanName(name); }
-  relook(i, look) { const e = this.ents[i]; if (!e) return; e.look = decodeLook(look); e.F = FRAMES[e.look.frame]; e.robot.setLook(teamLook(e.look, e.team)); this.match.slots[i].look = look; }
+  relook(i, look) { const e = this.ents[i]; if (!e) return; e.look = decodeLook(look); e.F = FRAMES[e.look.frame]; e.robot.setLook(teamLook(e.look, e.team)); this.rim(e); this.match.slots[i].look = look; }
   refreshSolids() { const sig = this.build.version + '|' + this.teams.map(t => +(t.core > 0)); if (sig === this.sig) return; this.sig = sig; this.solids = [...R.STATIC, ...this.build.pieces.values()]; this.teams.forEach((t, i) => { if (t.core > 0) this.solids.push(R.coreBox(i)); }); }
   dispose() { for (const e of this.ents) e?.robot.dispose(); this.castles.ghost(-1); }
   maxSh(e) { return e.F.sh + e.armor * 30; }
@@ -108,6 +111,7 @@ export class Game {
   }
   onKill(v, by, w) {
     const e = this.ents[v], k = this.ents[by]; if (!e) return; if (e.y > -6) { const y = e.y + 1.2; this.fx.explode(e.x, y, e.z, 1.7, e.glow); this.fx.debris(e.x, y, e.z, 16, 9, ['#2a2d31', '#d8d2c8', R.TEAM[e.team]], 0.32); this.sound.boom(e, 1.1); this.shakeAt([e.x, e.y, e.z], 0.6); }
+    if (k && k !== e && k.look.lvl && e.y > -6) { const c = SKINS[k.look.skin - 1]?.glow; if (c) this.fx.burst(e.x, e.y + 1.3, e.z, k.look.lvl > 1 ? 70 : 40, k.look.lvl > 1 ? 9 : 6, { c, life: 1, s: 0.3, k: 2.2, gr: 5 }); }
     if (k && k !== e && k.local) { k.kills++; k.alloy += 40; } this.ui.feed(k && k !== e ? k : null, e, w); if (this.human(by) && k !== e) { this.sound.hit(0, 1); this.ui.toast(w === 9 ? `${e.name} knocked into the clouds` : `${e.name} destroyed`, '+40 alloy'); }
   }
   eliminate(e) { if (e.out) return; e.out = true; this.ui.out?.(e); }
@@ -192,4 +196,4 @@ export class Game {
     }
   }
 }
-export function botMaker(self, rnd = Math.random) { const names = [...BOT_NAMES].sort(() => rnd() - 0.5); return i => ({ owner: self, name: names[i], look: encodeLook(randomLook(rnd)), bot: true }); }
+export function botMaker(self, rnd = Math.random) { const names = [...BOT_NAMES].sort(() => rnd() - 0.5); return i => ({ owner: self, name: names[i], look: encodeLook({ ...randomLook(rnd), skin: rnd() < 0.3 ? 1 + Math.floor(rnd() * 11) : 0, lvl: Math.floor(rnd() * 3) }), bot: true }); }

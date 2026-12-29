@@ -4,7 +4,7 @@
 2. Title: **Volthold**. Kind of project: **HTML**.
 3. Upload `volthold.zip` and tick **This file will be played in the browser**.
 4. Embed options: size **1280 x 720**, tick **Fullscreen button** and **Mobile friendly**.
-5. Cover image: `cover-630x500@2x.jpg`. Add the three screenshots.
+5. Cover image: `cover-630x500@2x.jpg`. Add the four screenshots.
 6. Paste the text below, set it to **Public**, and save.
 
 ## Short description
@@ -17,6 +17,8 @@ Lay light bridges across the gap, break the other squad's power core, and finish
 
 - 3v3 with friends, strangers or bots
 - Design your robot: 4 frames, 8 heads, plus shoulders, legs, backs, paints and patterns
+- Skin shop: 13 skins with 3 levels each, all earned by playing. King Zay in solid gold, and his rival the Mechanical Nomad
+- Phone controls with auto-fire, aim help and bridges that build themselves
 - 4 weapons, light bridges, ramps, walls and turrets
 - Private rooms with a 4-letter code, no account needed
 - Plays in the browser on computers and phones

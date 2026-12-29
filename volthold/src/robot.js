@@ -2,6 +2,7 @@
 // Model space: feet at y=0, facing +Z, the robot's left is +X. About 2.4 m tall.
 import * as THREE from 'three';
 import { Kit, rb, sph, dome, cap, tor, cyl, tube, lathe, ext, warp, taper, wrap, surfaceMaterial } from './kit.js';
+import { SKINS, BZ, bands, orbitKit, floorRing, capeAt } from './skins.js';
 
 export const FRAMES = [
   { id: 'vanguard', name: 'Vanguard', note: 'All-round frontline frame', hp: 100, sh: 60, speed: 1, sx: 0.4, sy: 0.55 },
@@ -21,8 +22,8 @@ export const PATTERNS = ['Solid', 'Race line', 'Hazard', 'Camo', 'Fade', 'Hex me
 export const PAINTS = ['#f2ede4', '#c9ccd0', '#6d757d', '#23272c', '#e2492f', '#f08a24', '#f2c230', '#8fae3c', '#2f7d5b', '#1c8f9c', '#3a6fd0', '#5b4bb8', '#a04a9e', '#d9738f', '#7a4a30', '#d3b98a'];
 export const GLOWS = ['#ff5a2e', '#ffb020', '#fff0c0', '#7dff5a', '#2effc4', '#35c8ff', '#6f7bff', '#d65bff', '#ff4fa0', '#ff2b2b'];
 /** [catalogue size, label] for every field in a look, in saved order. */
-export const LOOK_FIELDS = [['frame', 4], ['head', 8], ['shoulder', 5], ['legs', 4], ['back', 6], ['finish', 5], ['pattern', 6], ['c1', 16], ['c2', 16], ['glow', 10]];
-export const DEFAULT_LOOK = { frame: 0, head: 0, shoulder: 0, legs: 0, back: 0, finish: 0, pattern: 1, c1: 0, c2: 4, glow: 5 };
+export const LOOK_FIELDS = [['frame', 4], ['head', 8], ['shoulder', 5], ['legs', 4], ['back', 6], ['finish', 5], ['pattern', 6], ['c1', 16], ['c2', 16], ['glow', 10], ['skin', SKINS.length + 1], ['lvl', 3]];
+export const DEFAULT_LOOK = { frame: 0, head: 0, shoulder: 0, legs: 0, back: 0, finish: 0, pattern: 1, c1: 0, c2: 4, glow: 5, skin: 0, lvl: 0 };
 export const encodeLook = l => LOOK_FIELDS.map(([k]) => (l[k] | 0).toString(36)).join('');
 export function decodeLook(s) {
   const o = {}; LOOK_FIELDS.forEach(([k, n], i) => { const v = parseInt(String(s || '')[i], 36); o[k] = v >= 0 && v < n ? v : DEFAULT_LOOK[k]; }); return o;
@@ -30,11 +31,12 @@ export function decodeLook(s) {
 export const randomLook = (r = Math.random) => {
   const o = {}; for (const [k, n] of LOOK_FIELDS) o[k] = Math.floor(r() * n);
   while (o.c2 === o.c1) o.c2 = Math.floor(r() * 16);
-  return o;
+  o.skin = o.lvl = 0; return o;
 };
 
 const palette = l => {
-  const f = FINISHES[l.finish];
+  const f = FINISHES[l.finish], sk = SKINS[l.skin - 1];
+  if (sk) { const g = l.team === undefined ? sk.glow : GLOWS[l.glow], base = palette({ ...DEFAULT_LOOK }); return { ...base, G: { ...base.G, c: g }, g: { ...base.g, c: g }, L: { c: sk.glow, m: 0, r: 0.4, e: 2.4 }, ...sk.mat, P: { ...sk.mat.P, t: 1 } }; }
   return {
     P: { c: PAINTS[l.c1], m: f.m, r: f.r, t: 1 }, S: { c: PAINTS[l.c2], m: f.m * 0.8, r: f.r + 0.06 },
     D: { c: '#23262b', m: 0.75, r: 0.5 }, M: { c: '#a9afb6', m: 1, r: 0.3 }, B: { c: '#0c0e11', m: 0.2, r: 0.42 },
@@ -320,6 +322,7 @@ function reach(upper, lower, a, b, target, pole) {
   look(upper.quaternion, tC, tB); look(Q, tD, tB); lower.quaternion.copy(upper.quaternion).invert().multiply(Q);
 }
 const cache = new Map();
+const B2 = (r, k) => r.bones[k];
 export class Robot {
   constructor(lookIn) {
     this.root = new THREE.Group(); this.mat = surfaceMaterial({ coat: 0.6, grain: 1.3 }); this.mat.envMapIntensity = 1.15;
@@ -328,20 +331,28 @@ export class Robot {
     this.phase = 0; this.t = Math.random() * 10; this.recoil = 0; this.land = 0; this.air = 0; this.lean = new THREE.Vector2(); this.weapon = 0; this.vis = 1; this.twist = 0; this.carry = 1;
     this.setLook(lookIn);
   }
-  setLook(l) {
-    this.look = { ...l }; const pal = palette(l), F = this.frame = FRAMES[l.frame], N = this.n;
+  setLook(lk) {
+    const sk = SKINS[lk.skin - 1], l = this.look = sk ? { ...lk, ...sk.look } : { ...lk }; const pal = palette(l), F = this.frame = FRAMES[l.frame], N = this.n;
     this.dispose(false); this.guns = [];
     const put = (parent, kit, mir) => { const m = new THREE.Mesh(kit.build(pal, mir), this.mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); this.meshes.push(m); return m; };
-    put(N.hips, hips(l)); const c = put(N.chest, chest(l)); if (l.back !== 5) put(N.chest, back(l)); put(N.head, head(l));
+    const dress = (kit, part, ...a) => { sk?.[part]?.(kit, l, ...a); return kit; }, z = BZ[l.frame];
+    put(N.hips, dress(hips(l), 'hips')); put(N.chest, dress(chest(l), 'chest', z)); if (l.back !== 5) put(N.chest, back(l)); put(N.head, dress(head(l), 'head'));
     const L = (k, par, kit, mir) => { const g = this.bones[k] = new THREE.Group(); par.add(g); this.limbs.push([par, g]); put(g, kit, mir); return g; };
-    const pd = pauldron(l), ua = upperArm(l), fa = foreArm(l), th = thigh(l), sh = shin(l), ft = foot(l);
+    const pd = dress(pauldron(l), 'shoulder'), ua = upperArm(l), fa = dress(foreArm(l), 'arm'), th = thigh(l), sh = shin(l), ft = foot(l);
     for (const [s, x, mir] of [['L', 1, false], ['R', -1, true]]) {
       const a = L('ua' + s, N.chest, ua, mir); a.position.set(x * (F.sx + 0.02), F.sy, 0); L('pd' + s, N.chest, pd, mir).position.copy(a.position); L('fa' + s, a, fa, mir).position.y = -UA;
       const t = L('th' + s, N.hips, th, mir); t.position.set(x * (l.frame === 1 ? 0.2 : l.frame === 2 ? 0.145 : 0.165), -0.03, 0); const q = L('sh' + s, t, sh, mir); q.position.y = -TH; L('ft' + s, q, ft, mir).position.y = -SH;
     }
+    if (sk) {
+      const add = (name, par, kit, p) => { L(name, par, kit, false).position.set(...p); };
+      if (sk.cape) { const k = new Kit(); sk.cape(k, l); add('cape', N.chest, k, capeAt(l)); }
+      if (sk.spin) { const k = new Kit(); sk.spin.fn(k, l); add('spin', N.chest, k, sk.spin.p(l)); }
+      if (l.lvl > 0) for (const s of ['L', 'R']) { put(B2(this, 'ua' + s), bands(0.075, [-0.2])); put(B2(this, 'th' + s), bands(0.095, [-0.3])); put(B2(this, 'sh' + s), bands(0.085, [-0.32])); }
+      if (l.lvl > 1) { add('orbit', this.root, orbitKit(sk), [0, 1.15, 0]); add('floor', this.root, floorRing(), [0, 0.03, 0]); }
+    }
     N.head.position.set(0, 0.765, -0.005); N.spine.position.y = 0.09; N.aim.position.set(0, F.sy - 0.02, 0);
     for (let i = 0; i < 4; i++) { const g = put(N.gun, gun(i)); g.visible = i === this.weapon; this.guns.push(g); }
-    const u = this.mat.userData.u; u.uPattern.value = l.pattern; u.uSecond.value.set(PAINTS[l.c2]); this.mat.clearcoat = [0.8, 0.0, 0.5, 0.3, 0.0][l.finish];
+    const u = this.mat.userData.u; u.uPattern.value = l.pattern; u.uSecond.value.set(sk ? sk.mat.S.c : PAINTS[l.c2]); this.mat.clearcoat = sk ? (sk.mat.P.r < 0.4 && !sk.cape && sk.mat.P.m < 0.5 ? 0.6 : 0) : [0.8, 0.0, 0.5, 0.3, 0.0][l.finish];
     this.root.scale.setScalar(l.frame === 1 ? 1.07 : l.frame === 2 ? 0.98 : 1);
     this.pose({ dt: 0 });
   }
@@ -367,6 +378,10 @@ export class Robot {
     P.set(-0.75, -1, -0.45).normalize(); T.set(-0.03, 0.02, -wrist).applyMatrix4(M5); reach(B.uaR, B.faR, UA, FA, T, P);
     const f = gripF[this.weapon]; P.set(0.7, -1, -0.1).normalize(); T.set(f[0] + 0.05, f[1] - 0.02, f[2] - wrist * 0.8).applyMatrix4(M5); reach(B.uaL, B.faL, UA, FA, T, P);
     B.pdL.quaternion.identity().slerp(B.uaL.quaternion, 0.22); B.pdR.quaternion.identity().slerp(B.uaR.quaternion, 0.22);
+    // skin pieces that move
+    if (B.cape) { const w = Math.min(1.15, 0.1 + Math.max(0, vz) * 0.085 + (ground ? 0 : 0.35 - vy * 0.03)); this.flow = (this.flow ?? 0.1) + (w - (this.flow ?? 0.1)) * Math.min(1, dt * 7); B.cape.rotation.set(Math.max(0.03, this.flow) + Math.sin(this.t * 2.3 + this.phase) * 0.03 * (1 + run), 0, Math.sin(this.t * 1.7) * 0.03 - this.lean.x * 0.6); }
+    if (B.spin) B.spin.rotation.z = this.t * 0.5;
+    if (B.orbit) { B.orbit.rotation.y = this.t * 1.1; B.orbit.position.y = 1.15 + Math.sin(this.t * 1.6) * 0.07; B.floor.rotation.y = -this.t * 0.5; }
     // legs
     for (const [sd, x, off] of [['L', 1, 0], ['R', -1, Math.PI]]) {
       const ph = this.phase + off, th = B['th' + sd], ft = B['ft' + sd]; let fx = th.position.x + 0.035 * x, fy = ANK, fz = x * 0.055 * (1 - run), toe = 0;

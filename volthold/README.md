@@ -11,6 +11,7 @@
 | `src/bots.js` | Bot decisions |
 | `src/net.js` | Online play (PeerJS on websites, shared room on Claude pages) |
 | `src/robot.js`, `src/castle.js`, `src/world.js`, `src/kit.js` | 3D models, all made in code |
+| `src/skins.js`, `src/skinshop.js` | The 13 skins, volts (earned by playing) and the skin shop |
 | `src/fx.js`, `src/audio.js` | Effects and sound |
 | `src/main.js` | Camera, controls, menus, heads-up display |
 | `post/` | Cover, screenshots and text for publishing |
@@ -18,6 +19,10 @@
 Online play connects players directly and uses the free public PeerJS server to find each other. One player's browser hosts the match, so it suits friendly games, not cheat-proof ranked play.
 
 Uses three.js and PeerJS (both MIT, licences in `vendor/`).
+
+## Phone and PC
+
+The menu has a Phone / PC switch (picked automatically the first time). Phone mode adds the thumb controls, auto-fire, aim help and automatic bridges. `icon-phone.png` and `manifest.json` are for adding a hosted copy to a phone's home screen.
 
 ## Apps
 

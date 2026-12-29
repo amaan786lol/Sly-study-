@@ -9,7 +9,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); root=$(dirname "$here"); what=$1
 [ ! -e "$2" ] || { echo "work folder $2 already exists, name a new one"; exit 1; }
 mkdir -p "$2" "$3"; w=$(cd "$2" && pwd); out=$(cd "$3" && pwd)
-game() { mkdir -p "$1"; cp -r "$root"/{index.html,privacy.html,style.css,cover.jpg,src,vendor,fonts} "$1"; }
+game() { mkdir -p "$1"; cp -r "$root"/{index.html,privacy.html,style.css,cover.jpg,icon-phone.png,manifest.json,src,vendor,fonts} "$1"; }
 if [ "$what" = android ]; then
   mkdir "$w"/{classes,dex,assets}; game "$w/assets/game"
   "$BUILD_TOOLS/aapt2" compile --dir "$here/android/res" -o "$w/res.zip"

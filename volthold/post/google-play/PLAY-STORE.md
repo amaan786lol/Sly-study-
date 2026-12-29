@@ -30,6 +30,12 @@ Lay light bridges across the gap, break the other squad's power core, and finish
 ROBOTS YOU DESIGN
 Pick a frame, head, shoulders, legs and back, then paint it with your own colours, finishes and patterns.
 
+13 SKINS TO EARN
+Play matches, earn volts, and spend them in the skin shop. Dress up as a deep-sea diver, a dragon or a pirate, or save for King Zay in solid gold. His rival, the Mechanical Nomad, will come for the crown. Every skin has three levels, and skins never make you stronger.
+
+MADE FOR THUMBS
+Move with your left thumb, look with your right. Auto-fire, aim help and self-building bridges keep it simple, and you can switch each one off.
+
 FIGHT FOR THE CORE
 Four weapons, light bridges, ramps, walls and turrets. Grab crystals, spend alloy in the shop, and push before both cores burn out.
 
@@ -40,7 +46,7 @@ No ads. No purchases. No account.
 
 **Category:** Action
 
-**Pictures:** `icon-512.png`, `feature-1024x500.png`, and the five screenshots
+**Pictures:** `icon-512.png`, `feature-1024x500.png`, and the seven screenshots
 
 ## Suggested form answers
 
