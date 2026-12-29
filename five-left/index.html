@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Five left</title>
+<meta name="claude:search" content="A 3D zombie survival game with realistic people and drivable cars. Five survivors hold a small walled camp called the Pocket. The player scavenges a ruined town, drives cars and runs zombies over, gives the crew jobs, builds weapons and fences, fights night hordes and a boss, and brews a cure in four steps. Dusty daylight town, dark nights, keyboard or touch controls. Also known as an apocalypse base defence or survivor camp game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--dark:#20261f;--deep:#151a15;--bone:#f4ead3;--dim:#c3bda6;--red:#ff5436;--cure:#56dcc6;--line:#4a5245}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--bone);font:16px/1.45 Saira,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2,.sten{font-family:"Saira Stencil One",Saira,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:600 15px Saira,sans-serif;color:var(--bone);background:var(--dark);border:2px solid var(--line);border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--bone)}
+button:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--red);border-color:var(--red);color:#1d0b06;font-weight:800}
+svg.i{width:20px;height:20px;fill:currentColor;flex:none;display:block}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#tl{position:absolute;left:12px;top:12px;display:grid;gap:8px;justify-items:start}
+.plate{background:#20261fe8;border-radius:6px;padding:6px 12px}
+#clock{display:flex;gap:10px;align-items:center;font-weight:600}
+#clock b{font-size:20px}
+#bar{width:84px;height:8px;background:#0006;border-radius:4px;overflow:hidden}#bar i{display:block;height:100%;background:var(--bone)}
+#stock{display:flex;gap:12px;font-weight:600;font-variant-numeric:tabular-nums}#stock span{display:flex;gap:4px;align-items:center}
+#stock .low{color:var(--red)}
+#crew{display:grid;gap:6px}
+#crew button{display:grid;grid-template-columns:36px auto;gap:0 8px;align-items:center;text-align:left;padding:4px 10px 4px 4px;width:136px;line-height:1.15;background:#20261fe8}
+#crew button.me{border-color:var(--bone)}#crew button.down{border-color:var(--red);background:#5a1c10}
+#crew small{font-size:13px;font-weight:400;color:var(--dim);display:block;white-space:nowrap}
+.hp{height:5px;background:#0008;border-radius:3px;overflow:hidden;margin-top:3px}.hp i{display:block;height:100%;background:var(--bone)}
+.face{width:36px;height:36px;border-radius:4px;overflow:hidden;background:#3a4032;flex:none;display:block}
+.face img{width:100%;height:100%;display:block}
+#tr{position:absolute;right:12px;top:12px;display:grid;gap:8px;justify-items:end}
+#map{width:132px;height:132px;border-radius:6px;border:2px solid var(--line);background:#2b2f26}
+#tr div{display:flex;gap:6px}
+#cureb{display:flex;gap:8px;align-items:center;background:#20261fe8}
+#cureb svg{color:var(--cure)}
+#goal{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:min(400px,calc(100% - 330px));background:var(--bone);color:#20180f;border-radius:6px;padding:7px 14px;font-weight:600;text-align:center}
+#boss{position:absolute;left:50%;top:86px;transform:translateX(-50%);width:min(380px,50vw);text-align:center;text-shadow:0 1px 4px #000}
+#boss div{height:12px;background:#000a;border-radius:3px;overflow:hidden}#boss i{display:block;height:100%;background:var(--red)}
+#bot{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);text-align:center}
+#pocket{display:flex;gap:5px;justify-content:center;background:#4d5a43;padding:7px;border-radius:6px 6px 16px 16px;outline:2px dashed #87947a;outline-offset:-5px}
+#pocket button{width:46px;height:46px;padding:0;display:grid;place-items:center;position:relative;background:#262d22}
+#pocket button b{position:absolute;right:3px;bottom:0;font-size:13px;line-height:1.2}
+#pocket.full{background:#a3341d}
+#hint{font-size:14px;margin-bottom:5px;text-shadow:0 1px 3px #000,0 0 6px #000}
+#act{position:absolute;right:16px;bottom:16px;display:grid;grid-template-columns:auto auto;gap:10px;align-items:end;justify-items:end}
+#act button{width:58px;height:58px;border-radius:50%;padding:0;display:grid;place-items:center;position:relative;font-size:13px;line-height:1.1}
+#act #hit{width:88px;height:88px;background:var(--red);border-color:#ffb09f;color:#1d0b06;font-size:17px;font-weight:800;touch-action:none}
+#act div{display:grid;gap:8px}#act #car{background:var(--bone);color:#20180f;border-color:var(--bone);font-weight:800}
+#load{position:absolute;left:clamp(18px,4vw,44px);bottom:130px;font-size:17px;font-weight:600}#load i{display:block;width:240px;height:8px;margin-top:8px;background:#0007;border-radius:4px;overflow:hidden}#load b{display:block;height:100%;width:0;background:var(--red)}
+#stick{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:3px solid #fff7;background:#0003}#stick i{position:absolute;left:35px;top:35px;width:44px;height:44px;border-radius:50%;background:#fffb}
+.fl{position:absolute;left:0;top:0;font-weight:800;font-size:16px;white-space:nowrap;text-shadow:0 0 3px #000,0 1px 3px #000;will-change:transform}
+#hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 20px #d1290c;opacity:0}
+#toast{position:absolute;left:50%;top:26%;transform:translateX(-50%);text-align:center;width:min(560px,92vw);text-shadow:0 2px 10px #000,0 0 3px #000;transition:opacity .4s;opacity:0}
+#toast h2{font-size:clamp(28px,6vw,46px)}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,4vw,44px);background:linear-gradient(#1a1410cc,#1a141000 38%,#1a141000 62%,#1a1410dd)}
+#title h1{font-size:clamp(52px,11vw,120px);line-height:.9}
+#title p{margin:10px 0 0;max-width:30ch;font-size:18px;text-shadow:0 1px 5px #000}
+#title .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#title .go{font-size:20px;padding:10px 28px}
+#title small{font-size:14px;color:var(--bone);flex-basis:100%}
+.modal{position:fixed;inset:0;background:#0d100cb8;display:grid;place-items:center;padding:12px}
+.card{background:var(--dark);border-radius:10px;width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.card header{display:flex;gap:6px;padding:12px;background:var(--deep);flex-wrap:wrap}
+.card header button[aria-selected=true]{background:var(--bone);color:#20180f;border-color:var(--bone)}
+.card header .x{margin-left:auto}
+#pan{padding:16px;overflow-y:auto;touch-action:pan-y;display:grid;gap:14px}
+#pan p{margin:0;color:var(--dim)}
+.who{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.who .face{width:44px;height:44px}
+.jobs{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.jobs button{padding:4px 11px}.jobs .on{background:var(--bone);color:#20180f;border-color:var(--bone)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.cost{display:flex;gap:10px;align-items:center}.cost span{display:flex;gap:4px;align-items:center}
+.stage{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
+.vial{width:26px;height:78px;border:3px solid var(--bone);border-top-width:7px;border-radius:3px 3px 13px 13px;position:relative;overflow:hidden;margin:auto}.vial i{position:absolute;left:0;right:0;bottom:0;background:var(--cure)}
+.stage.off{opacity:.5}
+#end .card{padding:28px;gap:14px;text-align:center;width:min(520px,100%)}#end h2{font-size:44px}#end .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(max-width:760px){
+ #crew{display:flex;gap:4px}#crew button{width:44px;padding:2px;display:block}#crew button>span{display:block}#crew small,#crew .nm{display:none}
+ #goal{top:220px;left:12px;right:12px;transform:none;max-width:none;width:max-content;max-width:calc(100% - 24px);font-size:15px;padding:5px 12px;text-align:left}
+ #map{width:96px;height:96px}#bar{width:48px}#stock{gap:9px;font-size:14px}#stock svg{width:16px;height:16px}
+ #boss{top:268px;width:70vw}#cureb span{display:none}
+ #act{bottom:92px;right:12px}#toast{top:34%}
+ #pocket button{width:40px;height:44px}#pocket{gap:3px}
+}
+@media(max-height:480px){#crew button{min-height:36px;height:38px}#crew small{display:none}#map{width:90px;height:90px}#act{bottom:12px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game view"></canvas>
+<div id="hurt"></div>
+<div id="hud" hidden>
+  <div id="labels"></div>
+  <div id="stick" hidden><i></i></div>
+  <div id="tl">
+    <div class="plate" id="clock"><b class="sten" id="day"></b><span id="when"></span><div id="bar"><i></i></div></div>
+    <div class="plate" id="stock"></div>
+    <div id="crew"></div>
+  </div>
+  <div id="goal" role="status"></div>
+  <div id="boss" hidden><b class="sten">Patient Zero</b><div><i></i></div></div>
+  <div id="tr">
+    <canvas id="map" width="264" height="264" aria-label="Town map"></canvas>
+    <button id="cureb" aria-label="Cure progress"></button>
+    <div><button id="campb">Camp</button><button id="mute">Sound on</button></div>
+  </div>
+  <div id="toast"><h2></h2><span></span></div>
+  <div id="bot"><div id="hint"></div><div id="pocket"></div></div>
+  <div id="act"><div><button id="car" hidden></button><button id="heal"></button><button id="swap"></button></div><button id="hit">Attack</button></div>
+</div>
+<section id="title"><div id="load" role="status">Loading the town<i><b></b></i></div>
+  <div><h1>Five left</h1><p>The town is gone. Five people, one fence, and a cure nobody has finished.</p></div>
+  <div class="row"><button class="go" id="new">Start surviving</button><button id="cont" hidden>Continue</button>
+  <small>Move with WASD or arrows, attack with mouse or Space, press E to drive a car. On a phone, drag to move.</small></div>
+</section>
+<div class="modal" id="panel" hidden><div class="card" role="dialog" aria-label="Camp">
+  <header><button data-tab="crew">Crew</button><button data-tab="build">Build</button><button data-tab="cure">Cure</button><button class="x" id="close">Back to it</button></header>
+  <div id="pan"></div></div></div>
+<div class="modal" id="end" hidden><div class="card" role="dialog" aria-label="Result"><h2></h2><p></p><div class="row"><button class="go" id="again"></button><button id="fresh">New game</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* Fetch the people first so the wait shows as real progress, then start the game's own scripts in order. */
+{const bar=document.querySelector('#load b'),TOTAL=5767000,run=(src,text)=>new Promise((ok,no)=>{const s=document.createElement('script');if(text){s.textContent=text;document.head.append(s);ok()}else{s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)}});
+document.getElementById('new').hidden=true;
+(async()=>{try{const r=await fetch('models/people.js');if(!r.ok)throw 0;const rd=r.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;bar.style.width=Math.min(100,n/TOTAL*100)+'%'}await run('',await new Blob(bits).text())}catch(e){await run('models/people.js')}
+for(const f of['gfx','town','rig','cars','game'])await run(f+'.js')})().catch(()=>{document.getElementById('load').textContent='The game could not load. Check your connection and reload the page.'})}
+</script>
+</body>
+</html>
