@@ -22,7 +22,7 @@ Uses three.js and PeerJS (both MIT, licences in `vendor/`).
 
 ## Phone and PC
 
-The menu has a Phone / PC switch (picked automatically the first time). Phone mode adds the thumb controls, auto-fire, aim help and automatic bridges. `icon-phone.png` and `manifest.json` are for adding a hosted copy to a phone's home screen.
+The menu has a Phone / PC switch (it follows what you use: touch, or mouse and keyboard; Settings can pin one). Phone mode adds the thumb controls, auto-fire, aim help and automatic bridges. `icon-phone.png` and `manifest.json` are for adding a hosted copy to a phone's home screen.
 
 ## Apps
 
