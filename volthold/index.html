@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Volthold</title>
+<meta name="claude:search" content="Volthold is a 3D team battle game with futuristic robots. You and your squad guard a power core on a floating island while you lay light bridges across the gap to break the other team's core. Robots with no core cannot respawn. Design your own robot, play against bots or online with real people. Third-person shooter, 3v3, core defence.">
+<meta name="description" content="3v3 robot battles on floating islands. Guard your core, bridge the gap, break theirs. Free in the browser, with bots or friends.">
+<meta property="og:title" content="Volthold"><meta property="og:description" content="3v3 robot battles on floating islands. Guard your core, bridge the gap, break theirs."><meta property="og:image" content="cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1l13 7.5v15L16 31 3 23.5v-15z' fill='%23181c20'/%3E%3Cpath d='M9 9l7 14 7-14h-4l-3 7-3-7z' fill='%23ff5a36'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-phone.png"><link rel="manifest" href="manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Volthold"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+<div id="load"><h1>Volthold</h1><p id="loadmsg">Building the islands</p><div class="track"><i id="loadbar"></i></div></div>
+
+<main id="menu" hidden>
+  <section id="home">
+    <h1>Volthold</h1>
+    <p class="lead">Guard your core. Bridge the gap. Break theirs.</p>
+    <nav>
+      <button id="go-bots" class="big hot">Play with bots</button>
+      <button id="go-online" class="big">Play online</button>
+      <div class="pair"><button id="go-robot" class="big">Customize robot</button><button id="go-skins" class="big">Skin shop</button></div>
+      <div class="pair"><button id="go-yard">Training</button><button id="go-help">How to play</button><button id="go-set">Settings</button></div>
+    </nav>
+    <p id="record"></p>
+    <div id="device" role="group" aria-label="How do you play?"><button data-device="phone"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="13" width="38" height="22" rx="4"/><path class="v" d="M18 18l6 12 6-12h-3.6L24 23.6 21.6 18z"/><circle cx="12" cy="24" r="2.4"/><circle cx="36" cy="24" r="2.4"/></svg><span>Phone</span></button><button data-device="pc"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="26" rx="2"/><path class="v" d="M18 14l6 12 6-12h-3.6L24 19.6 21.6 14z"/><path d="M24 33v7M14 41h20"/></svg><span>PC</span></button></div>
+  </section>
+  <section id="p-bots" class="panel" hidden><header><button class="back">Back</button><h2>Play with bots</h2></header>
+    <h3>Squad size</h3><div class="chips" id="o-count"></div><h3>Difficulty</h3><div class="chips" id="o-diff"></div>
+    <p class="hint">Bots fill your squad and the other one.</p><button id="start-bots" class="big hot">Start match</button></section>
+  <section id="p-online" class="panel" hidden><header><button class="back">Back</button><h2>Play online</h2></header>
+    <div id="on-pick" class="stack"><button id="on-quick" class="big hot">Quick match</button><p class="hint">Drop into a public 3v3. Bots hold the empty seats. You get a random call sign, so strangers never see your name.</p>
+      <button id="on-host" class="big">Make a private room</button><div class="join"><input id="on-code" maxlength="4" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button id="on-join">Join</button></div><p class="hint" id="on-where"></p></div>
+    <div id="on-room" class="stack" hidden><p class="hint">Give your friends this code</p><div class="code"><b id="room-code"></b><button id="room-copy">Copy</button></div><div id="room-teams"></div><button id="room-swap">Switch team</button><div id="room-host"><h3>Bot difficulty</h3><div class="chips" id="r-diff"></div></div><button id="room-start" class="big hot">Start match</button><p class="hint" id="room-wait"></p></div>
+    <p id="on-msg" role="status"></p></section>
+  <section id="p-robot" class="panel wide" hidden><header><button class="back">Done</button><h2>Your robot</h2><button id="rnd">Surprise me</button></header>
+    <label class="namebox">Name <input id="name" maxlength="14" autocomplete="off" spellcheck="false"></label>
+    <div class="tabs"><button data-tab="parts" class="on">Parts</button><button data-tab="paint">Paint</button></div><div id="opts"></div></section>
+  <section id="p-skins" class="panel wide" hidden><header><button class="back">Back</button><h2>Skin shop</h2><b id="skin-purse"></b></header>
+    <div id="skin-now"></div><div id="skin-list"></div><p class="hint">Volts come from playing: 40 for a match, 60 for a win, 10 for a knockout, 40 for a core. Skins only change how you look.</p></section>
+  <section id="p-help" class="panel wide" hidden><header><button class="back">Back</button><h2>How to play</h2></header><div id="help"></div></section>
+  <section id="p-set" class="panel" hidden><header><button class="back">Back</button><h2>Settings</h2></header><div class="setbox"></div><button id="go-priv">Privacy</button></section>
+  <section id="p-privacy" class="panel wide" hidden><header><button id="priv-back">Back</button><h2>Privacy</h2></header><h3>What stays on your device</h3><p>Your robot, name, settings, win count, volts and skins are saved only on your device. There is no account, no advertising and no tracking. Clearing the app's data or uninstalling the app deletes them.</p><h3>When you play online</h3><p>The game connects your device directly to the other players. To do that, a matchmaking server (PeerJS) and connection helper servers (Google and PeerJS) see your internet address (IP address), as any website does. The other devices in your match can see it too. Your robot's look and your moves are sent to the other players while you play. We do not keep any of this.</p><h3>Names</h3><p>In public matches other players see a random call sign, not the name you typed. In private rooms the friends you gave the code to see your name. Please do not use your real full name. There is no chat.</p><h3>Playing with bots</h3><p>Matches against bots and training work offline and send nothing.</p><h3>Questions</h3><p>Write to the developer contact shown on the page where you got the game.</p></section>
+</main>
+
+<div id="hud" hidden>
+  <div id="plates"></div>
+  <div id="top"><div class="side" id="s0"></div><div id="phase"><b id="clock"></b><span id="phasename"></span></div><div class="side" id="s1"></div></div>
+  <div id="feed"></div><div id="nums"></div><div id="dmgdir"></div><div id="vig"></div><div id="toast" role="status"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><u></u></div><div id="hitm"></div><div id="buildtip"></div>
+  <canvas id="map" width="360" height="220" aria-hidden="true"></canvas>
+  <div id="vitals"><div class="vname"><span id="myname"></span><span id="dash">Dash</span></div><div class="bar sh"><i id="b-sh"></i><b id="t-sh"></b></div><div class="bar hp"><i id="b-hp"></i><b id="t-hp"></b></div><div id="alloy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6 7-6 11L4 8z"/></svg><b id="t-al"></b><span id="t-shop"></span></div></div>
+  <div id="belt"></div><div id="ammo"><b id="t-am"></b><span id="t-mg"></span><div class="bar rl"><i id="b-rl"></i></div></div>
+  <div id="coach"></div><div id="dead" hidden><h2 id="dead-h"></h2><p id="dead-p"></p></div>
+  <div id="shop" hidden><h2>Shop</h2><div id="shoplist"></div><p class="hint" id="shophint"></p></div>
+  <div id="touch" hidden><div id="stick"><i></i></div><div id="tbtn"><button data-t="fire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg><span>Fire</span></button><button data-t="jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l7-7 7 7M5 19l7-7 7 7"/></svg><span>Jump</span></button><button data-t="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></svg><span>Dash</span></button><button data-t="aim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 100 12 6 6 0 000-12zM15 15l5 5M10 8v4M8 10h4"/></svg><span>Aim</span></button><button data-t="build"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 12h16M12 5v7M8 12v7M16 12v7"/></svg><span>Gadgets</span></button><button data-t="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1 13H5zM8 10V7a4 4 0 018 0v3"/></svg><span>Shop</span></button><button data-t="bridge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h20M2 15h20M6 9v6M12 9v6M18 9v6"/></svg><span>Bridge</span></button></div><button data-t="pause" id="tpause">Pause</button></div>
+</div>
+<div id="pause" class="over" hidden><div class="panel"><h2>Paused</h2><button id="resume" class="big hot">Keep playing</button><div class="setbox"></div><button id="quit">Leave match</button></div></div>
+<div id="end" class="over" hidden><div class="panel wide"><h2 id="end-h"></h2><p id="end-p"></p><table><thead><tr><th>Robot</th><th>Knockouts</th><th>Downs</th><th>Walls broken</th></tr></thead><tbody id="end-t"></tbody></table><p id="end-pay"></p><div class="pair"><button id="again" class="big hot">Play again</button><button id="end-skins" class="big">Skin shop</button><button id="tomenu" class="big">Main menu</button></div></div></div>
+<script>if (!(window.HTMLScriptElement?.supports?.('importmap'))) document.getElementById('loadmsg').textContent = 'This browser is too old for the game. Update it (on Android: update Android System WebView or Chrome) and try again.';</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
