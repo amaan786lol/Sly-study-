@@ -6,6 +6,13 @@ export const CELL = 4, HALF = 14, GRID = 7, LEVELS = 3, STEP = 0.6;
 export const X0 = -92, Z0 = -54, GX = 46, GZ = 27;
 export const SLOTS = 6, MAX_PIECES = 330, CORE_HP = 950;
 export const SETUP_TIME = 8, OVERLOAD_AT = 390, RESPAWN = 5;
+/** Ways to play. The fast ones have a score, a short clock, all weapons and ready-made bridges; cores cannot be hurt. */
+export const RULES = [
+  { id: 'core', name: 'Core Battle', time: 'About 7 min', note: 'The big one. Buy weapons, break their core, then finish them all.' },
+  { id: 'blitz', name: 'Blitz', time: '3 min', note: 'Every weapon, instant action. The squad with the most knockouts wins.', score: 'knockouts', goal: [10, 18, 25] },
+  { id: 'hold', name: 'Hold the Middle', time: '3 min', note: 'Stand in the ring without enemies in it. Every second is a point.', score: 'points', goal: [45, 60, 60] },
+];
+export const FAST_TIME = 180, FAST_SETUP = 4, FAST_RESPAWN = 2.5, ZONE_R = 12;
 /** Seats 0-2 are team 0, seats 3-5 are team 1. */
 export const teamOf = i => (i < 3 ? 0 : 1);
 export const PLOTS = [{ x: -66, z: 0, rot: 1 }, { x: 66, z: 0, rot: 3 }];
@@ -146,6 +153,8 @@ export function laneZ(lane, x) {
 }
 setMap(0);
 export const coreBox = i => ({ a: [PLOTS[i].x - 1.35, 0, PLOTS[i].z - 1.35], b: [PLOTS[i].x + 1.35, 3.6, PLOTS[i].z + 1.35], core: i, solidFor: -1 });
+/** The fast modes start on the front edge of the island, next to the bridges. */
+export const frontPoint = i => { const s = teamOf(i) ? 1 : -1; return { x: s * 48.2, y: 0.1, z: [-3.4, 0, 3.4][i % 3], yaw: s > 0 ? -Math.PI / 2 : Math.PI / 2 }; };
 export const spawnPoint = i => { const p = PLOTS[teamOf(i)], d = DIRS[p.rot], s = ((i % 3) - 1) * 2.7; return { x: p.x + d[0] * 4.4 + d[1] * s, y: 0.1, z: p.z + d[1] * 4.4 + d[0] * s, yaw: Math.atan2(d[0], d[1]) }; };
 
 // ---------- collision ----------

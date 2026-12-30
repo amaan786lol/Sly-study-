@@ -5,15 +5,19 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
+/** How finely round shapes are cut. 1 in the menu and shop; lower for robots in a match, where they are small on screen. */
+let DETAIL = 1;
+export const setDetail = k => { DETAIL = k; };
+export const dq = (n, min = 3) => (DETAIL === 1 ? n : Math.max(Math.min(n, min), Math.round(n * DETAIL)));
 const flat = g => (g.index ? g.toNonIndexed() : g);
 /** Bevelled box. s = 1 is a plain box, for small or faraway parts. */
-export const rb = (w, h, d, r = 0.03, s = 2) => s === 1 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
-export const sph = (r, w = 18, h = 12) => { const c = r < 0.013 ? 7 : r < 0.024 ? 10 : r < 0.04 ? 14 : 99; return flat(new THREE.SphereGeometry(r, Math.min(w, c), Math.min(h, Math.ceil(c * 0.7)))); }; // small ones need fewer sides
-export const dome = (r, a = Math.PI / 2) => flat(new THREE.SphereGeometry(r, 24, 10, 0, Math.PI * 2, 0, a));
-export const cap = (r, l) => flat(new THREE.CapsuleGeometry(r, l, r < 0.02 ? 2 : 5, r < 0.02 ? 6 : 16));
-export const tor = (r, t, arc = Math.PI * 2, seg = 40) => flat(new THREE.TorusGeometry(r, t, t < 0.015 ? 6 : 8, r < 0.09 ? Math.min(seg, 24) : seg, arc));
+export const rb = (w, h, d, r = 0.03, s = 2) => s === 1 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, dq(s, 1), Math.min(r, w / 2.01, h / 2.01, d / 2.01));
+export const sph = (r, w = 18, h = 12) => { const c = r < 0.013 ? 7 : r < 0.024 ? 10 : r < 0.04 ? 14 : 99; return flat(new THREE.SphereGeometry(r, dq(Math.min(w, c), 5), dq(Math.min(h, Math.ceil(c * 0.7)), 4))); }; // small ones need fewer sides
+export const dome = (r, a = Math.PI / 2) => flat(new THREE.SphereGeometry(r, dq(24), dq(10, 4), 0, Math.PI * 2, 0, a));
+export const cap = (r, l) => flat(new THREE.CapsuleGeometry(r, l, dq(r < 0.02 ? 2 : 5, 1), dq(r < 0.02 ? 6 : 16, 5)));
+export const tor = (r, t, arc = Math.PI * 2, seg = 40) => flat(new THREE.TorusGeometry(r, t, dq(t < 0.015 ? 6 : 8, 3), dq(r < 0.09 ? Math.min(seg, 24) : seg, 8), arc));
 export const lathe = (pts, seg = 22, crease = 0.6) =>
-  toCreasedNormals(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(Math.max(p[0], 1e-4), p[1])), seg), crease);
+  toCreasedNormals(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(Math.max(p[0], 1e-4), p[1])), dq(seg, 5)), crease);
 export const cyl = (rt, rbm, h, seg = 16, b = 0.012) =>
   lathe([[0, -h / 2], [rbm - b, -h / 2], [rbm, -h / 2 + b], [rt, h / 2 - b], [rt - b, h / 2], [0, h / 2]], seg);
 export const tube = (ro, ri, h, seg = 22, b = 0.01) =>
@@ -23,7 +27,7 @@ export function ext(pts, depth, bevel = 0.015, holes = []) {
   const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
   for (const h of holes) s.holes.push(new THREE.Path(h.map(p => new THREE.Vector2(p[0], p[1]))));
   const core = Math.max(depth - bevel * 2, 0.002);
-  const g = new THREE.ExtrudeGeometry(s, { depth: core, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, bevelOffset: -bevel, curveSegments: 10 });
+  const g = new THREE.ExtrudeGeometry(s, { depth: core, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: dq(2, 1), bevelOffset: -bevel, curveSegments: dq(10, 3) });
   g.translate(0, 0, -core / 2);
   return toCreasedNormals(flat(g), 0.5);
 }

@@ -11,22 +11,25 @@ export function think(e, dt, g) {
   const sd = e.team ? 1 : -1, home = R.PLOTS[e.team], away = R.PLOTS[1 - e.team], T = g.teams[e.team], foeT = g.teams[1 - e.team], role = e.slot % 3; // x of own side is sd * something
   // shopping
   m.shop = (m.shop ?? 1 + Math.random() * 3) - dt; if (m.shop <= 0) { m.shop = 2.5; const list = [role === 1 ? 'w3' : 'w1', T.core > 0 && T.core < 500 ? 'fix' : 'armor', role === 1 ? 'w1' : 'w3', 'w2', 'power', 'armor']; if (g.atHome(e)) for (const id of list) { const w = g.shopState(e, id); if (!w) { g.buy(e, id); break; } if (w === 'Not enough alloy') break; } }
-  // decide what to do, a few times a second
+  // decide what to do, a few times a second. A lane is needed from the very first step
+  m.lane ??= R.MAP.lanes[role]; m.goal ??= g.fast ? (g.rule === 2 ? 'zone' : 'hunt') : 'hold';
   m.t = (m.t ?? Math.random() * 0.5) - dt;
   if (m.t <= 0) {
     m.t = 0.25 + Math.random() * 0.25; let see = null, bd = 60; for (const q of g.foes(e)) if (q.alive && q.safe <= 0 && q.y > -4 && !g.hidden(q, e.x, e.z)) { const d = Math.hypot(q.x - e.x, q.z - e.z) * (m.foe === q.slot ? 0.6 : 1); if (d < bd && g.clear([e.x, e.y + 1.9, e.z], q, null, e.team)) { bd = d; see = q; } }
-    const raided = g.time - T.raid < 6 && T.core > 0, depth = -e.x * sd, atCore = foeT.core > 0 && Math.hypot(e.x - away.x, e.z - away.z) < 24; // depth: how far into enemy land
-    if (g.overload) m.goal = 'attack'; else if (g.setup || g.clock < R.SETUP_TIME + S.wait * (0.5 + role * 0.4)) m.goal = 'hold'; else if (raided && role !== 1 && depth < 12) m.goal = 'defend'; else if (role === 2 && T.core > 0 && g.clock < 200 && foeT.core > 0) m.goal = (Math.floor(g.clock / 40) & 1) ? 'attack' : 'mid'; else m.goal = 'attack';
+    const raided = g.time - T.raid < 6 && T.core > 0, depth = -e.x * sd, atCore = !g.fast && foeT.core > 0 && Math.hypot(e.x - away.x, e.z - away.z) < 24; // depth: how far into enemy land
+    if (g.fast) m.goal = g.setup ? 'hold' : g.rule === 2 && !(see && bd < 14 && role === 1) ? 'zone' : 'hunt'; else if (g.overload) m.goal = 'attack'; else if (g.setup || g.clock < R.SETUP_TIME + S.wait * (0.5 + role * 0.4)) m.goal = 'hold'; else if (raided && role !== 1 && depth < 12) m.goal = 'defend'; else if (role === 2 && T.core > 0 && g.clock < 200 && foeT.core > 0) m.goal = (Math.floor(g.clock / 40) & 1) ? 'attack' : 'mid'; else m.goal = 'attack';
     if (atCore && see && bd > 12 && g.time - e.hurtAt > 1) see = null; m.see = see; if (see !== m.was) { m.was = see; m.aware = S.react * (0.6 + Math.random() * 0.8); }
     if (!R.MAP.lanes.includes(m.lane) || Math.random() < 0.003) m.lane = R.MAP.lanes[(role + (Math.random() < 0.25 ? 1 : 0)) % 3];
   }
   if (m.aware > 0) m.aware -= dt;
   // ---- route: pick a target point, then walk island by island towards it
   const L = m.lane, fort = Math.abs(e.x - home.x) < 10.4 && Math.abs(e.z) < 10.4; let tx, tz, stop = 1, core = null, P;
-  if (m.goal === 'hold') P = { x: sd * (50 + role * 1.5), z: (role - 1) * 6, stop: 1.5 };
+  if (m.goal === 'hold' && g.fast) P = { x: sd * 48, z: (role - 1) * 3.4, stop: 1.5 };
+  else if (m.goal === 'zone') { const q = g.spots[(Math.floor(g.time / 6) * 5 + e.slot * 7) % (g.spots.length || 1)] || { x: 0, z: 0 }; P = { x: q.x, z: q.z, stop: 1.2 }; }
+  else if (m.goal === 'hold') P = { x: sd * (50 + role * 1.5), z: (role - 1) * 6, stop: 1.5 };
   else if (m.goal === 'defend') { const f = g.ents[T.raider]; P = f?.alive ? { x: f.x, z: f.z, stop: 7 } : { x: home.x - sd * 7, z: 0, stop: 3 }; }
   else if (m.goal === 'mid') { const n = Math.floor(g.time / 9) + e.slot, q = R.SHARDS[R.MAP.dais ? n % 4 : (L < 0 ? 2 : 0) + n % 2]; P = { x: q.x, z: q.z, stop: 0.6, up: R.MAP.dais }; }
-  else if (foeT.core > 0) { P = { x: away.x, z: L * 0.25, stop: 6 }; if (Math.hypot(away.x - e.x, e.z) < 30) core = away; }
+  else if (foeT.core > 0 && !g.fast) { P = { x: away.x, z: L * 0.25, stop: 6 }; if (Math.hypot(away.x - e.x, e.z) < 30) core = away; }
   else { let t = m.see, bd = 1e9; if (!t?.alive) for (const q of g.foes(e)) { const d = Math.hypot(q.x - e.x, q.z - e.z); if (q.alive && d < bd) { bd = d; t = q; } } P = t?.alive ? { x: t.x, z: t.z, stop: m.see ? 7 : 2, up: t.y > 1.5 } : { x: sd * 50, z: 0, stop: 3 }; }
   const zone = x => (Math.abs(x) <= 16.4 ? 0 : Math.sign(x) * (Math.abs(x) >= 43.6 ? 2 : 1)), ze = zone(e.x), zp = zone(P.x), dir = Math.sign(P.x - e.x) || 1, sx = Math.sign(e.x) || 1;
   if (ze === zp && ze !== 0) { tx = P.x; tz = P.z; stop = P.stop; }

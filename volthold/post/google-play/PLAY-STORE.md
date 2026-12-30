@@ -20,33 +20,39 @@ If you do not see step 5 as a requirement, your account is older or a business o
 **App name:** Volthold
 
 **Short description** (80 max)
-3v3 robot battles on floating islands. Guard your core, break theirs.
+3v3 robot battles in 3 minutes. 34 skins, each with its own power. No ads.
 
 **Full description**
-Two squads, two floating forts, one long drop.
+Pick a robot, drop in, and fight. Matches take 3 minutes.
 
-Lay light bridges across the gap, break the other squad's power core, and finish them before they finish you. While your core is up you respawn. Once it is gone, you don't.
+THREE WAYS TO PLAY
+- Blitz: every weapon from the start. The squad with the most knockouts wins.
+- Hold the Middle: stand in the glowing ring and keep the other squad out.
+- Core Battle: the big one. Build bridges, storm their fort, break their power core.
 
-ROBOTS YOU DESIGN
-Pick a frame, head, shoulders, legs and back, then paint it with your own colours, finishes and patterns.
+34 SKINS, 34 POWERS
+Fly like a bee. Set enemies on fire. Vanish. Slash with your dash. Get back up after a knockout. Every skin changes how you play, and all of them are earned by playing.
 
-13 SKINS TO EARN
-Play matches, earn volts, and spend them in the skin shop. Dress up as a deep-sea diver, a dragon or a pirate, or save for King Zay in solid gold. His rival, the Mechanical Nomad, will come for the crown. Every skin has three levels, and skins never make you stronger.
+A STORY TO FINISH
+King Zay rules the city in the sky. The Mechanical Nomad wants the light back for the desert. Seven chapters, and something hot is waiting under the ground.
+
+TEN ARENAS
+A stadium at night, city rooftops, a building site, an ice canyon, a volcano and more, all floating high above the clouds.
+
+A REASON TO COME BACK
+Level up, finish three daily missions and open a free gift every day. Miss a day and you lose nothing.
 
 MADE FOR THUMBS
-Move with your left thumb, look with your right. Auto-fire, aim help and self-building bridges keep it simple, and you can switch each one off.
-
-FIGHT FOR THE CORE
-Four weapons, light bridges, ramps, walls and turrets. Grab crystals, spend alloy in the shop, and push before both cores burn out.
+Move with your left thumb, look with your right. Auto-fire and aim help keep it simple, and you can switch each one off.
 
 ONLINE OR OFFLINE
-Jump into a public 3v3, or make a private room and share a 4-letter code. Bots fill empty seats, and you can play against bots with no internet at all.
+Jump into a public 3v3, or share a 4-letter code with friends. Bots fill empty seats, and you can play with no internet at all.
 
 No ads. No purchases. No account.
 
 **Category:** Action
 
-**Pictures:** `icon-512.png`, `feature-1024x500.png`, and the seven screenshots
+**Pictures:** `icon-512.png`, `feature-1024x500.png`, and the six screenshots
 
 ## Suggested form answers
 

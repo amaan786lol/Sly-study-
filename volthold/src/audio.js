@@ -33,6 +33,7 @@ export class Sound {
   step(pos) { this.hiss(420, 160, 0.06, 0.16, pos, 24, 1.4); } dash(pos) { this.hiss(600, 3200, 0.26, 0.35, pos, 40, 1); } jump(pos) { this.hiss(900, 2200, 0.16, 0.18, pos, 30, 1); }
   reload(k) { this.tone(k ? 520 : 340, k ? 780 : 260, 0.06, 0.13, 'square'); }
   alarm() { for (let i = 0; i < 3; i++) this.tone(520, 390, 0.2, 0.14, 'sawtooth', null, 0, i * 0.26); }
+  combo(n) { for (let i = 0; i <= Math.min(4, n); i++) { const f = 440 * 2 ** ([0, 4, 7, 12, 16][i] / 12); this.tone(f, f * 1.01, 0.16, 0.17, 'triangle', null, 0, i * 0.06); this.tone(f / 2, f / 2, 0.12, 0.08, 'square', null, 0, i * 0.06); } }
   fanfare(win) { (win ? [392, 523, 659, 784, 1047] : [392, 349, 311, 262]).forEach((f, i) => { this.tone(f, f, 0.5, 0.16, 'triangle', null, 0, i * 0.15); this.tone(f / 2, f / 2, 0.5, 0.1, 'sawtooth', null, 0, i * 0.15); }); }
   /** Generative score: slow pad and pulse, drums join in when there is fighting. */
   tick(dt, fighting) {
