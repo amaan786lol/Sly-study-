@@ -12,6 +12,8 @@ export class Wallet {
     const w = store.get('wallet', { v: 150, own: {} }); this.store = store; this.v = Math.max(0, Math.floor(+w.v) || 0); this.own = {};
     if (w.own && typeof w.own === 'object') for (let i = 1; i <= SKINS.length; i++) if (w.own[i] >= 0) this.own[i] = Math.min(2, w.own[i] | 0);
   }
+  complete() { return SKINS.every((s, i) => this.own[i + 1] === 2); }
+  all() { SKINS.forEach((s, i) => (this.own[i + 1] = 2)); this.save(); }
   save() { this.store.set('wallet', { v: this.v, own: this.own }); }
   has(id) { return id === 0 || this.own[id] !== undefined; }
   /** Next thing to pay for on this skin, or null when it is complete. */

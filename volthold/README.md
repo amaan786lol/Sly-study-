@@ -12,6 +12,7 @@
 | `src/net.js` | Online play (PeerJS on websites, shared room on Claude pages) |
 | `src/robot.js`, `src/castle.js`, `src/world.js`, `src/kit.js` | 3D models, all made in code |
 | `src/maps.js` | The ten arenas: islands, cover, bot routes, colours |
+| `src/admin.js` | The owner's admin panel. Opens with a code (only its hash is stored). Powers never apply online |
 | `src/story.js` | The Zay and MN story: chapters, scenes, rewards |
 | `src/skins.js`, `skins2.js`, `skins3.js`, `duo.js`, `skinshop.js` | The 34 skins (Zay and MN are in `duo.js`), volts and the skin shop. New skins go at the end of the list |
 | `src/shapes.js` | Sculpting helpers for skins |

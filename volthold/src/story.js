@@ -44,6 +44,8 @@ const $ = id => document.getElementById(id), el = (t, c, x) => { const e = docum
 /** app: {store, scene, wallet, sound, go(match), show(panel), map(i), look(), hero(on)} */
 export class Story {
   constructor(app) { this.app = app; const s = app.store.get('story', { done: 0, lost: 0 }); this.done = Math.min(CHAPTERS.length, Math.max(0, s.done | 0)); this.lost = Math.max(0, s.lost | 0); this.cur = 0; this.cast = null; $('sc-next').addEventListener('click', () => this.next()); $('sc-skip').addEventListener('click', () => this.finish()); $('p-scene').addEventListener('click', e => { if (!e.target.closest('button')) this.next(); }); }
+  get complete() { return this.done >= CHAPTERS.length; }
+  all() { this.done = CHAPTERS.length; this.lost = 0; this.save(); }
   save() { this.app.store.set('story', { done: this.done, lost: this.lost }); }
   /** Two lost tries at the newest chapter make its bots one step easier. */
   diff(i) { return Math.max(0, CHAPTERS[i].diff - (i === this.done && this.lost >= 2 ? 1 : 0)); }
