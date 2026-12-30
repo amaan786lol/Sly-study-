@@ -14,7 +14,7 @@ export function think(e, dt, g) {
   // decide what to do, a few times a second
   m.t = (m.t ?? Math.random() * 0.5) - dt;
   if (m.t <= 0) {
-    m.t = 0.25 + Math.random() * 0.25; let see = null, bd = 60; for (const q of g.foes(e)) if (q.alive && q.safe <= 0 && q.y > -4) { const d = Math.hypot(q.x - e.x, q.z - e.z) * (m.foe === q.slot ? 0.6 : 1); if (d < bd && g.clear([e.x, e.y + 1.9, e.z], q, null, e.team)) { bd = d; see = q; } }
+    m.t = 0.25 + Math.random() * 0.25; let see = null, bd = 60; for (const q of g.foes(e)) if (q.alive && q.safe <= 0 && q.y > -4 && !g.hidden(q, e.x, e.z)) { const d = Math.hypot(q.x - e.x, q.z - e.z) * (m.foe === q.slot ? 0.6 : 1); if (d < bd && g.clear([e.x, e.y + 1.9, e.z], q, null, e.team)) { bd = d; see = q; } }
     const raided = g.time - T.raid < 6 && T.core > 0, depth = -e.x * sd, atCore = foeT.core > 0 && Math.hypot(e.x - away.x, e.z - away.z) < 24; // depth: how far into enemy land
     if (g.overload) m.goal = 'attack'; else if (g.setup || g.clock < R.SETUP_TIME + S.wait * (0.5 + role * 0.4)) m.goal = 'hold'; else if (raided && role !== 1 && depth < 12) m.goal = 'defend'; else if (role === 2 && T.core > 0 && g.clock < 200 && foeT.core > 0) m.goal = (Math.floor(g.clock / 40) & 1) ? 'attack' : 'mid'; else m.goal = 'attack';
     if (atCore && see && bd > 12 && g.time - e.hurtAt > 1) see = null; m.see = see; if (see !== m.was) { m.was = see; m.aware = S.react * (0.6 + Math.random() * 0.8); }

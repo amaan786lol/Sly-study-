@@ -1,10 +1,11 @@
 // Volts (earned by playing, never bought), the skins a player owns, and the skin shop panel.
+import { powerInfo } from './powers.js';
 import * as THREE from 'three';
 import { SKINS, LEVELS, NOMAD, ZAY, upgradeCost, LAVA } from './skins.js';
 import { Robot, DEFAULT_LOOK } from './robot.js';
 
 export const PAY = { match: 40, win: 60, kill: 10, core: 40 };
-const LEVEL_NOTE = ['', 'Light bands, and your knockouts burst in the colour of the skin.', 'Everything in Glow, plus circling pieces and a ring of light at your feet.'];
+const LEVEL_NOTE = ['', 'Light bands, and knockouts burst in the colour of the skin.', 'Everything in Glow, plus circling pieces and a ring of light.'];
 const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 
 export class Wallet {
@@ -40,6 +41,7 @@ export function skinShop(env) {
     const s = SKINS[sel - 1], d = $('skin-now'), cur = env.look(), worn = cur.skin === sel && (!sel || cur.lvl === lvl), n = wallet.next(sel), top = wallet.own[sel] ?? -1; d.replaceChildren();
     const h = el('h3', 'sname', s ? s.name : 'Your own build'); if (s?.best) h.append(el('b', 'tag', 'Best skin')); if (s?.tag) h.append(el('b', 'tag', s.tag));
     d.append(h, el('p', 'note', s ? (lvl ? LEVEL_NOTE[lvl] : s.note) : 'The robot you made under Customize robot.'));
+    if (s) { const [n, t] = powerInfo(sel), p = el('p', 'pow'); p.append(el('b', '', n), ' ', t); if (lvl) p.append(el('i', '', lvl > 1 ? ' 50% stronger.' : ' 25% stronger.')); d.append(p); }
     if (s) { const c = el('div', 'chips lv'); LEVELS.forEach((t, i) => { const b = el('button', lvl === i ? 'on' : '', t); b.setAttribute('aria-pressed', lvl === i); if (i > top) b.append(i === 0 ? pay(s.price) : pay(upgradeCost(sel, i))); b.onclick = () => { sound.unlock(); sound.ui(560 + i * 90); pick(sel, i); }; c.append(b); }); d.append(c); }
     const b = el('button', 'big hot'); b.id = 'skin-go';
     if (!sel || lvl <= top) { b.textContent = worn ? 'Wearing it' : 'Wear it'; b.disabled = worn; b.onclick = () => { env.wear(sel, lvl); sound.unlock(); sound.pick(); draw(); }; }
@@ -50,7 +52,7 @@ export function skinShop(env) {
   }
   function card(id) {
     const s = SKINS[id - 1], b = el('button', 'skin' + (s?.special ? ' sp' : '') + (sel === id ? ' on' : '')); b.dataset.skin = id; b.setAttribute('aria-pressed', sel === id); const im = el('img'); im.alt = ''; if (pics[id]) im.src = pics[id]; else im.style.visibility = 'hidden';
-    const worn = env.look().skin === id; b.append(im, el('span', '', s ? s.name : 'Your own build')); const f = el('em'); if (worn) f.textContent = 'Wearing'; else if (wallet.has(id)) f.textContent = id ? `Owned${wallet.own[id] ? ', ' + LEVELS[wallet.own[id]] : ''}` : 'Free'; else f.append(pay(s.price)); b.append(f); b.onclick = () => { sound.unlock(); sound.ui(); pick(id); }; return b;
+    const worn = env.look().skin === id; b.append(im, el('span', '', s ? s.name : 'Your own build')); if (s) b.append(el('small', '', powerInfo(id)[0])); const f = el('em'); if (worn) f.textContent = 'Wearing'; else if (wallet.has(id)) f.textContent = id ? `Owned${wallet.own[id] ? ', ' + LEVELS[wallet.own[id]] : ''}` : 'Free'; else f.append(pay(s.price)); b.append(f); b.onclick = () => { sound.unlock(); sound.ui(); pick(id); }; return b;
   }
   function draw() {
     $('skin-purse').replaceChildren(pay(wallet.v)); detail(); const focus = document.activeElement?.dataset?.skin;

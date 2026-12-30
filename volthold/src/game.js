@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import * as R from './rules.js';
 import { Robot, FRAMES, GLOWS, decodeLook, encodeLook, randomLook } from './robot.js';
 import { think } from './bots.js';
+import { powerOf, powerInfo } from './powers.js';
 
 const V = () => new THREE.Vector3(), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), num = (v, d = 0) => (Number.isFinite(v) ? v : d);
 const angDiff = (a, b) => { let d = (a - b) % 6.28318; if (d > Math.PI) d -= 6.28318; if (d < -Math.PI) d += 6.28318; return d; };
@@ -28,6 +29,17 @@ export class Game {
   get setup() { return !this.match.yard && this.clock < R.SETUP_TIME; }
   /** Admin powers of a robot: only the player's own, and never online. */
   px(e) { return e && e.slot === this.me && !e.bot && !this.match.online && this.powers || NONE; }
+  /** What this robot's skin can do. */
+  pw(e) { return e ? powerOf(e.look, e.bot) : NONE; }
+  cost(e, t) { return Math.max(1, Math.round(R.PIECES[t].cost * (1 - Math.min(0.8, this.pw(e).cheap || 0)))); }
+  /** Can this robot not be seen from here right now? */
+  hidden(q, x, z) { const g = this.pw(q).ghost; return !!g && this.time - (q.loudAt ?? -99) > 2 && Math.hypot(q.x - x, q.z - z) > g; }
+  /** For the bar on screen: name of the power and how ready it is, 0 to 1. */
+  powerState(e) {
+    const p = this.pw(e), i = powerInfo(e.look.skin); if (!i) return null; let v = 1; if (p.fly) v = (e.fuel ?? p.fly) / p.fly; else if (p.rise) v = 1 - (e.riseCd || 0) / p.rise; else if (p.bubble) v = 1 - (e.bubbleCd || 0) / p.bubble; else if (p.ghost) v = clamp((this.time - (e.loudAt ?? -99)) / 2, 0, 1); else if (p.slash || p.blast || p.dash) v = 1 - clamp(e.dash / 2.6, 0, 1); else if (p.streak) v = (e.streak || 0) / 5;
+    return { name: i[0], v: clamp(v, 0, 1) };
+  }
+  heal(e, v) { if (e.alive && v > 0) e.hp = Math.min(e.F.hp, e.hp + v); }
   get startAt() { return R.SETUP_TIME; }
   foes(e) { return this.ents.filter(q => q && q.team !== e.team); }
   makeEnt(s, i) {
@@ -41,7 +53,7 @@ export class Game {
   relook(i, look) { const e = this.ents[i]; if (!e) return; e.look = decodeLook(look); e.F = FRAMES[e.look.frame]; e.robot.setLook(teamLook(e.look, e.team)); this.rim(e); this.match.slots[i].look = look; }
   refreshSolids() { const sig = this.build.version + '|' + this.teams.map(t => +(t.core > 0)); if (sig === this.sig) return; this.sig = sig; this.solids = [...R.STATIC, ...this.build.pieces.values()]; this.teams.forEach((t, i) => { if (t.core > 0) this.solids.push(R.coreBox(i)); }); }
   dispose() { for (const e of this.ents) e?.robot.dispose(); this.castles.ghost(-1); }
-  maxSh(e) { return e.F.sh + e.armor * 30; }
+  maxSh(e) { return e.F.sh + e.armor * 30 + (this.pw(e).shield || 0); }
 
   // ---------- main step ----------
   update(dt) {
@@ -56,17 +68,30 @@ export class Game {
     this.mend = (this.mend || 0) - dt; if (this.mend <= 0) { this.mend = 1; for (const p of this.build.pieces.values()) if (p.t !== R.BRIDGE && p.hp < p.max && this.teams[p.team].core > 0 && this.time - (p.hitAt || -99) > 14) { p.hp = Math.min(p.max, p.hp + p.max * 0.05); this.build.version++; } }
   }
   stepEnt(e, dt) {
-    const I = e.in, F = e.F, T = this.teams[e.team], X = this.px(e); if (X.rich) e.alloy = 99999; if (X.speed) e.dash = Math.min(e.dash, 0); e.cool -= dt; e.dash -= dt; e.safe -= dt; e.bloom *= Math.exp(-dt * 6); if (this.match.yard) e.alloy = 99999; else if (!this.over && !this.setup) e.alloy += dt * (T.core > 0 ? 3 : 1.5);
+    const I = e.in, F = e.F, T = this.teams[e.team], X = this.px(e), Y = this.pw(e); if (X.rich) e.alloy = 99999; if (X.speed) e.dash = Math.min(e.dash, 0); e.cool -= dt; e.dash -= dt; e.safe -= dt; e.bloom *= Math.exp(-dt * 6); if (this.match.yard) e.alloy = 99999; else if (!this.over && !this.setup) e.alloy += dt * (T.core > 0 ? 3 : 1.5) * (1 + (Y.loot || 0));
+    if (e.riseCd > 0) e.riseCd -= dt; if (e.bubbleCd > 0) e.bubbleCd -= dt;
     if (!e.alive) { if (!e.out && !this.over) { e.respawn -= dt; if (T.core <= 0) this.eliminate(e); else if (e.respawn <= 0) this.revive(e); } return; }
-    if (this.time - e.hurtAt > 4) e.sh = Math.min(this.maxSh(e), e.sh + 22 * dt); const plot = R.PLOTS[e.team], nearCore = T.core > 0 && Math.hypot(e.x - plot.x, e.z - plot.z) < 9; if (nearCore || this.time - e.hurtAt > 7) e.hp = Math.min(F.hp, e.hp + (nearCore ? 14 : 6) * dt);
-    const m = Math.hypot(I.mx, I.mz) || 1, sp = 7.4 * F.speed * (X.speed ? 2 : 1) * (e.zoom ? 0.55 : 1), tx = I.mx / Math.max(1, m) * sp, tz = I.mz / Math.max(1, m) * sp, a = (e.ground || X.fly ? 62 : 24) * (X.speed ? 2 : 1) * dt;
-    if (I.dash && e.dash <= 0 && e.dashT <= 0) { e.dash = 2.6; e.dashT = 0.17; const l = Math.hypot(I.mx, I.mz); e.dx = l > 0.1 ? I.mx / l : Math.sin(e.yaw); e.dz = l > 0.1 ? I.mz / l : Math.cos(e.yaw); this.sound.dash(e); this.fx.burst(e.x, e.y + 0.8, e.z, 10, 3, { c: e.glow, life: 0.35, s: 0.22, k: 2 }); }
+    if (this.time - e.hurtAt > 4 / (Y.flow ? 1 + Y.flow : 1)) e.sh = Math.min(this.maxSh(e), e.sh + 22 * (1 + (Y.flow || 0)) * dt); this.stepPower(e, dt, Y); if (!e.alive) return; const plot = R.PLOTS[e.team], nearCore = T.core > 0 && Math.hypot(e.x - plot.x, e.z - plot.z) < 9; if (nearCore || this.time - e.hurtAt > 7) e.hp = Math.min(F.hp, e.hp + (nearCore ? 14 : 6) * dt);
+    const m = Math.hypot(I.mx, I.mz) || 1, sp = 7.4 * F.speed * (X.speed ? 2 : 1) * (1 + (Y.speed || 0) + (e.ground ? 0 : Y.wing || 0)) * (e.slowT > this.time ? 0.55 : 1) * (e.zoom ? 0.55 : 1), tx = I.mx / Math.max(1, m) * sp, tz = I.mz / Math.max(1, m) * sp, a = (e.ground || X.fly ? 62 : Y.fly || Y.air ? 40 : 24) * (X.speed ? 2 : 1) * dt;
+    if (I.dash && e.dash <= 0 && e.dashT <= 0) { e.dash = 2.6 / (1 + (Y.dash || 0)); e.dashT = 0.17; e.cut = []; if (Y.blast) this.bass(e, Y.blast); const l = Math.hypot(I.mx, I.mz); e.dx = l > 0.1 ? I.mx / l : Math.sin(e.yaw); e.dz = l > 0.1 ? I.mz / l : Math.cos(e.yaw); this.sound.dash(e); this.fx.burst(e.x, e.y + 0.8, e.z, 10, 3, { c: e.glow, life: 0.35, s: 0.22, k: 2 }); }
     if (e.dashT > 0) { e.dashT -= dt; e.vx = e.dx * 23; e.vz = e.dz * 23; e.vy = Math.max(e.vy, 0); if (e.dashT <= 0) { e.vx *= 0.4; e.vz *= 0.4; } } else { const dx = tx - e.vx, dz = tz - e.vz, l = Math.hypot(dx, dz) || 1, s = Math.min(1, a / l); e.vx += dx * s; e.vz += dz * s; }
-    if (e.ground) e.jumps = 0; if (I.jump && !e.held && (e.ground || e.jumps < 2)) { if (!e.ground && e.jumps === 0) e.jumps = 1; e.vy = e.jumps ? 8 : 8.4; e.jumps++; e.ground = false; this.sound.jump(e); if (e.jumps > 1) this.fx.burst(e.x, e.y + 0.2, e.z, 8, 2.5, { c: e.glow, life: 0.3, s: 0.24, k: 2, ny: -0.8 }); } e.held = I.jump;
-    e.vy -= 22 * dt; if (X.fly) { if (I.jump) e.vy = e.y < 32 ? 10 : 0; else if (!e.ground) e.vy = e.y < 0.3 && e.y > -3 ? Math.max(e.vy, 0) : Math.max(e.vy, -5); } e.bump = R.moveBody(e, dt, this.solids); if (e.y < -16 && X.god) Object.assign(e, R.spawnPoint(e.slot), { vx: 0, vy: 0, vz: 0, yaw: e.yaw }); if (e.y < -16) { this.damage(e, 9999, this.time - (e.lastAt ?? -99) < 7 ? e.lastBy : -1, 9); return; }
-    const W = R.WEAPONS[e.weapon], mine = e.slot === this.me && !e.bot; if (X.ammo) { e.reload = 0; e.ammo[e.weapon] = W.mag; } if (e.reload > 0) { e.reload -= dt; if (e.reload <= 0) { e.ammo[e.weapon] = W.mag; if (mine) this.sound.reload(1); } } else if ((I.reload && !X.ammo && e.ammo[e.weapon] < W.mag) || e.ammo[e.weapon] <= 0) { e.reload = W.reload; if (mine) this.sound.reload(0); }
-    if (I.fire && !this.over && !e.building && e.cool <= 0 && e.reload <= 0 && e.ammo[e.weapon] > 0) { e.cool = W.rate / (X.rapid ? 3 : 1); e.ammo[e.weapon]--; this.fire(e); }
+    if (e.ground) { e.jumps = 0; if (Y.bubble && e.y > -1 && this.build.floor(e.x, e.z)) e.last = [e.x, e.y, e.z]; } if (I.jump && !e.held && (e.ground || e.jumps < 2 + (Y.jumps || 0))) { if (!e.ground && e.jumps === 0) e.jumps = 1; e.vy = (e.jumps ? 8 : 8.4) * (Y.lift || 1); e.jumps++; e.ground = false; this.sound.jump(e); if (e.jumps > 1) this.fx.burst(e.x, e.y + 0.2, e.z, 8, 2.5, { c: e.glow, life: 0.3, s: 0.24, k: 2, ny: -0.8 }); } e.held = I.jump;
+    e.vy -= 22 * (Y.grav ?? 1) * dt; if (Y.fly && !X.fly) this.wings(e, dt, Y, I); if (X.fly) { if (I.jump) e.vy = e.y < 32 ? 10 : 0; else if (!e.ground) e.vy = e.y < 0.3 && e.y > -3 ? Math.max(e.vy, 0) : Math.max(e.vy, -5); } e.bump = R.moveBody(e, dt, this.solids); if (e.y < -16 && X.god) Object.assign(e, R.spawnPoint(e.slot), { vx: 0, vy: 0, vz: 0, yaw: e.yaw }); if (e.y < -12 && Y.bubble && !(e.bubbleCd > 0)) this.bubble(e, Y); if (e.y < -16) { this.damage(e, 9999, this.time - (e.lastAt ?? -99) < 7 ? e.lastBy : -1, 9); return; }
+    const W = R.WEAPONS[e.weapon], mine = e.slot === this.me && !e.bot; if (X.ammo) { e.reload = 0; e.ammo[e.weapon] = W.mag; } if (e.reload > 0) { e.reload -= dt * (1 + (Y.rate || 0)); if (e.reload <= 0) { e.ammo[e.weapon] = W.mag; if (mine) this.sound.reload(1); } } else if ((I.reload && !X.ammo && e.ammo[e.weapon] < W.mag) || e.ammo[e.weapon] <= 0) { e.reload = W.reload; if (mine) this.sound.reload(0); }
+    if (I.fire && !this.over && !e.building && e.cool <= 0 && e.reload <= 0 && e.ammo[e.weapon] > 0) { e.cool = W.rate / (X.rapid ? 3 : 1 + (Y.rate || 0)); e.ammo[e.weapon]--; this.fire(e); }
   }
+  // ---------- skin powers ----------
+  stepPower(e, dt, Y) {
+    const near = (q, r) => q.alive && Math.hypot(q.x - e.x, q.z - e.z) < r && Math.abs(q.y - e.y) < 3;
+    if (Y.regen) this.heal(e, Y.regen * dt); for (const q of this.ents) if (q && q.team === e.team && this.pw(q).feed && near(q, 9)) this.heal(e, this.pw(q).feed * dt);
+    if (e.burnT > this.time && e.burnBy !== undefined) { e.burnK = (e.burnK || 0) + dt; if (e.burnK >= 0.5) { e.burnK -= 0.5; this.damage(e, e.burnD * 0.5, e.burnBy, 7); if (!e.alive) return; } }
+    if (this.over || this.setup) return;
+    if (Y.heat) { e.heatK = (e.heatK || 0) - dt; if (e.heatK <= 0) { e.heatK = 0.5; for (const q of this.foes(e)) if (near(q, 5)) this.hitRobot(q, Y.heat * 0.5, e.slot, 7); } }
+    if (Y.slash && e.dashT > 0) for (const q of this.foes(e)) if (near(q, 2.4) && !e.cut?.includes(q.slot)) { e.cut?.push(q.slot); this.hitRobot(q, Y.slash, e.slot, 6); this.fx.burst(q.x, q.y + 1.3, q.z, 18, 7, { c: '#ffffff', life: 0.3, s: 0.2, k: 3 }); }
+  }
+  bass(e, v) { this.fx.explode(e.x, e.y + 0.6, e.z, 1.4, e.glow); if (this.setup || this.over) return; for (const q of this.foes(e)) if (q.alive && Math.hypot(q.x - e.x, q.y - e.y, q.z - e.z) < 6.5) this.hitRobot(q, v, e.slot, 6); }
+  wings(e, dt, Y, I) { e.fuel ??= Y.fly; if (e.ground) e.fuel = Math.min(Y.fly, e.fuel + dt * Y.fly * 0.8); else if (I.jump && e.fuel > 0 && e.vy < 7) { e.fuel -= dt; e.vy = Math.min(e.y > 17 ? 0 : 7, e.vy + 52 * dt); if (Math.random() < dt * 40) this.fx.burst(e.x, e.y + 0.9, e.z, 2, 2, { c: e.glow, life: 0.4, s: 0.24, k: 2, ny: -1 }); } }
+  bubble(e, Y) { const l = e.last && this.build.floor(e.last[0], e.last[2]) ? { x: e.last[0], y: e.last[1] + 0.6, z: e.last[2] } : R.spawnPoint(e.slot); Object.assign(e, l, { yaw: e.yaw, vx: 0, vy: 0, vz: 0, safe: 1, bubbleCd: Y.bubble }); this.fx.burst(e.x, e.y + 1.2, e.z, 30, 4, { c: '#7dffd2', life: 0.7, s: 0.3, k: 3 }); if (e.slot === this.me && !e.bot) this.ui.toast('Rescue bubble', `Ready again in ${Math.round(Y.bubble)} seconds`); }
   setWeapon(e, i) { if (i === e.weapon || !R.WEAPONS[i] || !e.owned[i]) return false; e.weapon = i; e.reload = 0; e.cool = Math.max(e.cool, 0.28); return true; }
   /** Where a robot's shots start and which way they go. */
   aimRay(e) { const cp = Math.cos(e.pitch), d = [Math.sin(e.yaw) * cp, Math.sin(e.pitch), Math.cos(e.yaw) * cp]; if (e.slot === this.me && !e.bot && this.camRay) return this.camRay(d); return { o: [e.x, e.y + 1.85, e.z], d }; }
@@ -78,9 +103,9 @@ export class Game {
     for (const e of this.ents) if (e && e.alive && e.team !== team) { const q = R.castRobot(e, ...o, ...d); if (q && q.t < best.t) best = { t: q.t, kind: 'robot', e, head: q.head, n: d.map(v => -v) }; }
     best.p = [o[0] + d[0] * best.t, o[1] + d[1] * best.t, o[2] + d[2] * best.t]; return best;
   }
-  boost(slot) { const e = this.ents[slot]; return e ? (1 + this.teams[e.team].power * 0.15) * (e.skill || 1) * (this.px(e).hit ? 60 : 1) : 1; }
+  boost(slot) { const e = this.ents[slot]; return e ? (1 + this.teams[e.team].power * 0.15) * (e.skill || 1) * (this.px(e).hit ? 60 : 1) * (1 + (this.pw(e).dmg || 0) + (this.pw(e).streak || 0) * (e.streak || 0)) : 1; }
   fire(e) {
-    const W = R.WEAPONS[e.weapon], ray = this.aimRay(e), mz = this.muzzle(e, V()), c = e.glow, mine = e.slot === this.me && !e.bot, pw = this.boost(e.slot); e.shots = (e.shots + 1) % 1000; e.robot.recoil = Math.min(1.4, W.kick); this.sound.shot(e.weapon, mine ? null : e); this.fx.muzzle(mz, c, e.weapon ? 1.7 : 1); if (mine) this.fight = 6; if (e.safe > 0) e.safe = 0;
+    const W = R.WEAPONS[e.weapon], ray = this.aimRay(e), mz = this.muzzle(e, V()), c = e.glow, mine = e.slot === this.me && !e.bot, pw = this.boost(e.slot); e.shots = (e.shots + 1) % 1000; e.loudAt = this.time; e.robot.recoil = Math.min(1.4, W.kick); this.sound.shot(e.weapon, mine ? null : e); this.fx.muzzle(mz, c, e.weapon ? 1.7 : 1); if (mine) this.fight = 6; if (e.safe > 0) e.safe = 0;
     if (W.rocket) { const aim = this.trace(ray.o, this.spread(ray.d, W.spread + (e.err || 0) * 0.5), W.range, e.team), d = [aim.p[0] - mz.x, aim.p[1] - mz.y, aim.p[2] - mz.z], l = Math.hypot(...d); if (l < 1.2) this.blast(e.slot, [mz.x, mz.y, mz.z], true); else this.rocket(e.slot, mz, d.map(v => v / l), c, true); }
     else {
       const agg = new Map(), s = W.spread * (e.zoom ? 0.35 : 1) + e.bloom * 0.02 + (e.err || 0); if (W.auto) e.bloom = Math.min(1, e.bloom + 0.14);
@@ -107,16 +132,20 @@ export class Game {
 
   // ---------- damage. Robots belong to their player's device; the map belongs to the host. ----------
   send(...ev) { this.events.push({ s: ++this.seq, at: this.time, ev }); }
-  hitRobot(e, dmg, by, w, head) { if (!e.alive || this.over || this.setup || e.safe > 0 || this.ents[by]?.team === e.team) return; if (this.human(by)) this.ui.hit(e, dmg, head); e.robot.mat.userData.u.uFlash.value = 0.5; if (e.local) this.damage(e, dmg, by, w); else this.send('d', e.slot, by, Math.round(dmg * 10), w); }
+  hitRobot(e, dmg, by, w, head) { if (!e.alive || this.over || this.setup || e.safe > 0 || this.ents[by]?.team === e.team) return; const f = this.ents[by], Y = this.pw(f), shot = w < 4; e.loudAt = this.time;
+    if (shot) { if (Y.close && Math.hypot(f.x - e.x, f.z - e.z) < 10) dmg *= 1 + Y.close; if (Y.head && head) dmg *= 1 + Y.head; if (Y.leech) this.heal(f, Math.min(dmg, e.hp + e.sh) * Y.leech); if (Y.burn && !this.pw(e).fireproof) e.burnT = this.time + 3; if (Y.slow) e.slowT = this.time + Y.slow; }
+    if (shot && Y.chain) { let n = null, bd = 9; for (const q of this.foes(f)) if (q !== e && q.alive) { const d = Math.hypot(q.x - e.x, q.y - e.y, q.z - e.z); if (d < bd) { bd = d; n = q; } } if (n) { this.fx.tracer(new THREE.Vector3(e.x, e.y + 1.3, e.z), [n.x, n.y + 1.3, n.z], '#9fd8ff', 0.06, 0.25, true); this.hitRobot(n, dmg * Y.chain, by, 8); } }
+    if (this.human(by)) this.ui.hit(e, dmg, head); e.robot.mat.userData.u.uFlash.value = 0.5; if (e.local) this.damage(e, dmg, by, w); else this.send('d', e.slot, by, Math.round(dmg * 10), w); }
   damage(e, dmg, by, w) {
-    if (!e.alive || !(dmg > 0) || this.px(e).god) return; e.hurtAt = this.time; const f = this.ents[by]; if (f) { e.lastBy = by; e.lastAt = this.time; e.mem.foe = by; const push = R.WEAPONS[w]?.push || 0, dx = e.x - f.x, dz = e.z - f.z, l = Math.hypot(dx, dz) || 1, k = push * Math.min(1, dmg / 45); if (k > 0.2 && dmg < 900) { e.vx += dx / l * k; e.vz += dz / l * k; if (k > 3) { e.vy = Math.max(e.vy, k * 0.42); e.ground = false; } } }
+    if (!e.alive || !(dmg > 0) || this.px(e).god) return; const f = this.ents[by], Y = this.pw(e), P = this.pw(f); if (dmg < 900) { if (w === 7 && Y.fireproof) return; dmg *= 1 - Math.min(0.6, Y.armor || 0); if (w === 3) dmg *= 1 - (Y.rockets || 0); if (f && w < 4) { if (P.burn && !Y.fireproof) { e.burnT = this.time + 3; e.burnBy = by; e.burnD = P.burn; } if (P.slow) e.slowT = this.time + P.slow; } } e.hurtAt = e.loudAt = this.time; if (f) { e.lastBy = by; e.lastAt = this.time; e.mem.foe = by; const push = Y.still ? 0 : w === 6 && P.blast ? 36 : (R.WEAPONS[w]?.push || 0) + (w < 4 && P.kick ? P.kick * 2 : 0), dx = e.x - f.x, dz = e.z - f.z, l = Math.hypot(dx, dz) || 1, k = push * Math.min(1, dmg / 45); if (k > 0.2 && dmg < 900) { e.vx += dx / l * k; e.vz += dz / l * k; if (k > 3) { e.vy = Math.max(e.vy, k * 0.42); e.ground = false; } } }
     const s = Math.min(e.sh, dmg); e.sh -= s; e.hp -= dmg - s; if (e.slot === this.me && !e.bot) { this.ui.hurt(e, f, dmg); this.sound.hurt(); this.fx.shake = Math.min(1, this.fx.shake + Math.min(dmg, 80) * 0.006); this.fight = 6; }
-    if (e.hp <= 0) { e.alive = false; e.hp = 0; e.deaths++; e.respawn = R.RESPAWN; e.in = { mx: 0, mz: 0 }; e.zoom = false; e.building = false; this.send('k', e.slot, by, w); this.onKill(e.slot, by, w); if (this.teams[e.team].core <= 0) this.eliminate(e); }
+    if (e.hp <= 0 && Y.rise && !(e.riseCd > 0) && dmg < 900) { e.hp = e.F.hp / 2; e.sh = 0; e.safe = 1.5; e.riseCd = Y.rise; e.burnT = 0; this.fx.burst(e.x, e.y + 1.2, e.z, 50, 7, { c: '#ffd23c', life: 0.9, s: 0.32, k: 2 }); if (e.slot === this.me && !e.bot) this.ui.toast('Risen again', `Ready again in ${Math.round(Y.rise)} seconds`); return; }
+    if (e.hp <= 0) { e.streak = 0; e.burnT = e.slowT = 0; e.alive = false; e.hp = 0; e.deaths++; e.respawn = R.RESPAWN; e.in = { mx: 0, mz: 0 }; e.zoom = false; e.building = false; this.send('k', e.slot, by, w); this.onKill(e.slot, by, w); if (this.teams[e.team].core <= 0) this.eliminate(e); }
   }
   onKill(v, by, w) {
     const e = this.ents[v], k = this.ents[by]; if (!e) return; if (e.y > -6) { const y = e.y + 1.2; this.fx.explode(e.x, y, e.z, 1.7, e.glow); this.fx.debris(e.x, y, e.z, 16, 9, ['#2a2d31', '#d8d2c8', R.TEAM[e.team]], 0.32); this.sound.boom(e, 1.1); this.shakeAt([e.x, e.y, e.z], 0.6); }
     if (k && k !== e && k.look.lvl && e.y > -6) { const c = SKINS[k.look.skin - 1]?.glow; if (c) this.fx.burst(e.x, e.y + 1.3, e.z, k.look.lvl > 1 ? 70 : 40, k.look.lvl > 1 ? 9 : 6, { c, life: 1, s: 0.3, k: 2.2, gr: 5 }); }
-    if (k && k !== e && k.local) { k.kills++; k.alloy += 40; } this.ui.feed(k && k !== e ? k : null, e, w); if (this.human(by) && k !== e) { this.sound.hit(0, 1); this.ui.toast(w === 9 ? `${e.name} knocked into the clouds` : `${e.name} destroyed`, '+40 alloy'); }
+    if (k && k !== e && k.local) { const Y = this.pw(k); k.kills++; k.alloy += Math.round(40 * (1 + (Y.loot || 0))); if (Y.streak) k.streak = Math.min(5, (k.streak || 0) + 1); if (Y.feast) this.heal(k, Y.feast); } this.ui.feed(k && k !== e ? k : null, e, w); if (this.human(by) && k !== e) { this.sound.hit(0, 1); this.ui.toast(w === 9 ? `${e.name} knocked into the clouds` : `${e.name} destroyed`, `+${Math.round(40 * (1 + (this.pw(k).loot || 0)))} alloy`); }
   }
   eliminate(e) { if (e.out) return; e.out = true; this.ui.out?.(e); }
   revive(e) { Object.assign(e, R.spawnPoint(e.slot), { vx: 0, vy: 0, vz: 0, pitch: 0, hp: e.F.hp, sh: this.maxSh(e), alive: true, ground: true, reload: 0, safe: 2.2, hurtAt: -99, lastBy: -1, lastAt: -99 }); e.ammo = R.WEAPONS.map(w => w.mag); e.mem = {}; this.fx.burst(e.x, e.y + 1.2, e.z, 26, 4, { c: e.glow, life: 0.6, s: 0.25, k: 3 }); if (e.slot === this.me && !e.bot) this.ui.face?.(e.yaw); }
@@ -128,13 +157,13 @@ export class Game {
   crumble(p) { const c = R.pieceCentre(p); this.fx.debris(...c, p.t === R.BRIDGE ? 6 : 9, 7, ['#d9d2c6', '#3a3f45', R.TEAM[p.team]], 0.55); if (p.t === R.BRIDGE) this.fx.burst(...c, 10, 4, { c: R.TEAM[p.team], life: 0.5, s: 0.2, gr: 8, k: 3 }); else for (let i = 0; i < 4; i++) this.fx.spawn(c[0] + Math.random() * 2 - 1, c[1] + Math.random() * 2 - 1, c[2] + Math.random() * 2 - 1, 0, 0.8, 0, { c: '#b5a596', s: 1, s1: 2.6, life: 1.1, smoke: true, k: 1, al: 0.45 }); this.shakeAt(c, 0.3); }
   reward(by, v) { const k = this.ents[by]; if (!k) return; if (k.local) { k.alloy += v; if (v < 50) k.smashed++; } else this.send('a', by, v); }
   hitCore(team, dmg, by) { const T = this.teams[team], f = this.ents[by]; if (T.core <= 0 || this.over || this.setup || f?.team === team) return; this.castles.cores[team].hit = 1; if (this.human(by)) this.ui.hit(null, dmg, false, true); if (this.host) this.coreDamage(team, dmg, by); else if (f?.local) this.send('c', by, team, Math.round(dmg)); }
-  coreDamage(team, dmg, by) { const T = this.teams[team]; if (T.core <= 0 || (this.player?.team === team && this.px(this.player).core)) return; T.core -= dmg; if (by >= 0) { T.raid = this.time; T.raider = by; } if (T.core <= 0) { T.core = 0; this.send('x', team, by); this.onCore(team, by); this.reward(by, 120); } }
+  coreDamage(team, dmg, by) { const T = this.teams[team]; if (T.core <= 0 || (this.player?.team === team && this.px(this.player).core)) return; if (by >= 0) dmg *= 1 - Math.max(0, ...this.ents.map(e => (e && e.team === team && !e.out && this.pw(e).guard) || 0)); T.core -= dmg; if (by >= 0) { T.raid = this.time; T.raider = by; } if (T.core <= 0) { T.core = 0; this.send('x', team, by); this.onCore(team, by); this.reward(by, 120); } }
   onCore(team, by) { this.teams[team].core = 0; const p = R.PLOTS[team]; this.fx.explode(p.x, 2.2, p.z, 5, R.TEAM[team]); this.fx.debris(p.x, 2, p.z, 30, 14, ['#d9d2c6', R.TEAM[team], '#33383e'], 0.6); this.sound.boom({ x: p.x, y: 2, z: p.z }, 1.8); this.shakeAt([p.x, 2, p.z], 1.4); this.world.floor.material.userData.u.uLive.value[team] = 0.06; this.ui.core?.(team, this.ents[by]); }
 
   // ---------- gadgets and shop ----------
   /** Put a gadget down. Guests see it at once and the host confirms it. */
   place(e, t, x, z, l, r) {
-    const P = R.PIECES[t]; if (!e.alive) return 'Wait for your respawn'; if (e.alloy < P.cost) return 'Not enough alloy'; const w = this.build.why(e.team, t, x, z, l, r); if (w) return w; if (!this.match.yard) e.alloy -= P.cost; this.putPiece(e.team, t, x, z, l, r); if (!this.host) { this.build.pieces.get(R.pieceKey(t, x, z, l, r)).wait = this.time + 1.6; this.send('b', e.slot, t, x, z, l, r); } return '';
+    const cost = this.cost(e, t); if (!e.alive) return 'Wait for your respawn'; if (e.alloy < cost) return 'Not enough alloy'; const w = this.build.why(e.team, t, x, z, l, r); if (w) return w; if (!this.match.yard) e.alloy -= cost; this.putPiece(e.team, t, x, z, l, r); if (!this.host) { this.build.pieces.get(R.pieceKey(t, x, z, l, r)).wait = this.time + 1.6; this.send('b', e.slot, t, x, z, l, r); } return '';
   }
   putPiece(team, t, x, z, l, r) { const p = this.build.add(team, t, x, z, l, r); p.born = this.time; this.sound.build({ x: p.a[0], y: p.a[1], z: p.a[2] }); this.unstick(p); }
   /** If a robot is standing where a wall went up, nudge it out of the way. */
@@ -162,11 +191,11 @@ export class Game {
       if (p.cd <= 0 && Math.abs(angDiff(ty, p.yaw)) < 0.12) { p.cd = 0.45; p.kick = 1; const s = (p.side = -(p.side || 1)), col = R.TEAM[p.team], m = new THREE.Vector3(c[0] + dx / l * 1.35 + Math.cos(p.yaw) * 0.42 * s, c[1] + dy / l * 1.3, c[2] + dz / l * 1.35 - Math.sin(p.yaw) * 0.42 * s), miss = Math.random() < 0.2 + l * 0.008, j = () => (miss ? (Math.random() - 0.5) * 2.4 : 0), end = [q.x + j(), q.y + 1.2 + j() * 0.5, q.z + j()]; this.fx.tracer(m, end, col, 0.025, 0.08); this.fx.muzzle(m, col, 0.8); this.sound.shot(4, { x: c[0], y: c[1], z: c[2] }); if (!miss) { this.fx.impact(end, [-dx / l, 0, -dz / l], col, 'robot'); if (this.host) { if (q.local) this.damage(q, 6, -1, 5); else this.send('d', q.slot, -1, 60, 5); } } } }
   }
   clear(c, q, self, team) { const dx = q.x - c[0], dy = q.y + 1.3 - c[1], dz = q.z - c[2], l = Math.hypot(dx, dy, dz), h = R.castSolids(self ? this.solids.filter(o => o !== self) : this.solids, ...c, dx / l, dy / l, dz / l, l - 0.6, team); return !h; }
-  stepShards() { const e = this.player; this.world.shardMeshes.forEach((m, i) => { const s = R.SHARDS[i]; for (const q of this.ents) if (q && q.local && q.alive) { const k = i + '_' + q.slot; if (this.time < (this.taken[k] || 0)) continue; if (Math.hypot(q.x - s.x, q.z - s.z) < 1.5 && Math.abs(q.y - s.y) < 2.4) { this.taken[k] = this.time + 25; q.alloy += s.v; if (q === e && !q.bot) { this.sound.pick(); this.ui.toast(`+${s.v} alloy`, ''); this.fx.burst(s.x, s.y + 1.1, s.z, 16, 4, { c: '#8fefff', life: 0.5, s: 0.16, k: 3 }); } } } m.visible = !e || this.time >= (this.taken[i + '_' + e.slot] || 0); }); }
+  stepShards() { const e = this.player; this.world.shardMeshes.forEach((m, i) => { const s = R.SHARDS[i]; for (const q of this.ents) if (q && q.local && q.alive) { const k = i + '_' + q.slot; if (this.time < (this.taken[k] || 0)) continue; const Y = this.pw(q), far = Y.magnet || 1.5, v = Math.round(s.v * (1 + (Y.gem || 0))); if (Math.hypot(q.x - s.x, q.z - s.z) < far && Math.abs(q.y - s.y) < Math.max(2.4, far)) { this.taken[k] = this.time + 25; q.alloy += v; if (q === e && !q.bot) { this.sound.pick(); this.ui.toast(`+${v} alloy`, ''); this.fx.burst(s.x, s.y + 1.1, s.z, 16, 4, { c: '#8fefff', life: 0.5, s: 0.16, k: 3 }); } } } m.visible = !e || this.time >= (this.taken[i + '_' + e.slot] || 0); }); }
 
   // ---------- drawing ----------
   draw(e, dt) {
-    const r = e.robot, u = r.mat.userData.u; r.root.visible = e.alive && !(e.slot === this.me && !e.bot && this.hideMe); u.uFlash.value *= Math.exp(-dt * 14); if (!e.alive) return;
+    const r = e.robot, u = r.mat.userData.u; const me = this.player; r.root.visible = e.alive && !(e.slot === this.me && !e.bot && this.hideMe) && !(me && me.team !== e.team && me.alive && this.hidden(e, me.x, me.z)); if (e.alive && e.burnT > this.time && Math.random() < dt * 30) this.fx.burst(e.x, e.y + 0.6 + Math.random() * 1.4, e.z, 2, 1.5, { c: '#ff7a1e', life: 0.45, s: 0.3, k: 2, gr: -4 }); if (e.alive && e.slowT > this.time && Math.random() < dt * 20) this.fx.burst(e.x, e.y + 0.8, e.z, 2, 1.5, { c: '#a8ecff', life: 0.5, s: 0.2, k: 2 }); u.uFlash.value *= Math.exp(-dt * 14); if (!e.alive) return;
     r.root.position.set(e.x, e.y, e.z); const s = Math.sin(e.yaw), c = Math.cos(e.yaw); e.bodyYaw ??= e.yaw; e.bodyYaw += angDiff(e.yaw, e.bodyYaw) * Math.min(1, dt * 18); r.root.rotation.y = e.bodyYaw; if (r.weapon !== e.weapon) r.setWeapon(e.weapon);
     const ph = Math.floor(r.phase / Math.PI); r.pose({ dt, vx: e.vx * c - e.vz * s, vz: e.vx * s + e.vz * c, vy: e.vy, pitch: e.pitch, ground: e.ground, build: e.building }); if (e.ground && Math.floor(r.phase / Math.PI) !== ph && Math.hypot(e.vx, e.vz) > 2) this.sound.step(e.slot === this.me ? null : e); u.uGlow.value = e.safe > 0 ? 1.6 + Math.sin(this.time * 18) * 0.7 : 1;
   }
@@ -194,7 +223,7 @@ export class Game {
     const n = e.net; if (!n) return; const age = Math.min(0.25, this.time - n.t), k = Math.min(1, dt * 13), px = n.x + n.vx * age, pz = n.z + n.vz * age; if (Math.hypot(px - e.x, pz - e.z) > 9) { e.x = px; e.z = pz; e.y = n.y; } e.vy = (n.y - e.y) * 6; e.x += (px - e.x) * k; e.y += (n.y - e.y) * k; e.z += (pz - e.z) * k; e.vx = n.vx; e.vz = n.vz; e.yaw += angDiff(n.yaw, e.yaw) * k; e.pitch += (n.pitch - e.pitch) * k; e.cool -= dt; if (e.pend > 0 && e.alive && e.cool <= 0) { e.pend--; e.cool = Math.min(0.1, R.WEAPONS[e.weapon].rate); this.ghostShot(e); }
   }
   ghostShot(e) { // draw someone else's shot; damage arrives as an event
-    const W = R.WEAPONS[e.weapon], c = e.glow, m = this.muzzle(e, V()), { o, d } = this.aimRay(e), rail = e.weapon === 2; e.robot.recoil = W.kick; this.sound.shot(e.weapon, e); this.fx.muzzle(m, c, e.weapon ? 1.7 : 1); if (W.rocket) return this.rocket(e.slot, m, d, c, false); for (let i = 0; i < (W.pellets ? 6 : 1); i++) { const h = this.trace(o, this.spread(d, W.spread), W.range, e.team); this.fx.tracer(m, h.p, c, rail ? 0.05 : 0.02, rail ? 0.45 : 0.12, rail); if (h.kind !== 'none') this.fx.impact(h.p, h.n, c, h.kind); }
+    e.loudAt = this.time;    const W = R.WEAPONS[e.weapon], c = e.glow, m = this.muzzle(e, V()), { o, d } = this.aimRay(e), rail = e.weapon === 2; e.robot.recoil = W.kick; this.sound.shot(e.weapon, e); this.fx.muzzle(m, c, e.weapon ? 1.7 : 1); if (W.rocket) return this.rocket(e.slot, m, d, c, false); for (let i = 0; i < (W.pellets ? 6 : 1); i++) { const h = this.trace(o, this.spread(d, W.spread), W.range, e.team); this.fx.tracer(m, h.p, c, rail ? 0.05 : 0.02, rail ? 0.45 : 0.12, rail); if (h.kind !== 'none') this.fx.impact(h.p, h.n, c, h.kind); }
   }
   event(from, v, isHost) {
     const own = i => this.ents[i]?.owner === from, [k, a, b, c, d] = v, e = this.ents[a], live = !this.setup && !this.over;

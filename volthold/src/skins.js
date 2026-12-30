@@ -1,5 +1,5 @@
 // Skin catalogue. A skin dresses the player's own frame: it picks parts, sets materials and
-// adds modelled pieces. It never touches health, speed or damage.
+// adds modelled pieces. What a skin can do in a match is in powers.js.
 import * as THREE from 'three';
 import { Kit, rb, sph, dome, cap, tor, cyl, tube, lathe, ext, warp, taper, wrap } from './kit.js';
 
