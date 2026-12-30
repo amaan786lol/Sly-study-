@@ -363,15 +363,20 @@ export class Robot {
   dispose(all = true) { for (const m of this.meshes || []) { m.geometry.dispose(); m.removeFromParent(); } for (const [p, g] of this.limbs || []) p.remove(g); this.meshes = []; this.limbs = []; this.bones = {}; if (all) { this.mat.dispose(); this.root.removeFromParent(); } }
   setWeapon(i) { this.weapon = i; this.guns.forEach((g, j) => (g.visible = i === j)); this.swap = 1; }
   muzzle(out) { return this.n.gun.localToWorld(out.set(0, 0.055, GUN_TIP[this.weapon])); }
+  /** Put both empty hands somewhere (chest space), after pose(). Used by the movies. */
+  arms(l, r) {
+    const B = this.bones, P = new THREE.Vector3(); P.set(0.8, -0.9, -0.5).normalize(); reach(B.uaL, B.faL, UA, FA, l, P); P.set(-0.8, -0.9, -0.5).normalize(); reach(B.uaR, B.faR, UA, FA, r, P);
+    B.pdL.quaternion.identity().slerp(B.uaL.quaternion, 0.22); B.pdR.quaternion.identity().slerp(B.uaR.quaternion, 0.22);
+  }
   /** s: {dt, vx, vz (robot-local velocity; +vz is forward), pitch, ground, vy, build, idle} */
   pose(s) {
-    const { dt = 0, vx = 0, vz = 0, pitch = 0, ground = true, vy = 0, build = false, idle = false } = s, N = this.n, B = this.bones, dig = this.look.legs === 1;
+    const { dt = 0, vx = 0, vz = 0, pitch = 0, ground = true, vy = 0, build = false, idle = false, drop = 0, fL = null, fR = null } = s, N = this.n, B = this.bones, dig = this.look.legs === 1;
     this.t += dt; const sp = Math.hypot(vx, vz), run = Math.min(1, sp / 6), k = Math.min(1, dt * 12);
     this.phase += dt * (3.4 + sp * 0.98) * (sp > 0.4 ? 1 : 0); this.recoil *= Math.exp(-dt * 13); this.land *= Math.exp(-dt * 7); this.swap = (this.swap || 0) * Math.exp(-dt * 9);
     if (ground && this.air > 0.35) this.land = 1; this.air = ground ? 0 : this.air + dt;
     this.lean.x += ((vx / 8) * 0.13 - this.lean.x) * k; this.lean.y += ((vz / 8) * 0.17 - this.lean.y) * k; this.carry += ((idle ? 1 : 0) - this.carry) * Math.min(1, dt * 5 + (dt === 0 ? 1 : 0));
     const breathe = Math.sin(this.t * 1.9) * 0.008, bob = Math.abs(Math.sin(this.phase)) * 0.055 * run, stand = TH + SH + ANK;
-    N.hips.position.y = stand - 0.045 - (dig ? 0.07 : 0) - run * 0.055 + bob + breathe - this.land * 0.17; N.hips.rotation.set(this.lean.y * 0.6, Math.sin(this.phase) * 0.1 * run * Math.sign(vz || 1), -this.lean.x * 0.6);
+    N.hips.position.y = stand - 0.045 - (dig ? 0.07 : 0) - run * 0.055 + bob + breathe - this.land * 0.17 - drop; N.hips.rotation.set(this.lean.y * 0.6, Math.sin(this.phase) * 0.1 * run * Math.sign(vz || 1), -this.lean.x * 0.6);
     const c = this.carry; N.spine.rotation.set(this.lean.y * 0.7 + 0.03 + this.land * 0.14, 0, -this.lean.x * 0.5);
     N.chest.rotation.set(-pitch * 0.25, -0.5 * (1 - c) - 0.18 * c - Math.sin(this.phase) * 0.06 * run, 0); N.head.rotation.set(-pitch * 0.5 - this.lean.y * 0.7, 0.46 * (1 - c) + 0.15 * c + Math.sin(this.t * 0.6) * 0.14 * c, 0);
     // weapon and hands
@@ -391,6 +396,7 @@ export class Robot {
       const ph = this.phase + off, th = B['th' + sd], ft = B['ft' + sd]; let fx = th.position.x + 0.035 * x, fy = ANK, fz = x * 0.055 * (1 - run), toe = 0;
       if (ground) { const st = Math.min(0.46, sp * 0.066), q = Math.cos(ph); fx += (vx / (sp || 1)) * st * q; fz += (vz / (sp || 1)) * st * q; const up = Math.max(0, -Math.sin(ph)); fy += up * 0.3 * run * (sp > 0.4 ? 1 : 0); toe = (up * 0.75 - Math.max(0, q) * 0.22 * (vz >= 0 ? 1 : -1)) * run; }
       else { const a = Math.min(1, this.air * 5), d = Math.max(-1, Math.min(1, vy / 9)); fy += a * (0.2 + (x > 0 ? 0.2 : 0.02) * (1 + d * 0.4)); fz += a * (x > 0 ? 0.13 : -0.22); toe = a * 0.55; }
+      const m = x > 0 ? fL : fR; if (m) { fz += m[0]; toe += m[1]; }
       N.hips.updateMatrix(); T.set(fx, fy, fz).applyMatrix4(M5.copy(N.hips.matrix).invert()); P.set(x * 0.13, 0, dig ? -1 : 1).normalize(); reach(th, B['sh' + sd], TH, SH, T, P);
       Q.copy(N.hips.quaternion).multiply(th.quaternion).multiply(B['sh' + sd].quaternion).invert(); Q2.setFromEuler(new THREE.Euler(toe, x * 0.12, 0)); ft.quaternion.copy(Q).multiply(Q2);
     }

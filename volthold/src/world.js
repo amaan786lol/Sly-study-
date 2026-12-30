@@ -179,7 +179,7 @@ export class World {
   }
   /** Build whichever arena the rules are set to. */
   load() {
-    const T = (this.theme = { ...THEME, ...R.MAP.theme }), { scene, renderer } = this; this.map = R.mapId; for (const k in LIGHT) if (Array.isArray(T[k])) LIGHT[k].value.set(...T[k]); else LIGHT[k].value = T[k];
+    const T = (this.theme = { ...THEME, ...R.MAP.theme, ...this.over }), { scene, renderer } = this; this.map = R.mapId; for (const k in LIGHT) if (Array.isArray(T[k])) LIGHT[k].value.set(...T[k]); else LIGHT[k].value = T[k];
     HAZE.set(T.haze); scene.fog.color.copy(HAZE); SUN.set(...T.dir).normalize(); this.sun.color.set(T.sun); this.sun.intensity = T.sunI; this.hemi.color.set(T.hemi[0]); this.hemi.groundColor.set(T.hemi[1]); this.hemi.intensity = T.hemi[2]; const u = this.floorMat.userData.u; u.uFa.value.set(...T.fa); u.uFb.value.set(...T.fb); u.uFc.value.set(...T.fc); u.uAcc.value.set(...T.acc); u.uDais.value = R.MAP.dais ? 1 : 0; u.uKind.value = T.floor;
     this.group.traverse(o => { if (o.isMesh || o.isPoints) { o.geometry.dispose(); if (o.material !== this.floorMat) o.material.dispose(); } }); this.group.clear();
     // reflections come from the same sky

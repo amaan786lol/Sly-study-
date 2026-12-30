@@ -1,9 +1,9 @@
 // The story of Zay and MN: chapters, the scenes before and after each match, and the chapter list.
-import * as THREE from 'three';
-import { Robot, DEFAULT_LOOK, encodeLook } from './robot.js';
+import { DEFAULT_LOOK, encodeLook } from './robot.js';
 import { NOMAD, ZAY, LAVA, SKINS } from './skins.js';
 import { SKILL } from './bots.js';
 import { MAPS } from './rules.js';
+import { Movie, FILMS, opening } from './movie.js';
 
 const GUARD = 14, RAIDER = 19, crew = (a, b, c) => [a, b, c];
 const Z = 'Zay', M = 'MN', N = '', L = 'Master of Lava';
@@ -43,16 +43,15 @@ const $ = id => document.getElementById(id), el = (t, c, x) => { const e = docum
 
 /** app: {store, scene, wallet, sound, go(match), show(panel), map(i), look(), hero(on)} */
 export class Story {
-  constructor(app) { this.app = app; const s = app.store.get('story', { done: 0, lost: 0 }); this.done = Math.min(CHAPTERS.length, Math.max(0, s.done | 0)); this.lost = Math.max(0, s.lost | 0); this.cur = 0; this.cast = null; $('sc-next').addEventListener('click', () => this.next()); $('sc-skip').addEventListener('click', () => this.finish()); $('p-scene').addEventListener('click', e => { if (!e.target.closest('button')) this.next(); }); }
+  constructor(app) { this.app = app; const s = app.store.get('story', { done: 0, lost: 0 }); this.done = Math.min(CHAPTERS.length, Math.max(0, s.done | 0)); this.lost = Math.max(0, s.lost | 0); this.cur = 0; this.film = null; $('sc-skip').addEventListener('click', () => this.film?.end()); $('sc-stop').addEventListener('click', () => { this.close(); this.app.show('story'); }); $('watch-all').addEventListener('click', () => this.all_films()); $('p-scene').addEventListener('click', e => { if (!e.target.closest('button')) this.next(); }); }
   get complete() { return this.done >= CHAPTERS.length; }
   all() { this.done = CHAPTERS.length; this.lost = 0; this.save(); }
   save() { this.app.store.set('story', { done: this.done, lost: this.lost }); }
   /** Two lost tries at the newest chapter make its bots one step easier. */
   diff(i) { return Math.max(0, CHAPTERS[i].diff - (i === this.done && this.lost >= 2 ? 1 : 0)); }
   list() {
-    $('story-list').replaceChildren(...CHAPTERS.map((c, i) => { const open = i <= this.done, b = el('button', 'chap' + (i === this.done ? ' new' : '')); b.disabled = !open; b.append(el('b', '', String(i + 1)), el('span', '', open ? c.title : 'Locked'), el('small', '', !open ? 'Win the chapter before it' : `${MAPS[c.map].name}, ${SKILL[this.diff(i)].name}${i < this.done ? ', won' : `. First win: ${c.pay} volts${c.gift && !this.app.wallet.has(c.gift) ? ` and the ${SKINS[c.gift - 1].name} skin` : ''}`}`)); b.onclick = () => { this.app.sound.unlock(); this.app.sound.ui(); this.start(i); }; return b; }));
+    $('story-list').replaceChildren(...CHAPTERS.map((c, i) => { const open = i <= this.done, b = el('button', 'chap' + (i === this.done ? ' new' : '')); b.disabled = !open; b.append(el('b', '', String(i + 1)), el('span', '', open ? c.title : 'Locked'), el('small', '', !open ? 'Win the chapter before it' : `${MAPS[c.map].name}, ${SKILL[this.diff(i)].name}${i < this.done ? ', won' : `. First win: ${c.pay} volts${c.gift && !this.app.wallet.has(c.gift) ? ` and the ${SKINS[c.gift - 1].name} skin` : ''}`}`)); b.onclick = () => { this.app.sound.unlock(); this.app.sound.ui(); this.start(i); }; if (i >= this.done) return b; const row = el('div', 'chrow'), w = el('button', 'watch', 'Watch'); w.setAttribute('aria-label', `Watch the movie of ${c.title}`); w.onclick = () => this.watch(i); row.append(b, w); return row; }));
   }
-  start(i) { this.cur = i; this.play(CHAPTERS[i].before, () => this.fight(i)); }
   fight(i) {
     this.cur = i; const c = CHAPTERS[i], own = this.app.look(), one = (skin, lvl = 0, frame = 1) => encodeLook({ ...DEFAULT_LOOK, frame, skin, lvl }), bot = ([name, skin], k) => ({ owner: 'me', name, bot: true, look: one(skin, 0, [1, 2, 0][k]) });
     this.app.go({ id: 'story' + Math.random(), self: 'me', me: 1, story: i, map: c.map, diff: this.diff(i), slots: [bot((c.mates || MATES)[0], 0), { owner: 'me', name: 'Zay', bot: false, look: one(ZAY, this.app.wallet.own[ZAY] || 0, own.frame) }, bot((c.mates || MATES)[1], 2), ...[1, 0, 2].map(k => bot(c.foes[k], k))] });
@@ -64,19 +63,19 @@ export class Story {
   }
   outro() { const i = this.cur; this.play(CHAPTERS[i].after, () => this.app.show('story')); }
 
-  // ---------- scenes ----------
-  play(lines, then) {
-    this.app.map(CHAPTERS[this.cur].map); this.lines = lines; this.at = -1; this.then = then;
-    if (!this.cast) { this.cast = [ZAY, NOMAD].map((skin, i) => { const r = new Robot({ ...DEFAULT_LOOK, skin, lvl: 0, frame: 1 }); r.root.rotation.y = i ? Math.PI : 0; this.app.scene.add(r.root); return r; }); this.key = new THREE.PointLight('#ffe9d0', 13, 10, 1.5); this.app.scene.add(this.key); }
-    this.app.hero(false); this.app.show('scene'); this.next();
+  // ---------- movies ----------
+  /** Runs a film full screen, then calls then(). */
+  play(film, then) {
+    this.close(); this.app.sound.unlock(); this.app.hero(false); this.app.show('scene'); document.body.classList.add('film');
+    this.film = new Movie(this.app, film, () => { this.film = null; this.close(); then(); });
   }
-  next() { if (!this.lines) return; if (++this.at >= this.lines.length) return this.finish(); const [who, t] = this.lines[this.at]; this.app.sound.unlock(); this.app.sound.ui(who === L ? 160 : who === M ? 300 : who === Z ? 520 : 420); $('sc-who').textContent = who === M ? 'MN, the Mechanical Nomad' : who; $('sc-who').className = who === M ? 'mn' : ''; $('sc-text').textContent = t; $('sc-next').textContent = this.at === this.lines.length - 1 ? (this.lines === CHAPTERS[this.cur].before ? 'Fight' : 'Done') : 'Next'; this.t = 0; }
-  finish() { const f = this.then; if (!this.lines) return; this.close(); f(); }
-  close() { this.lines = null; if (this.cast) { for (const r of this.cast) { this.app.scene.remove(r.root); r.dispose(); } this.app.scene.remove(this.key); this.cast = null; } this.app.hero(true); }
-  /** Over-the-shoulder shots on the front edge of the home island. */
-  camera(cam, dt, t, W, H) {
-    const X = -47.4, D = 1.75, tall = W / H < 1, who = this.lines[this.at]?.[0], s = who === M ? 1 : -1; this.t += dt; this.cast.forEach((r, i) => { r.root.position.set(X, 0, i ? D : -D); r.pose({ dt, idle: true }); r.setWeapon(0); });
-    const wide = who !== Z && who !== M, slow = Math.min(1, this.t / 9), y = 1.98; if (wide) { cam.position.set(X - 6.4 + slow * 0.7, 2.0 + slow * 0.25, 1.2 - slow * 2.0); cam.lookAt(X + 4, 1.35, 0); cam.fov = tall ? 92 : 46; } else { cam.position.set(X - 1.75 + slow * 0.12, y + 0.02, s * (D - 2.75 + slow * 0.16)); cam.lookAt(X + 0.28, y - 0.13, s * (D + 0.25)); cam.fov = tall ? 58 : 36; }
-    cam.setViewOffset(W, H, 0, H * (tall ? 0.16 : 0.1), W, H); cam.updateProjectionMatrix(); this.key.position.set(X - 2.2, 3.2, wide ? 0 : s * (D - 1.6)); return this.cast[s > 0 ? 1 : 0].root.position;
-  }
+  start(i) { this.cur = i; this.marathon = false; this.play(opening(CHAPTERS[i], i + 1), () => this.fight(i)); }
+  watch(i) { this.marathon = false; this.play(FILMS[i](CHAPTERS[i].after), () => this.app.show('story')); }
+  outro(i) { this.watch(i); }
+  /** The whole story as one long movie, no fights. */
+  all_films(i = 0) { this.marathon = true; if (!CHAPTERS[i]) { this.marathon = false; return this.app.show('story'); } this.play(opening(CHAPTERS[i], i + 1), () => this.play(FILMS[i](CHAPTERS[i].after), () => this.all_films(i + 1))); }
+  /** After a win the movie starts by itself; tapping any button first cancels the wait. */
+  count() { clearInterval(this.wait); let n = 6; const b = $('again'), end = $('end'); const stop = () => { clearInterval(this.wait); end.removeEventListener('pointerdown', stop); b.textContent = 'Watch the movie'; }; end.addEventListener('pointerdown', stop); this.wait = setInterval(() => { if (end.hidden) return stop(); b.textContent = `Watch the movie (${--n})`; if (n <= 0) { stop(); b.click(); } }, 1000); }
+  next() { this.film?.next(); }
+  close() { clearInterval(this.wait); document.body.classList.remove('film'); const f = $('film-fade'); f.style.transition = 'none'; f.style.opacity = 0; f.style.background = ''; if (this.film) { this.film.dispose(); this.film = null; } this.app.hero(true); }
 }
