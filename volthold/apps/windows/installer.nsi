@@ -15,10 +15,10 @@ InstallDir "$LOCALAPPDATA\Programs\Volthold"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
-VIProductVersion "1.1.1.0"
+VIProductVersion "1.4.0.0"
 VIAddVersionKey ProductName "Volthold"
 VIAddVersionKey FileDescription "Volthold installer"
-VIAddVersionKey FileVersion "1.1.1"
+VIAddVersionKey FileVersion "1.4.0"
 VIAddVersionKey LegalCopyright ""
 Section
   SetOutPath "$INSTDIR"
@@ -27,7 +27,7 @@ Section
   CreateShortcut "$SMPROGRAMS\Volthold.lnk" "$INSTDIR\Volthold.exe"
   CreateShortcut "$DESKTOP\Volthold.lnk" "$INSTDIR\Volthold.exe"
   WriteRegStr HKCU "${UKEY}" DisplayName "Volthold"
-  WriteRegStr HKCU "${UKEY}" DisplayVersion "1.1.1"
+  WriteRegStr HKCU "${UKEY}" DisplayVersion "1.4.0"
   WriteRegStr HKCU "${UKEY}" DisplayIcon "$INSTDIR\Volthold.exe"
   WriteRegStr HKCU "${UKEY}" UninstallString '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKCU "${UKEY}" NoModify 1

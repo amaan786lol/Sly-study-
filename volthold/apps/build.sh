@@ -27,7 +27,7 @@ if [ "$what" = android ]; then
   jarsigner -keystore "$KEYSTORE" -storepass:env KEY_PASS -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$out/Volthold-GooglePlay.aab" "$w/app.aab" volthold > /dev/null
 else
   a=$w/app; mkdir "$a"; unzip -q "$ELECTRON_ZIP" 'locales/en-US.pak' -d "$a"; unzip -q "$ELECTRON_ZIP" -x 'locales/*' 'resources/default_app.asar' -d "$a"
-  mv "$a/electron.exe" "$a/Volthold.exe"; mkdir -p "$a/resources/app"; cp "$here"/windows/{main.js,package.json} "$a/resources/app"; game "$a/resources/app/game"
+  mv "$a/electron.exe" "$a/Volthold.exe"; mkdir -p "$a/resources/app"; cp "$here"/windows/{main.js,live.js,package.json} "$a/resources/app"; game "$a/resources/app/game"
   node "$here/windows/brand.mjs" "$a/Volthold.exe" "$here/windows/icon.ico"
   makensis -V2 -DSRC="$a" -DICON="$here/windows/icon.ico" -DOUT="$out/Volthold-Setup.exe" "$here/windows/installer.nsi"
 fi
