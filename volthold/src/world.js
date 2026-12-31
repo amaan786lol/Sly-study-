@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Kit, rb, cyl, tube, tor, ext, taper, lathe, sph, dome, warp, surfaceMaterial } from './kit.js';
 import * as R from './rules.js';
-import { ISLANDS, STATIC, SHARDS, TEAM } from './rules.js';
+import { ISLANDS, STATIC, SHARDS, TEAM, TOWNS } from './rules.js';
 import { THEME } from './maps.js';
 import { gear } from './shapes.js';
 
@@ -90,7 +90,7 @@ function floorMaterial() {
   return m;
 }
 function floorGeometry() {
-  const P = [], N = [], I = []; for (const [x, z, w, d] of ISLANDS) for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [-1, -1], [1, 1], [1, -1]]) { P.push(x + a * w / 2, 0, z + b * d / 2); N.push(0, 1, 0); I.push(a * w / 2, b * d / 2, w / 2, d / 2); }
+  const P = [], N = [], I = []; for (const [x, z, w, d] of [...ISLANDS, ...TOWNS]) for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [-1, -1], [1, 1], [1, -1]]) { P.push(x + a * w / 2, 0, z + b * d / 2); N.push(0, 1, 0); I.push(a * w / 2, b * d / 2, w / 2, d / 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('isl', new THREE.Float32BufferAttribute(I, 4)); return g;
 }
 /** The body of a floating island: rim, engine blocks and a rocky-looking keel of plates. */
@@ -114,8 +114,20 @@ function island(k, [x, z, w, d], i, under) {
 }
 const BASE = { P: { c: '#d9d2c6', m: 0, r: 0.5 }, S: { c: '#c4693a', m: 0.1, r: 0.55 }, D: { c: '#33383e', m: 0.6, r: 0.5 }, M: { c: '#8f959b', m: 0.95, r: 0.35 }, B: { c: '#15181b', m: 0.3, r: 0.5 }, G: { c: '#ffb070', m: 0, r: 0.5, e: 2.4 } };
 
-function propKit(kind, w, h, d, i) {
-  const k = new Kit(); if (moreProps(k, kind, w, h, d, i)) return k;
+/** Houses, clock tower and market stalls of the sky towns. modern: flat roofs and signs instead of gables. */
+function building(k, kind, w, h, d, i, modern) {
+  if (!['house', 'tower', 'stall'].includes(kind)) return false; const H = Math.PI / 2, both = f => { f(1); f(-1); };
+  if (kind === 'stall') { const c = i % 2 ? 'a' : 'C'; k.add(rb(w - 0.5, 1, d - 0.5, 0.06), 'V', [0, 0.5, 0]); k.add(rb(w - 0.3, 0.12, d - 0.3, 0.04), 'P', [0, 1.05, 0]); both(a => both(b => k.add(cyl(0.07, 0.07, h - 0.3, 8), 'D', [a * (w / 2 - 0.2), (h - 0.3) / 2, b * (d / 2 - 0.2)]))); for (let j = 0; j < 6; j++) k.add(rb(w + 0.5, 0.1, d / 6 + 0.12, 0.03), j % 2 ? 'W' : c, [0, h - 0.2, (j - 2.5) * d / 6]); for (let j = 0; j < 9; j++) k.add(sph(0.2, 10, 8), ['a', 'Y', 'C'][j % 3], [(j % 3 - 1) * 0.75, 1.25, (Math.floor(j / 3) - 1) * 1.2]); return true; }
+  k.add(rb(w, h, d, 0.1), 'P', [0, h / 2, 0]); k.add(rb(w + 0.3, 0.5, d + 0.3, 0.08), 'D', [0, 0.25, 0]); both(a => both(b => k.add(rb(0.35, h, 0.35, 0.05), 'S', [a * (w / 2 - 0.08), h / 2, b * (d / 2 - 0.08)])));
+  const fl = kind === 'tower' ? 3 : 2, step = h / fl; for (let f = 0; f < fl; f++) for (let q = 0; q < 4; q++) { const L = q % 2 ? d : w, D = q % 2 ? w : d, a = q * H, n = kind === 'tower' ? 1 : 2; for (let j = 0; j < n; j++) { const u = n === 1 ? 0 : (j - 0.5) * L * 0.5, y = f * step + step * 0.55, X = Math.cos(a) * u + Math.sin(a) * (D / 2 + 0.02), Z = -Math.sin(a) * u + Math.cos(a) * (D / 2 + 0.02); if (f === 0 && n === 1) continue; k.add(rb(1.3, 1.35, 0.12, 0.03), 'S', [X, y, Z], [0, a, 0]); k.add(rb(1.05, 1.1, 0.16, 0.02), 'G', [X, y, Z], [0, a, 0]); k.add(rb(0.08, 1.1, 0.2, 0.01, 1), 'S', [X, y, Z], [0, a, 0]); k.add(rb(1.05, 0.08, 0.2, 0.01, 1), 'S', [X, y, Z], [0, a, 0]); } }
+  both(s => { k.add(rb(1.5, 2.4, 0.16, 0.04), 'S', [0, 1.2, s * (d / 2 + 0.03)]); k.add(rb(1.2, 2.15, 0.2, 0.03), 'V', [0, 1.1, s * (d / 2 + 0.04)]); k.add(sph(0.07, 8, 6), 'Y', [0.42, 1.1, s * (d / 2 + 0.17)]); }); k.add(rb(w + 0.25, 0.28, d + 0.25, 0.05), 'S', [0, step, 0]);
+  if (kind === 'tower') { for (let q = 0; q < 4; q++) { const a = q * H, X = Math.sin(a) * (w / 2 + 0.05), Z = Math.cos(a) * (d / 2 + 0.05); k.add(cyl(1, 1, 0.16, 32, 0.03), 'W', [X, h - 1.3, Z], [H, 0, -a]); k.add(tor(1, 0.1, Math.PI * 2, 32), 'Y', [X, h - 1.3, Z], [0, a, 0]); for (const [l, r] of [[0.75, 0.4], [0.5, 2.2]]) k.add(rb(0.09, l, 0.08, 0.02, 1), 'D', [X * 1.04 + Math.cos(a) * Math.sin(r) * l / 2, h - 1.3 + Math.cos(r) * l / 2, Z * 1.04 - Math.sin(a) * Math.sin(r) * l / 2], [0, a, -r]); } k.add(rb(w + 0.6, 0.35, d + 0.6, 0.08), 'S', [0, h, 0]); k.add(cyl(0.05, w * 0.74, 4.2, 4, 0.05), 'S', [0, h + 2.2, 0], [0, Math.PI / 4, 0]); k.add(cyl(0.05, 0.08, 1.6, 8), 'Y', [0, h + 4.9, 0]); k.add(sph(0.22, 12, 9), 'Y', [0, h + 4.5, 0]); return true; }
+  if (modern) { k.add(rb(w + 0.5, 0.4, d + 0.5, 0.08), 'D', [0, h, 0]); k.add(rb(w * 0.4, 1.1, d * 0.4, 0.08), 'M', [-w * 0.2, h + 0.7, 0]); k.add(rb(w * 0.62, 0.9, 0.25, 0.06), i % 2 ? 'A' : 'C', [0, h + 0.75, -d / 2]); k.add(rb(w * 0.62, 0.9, 0.25, 0.06), i % 2 ? 'A' : 'C', [0, h + 0.75, d / 2]); return true; }
+  const r = w / 2 + 0.55, up = w * 0.44; k.add(ext([[-w / 2, 0], [w / 2, 0], [0, up * 0.9]], d - 0.05, 0.02), 'P', [0, h, 0]); both(s => { const L = Math.hypot(r, up) + 0.1, an = Math.atan2(up, r); for (let j = 0; j < 5; j++) { const u = (j + 0.5) / 5; k.add(rb(L / 5 + 0.16, 0.2, d + 0.9, 0.05), 'S', [s * r * (1 - u), h + up * u + 0.12, 0], [0, 0, -s * (an - 0.07)]); } }); k.add(rb(0.4, 0.24, d + 1, 0.06), 'D', [0, h + up + 0.22, 0]); k.add(rb(0.9, 2.4, 0.9, 0.06), 'D', [w * 0.27, h + up * 0.75, d * 0.2]);
+  return true;
+}
+function propKit(kind, w, h, d, i, flat) {
+  const k = new Kit(); if (building(k, kind, w, h, d, i, flat)) return k; if (moreProps(k, kind, w, h, d, i)) return k;
   if (kind === 'dais') {
     k.add(taper(rb(w, h, d, 0.12), h, [0.985, 0.985]), 'P', [0, h / 2, 0]); k.add(rb(w + 0.3, 0.35, d + 0.3, 0.1), 'D', [0, 0.17, 0]); k.add(rb(w - 0.8, 0.06, d - 0.8, 0.02), 'D', [0, h + 0.0, 0]);
     for (let s = 0; s < 4; s++) for (const o of [-w * 0.33, w * 0.33]) { const a = s * Math.PI / 2, x = Math.sin(a) * w / 2, z = Math.cos(a) * d / 2; k.add(rb(w * 0.27, 0.9, 0.16, 0.06), 'D', [x + Math.cos(a) * o, 1.25, z - Math.sin(a) * o], [0, a, 0]); k.add(rb(w * 0.23, 0.08, 0.08, 0.02), 'G', [x * 1.008 + Math.cos(a) * o, 1.25, z * 1.008 - Math.sin(a) * o], [0, a, 0]); k.add(rb(0.5, 2.5, 0.5, 0.08), 'S', [x + Math.cos(a) * o * 0.54, 1.25, z - Math.sin(a) * o * 0.54], [0, a, 0]); }
@@ -187,17 +199,17 @@ export class World {
     const pm = new THREE.PMREMGenerator(renderer), tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; this.envRT = pm.fromScene(es, 0.02, 0.1, 600); scene.environment = this.envRT.texture; renderer.toneMapping = tm; pm.dispose(); s2.geometry.dispose(); s2.material.dispose(); gnd.geometry.dispose(); gnd.material.dispose(); scene.environmentIntensity = T.envI ?? 0.85;
     this.floor = new THREE.Mesh(floorGeometry(), this.floorMat); this.floor.position.y = 0.012; this.floor.receiveShadow = true; this.group.add(this.floor);
     const PAL = { ...BASE, A: { c: '#ff4fc3', m: 0, r: 0.5, e: 2.2 }, C: { c: '#ffd23c', m: 0, r: 0.5, e: 0.4 }, I: { c: '#9fe4ff', m: 0.1, r: 0.12, e: 0.5 }, i: { c: '#c9ecfa', m: 0.1, r: 0.14 }, O: { c: '#ff3d08', m: 0, r: 0.6, e: 1.6 }, V: { c: '#b98a55', m: 0, r: 0.85 }, U: { c: '#3a5468', m: 0.5, r: 0.12 }, W: { c: '#f2f3f4', m: 0, r: 0.6 }, Y: { c: '#f0bf4a', m: 1, r: 0.2 }, a: { c: T.pal.A || '#d8432f', m: 0, r: 0.55 } }; for (const k in T.pal) PAL[k] = { ...PAL[k], c: T.pal[k] };
-    let n = 0; const mat = surfaceMaterial({ grain: 0.22 }), k = new Kit(); ISLANDS.forEach((a, i) => island(k, a, i, T.under));
+    const modern = ['tower', 'frame', 'plain'].includes(T.under) || T.far === 'city'; let n = 0; const mat = surfaceMaterial({ grain: 0.22 }), k = new Kit(); [...ISLANDS, ...TOWNS].forEach((a, i) => island(k, a, i, T.under));
     for (const [x, z, w, d] of ISLANDS) if (w > 5) for (const a of [-1, 1]) for (const b of [-1, 1]) { k.add(rb(0.45, 1.2, 0.45, 0.07), 'D', [x + a * (w / 2 - 0.5), 0.6, z + b * (d / 2 - 0.5)]); k.add(rb(0.5, 0.1, 0.5, 0.02), 'G', [x + a * (w / 2 - 0.5), 1.0, z + b * (d / 2 - 0.5)]); }
     for (const o of STATIC) {
       if (o.kind === 'island') continue;
       const w = o.b[0] - o.a[0], h = o.b[1] - o.a[1], d = o.b[2] - o.a[2], x = (o.a[0] + o.b[0]) / 2, z = (o.a[2] + o.b[2]) / 2; let q;
       if (o.ramp !== undefined) { q = new Kit(); const L = d; q.add(ext([[-L / 2, 0], [L / 2, 0], [L / 2, h], [-L / 2, 0.02]], L - 0.4, 0.03), 'P', [0, 0, 0], [0, -Math.PI / 2, 0]); for (const s of [-1, 1]) q.add(ext([[-L / 2, 0], [L / 2, 0], [L / 2, h + 0.22], [-L / 2, 0.24]], 0.3, 0.04), 'S', [s * (L / 2 - 0.15), 0, 0], [0, -Math.PI / 2, 0]); const an = Math.atan2(h, L); for (let i = 0; i < 8; i++) { const f = (i + 0.5) / 8; q.add(rb(L - 1.6, 0.05, 0.22, 0.02), 'D', [0, f * h + 0.02, -L / 2 + f * L], [-an, 0, 0]); } for (const p of q.parts) p.M.premultiply(new THREE.Matrix4().makeRotationY(o.ramp * Math.PI / 2)); }
-      else q = propKit(R.MAP.swap?.[o.kind] || o.kind, w, h, d, n++);
+      else q = propKit(R.MAP.swap?.[o.kind] || o.kind, w, h, d, n++, modern);
       const T = new THREE.Matrix4().makeTranslation(x, o.a[1], z); for (const p of q.parts) k.parts.push({ ...p, M: T.clone().multiply(p.M) });
     }
     const st = new THREE.Mesh(k.build(PAL), mat); st.castShadow = st.receiveShadow = true; this.group.add(st); this.static = st;
-    this.far(T); this.shards(); this.air(T.air);
+    this.towns(); this.far(T); this.shards(); this.air(T.air);
   }
   /** Things on the horizon. */
   far(T) {
@@ -238,6 +250,21 @@ export class World {
       #include <colorspace_fragment>
       }` }); this.dust = new THREE.Points(g, m); this.dust.frustumCulled = false; this.group.add(this.dust);
   }
+  /** Street furniture, and the gold coin and light that mark a town from far away. */
+  towns() {
+    this.coins = []; const k = new Kit(), g = new Kit(), pal = { Y: { c: '#ffc93c', m: 1, r: 0.2, e: 0.35 }, y: { c: '#fff0a8', m: 0, r: 0.3, e: 1.6 }, D: { c: '#30343a', m: 0.6, r: 0.5 }, G: { c: '#ffe2a0', m: 0, r: 0.5, e: 2.6 }, V: { c: '#8a5a34', m: 0, r: 0.85 }, L: { c: '#4f8a4a', m: 0, r: 0.9 }, P: { c: '#d9d2c6', m: 0, r: 0.6 }, a: { c: '#d8432f', m: 0, r: 0.6 }, C: { c: '#2f7fc4', m: 0, r: 0.6 } };
+    for (const [x, z] of TOWNS) { const t = Math.sign(z), at = (geo, m, X, y, Z, r = [0, 0, 0]) => k.add(geo, m, [x + X * t, y, z + Z * t], r);
+      for (const [X, Z] of [[-5.2, -8.6], [5.2, -8.6], [-5.2, 1], [5.2, 1]]) { at(cyl(0.07, 0.1, 3.2, 12, 0.02), 'D', X, 1.6, Z); at(cyl(0.2, 0.26, 0.2, 14, 0.04), 'D', X, 0.1, Z); at(sph(0.2, 16, 12), 'G', X, 3.35, Z); }
+      for (const s of [-1, 1]) { at(rb(2.2, 0.12, 0.6, 0.04), 'V', s * 3.4, 0.5, -0.4); at(rb(2.2, 0.5, 0.1, 0.03), 'V', s * 3.4, 0.85, -0.12); for (const q of [-0.9, 0.9]) at(rb(0.12, 0.5, 0.5, 0.02), 'D', s * 3.4 + q, 0.25, -0.4); for (const Z of [-9, 1.6]) { at(rb(1.3, 0.7, 1.3, 0.08), 'P', s * 12.6, 0.35, Z); at(cyl(0.1, 0.14, 1.2, 10, 0.02), 'V', s * 12.6, 1.2, Z); at(sph(0.85, 14, 10), 'L', s * 12.6, 2.4, Z); at(sph(0.6, 12, 9), 'L', s * 12.6 + 0.35, 3.05, Z + 0.1); } }
+      at(tube(1.5, 1.2, 0.5, 40, 0.06), 'P', 0, 0.25, -4); at(cyl(1.2, 1.2, 0.14, 36, 0.02), 'D', 0, 0.07, -4);
+      for (let i = 0; i <= 14; i++) { const u = i / 14, X = -5.2 + u * 10.4, y = 3.2 - Math.sin(u * Math.PI) * 0.75; at(rb(0.3, 0.34, 0.03, 0.01, 1), ['a', 'Y', 'C'][i % 3], X, y - 0.2, -8.6, [0, 0, 0]); at(rb(0.78, 0.03, 0.03, 0.01, 1), 'D', X, y, -8.6, [0, 0, -Math.cos(u * Math.PI) * 0.22 * t]); } }
+    const m = surfaceMaterial({ grain: 0.2 }), st = new THREE.Mesh(k.build(pal), m); st.castShadow = st.receiveShadow = true; this.group.add(st);
+    g.add(cyl(0.95, 0.95, 0.2, 44, 0.05), 'Y', [0, 0, 0], [Math.PI / 2, 0, 0]); g.add(tor(0.82, 0.05, Math.PI * 2, 44), 'y', [0, 0, 0.09]); g.add(tor(0.82, 0.05, Math.PI * 2, 44), 'y', [0, 0, -0.09]); for (const s of [-1, 1]) g.add(ext([[0.1, 0.6], [-0.36, -0.08], [-0.04, -0.08], [-0.12, -0.6], [0.36, 0.1], [0.04, 0.1]], 0.06, 0.01), 'y', [0, 0, s * 0.11]);
+    const cg = g.build(pal), bg = new THREE.CylinderGeometry(0.9, 0.9, 70, 20, 1, true).translate(0, 35, 0), bm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float h; varying float f; void main(){ h = uv.y; vec3 n = normalize(normalMatrix*normal); vec4 p = modelViewMatrix*vec4(position,1.); f = abs(dot(n, normalize(-p.xyz))); gl_Position = projectionMatrix*p; }', fragmentShader: 'varying float h; varying float f; void main(){ gl_FragColor = vec4(1., .74, .24, pow(1.-h, 1.4)*f*f*.55); }' });
+    for (const [x, z] of TOWNS) { const o = new THREE.Group(), c = new THREE.Mesh(cg, m), b = new THREE.Mesh(bg, bm); c.position.y = 1.9; c.castShadow = true; o.add(c, b); o.position.set(x, 0, z - 4 * Math.sign(z)); this.group.add(o); this.coins.push(o); } this.gold(this.golden !== false);
+  }
+  /** Is there still gold in the towns? */
+  gold(on) { this.golden = on; for (const o of this.coins || []) o.visible = on; }
   shards() {
     const k = new Kit(), pal = { G: { c: '#9ff3ff', m: 0.1, r: 0.15, e: 0.9 }, g: { c: '#5fe0ff', m: 0, r: 0.2, e: 2.2 } }; const cr = (r, h) => lathe([[0, -h * 0.4], [r, 0], [r * 0.7, h * 0.35], [0, h * 0.6]], 6, 0.1);
     k.add(cr(0.26, 1.1), 'G', [0, 0, 0]); k.add(cr(0.15, 0.65), 'g', [0.3, -0.1, 0.05], [0, 0, -0.5]); k.add(cr(0.14, 0.6), 'G', [-0.26, -0.08, 0.1], [0.2, 0, 0.55]); const g = k.build(pal), m = surfaceMaterial({ grain: 0.8 });
@@ -247,6 +274,7 @@ export class World {
     if (this.dust) { const u = this.dust.material.uniforms; u.t.value = t % 10000; u.at.value.set(focus.x, 8, focus.z); u.h.value = this.renderer.domElement.height * 0.75; }
     this.sky.material.uniforms.t.value = t; this.clouds.userData.m.uniforms.t.value = t; this.floor.material.userData.u.uT.value = t;
     const sz = 92 / (this.sun.shadow.mapSize.x || 2048) * 4, x = Math.round(focus.x / sz) * sz, z = Math.round(focus.z / sz) * sz; this.sun.target.position.set(x, 0, z); this.sun.position.set(x, 0, z).addScaledVector(SUN, 110);
+    for (const o of this.coins) { o.children[0].rotation.y = t * 1.6; o.children[0].position.y = 1.9 + Math.sin(t * 1.9) * 0.15; }
     this.shardMeshes.forEach((o, i) => { o.rotation.y = t * 1.1 + i; o.position.y = SHARDS[i].y + 1.1 + Math.sin(t * 1.8 + i) * 0.13; });
   }
 }

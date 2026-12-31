@@ -51,6 +51,9 @@ const rocks = (k, n, at, r, m = 'P') => { for (let i = 0; i < n; i++) { const [x
 const vein = (k, b, pts, r = 0.007) => k.add(b.cord(pts, r, 0.0015, pts.length * 5), 'L');
 const suitHelmet = body([[0.0, 0.09, 0.1, 0.02], [0.05, 0.13, 0.15, 0.015], [0.13, 0.152, 0.17, 0.004], [0.22, 0.152, 0.165, -0.002], [0.3, 0.115, 0.122, -0.008], [0.345, 0.05, 0.052, -0.01]]);
 
+/** The wardrobe, for the sets that came later. */
+export const W = { T, all, plain, person, crown, phones, peak, shades, shirt, jacket, top, front, collar, pocket, sleeve, cuff, cap, pants, legs, seat, shoe, strap, ring, number };
+
 export const MODERN_SKINS = [
   { name: 'Master of Lava', full: 'Master of Lava', tag: 'Boss', special: true, price: 2200, glow: '#ff6a1c', note: 'Runs the Volcano. Never needed a heater.', look: plain, own: all,
     mat: { P: mt('#2b2422', 0.15, 0.72), S: mt('#4a3a33', 0.1, 0.8), X: mt('#1a1413', 0, 0.95), Y: mt('#7a4a2c', 0.9, 0.4), O: mt('#ff4a08', 0.1, 0.4, 1.5), F: mt('#2b2422', 0.1, 0.75) },

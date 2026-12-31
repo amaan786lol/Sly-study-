@@ -20,7 +20,7 @@ If you do not see step 5 as a requirement, your account is older or a business o
 **App name:** Volthold
 
 **Short description** (80 max)
-3v3 robot battles in 3 minutes. 34 skins, each with its own power. No ads.
+3v3 robot battles in 3 minutes. 40 skins, each with its own power. No ads.
 
 **Full description**
 Pick a robot, drop in, and fight. Matches take 3 minutes.
@@ -30,7 +30,7 @@ THREE WAYS TO PLAY
 - Hold the Middle: stand in the glowing ring and keep the other squad out.
 - Core Battle: the big one. Build bridges, storm their fort, break their power core.
 
-34 SKINS, 34 POWERS
+40 SKINS, 40 POWERS
 Fly like a bee. Set enemies on fire. Vanish. Slash with your dash. Get back up after a knockout. Every skin changes how you play, and all of them are earned by playing.
 
 A STORY TO FINISH

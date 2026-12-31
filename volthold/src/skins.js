@@ -7,6 +7,7 @@ import { H, BZ, mt, flat, cone, horn, shell, cloth, gear, leaf, zig, gem, sword 
 import { NOMAD_SKIN, ZAY_SKIN } from './duo.js';
 import { MORE_SKINS } from './skins2.js';
 import { MODERN_SKINS } from './skins3.js';
+import { SKY_SKINS } from './skins4.js';
 
 /* look: parts and pattern. mat: P main, S second, X Y Z extra materials, L the skin's own light.
    head / chest / hips / shoulder / arm add pieces; cape hangs and swings; spin turns; orbit is the level 3 aura. */
@@ -75,7 +76,7 @@ export const SKINS = [
     chest: (k, l, z) => { const w = ext([[0, 0.02], [0.3, 0.3], [0.72, 0.42], [0.98, 0.3], [0.86, 0.12], [0.84, -0.12], [0.66, -0.02], [0.56, -0.26], [0.4, -0.08], [0.26, -0.26], [0.1, -0.08]], 0.02, 0.006); k.both(w, 'Y', [0.06, 0.58, z - 0.05], [0, 0.5, 0.12]); for (const [x, y] of [[0.98, 0.3], [0.84, -0.12], [0.56, -0.26], [0.26, -0.26]]) { const dx = x - 0.3, dy = y - 0.3, L = Math.hypot(dx, dy); k.both(warp(cyl(0.008, 0.016, L, 8), (a, b, c) => { const u = 0.3 + dx * (b / L + 0.5) + a, v = 0.3 + dy * (b / L + 0.5) + c * 0.6; return [u, v, c]; }), 'X', [0.06, 0.58, z - 0.05], [0, 0.5, 0.12]); } k.both(warp(cyl(0.022, 0.026, 0.42, 10), (a, b, c) => [0.15 + (b / 0.42) * 0.3 + a, 0.15 + (b / 0.42) * 0.3 - a, c]), 'X', [0.06, 0.58, z - 0.05], [0, 0.5, 0.12]); for (let i = 0; i < 4; i++) k.add(cone(0.04, 0.16, 5), 'X', [0, 0.7 - i * 0.13, z - 0.02], [-1.15, 0, 0]); for (let i = 0; i < 4; i++) k.add(wrap(rb(0.2 - i * 0.02, 0.055, 0.02, 0.01), 0.3), 'X', [0, 0.36 - i * 0.065, 0.165 - i * 0.012]); },
     hips: k => { let x = 0, y = 0.0, z = -0.12, a = -2.0; for (let i = 0; i < 12; i++) { const s = 1 - i / 13; k.add(sph(0.095 * s + 0.012, 14, 10), i % 2 ? 'S' : 'P', [x, y, z], [a, 0, 0], [1, 1.25, 1]); if (i < 11) k.add(cone(0.026 * s + 0.008, 0.11 * s + 0.03, 5), 'X', [x, y + 0.07 * s, z - 0.02], [-0.7, 0, 0]); y -= Math.max(-0.05, 0.095 - i * 0.014); z -= 0.075; x += Math.sin(i * 0.5) * 0.022; } k.add(ext([[0, 0], [0.09, 0.1], [0, 0.26], [-0.09, 0.1]], 0.02, 0.006), 'X', [x, y + 0.02, z + 0.085], [-1.2, H, 0]); },
     orbit: k => { k.add(sph(0.034, 12, 10), 'L'); k.add(horn(0.14, 0.03, 1), 'L', [0, 0.01, 0]); } },
-  NOMAD_SKIN, ZAY_SKIN, ...MORE_SKINS, ...MODERN_SKINS, // saves store a skin by its place in this list: only ever add to the end
+  NOMAD_SKIN, ZAY_SKIN, ...MORE_SKINS, ...MODERN_SKINS, ...SKY_SKINS, // saves store a skin by its place in this list: only ever add to the end
 ];
 export const NOMAD = 12, ZAY = 13, LAVA = 20;
 export const LEVELS = ['Basic', 'Glow', 'Aura'];

@@ -38,6 +38,12 @@ export const POWERS = {
   Linebacker: ['Unmovable', 'A bigger shield, and nothing pushes you back.', k => ({ shield: 40 * k, still: 1 })],
   Zay: ['King\'s power', 'Fly, hit harder, and heal with every knockout.', k => ({ fly: 2 * k, dmg: 0.12 * k, feast: 40 * k, speed: 0.08 * k })],
   'Mechanical Nomad': ['Upgrade', 'Your hits heal you, and each knockout makes you stronger until you go down.', k => ({ leech: 0.22 * k, streak: 0.07 * k, armor: 0.08 * k })],
+  Snowboarder: ['Fresh powder', 'You run faster, and your shots slow enemies down.', k => ({ speed: 0.14 * k, slow: 0.8 * k })],
+  'Sky Courier': ['Long haul', 'Fly further than anyone else. Jump, then hold Jump.', k => ({ fly: 3.6 * k, wing: 0.15 })],
+  'Treasure Seeker': ['Gold nose', 'Fly, and gold in the sky pays you half as much again.', k => ({ fly: 1.7 * k, finder: 0.5 * k, speed: 0.06 * k })],
+  Magician: ['Disappear', 'Dash and enemies far away lose sight of you at once.', k => ({ ghost: 10 / k, trick: 1, dash: 0.5 * k })],
+  'Storm Angel': ['Thunder wings', 'Fly, and your shots jump to a second enemy.', k => ({ fly: 2.4 * k, wing: 0.2, chain: 0.3 * k })],
+  'Diamond King': ['Mirror', 'Part of every shot that hits you flies back at the shooter.', k => ({ mirror: 0.3 * k, armor: 0.12 * k })],
 };
 const list = SKINS.map(s => POWERS[s.name]);
 export const powerInfo = id => list[id - 1];

@@ -17,7 +17,7 @@
 | `src/career.js` | Player level, daily missions, daily gift and the level report after a match |
 | `src/movie.js` | The film player (actors, gestures, cameras, props) and the movie of every chapter |
 | `src/story.js` | The Zay and MN story: chapters, scenes, rewards |
-| `src/skins.js`, `skins2.js`, `skins3.js`, `duo.js`, `skinshop.js` | The 34 skins (Zay and MN are in `duo.js`), volts and the skin shop. New skins go at the end of the list |
+| `src/skins.js`, `skins2.js`, `skins3.js`, `skins4.js`, `duo.js`, `skinshop.js` | The 40 skins (Zay and MN are in `duo.js`), volts and the skin shop. New skins go at the end of the list |
 | `src/shapes.js` | Sculpting helpers for skins |
 | `src/fx.js`, `src/audio.js` | Effects and sound |
 | `src/main.js` | Camera, controls, menus, heads-up display |

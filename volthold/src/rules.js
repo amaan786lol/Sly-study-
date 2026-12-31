@@ -1,6 +1,6 @@
 // Game rules with no graphics: islands, fort and gadget pieces, collision, rays, weapons, shop.
-import { MAPS, home } from './maps.js';
-export { MAPS };
+import { MAPS, home, TOWNS, HOUSES } from './maps.js';
+export { MAPS, TOWNS };
 export const CELL = 4, HALF = 14, GRID = 7, LEVELS = 3, STEP = 0.6;
 /** One building grid covers the whole map. Corner of cell (0,0): */
 export const X0 = -92, Z0 = -54, GX = 46, GZ = 27;
@@ -144,8 +144,15 @@ export function setMap(i) {
   const box = (x, z, w, d, h, y = 0, kind = 'crate') => STATIC.push({ a: [x - w / 2, y, z - d / 2], b: [x + w / 2, y + h, z + d / 2], kind, solidFor: -1 });
   for (const [x, z, w, d] of ISLANDS) box(x, z, w, d, 3, -3, 'island');
   const b = { box, ramp: (x, z, s, h, r) => STATIC.push({ a: [x - s / 2, 0, z - s / 2], b: [x + s / 2, h, z + s / 2], ramp: r, kind: 'ramp', solidFor: -1 }) }; MAP.build(b); home(b);
+  for (const [x, z, w, d] of TOWNS) { const t = Math.sign(z); box(x, z, w, d, 3, -3, 'island'); for (const [kind, a, c, bw, bd, h] of HOUSES) box(x + a * t, z + c * t, bw, bd, h, 0, kind); }
   SHARDS.splice(0, 99, ...MAP.shards.map(([x, z, v, y = 0]) => ({ x, z, y, v }))); return i;
 }
+/** What a trip outside the arena pays, once per match each. */
+export const FIND = { town: 3000, far: 2000 }, FAR = 18;
+const off = ([a, b, w, d], x, z) => Math.hypot(Math.max(0, Math.abs(x - a) - w / 2), Math.max(0, Math.abs(z - b) - d / 2));
+export const inTown = (x, z) => TOWNS.some(t => off(t, x, z) === 0);
+/** Distance to the nearest ground. */
+export const outBy = (x, z) => Math.min(...ISLANDS.map(i => off(i, x, z)), ...TOWNS.map(i => off(i, x, z)));
 /** Where a lane runs across the middle, at a given x. */
 export function laneZ(lane, x) {
   const p = MAP.paths[lane ? 1 : 0], k = Math.abs(x), s = lane < 0 ? -1 : 1; if (k >= p[0][0]) return p.length > 1 ? lane : p[0][1] * s;

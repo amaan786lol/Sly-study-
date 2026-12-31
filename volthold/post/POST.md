@@ -17,7 +17,7 @@ Lay light bridges across the gap, break the other squad's power core, and finish
 
 - 3v3 with friends, strangers or bots
 - Design your robot: 4 frames, 8 heads, plus shoulders, legs, backs, paints and patterns
-- 34 skins, each with its own power: fly, burn, vanish, slash. All earned by playing
+- 40 skins, each with its own power: fly, burn, vanish, slash. All earned by playing
 - Fast modes: Blitz and Hold the Middle take 3 minutes. Core Battle is the long one
 - Story mode with 7 chapters, ten arenas, levels and daily missions
 - Phone controls with auto-fire, aim help and bridges that build themselves

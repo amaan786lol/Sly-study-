@@ -24,9 +24,11 @@ export const GLOWS = ['#ff5a2e', '#ffb020', '#fff0c0', '#7dff5a', '#2effc4', '#3
 /** [catalogue size, label] for every field in a look, in saved order. */
 export const LOOK_FIELDS = [['frame', 4], ['head', 8], ['shoulder', 5], ['legs', 4], ['back', 6], ['finish', 5], ['pattern', 6], ['c1', 16], ['c2', 16], ['glow', 10], ['skin', SKINS.length + 1], ['lvl', 3]];
 export const DEFAULT_LOOK = { frame: 0, head: 0, shoulder: 0, legs: 0, back: 0, finish: 0, pattern: 1, c1: 0, c2: 4, glow: 5, skin: 0, lvl: 0 };
-export const encodeLook = l => LOOK_FIELDS.map(([k]) => (l[k] | 0).toString(36)).join('');
+/** One character per field: 0-9, a-z, then A-Z, because there are more than 36 skins. */
+const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+export const encodeLook = l => LOOK_FIELDS.map(([k]) => DIGITS[l[k] | 0] || '0').join('');
 export function decodeLook(s) {
-  const o = {}; LOOK_FIELDS.forEach(([k, n], i) => { const v = parseInt(String(s || '')[i], 36); o[k] = v >= 0 && v < n ? v : DEFAULT_LOOK[k]; }); return o;
+  const o = {}; LOOK_FIELDS.forEach(([k, n], i) => { const c = String(s || '')[i], v = c ? DIGITS.indexOf(c) : -1; o[k] = v >= 0 && v < n ? v : DEFAULT_LOOK[k]; }); return o;
 }
 export const randomLook = (r = Math.random) => {
   const o = {}; for (const [k, n] of LOOK_FIELDS) o[k] = Math.floor(r() * n);

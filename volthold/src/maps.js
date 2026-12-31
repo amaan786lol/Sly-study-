@@ -1,6 +1,10 @@
 // Every arena: its islands, cover, crystals, the routes bots take, and its light and colours.
 // The home islands and forts are the same everywhere. Island edges sit on the building grid: x on multiples of 4, z on 2 more than a multiple of 4.
 const HOMES = [[-62, 0, 36, 36], [62, 0, 36, 36]], four = (x, z, w = 4, d = 4) => [[x, z, w, d], [-x, z, w, d], [x, -z, w, d], [-x, -z, w, d]], both = (z, w, d) => [[0, z, w, d], [0, -z, w, d]];
+/** Two small towns in the sky, outside every arena: the plaza is on the side facing the arena. Only worth a trip for robots that fly. */
+export const TOWNS = [[0, 76, 28, 20], [0, -76, 28, 20]];
+/** Buildings of a town, seen from its plaza: [kind, x, z, width, depth, height]. */
+export const HOUSES = [['house', -9.4, 5, 7, 7, 4.6], ['tower', 0, 6.4, 5, 5, 9], ['house', 9.4, 5, 7, 7, 5.4], ['stall', -11.2, -4.6, 3.4, 4.6, 2.9], ['stall', 11.2, -4.6, 3.4, 4.6, 2.9]];
 export const home = b => { for (const s of [-1, 1]) { for (const z of [9, -9]) b.box(s * 49, z, 2, 6, 2.7, 0, 'barrier'); for (const z of [15.4, -15.4]) b.box(s * 46.6, z, 3, 3, 13, 0, 'pylon'); for (const z of [15.6, -15.6]) b.box(s * 57, z, 2.6, 2.6, 1.6, 0, 'crate'); } };
 const quad = f => { for (const s of [-1, 1]) for (const t of [-1, 1]) f(s, t); };
 const crown = {
