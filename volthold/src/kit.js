@@ -16,8 +16,10 @@ export const sph = (r, w = 18, h = 12) => { const c = r < 0.013 ? 7 : r < 0.024 
 export const dome = (r, a = Math.PI / 2) => flat(new THREE.SphereGeometry(r, dq(24), dq(10, 4), 0, Math.PI * 2, 0, a));
 export const cap = (r, l) => flat(new THREE.CapsuleGeometry(r, l, dq(r < 0.02 ? 2 : 5, 1), dq(r < 0.02 ? 6 : 16, 5)));
 export const tor = (r, t, arc = Math.PI * 2, seg = 40) => flat(new THREE.TorusGeometry(r, t, dq(t < 0.015 ? 6 : 8, 3), dq(r < 0.09 ? Math.min(seg, 24) : seg, 8), arc));
+/** Spin a profile round y. It may be drawn from the top or from the bottom: the outside always faces out. */
+const upward = p => (p.reduce((a, q, i) => { const n = p[(i + 1) % p.length]; return a + q[0] * n[1] - n[0] * q[1]; }, 0) < 0 ? [...p].reverse() : p);
 export const lathe = (pts, seg = 22, crease = 0.6) =>
-  toCreasedNormals(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(Math.max(p[0], 1e-4), p[1])), dq(seg, 5)), crease);
+  toCreasedNormals(new THREE.LatheGeometry(upward(pts).map(p => new THREE.Vector2(Math.max(p[0], 1e-4), p[1])), dq(seg, 5)), crease);
 export const cyl = (rt, rbm, h, seg = 16, b = 0.012) =>
   lathe([[0, -h / 2], [rbm - b, -h / 2], [rbm, -h / 2 + b], [rt, h / 2 - b], [rt - b, h / 2], [0, h / 2]], seg);
 export const tube = (ro, ri, h, seg = 22, b = 0.01) =>
@@ -141,6 +143,10 @@ export function surfaceMaterial({ instanced = false, coat = 0, grain = 1.2 } = {
         else if (uPattern < 2.5) k = step(.5, fract((p.y + p.z*.6 + p.x*.2)*7.));
         else if (uPattern < 3.5) { float a = grimeAt(.9)*2. + grimeAt(.37)*3.; k = smoothstep(2.42,2.46,a); }
         else if (uPattern < 4.5) k = smoothstep(.25,-.2,p.y);
+        else if (uPattern > 8.5) { vec2 q = vec2(p.x + p.z*.8, p.y)*9.; vec2 i = floor(q), f = fract(q); float d = mod(i.x + i.y, 2.) < .5 ? f.x - f.y : f.x + f.y - 1.; float h = fract(sin(dot(i + step(0., d)*vec2(.37,.71), vec2(12.9898,78.233)))*43758.5453); k = step(.58, h); }
+        else if (uPattern > 7.5) k = step(0., p.x + p.z*.0001);
+        else if (uPattern > 6.5) { vec2 q = vec2(p.x + p.z, p.y)*15.; q.x += step(1., mod(q.y,2.))*.5; k = smoothstep(.33,.29,length(fract(q)-.5)); }
+        else if (uPattern > 5.5) { float w = sin(p.y*17. + p.z*6.)*.45 + sin(p.x*13. + p.y*7.)*.35; k = smoothstep(-.08,.08, sin((p.y*1.2 + abs(p.x)*.8 + p.z*.5)*24. + w*2.4)); }
         else { vec2 q = vec2(p.x + p.z, p.y)*16.; q.x += step(1., mod(q.y,2.))*.5; vec2 f = abs(fract(q)-.5); k = smoothstep(.36,.42,max(f.x,f.y))*.8; }
         diffuseColor.rgb = mix(diffuseColor.rgb, uSecond, k);
       }`}

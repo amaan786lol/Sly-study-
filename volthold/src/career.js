@@ -11,6 +11,7 @@ const id = n => SKINS.findIndex(s => s.name === n) + 1, volts = l => 40 + Math.m
 const POOL = [
   ['ko', 10, 'Knock out 10 robots', 60], ['ko', 20, 'Knock out 20 robots', 90], ['win', 1, 'Win a match', 60], ['win', 2, 'Win 2 matches', 90], ['play', 3, 'Finish 3 matches', 60],
   ['blitz', 2, 'Finish 2 Blitz matches', 60], ['hold', 1, 'Finish a Hold the Middle match', 60], ['core', 1, 'Finish a Core Battle or story match', 80], ['multi', 1, 'Get a double knockout', 70], ['alive', 1, 'Get 3 knockouts without going down', 80], ['smash', 8, 'Break 8 enemy walls or bridges', 60],
+  ['crystal', 1, 'Finish a Crystal Rush match', 60], ['last', 1, 'Finish a Last One Standing match', 70], ['moon', 1, 'Finish a Moon Rockets match', 60],
 ];
 export const today = (d = new Date()) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 /** Three different kinds of mission, the same all day. */
@@ -18,9 +19,9 @@ export function missionsFor(day) { let s = day * 7919 % 2147483647; const r = ()
 
 /** app: {store, wallet, sound, changed()} */
 export class Career {
-  constructor(app) { this.app = app; const s = app.store.get('career', { xp: 0, level: 1, day: 0, n: [0, 0, 0], gift: 0, gifts: 0 }); this.level = Math.max(1, s.level | 0); this.xp = Math.max(0, +s.xp || 0); this.day = s.day | 0; this.n = Array.isArray(s.n) ? [0, 1, 2].map(i => Math.max(0, s.n[i] | 0)) : [0, 0, 0]; this.gift = s.gift | 0; this.gifts = Math.max(0, s.gifts | 0); this.roll(); this.card(); }
-  save() { this.app.store.set('career', { xp: this.xp, level: this.level, day: this.day, n: this.n, gift: this.gift, gifts: this.gifts }); }
-  roll() { const t = today(); if (t !== this.day) { this.day = t; this.n = [0, 0, 0]; this.save(); } }
+  constructor(app) { this.app = app; const s = app.store.get('career', { xp: 0, level: 1, day: 0, n: [0, 0, 0], gift: 0, gifts: 0 }); this.level = Math.max(1, s.level | 0); this.xp = Math.max(0, +s.xp || 0); this.day = s.day | 0; this.pool = s.pool | 0; this.n = Array.isArray(s.n) ? [0, 1, 2].map(i => Math.max(0, s.n[i] | 0)) : [0, 0, 0]; this.gift = s.gift | 0; this.gifts = Math.max(0, s.gifts | 0); this.roll(); this.card(); }
+  save() { this.app.store.set('career', { xp: this.xp, level: this.level, day: this.day, n: this.n, gift: this.gift, gifts: this.gifts, pool: this.pool }); }
+  roll() { const t = today(); if (t !== this.day || this.pool !== POOL.length) { this.pool = POOL.length; this.day = t; this.n = [0, 0, 0]; this.save(); } }
   get missions() { return missionsFor(this.day).map((p, i) => ({ kind: POOL[p][0], goal: POOL[p][1], text: POOL[p][2], pay: POOL[p][3], n: Math.min(this.n[i], POOL[p][1]), done: this.n[i] >= POOL[p][1] })); }
   get giftReady() { return this.gift !== today(); }
   get giftPay() { return 50 + 10 * Math.min(10, this.gifts); }
@@ -28,7 +29,7 @@ export class Career {
   prize(l) { const n = SKIN_AT[l], k = n && id(n); return k && !this.app.wallet.has(k) ? { skin: k, text: `the ${n} skin` } : { volts: n ? Math.round(SKINS[k - 1].price / 2) : volts(l), text: `${n ? Math.round(SKINS[k - 1].price / 2) : volts(l)} volts` }; }
   /** r: {win, ko, smash, multi, alive, rule}. Returns what to show on the end screen. */
   finish(r) {
-    this.roll(); const add = { ko: r.ko, win: r.win ? 1 : 0, play: 1, blitz: r.rule === 1 ? 1 : 0, hold: r.rule === 2 ? 1 : 0, core: r.rule ? 0 : 1, multi: r.multi ? 1 : 0, alive: r.alive ? 1 : 0, smash: r.smash }, was = this.missions; this.missions.forEach((m, i) => (this.n[i] += add[m.kind] || 0));
+    this.roll(); const add = { ko: r.ko, win: r.win ? 1 : 0, play: 1, blitz: r.rule === 1 ? 1 : 0, hold: r.rule === 2 ? 1 : 0, crystal: r.rule === 3 ? 1 : 0, last: r.rule === 4 ? 1 : 0, moon: r.rule === 7 ? 1 : 0, core: r.rule ? 0 : 1, multi: r.multi ? 1 : 0, alive: r.alive ? 1 : 0, smash: r.smash }, was = this.missions; this.missions.forEach((m, i) => (this.n[i] += add[m.kind] || 0));
     const now = this.missions, done = now.filter((m, i) => m.done && !was[i].done), all = done.length && now.every(m => m.done), W = this.app.wallet; let xp = 50 + (r.win ? 40 : 0) + Math.min(25, r.ko) * 5 + done.length * 40, pay = done.reduce((a, m) => a + m.pay, 0) + (all ? 100 : 0); const from = { level: this.level, k: this.xp / need(this.level) }, ups = [];
     this.xp += xp; while (this.xp >= need(this.level)) { this.xp -= need(this.level); this.level++; const p = this.prize(this.level); if (p.skin) W.own[p.skin] = 0; else pay += p.volts; ups.push({ level: this.level, text: p.text, rank: this.level % 5 === 0 && this.level / 5 < RANKS.length ? rankOf(this.level) : '' }); }
     W.v += pay; W.save(); this.save(); this.card(); return { xp, from, to: { level: this.level, k: this.xp / need(this.level) }, ups, done, all, missions: now };

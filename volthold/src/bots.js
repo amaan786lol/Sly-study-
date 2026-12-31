@@ -12,12 +12,12 @@ export function think(e, dt, g) {
   // shopping
   m.shop = (m.shop ?? 1 + Math.random() * 3) - dt; if (m.shop <= 0) { m.shop = 2.5; const list = [role === 1 ? 'w3' : 'w1', T.core > 0 && T.core < 500 ? 'fix' : 'armor', role === 1 ? 'w1' : 'w3', 'w2', 'power', 'armor']; if (g.atHome(e)) for (const id of list) { const w = g.shopState(e, id); if (!w) { g.buy(e, id); break; } if (w === 'Not enough alloy') break; } }
   // decide what to do, a few times a second. A lane is needed from the very first step
-  m.lane ??= R.MAP.lanes[role]; m.goal ??= g.fast ? (g.rule === 2 ? 'zone' : 'hunt') : 'hold';
+  m.lane ??= R.MAP.lanes[role]; m.goal ??= g.fast ? (g.rule === 2 ? 'zone' : g.rule === 3 ? 'gem' : 'hunt') : 'hold';
   m.t = (m.t ?? Math.random() * 0.5) - dt;
   if (m.t <= 0) {
     m.t = 0.25 + Math.random() * 0.25; let see = null, bd = 60; for (const q of g.foes(e)) if (q.alive && q.safe <= 0 && q.y > -4 && !g.hidden(q, e.x, e.z)) { const d = Math.hypot(q.x - e.x, q.z - e.z) * (m.foe === q.slot ? 0.6 : 1); if (d < bd && g.clear([e.x, e.y + 1.9, e.z], q, null, e.team)) { bd = d; see = q; } }
     const raided = g.time - T.raid < 6 && T.core > 0, depth = -e.x * sd, atCore = !g.fast && foeT.core > 0 && Math.hypot(e.x - away.x, e.z - away.z) < 24; // depth: how far into enemy land
-    if (g.fast) m.goal = g.setup ? 'hold' : g.rule === 2 && !(see && bd < 14 && role === 1) ? 'zone' : 'hunt'; else if (g.overload) m.goal = 'attack'; else if (g.setup || g.clock < R.SETUP_TIME + S.wait * (0.5 + role * 0.4)) m.goal = 'hold'; else if (raided && role !== 1 && depth < 12) m.goal = 'defend'; else if (role === 2 && T.core > 0 && g.clock < 200 && foeT.core > 0) m.goal = (Math.floor(g.clock / 40) & 1) ? 'attack' : 'mid'; else m.goal = 'attack';
+    if (g.fast) m.goal = g.setup ? 'hold' : g.rule === 2 && !(see && bd < 14 && role === 1) ? 'zone' : g.rule === 3 && !(see && bd < 10 && role === 1) ? 'gem' : 'hunt'; else if (g.overload) m.goal = 'attack'; else if (g.setup || g.clock < R.SETUP_TIME + S.wait * (0.5 + role * 0.4)) m.goal = 'hold'; else if (raided && role !== 1 && depth < 12) m.goal = 'defend'; else if (role === 2 && T.core > 0 && g.clock < 200 && foeT.core > 0) m.goal = (Math.floor(g.clock / 40) & 1) ? 'attack' : 'mid'; else m.goal = 'attack';
     if (atCore && see && bd > 12 && g.time - e.hurtAt > 1) see = null; m.see = see; if (see !== m.was) { m.was = see; m.aware = S.react * (0.6 + Math.random() * 0.8); }
     if (!R.MAP.lanes.includes(m.lane) || Math.random() < 0.003) m.lane = R.MAP.lanes[(role + (Math.random() < 0.25 ? 1 : 0)) % 3];
   }
@@ -26,6 +26,7 @@ export function think(e, dt, g) {
   const L = m.lane, fort = Math.abs(e.x - home.x) < 10.4 && Math.abs(e.z) < 10.4; let tx, tz, stop = 1, core = null, P;
   if (m.goal === 'hold' && g.fast) P = { x: sd * 48, z: (role - 1) * 3.4, stop: 1.5 };
   else if (m.goal === 'zone') { const q = g.spots[(Math.floor(g.time / 6) * 5 + e.slot * 7) % (g.spots.length || 1)] || { x: 0, z: 0 }; P = { x: q.x, z: q.z, stop: 1.2 }; }
+  else if (m.goal === 'gem') { let b = 1e9; P = { x: 0, z: 0, stop: 1.2 }; g.gemAt.forEach((i, n) => { const q = g.spots[i]; if (!q) return; const d = Math.hypot(q.x - e.x, q.z - e.z) + ((n + role) % 3) * 4; if (d < b) { b = d; P = { x: q.x, z: q.z, stop: 0.5 }; } }); }
   else if (m.goal === 'hold') P = { x: sd * (50 + role * 1.5), z: (role - 1) * 6, stop: 1.5 };
   else if (m.goal === 'defend') { const f = g.ents[T.raider]; P = f?.alive ? { x: f.x, z: f.z, stop: 7 } : { x: home.x - sd * 7, z: 0, stop: 3 }; }
   else if (m.goal === 'mid') { const n = Math.floor(g.time / 9) + e.slot, q = R.SHARDS[R.MAP.dais ? n % 4 : (L < 0 ? 2 : 0) + n % 2]; P = { x: q.x, z: q.z, stop: 0.6, up: R.MAP.dais }; }

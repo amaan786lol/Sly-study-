@@ -16,10 +16,10 @@ Two squads, two floating forts, one long drop.
 Lay light bridges across the gap, break the other squad's power core, and finish them before they finish you. While your core is up you respawn. Once it is gone, you don't.
 
 - 3v3 with friends, strangers or bots
-- Design your robot: 4 frames, 8 heads, plus shoulders, legs, backs, paints and patterns
-- 40 skins, each with its own power: fly, burn, vanish, slash. All earned by playing
-- Fast modes: Blitz and Hold the Middle take 3 minutes. Core Battle is the long one
-- Story mode with 7 chapters, ten arenas, levels and daily missions
+- Design your robot: 4 frames, 14 heads, 9 shoulders, 7 legs, 11 backs, plus paints and patterns
+- 41 skins, each with its own power: fly, burn, vanish, slash. All earned by playing
+- 8 modes: Blitz, Hold the Middle, Crystal Rush, Last One Standing, Weapon Ladder, One Shot, Moon Rockets, and the long one, Core Battle
+- Story mode with 8 chapters, ten arenas, levels and daily missions
 - Phone controls with auto-fire, aim help and bridges that build themselves
 - 4 weapons, light bridges, ramps, walls and turrets
 - Private rooms with a 4-letter code, no account needed

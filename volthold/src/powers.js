@@ -44,6 +44,7 @@ export const POWERS = {
   Magician: ['Disappear', 'Dash and enemies far away lose sight of you at once.', k => ({ ghost: 10 / k, trick: 1, dash: 0.5 * k })],
   'Storm Angel': ['Thunder wings', 'Fly, and your shots jump to a second enemy.', k => ({ fly: 2.4 * k, wing: 0.2, chain: 0.3 * k })],
   'Diamond King': ['Mirror', 'Part of every shot that hits you flies back at the shooter.', k => ({ mirror: 0.3 * k, armor: 0.12 * k })],
+  Aman: ['Guiding light', 'You and squadmates near you heal, and you see enemies through walls.', k => ({ feed: 6 * k, see: 1, speed: 0.08 * k })],
 };
 const list = SKINS.map(s => POWERS[s.name]);
 export const powerInfo = id => list[id - 1];

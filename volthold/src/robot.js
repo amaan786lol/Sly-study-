@@ -2,6 +2,7 @@
 // Model space: feet at y=0, facing +Z, the robot's left is +X. About 2.4 m tall.
 import * as THREE from 'three';
 import { Kit, rb, sph, dome, cap, tor, cyl, tube, lathe, ext, warp, taper, wrap, surfaceMaterial } from './kit.js';
+import { cone, sheet, body } from './shapes.js';
 import { SKINS, BZ, bands, orbitKit, floorRing, capeAt } from './skins.js';
 
 export const FRAMES = [
@@ -10,19 +11,19 @@ export const FRAMES = [
   { id: 'wraith', name: 'Wraith', note: 'Fast and fragile', hp: 80, sh: 50, speed: 1.14, sx: 0.345, sy: 0.55 },
   { id: 'seraph', name: 'Seraph', note: 'Big shield, light body', hp: 75, sh: 105, speed: 1.02, sx: 0.4, sy: 0.55 },
 ];
-export const HEADS = ['Sentinel', 'Cyclops', 'Falcon', 'Oracle', 'Samurai', 'Mantis', 'Lantern', 'Bulwark'];
-export const SHOULDERS = ['Plated', 'Rounded', 'Winged', 'Fortress', 'Bare'];
-export const LEGS = ['Strider', 'Raptor', 'Bastion', 'Blade'];
-export const BACKS = ['Twin jets', 'Blade wings', 'Reactor', 'Antennas', 'Halo', 'None'];
+export const HEADS = ['Sentinel', 'Cyclops', 'Falcon', 'Oracle', 'Samurai', 'Mantis', 'Lantern', 'Bulwark', 'Gladiator', 'Lynx', 'Telly', 'Shark', 'Viking', 'Bunny'];
+export const SHOULDERS = ['Plated', 'Rounded', 'Winged', 'Fortress', 'Bare', 'Spiked', 'Launcher', 'Round shield', 'Tyre'];
+export const LEGS = ['Strider', 'Raptor', 'Bastion', 'Blade', 'Piston', 'Sneakers', 'Thruster'];
+export const BACKS = ['Twin jets', 'Blade wings', 'Reactor', 'Antennas', 'Halo', 'None', 'Big rocket', 'Backpack', 'Banner', 'Turtle shell', 'Twin swords'];
 export const FINISHES = [
   { name: 'Ceramic', m: 0.0, r: 0.34 }, { name: 'Matte', m: 0.0, r: 0.78 }, { name: 'Metal', m: 0.85, r: 0.36 },
   { name: 'Chrome', m: 1.0, r: 0.1 }, { name: 'Brushed', m: 0.95, r: 0.55 },
 ];
-export const PATTERNS = ['Solid', 'Race line', 'Hazard', 'Camo', 'Fade', 'Hex mesh'];
-export const PAINTS = ['#f2ede4', '#c9ccd0', '#6d757d', '#23272c', '#e2492f', '#f08a24', '#f2c230', '#8fae3c', '#2f7d5b', '#1c8f9c', '#3a6fd0', '#5b4bb8', '#a04a9e', '#d9738f', '#7a4a30', '#d3b98a'];
-export const GLOWS = ['#ff5a2e', '#ffb020', '#fff0c0', '#7dff5a', '#2effc4', '#35c8ff', '#6f7bff', '#d65bff', '#ff4fa0', '#ff2b2b'];
+export const PATTERNS = ['Solid', 'Race line', 'Hazard', 'Camo', 'Fade', 'Hex mesh', 'Zebra', 'Dots', 'Half and half', 'Shards'];
+export const PAINTS = ['#f2ede4', '#c9ccd0', '#6d757d', '#23272c', '#e2492f', '#f08a24', '#f2c230', '#8fae3c', '#2f7d5b', '#1c8f9c', '#3a6fd0', '#5b4bb8', '#a04a9e', '#d9738f', '#7a4a30', '#d3b98a', '#9fdcc4', '#c5b2ea', '#b98a22', '#3c5230', '#5c1733', '#f6d8dc', '#1f3352', '#8a8f5a'];
+export const GLOWS = ['#ff5a2e', '#ffb020', '#fff0c0', '#7dff5a', '#2effc4', '#35c8ff', '#6f7bff', '#d65bff', '#ff4fa0', '#ff2b2b', '#c8ff2e', '#ffffff'];
 /** [catalogue size, label] for every field in a look, in saved order. */
-export const LOOK_FIELDS = [['frame', 4], ['head', 8], ['shoulder', 5], ['legs', 4], ['back', 6], ['finish', 5], ['pattern', 6], ['c1', 16], ['c2', 16], ['glow', 10], ['skin', SKINS.length + 1], ['lvl', 3]];
+export const LOOK_FIELDS = [['frame', 4], ['head', HEADS.length], ['shoulder', SHOULDERS.length], ['legs', LEGS.length], ['back', BACKS.length], ['finish', FINISHES.length], ['pattern', PATTERNS.length], ['c1', PAINTS.length], ['c2', PAINTS.length], ['glow', GLOWS.length], ['skin', SKINS.length + 1], ['lvl', 3]];
 export const DEFAULT_LOOK = { frame: 0, head: 0, shoulder: 0, legs: 0, back: 0, finish: 0, pattern: 1, c1: 0, c2: 4, glow: 5, skin: 0, lvl: 0 };
 /** One character per field: 0-9, a-z, then A-Z, because there are more than 36 skins. */
 const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -32,7 +33,7 @@ export function decodeLook(s) {
 }
 export const randomLook = (r = Math.random) => {
   const o = {}; for (const [k, n] of LOOK_FIELDS) o[k] = Math.floor(r() * n);
-  while (o.c2 === o.c1) o.c2 = Math.floor(r() * 16);
+  while (o.c2 === o.c1) o.c2 = Math.floor(r() * PAINTS.length);
   o.skin = o.lvl = 0; return o;
 };
 
@@ -161,6 +162,38 @@ function head(l) {
     k.add(cyl(0.08, 0.08, 0.17, 28, 0.03), 'G', [0, 0.16, 0]); k.add(cyl(0.12, 0.135, 0.04, 28), 'P', [0, 0.06, 0]); k.add(lathe([[0, 0.09], [0.02, 0.085], [0.05, 0.05], [0.145, 0.015], [0.145, 0], [0, 0]], 32), 'P', [0, 0.25, 0]);
     for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + 0.45; k.add(cyl(0.009, 0.009, 0.19, 8), 'D', [Math.sin(a) * 0.112, 0.155, Math.cos(a) * 0.112]); }
     k.add(tor(0.112, 0.008), 'S', [0, 0.16, 0], [H, 0, 0]); k.add(tor(0.03, 0.007), 'M', [0, 0.36, 0]);
+  } else if (h === 8) { // Gladiator: crested helm with a T-shaped opening
+    k.add(warp(sph(0.142, 34, 26), (x, y, z) => [x * (y < 0 ? 0.94 : 0.97), y * 1.12, z * 1.12]), 'P', [0, 0.155, -0.012]); k.add(warp(sph(0.12, 24, 16), (x, y, z) => [x, y * 1.1, z]), 'K', [0, 0.14, 0.028]);
+    k.both(wrap(ext([[0.026, 0.0], [0.055, 0.012], [0.13, 0.02], [0.155, -0.03], [0.14, -0.13], [0.085, -0.19], [0.03, -0.16]], 0.03, 0.01), 0.15), 'P', [0, 0.145, 0.142]); k.both(rb(0.055, 0.012, 0.014, 0.004), 'G', [0.052, 0.168, 0.14], [0, 0.3, 0.12]);
+    k.add(wrap(ext([[-0.15, 0.0], [0.15, 0.0], [0.14, 0.04], [0.02, 0.052], [0, 0.02], [-0.02, 0.052], [-0.14, 0.04]], 0.03, 0.009), 0.155), 'M', [0, 0.182, 0.152]); k.add(lathe([[0.15, 0], [0.19, -0.02], [0.196, -0.03], [0.15, -0.016]], 36), 'M', [0, 0.05, -0.035], [0.16, 0, 0]);
+    k.add(warp(rb(0.03, 0.03, 0.36, 0.008, 3), (x, y, z) => [x, y - z * z * 3.2, z]), 'M', [0, 0.324, -0.03]);
+    for (let i = 0; i < 15; i++) { const a = -1.05 + i * 0.165; k.add(taper(rb(0.034, 0.135, 0.032, 0.009), 0.135, [1, 1], [0.7, 1.35]), i % 2 ? 'S' : 'P', [0, 0.17 + Math.cos(a) * 0.215, -0.02 - Math.sin(a) * 0.215], [-a, 0, 0]); }
+  } else if (h === 9) { // Lynx: pointed ears, muzzle, whisker lights
+    k.add(warp(sph(0.142, 34, 26), (x, y, z) => [x * 1.06, y * 0.98, z * (z > 0 ? 0.95 : 1.05)]), 'P', [0, 0.15, -0.01]); k.add(warp(sph(0.064, 24, 16), (x, y, z) => [x * 1.18, y * 0.8, z * 1.1]), 'S', [0, 0.1, 0.112]); k.add(warp(cone(0.019, 0.024, 4), (x, y, z) => [x * 1.4, y, z * 0.7]), 'B', [0, 0.142, 0.172], [Math.PI - 0.5, 0, 0]);
+    k.both(ext([[-0.045, -0.004], [-0.01, 0.03], [0.036, 0.034], [0.044, 0.018], [0.01, -0.014]], 0.02, 0.006), 'K', [0.066, 0.172, 0.112], [0, 0.5, 0.12]); k.both(ext([[-0.03, 0.003], [0, 0.02], [0.028, 0.022], [0.01, 0]], 0.02, 0.003), 'G', [0.068, 0.171, 0.117], [0, 0.5, 0.12]);
+    k.both(warp(cone(0.062, 0.17, 4), (x, y, z) => [x, y, z * 0.55]), 'P', [0.088, 0.245, -0.02], [-0.06, 0.5, -0.3]); k.both(warp(cone(0.04, 0.12, 4), (x, y, z) => [x, y, z * 0.4]), 'S', [0.09, 0.252, 0.002], [-0.02, 0.5, -0.3]); k.both(cyl(0.003, 0.002, 0.07, 5), 'g', [0.134, 0.422, -0.03], [0, 0, -0.35]);
+    for (let i = 0; i < 3; i++) k.both(rb(0.085, 0.006, 0.006, 0.002), 'g', [0.108, 0.115 - i * 0.02, 0.122], [0, 0.75, 0.12 - i * 0.14]); k.both(rb(0.05, 0.05, 0.08, 0.016), 'D', [0.118, 0.055, -0.02]);
+  } else if (h === 10) { // Telly: an old set with rabbit ears
+    k.add(rb(0.36, 0.28, 0.24, 0.045, 4), 'P', [0, 0.17, -0.02]); k.add(rb(0.235, 0.2, 0.03, 0.045, 4), 'D', [-0.042, 0.172, 0.1]); k.add(warp(rb(0.208, 0.174, 0.05, 0.04, 6), (x, y, z) => [x, y, z + (z > 0 ? 0.02 - (x * x + y * y) * 1.6 : 0)]), 'K', [-0.042, 0.172, 0.1]);
+    for (const x of [-0.092, 0.006]) k.add(rb(0.03, 0.05, 0.012, 0.006), 'G', [x, 0.188, 0.139]); k.add(warp(rb(0.1, 0.012, 0.01, 0.004, 3), (x, y, z) => [x, y + x * x * 7, z]), 'G', [-0.042, 0.125, 0.138]);
+    for (const y of [0.23, 0.175]) { k.add(cyl(0.024, 0.026, 0.024, 20), 'M', [0.125, y, 0.108], [H, 0, 0]); k.add(rb(0.006, 0.036, 0.01, 0.002), 'S', [0.125, y, 0.122], [0, 0, y * 9]); } for (let i = 0; i < 4; i++) k.add(rb(0.046, 0.007, 0.01, 0.002), 'B', [0.125, 0.128 - i * 0.015, 0.102]);
+    k.add(dome(0.04), 'S', [0, 0.305, -0.03]); k.both(cyl(0.0045, 0.006, 0.26, 8), 'M', [0.072, 0.425, -0.05], [-0.12, 0, -0.5]); k.both(sph(0.016, 12, 9), 'G', [0.135, 0.54, -0.066]); k.add(rb(0.26, 0.18, 0.05, 0.02), 'S', [0, 0.17, -0.15]); for (let i = 0; i < 4; i++) k.add(rb(0.17, 0.01, 0.012, 0.003), 'B', [0, 0.215 - i * 0.03, -0.176]);
+  } else if (h === 11) { // Shark: open jaws round a dark visor
+    const jaw = warp(sph(0.15, 36, 26), (x, y, z) => { const f = Math.max(0, z) / 0.15; return [x * (1 - f * f * 0.42), y * 0.84 + f * 0.02, z * (z > 0 ? 1.55 : 1.2)]; }); k.add(jaw, 'P', [0, 0.205, -0.01]); k.add(warp(sph(0.122, 26, 16), (x, y, z) => [x * 0.95, y * 0.78, z * 1.15]), 'K', [0, 0.125, 0.035]);
+    k.add(warp(rb(0.23, 0.05, 0.27, 0.022, 4), (x, y, z) => [x * (1 - Math.max(0, z) * 2.2), y - Math.max(0, z) * 0.12, z]), 'S', [0, 0.03, 0.045]);
+    for (let i = 0; i < 9; i++) { const a = (i - 4) * 0.3, x = Math.sin(a) * 0.105, z = 0.05 + Math.cos(a) * 0.125; k.add(cone(0.014, 0.042, 4), 'M', [x, 0.142, z], [Math.PI, a, 0]); if (i % 2) k.add(cone(0.012, 0.034, 4), 'M', [x * 0.95, 0.045, z - 0.012], [0, a, 0]); } k.both(rb(0.05, 0.012, 0.012, 0.004), 'G', [0.044, 0.105, 0.155], [0, 0.35, 0.15]);
+    k.both(sph(0.019, 14, 10), 'K', [0.108, 0.232, 0.1]); k.both(sph(0.008, 8, 6), 'G', [0.119, 0.236, 0.108]); k.add(ext([[-0.1, 0], [0.09, 0], [0.02, 0.07], [-0.075, 0.17], [-0.09, 0.165], [-0.06, 0.07]], 0.028, 0.01), 'P', [0, 0.305, -0.02], [0, -H, 0]);
+    for (let i = 0; i < 3; i++) k.both(rb(0.008, 0.06, 0.01, 0.003), 'B', [0.146 - i * 0.004, 0.2, -0.03 - i * 0.024], [0.25, 0, 0.1]);
+  } else if (h === 12) { // Viking: horned cap, nose guard, plated beard
+    k.add(warp(dome(0.152), (x, y, z) => [x, y * 1.12, z * 1.06]), 'P', [0, 0.17, -0.01]); k.add(taper(rb(0.22, 0.17, 0.21, 0.05, 3), 0.17, [1, 1], [0.8, 0.85]), 'D', [0, 0.11, 0]); k.add(lathe([[0.146, 0], [0.166, 0.002], [0.17, 0.02], [0.166, 0.038], [0.146, 0.04]], 40), 'M', [0, 0.155, -0.01], [0, 0, 0], [1, 1, 1.06]);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.31; k.add(sph(0.009, 8, 6), 'S', [Math.sin(a) * 0.17, 0.175, Math.cos(a) * 0.18 - 0.01]); } k.add(warp(rb(0.032, 0.02, 0.32, 0.006, 3), (x, y, z) => [x, y - z * z * 4.6, z]), 'M', [0, 0.34, -0.01]); k.add(ext([[-0.018, 0], [0.018, 0], [0.024, -0.09], [0, -0.115], [-0.024, -0.09]], 0.02, 0.006), 'M', [0, 0.17, 0.152], [0.12, 0, 0]); k.both(rb(0.052, 0.016, 0.016, 0.005), 'G', [0.056, 0.135, 0.112], [0, 0.25, 0.1]);
+    k.both(tube(0.036, 0.024, 0.05, 20), 'M', [0.157, 0.215, -0.01], [0, 0, -1.2]); k.both(warp(cyl(0.004, 0.031, 0.3, 14), (x, y, z) => { const v = y + 0.15; return [x - v * v * 1.9, y, z + v * v * 0.5]; }), 'S', [0.292, 0.272, -0.01], [0, 0, -1.15]);
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 5 - r; i++) { const x = (i - (4 - r) / 2) * 0.042; k.add(taper(rb(0.038, 0.075, 0.022, 0.009), 0.075, [0.45, 0.7]), r % 2 ? 'S' : 'P', [x, 0.05 - r * 0.036, 0.112 - Math.abs(x) * 0.35 - r * 0.004], [0.12, x * 3, x * 2]); }
+  } else if (h === 13) { // Bunny: long ears, one of them bent
+    k.add(warp(sph(0.145, 34, 26), (x, y, z) => [x * 1.02, y * 0.96, z]), 'P', [0, 0.15, 0]); k.add(warp(rb(0.215, 0.105, 0.05, 0.048, 5), (x, y, z) => [x, y, z - x * x * 2.6]), 'K', [0, 0.165, 0.132]); k.both(warp(tor(0.024, 0.0075, Math.PI, 16), (x, y, z) => [x, y, z]), 'G', [0.05, 0.155, 0.157], [0, 0.22, 0]);
+    k.add(sph(0.012, 10, 8), 'g', [0, 0.112, 0.147]); k.both(sph(0.03, 16, 12), 'S', [0.026, 0.088, 0.12], [0, 0, 0], [1, 0.8, 0.8]); k.both(rb(0.014, 0.022, 0.008, 0.003), 'M', [0.0085, 0.058, 0.134]); k.both(cyl(0.038, 0.038, 0.03, 20), 'D', [0.14, 0.14, -0.01], [0, 0, H]);
+    const ear = (m, s, z) => warp(rb(0.072 * s, 0.34 * s, 0.026, 0.012, 5), (x, y, q) => { const v = y / (0.34 * s) + 0.5; return [x * (0.55 + Math.sin(Math.min(1, v * 1.08) * Math.PI) * 0.62), y, q + z - v * v * 0.05]; }); k.add(ear(0, 1, 0), 'P', [0.062, 0.435, -0.03], [-0.08, 0, -0.13]); k.add(ear(0, 0.78, 0.012), 'S', [0.062, 0.43, -0.024], [-0.08, 0, -0.13]);
+    k.add(ear(0, 0.62, 0), 'P', [-0.066, 0.36, -0.03], [-0.08, 0, 0.18]); k.add(ear(0, 0.55, 0), 'P', [-0.135, 0.435, 0.02], [0.5, 0.2, 1.7]); k.add(sph(0.03, 16, 10), 'D', [-0.09, 0.455, -0.02], [0, 0, 0], [1.1, 0.7, 0.6]);
   } else { // Bulwark: riot-helmet slab
     k.add(taper(rb(0.3, 0.25, 0.28, 0.05, 3), 0.25, [0.78, 0.8]), 'D', [0, 0.14, -0.02]);
     k.add(wrap(ext([[-0.15, 0.15], [0.15, 0.15], [0.17, 0.03], [0.13, -0.13], [-0.13, -0.13], [-0.17, 0.03]], 0.045, 0.014, [[[-0.11, 0.055], [0.11, 0.055], [0.1, 0.02], [-0.1, 0.02]]]), 0.22), 'P', [0, 0.155, 0.14], [-0.06, 0, 0]);
@@ -194,31 +227,51 @@ function pauldron(l) {
   } else if (s === 3) {
     k.add(taper(rb(0.27, 0.25, 0.32, 0.05, 3), 0.25, [0.82, 0.8]), 'P', [0.075, 0.05, 0], [0, 0, -0.1], big); k.add(rb(0.05, 0.13, 0.2, 0.016), 'S', [0.205 * big, 0.03, 0], [0, 0, 0.0]);
     for (let i = -1; i < 2; i++) k.add(rb(0.02, 0.09, 0.02, 0.005), 'G', [0.226 * big, 0.03, i * 0.055]); k.add(tube(0.045, 0.03, 0.05, 20), 'D', [0.08, 0.05, 0.155 * big], [H, 0, 0]);
+  } else if (s === 5) { // Spiked
+    k.add(warp(dome(0.16, 1.75), (x, y, z) => [x, y * 0.9, z]), 'P', [0.02, 0.0, 0], [0, 0, -0.45], big); k.add(warp(tor(0.15, 0.016), (x, y, z) => [x, y, z]), 'M', [0.03, 0.002, 0], [H, -0.45, 0], big);
+    for (const [a, b, L] of [[0.45, 0, 0.17], [1.15, 0, 0.13], [0.75, 0.75, 0.11], [0.75, -0.75, 0.11], [-0.25, 0, 0.1]]) { const d = [Math.sin(a + 0.1) * Math.cos(b), Math.cos(a + 0.1) * Math.cos(b * 0.6), Math.sin(b)], r = 0.135 * big; k.add(cone(0.034 * big, L * big, 14), 'S', [0.02 + d[0] * r, d[1] * r, d[2] * r], [b, 0, -a]); k.add(tor(0.034 * big, 0.007, Math.PI * 2, 18), 'M', [0.02 + d[0] * r * 1.05, d[1] * r * 1.05, d[2] * r * 1.05], [H + b, a, 0]); }
+    k.add(rb(0.012, 0.012, 0.12, 0.004), 'G', [0.165 * big, -0.045, 0]);
+  } else if (s === 6) { // Launcher: a pod of six rockets
+    k.add(rb(0.1, 0.05, 0.16, 0.018), 'D', [0.05, 0.075 * big, 0]); k.add(rb(0.235, 0.17, 0.3, 0.03, 3), 'P', [0.085 * big, 0.18 * big, -0.01], [-0.12, 0, 0], big); k.add(rb(0.245, 0.03, 0.2, 0.01), 'S', [0.085 * big, 0.262 * big, -0.02], [-0.12, 0, 0], big);
+    for (let i = 0; i < 6; i++) { const x = (0.085 + ((i % 3) - 1) * 0.068) * big, y = (0.225 - Math.floor(i / 3) * 0.068) * big, z = (0.146 + (i < 3 ? 0.006 : -0.002)) * big; k.add(tube(0.03, 0.023, 0.03, 20, 0.004), 'D', [x, y, z], [H - 0.12, 0, 0], big); k.add(cone(0.02 * big, 0.04 * big, 14), i % 2 ? 'S' : 'M', [x, y, z - 0.012], [H - 0.12, 0, 0]); } k.add(rb(0.16, 0.012, 0.012, 0.003), 'G', [0.085 * big, 0.273 * big, 0.105 * big]);
+    k.add(wrap(ext([[-0.1, 0.07], [0.1, 0.07], [0.08, -0.09], [-0.08, -0.09]], 0.035, 0.012), 0.17), 'P', [0.1 * big, 0.0, 0], [0, H, 0], big);
+  } else if (s === 7) { // Round shield
+    k.add(cyl(0.05, 0.06, 0.08, 20), 'D', [0.08 * big, 0, 0], [0, 0, H]); k.add(lathe([[0, 0.052], [0.05, 0.05], [0.13, 0.034], [0.2, 0.004], [0.2, -0.008], [0.12, 0.018], [0, 0.03]], 44), 'P', [0.125 * big, -0.02, 0], [0, 0, -H], big); k.add(tor(0.2 * big, 0.014, Math.PI * 2, 48), 'M', [0.125 * big, -0.02, 0], [0, H, 0]); k.add(lathe([[0.075, 0.05], [0.115, 0.042], [0.115, 0.05], [0.075, 0.058]], 40), 'S', [0.125 * big, -0.02, 0], [0, 0, -H], big);
+    k.add(dome(0.046 * big), 'M', [0.168 * big, -0.02, 0], [0, 0, -H]); k.add(sph(0.018, 14, 10), 'G', [0.212 * big, -0.02, 0]); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; k.add(sph(0.011, 8, 6), 'S', [0.15 * big, -0.02 + Math.cos(a) * 0.162 * big, Math.sin(a) * 0.162 * big]); }
+  } else if (s === 8) { // Tyre
+    const at = [0.085 * big, 0.02, 0]; k.add(warp(tor(0.115, 0.058, Math.PI * 2, 48), (x, y, z) => [x, y, z * 1.1]), 'B', at, [0, H, 0], big); for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; k.add(rb(0.12, 0.018, 0.026, 0.005), 'D', [at[0], at[1] + Math.cos(a) * 0.168 * big, Math.sin(a) * 0.168 * big], [a, 0, 0], big); }
+    k.add(cyl(0.078, 0.078, 0.085, 30), 'M', at, [0, 0, H], big); k.add(tube(0.08, 0.06, 0.1, 30, 0.008), 'P', at, [0, 0, H], big); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; k.add(rb(0.012, 0.062, 0.024, 0.006), 'S', [at[0] + 0.048 * big, at[1] + Math.cos(a) * 0.035 * big, Math.sin(a) * 0.035 * big], [a, 0, 0], big); } k.add(cyl(0.02, 0.022, 0.02, 16), 'G', [at[0] + 0.055 * big, at[1], 0], [0, 0, H]);
   } else k.add(tor(0.075 * big, 0.014), 'S', [0.045, 0.0, 0], [0, H, 0]);
   return k;
 }
-function foreArm(l, bare) {
+/** Palm, thumb and four fingers. a: palm and thumb, b: plate on the back, c: knuckles. */
+function hand(k, big, a = 'D', b = 'P', c = 'B', d = 'M') {
+  const y = -FA; k.add(cyl(0.03, 0.034, 0.04, 14), d, [0, y + 0.01, 0]); k.add(rb(0.05 * big, 0.085, 0.09 * big, 0.018), a, [0, y - 0.05, 0]); k.add(rb(0.024, 0.06, 0.075 * big, 0.01), b, [0.032 * big, y - 0.045, 0]);
+  for (let i = 0; i < 4; i++) { const z = (-0.033 + i * 0.022) * big; k.add(cap(0.0095, 0.032), c, [0, y - 0.107, z], [0, 0, 0.15]); k.add(cap(0.009, 0.026), a, [-0.024, y - 0.128, z], [0, 0, 1.25]); }
+  k.add(cap(0.011, 0.04), a, [-0.03, y - 0.05, 0.045 * big], [0.7, 0, 0.6]); return k;
+}
+function foreArm(l, bare, skin) {
   const k = new Kit(), big = l.frame === 1 ? 1.25 : l.frame === 2 ? 0.88 : 1;
   k.add(cyl(0.056 * big, 0.056 * big, 0.12 * big, 20), 'D', [0, 0, 0], [0, 0, H]); k.add(cyl(0.034 * big, 0.034 * big, 0.135 * big, 18), 'M', [0, 0, 0], [0, 0, H]);
-  k.add(cyl(0.042 * big, 0.036 * big, FA, 18), 'D', [0, -FA / 2, 0]); if (bare) return k;
+  k.add(cyl(0.042 * big, 0.036 * big, FA, 18), 'D', [0, -FA / 2, 0]); if (bare) return skin ? hand(k, big, 'F', 'F', 'F', 'F') : hand(k, big, 'D', 'D');
   if (l.frame === 3) k.add(warp(cap(0.066, 0.14), (x, y, z) => [x * (1 + y * 0.9), y, z * (1 + y * 0.9)]), 'P', [0, -0.18, 0]);
   else {
     k.add(taper(rb(0.13 * big, 0.23, 0.14 * big, 0.034), 0.23, [1.05, 1.08], [0.72, 0.75]), 'P', [0.008, -0.175, 0]);
     k.add(ext([[-0.045, 0.12], [0.045, 0.12], [0.035, -0.1], [0, -0.13], [-0.035, -0.1]], 0.03, 0.01), 'S', [0.075 * big, -0.165, 0], [0, H, 0.08]);
   }
   k.add(rb(0.012, 0.1, 0.016, 0.004), 'G', [0.09 * big, -0.165, 0], [0, 0, 0.08]);
-  // hand
-  const y = -FA;
-  k.add(cyl(0.03, 0.034, 0.04, 14), 'M', [0, y + 0.01, 0]); k.add(rb(0.05 * big, 0.085, 0.09 * big, 0.018), 'D', [0, y - 0.05, 0]); k.add(rb(0.024, 0.06, 0.075 * big, 0.01), 'P', [0.032 * big, y - 0.045, 0]);
-  for (let i = 0; i < 4; i++) { const z = (-0.033 + i * 0.022) * big; k.add(cap(0.0095, 0.032), 'B', [0, y - 0.107, z], [0, 0, 0.15]); k.add(cap(0.009, 0.026), 'D', [-0.024, y - 0.128, z], [0, 0, 1.25]); }
-  k.add(cap(0.011, 0.04), 'D', [-0.03, y - 0.05, 0.045 * big], [0.7, 0, 0.6]);
-  return k;
+  return hand(k, big);
 }
 function thigh(l, bare) {
   const k = new Kit(), t = l.legs, big = t === 2 ? 1.25 : t === 3 ? 0.82 : 1;
   k.add(sph(0.075 * big), 'D'); k.add(cyl(0.058 * big, 0.046 * big, TH, 18), 'D', [0, -TH / 2, 0]);
   if (bare) return k; k.add(cyl(0.016, 0.016, TH * 0.7, 10), 'M', [0, -TH * 0.55, -0.07 * big]); k.add(cyl(0.025, 0.025, TH * 0.34, 12), 'D', [0, -TH * 0.4, -0.07 * big]);
-  if (t === 3) { k.add(warp(cap(0.078, 0.25), (x, y, z) => [x * (0.86 + y * 0.8), y, z * (0.95 + y * 0.9)]), 'P', [0.005, -0.23, 0.008]); k.add(ext([[-0.02, 0.14], [0.02, 0.14], [0.012, -0.14], [-0.012, -0.14]], 0.02, 0.006), 'S', [0, -0.24, 0.092], [0.09, 0, 0]); }
+  if (t === 4) { // Piston
+    k.add(tube(0.088, 0.06, 0.1, 26, 0.012), 'P', [0, -0.08, 0]); for (let i = 0; i < 7; i++) k.add(tor(0.068, 0.0105, Math.PI * 2, 26), 'S', [0, -0.15 - i * 0.031, 0], [H, 0, 0]); k.add(tube(0.092, 0.05, 0.09, 26, 0.012), 'P', [0, -0.405, 0]); k.add(tor(0.088, 0.006), 'G', [0, -0.13, 0], [H, 0, 0]);
+    for (const z of [-1, 1]) { k.add(cyl(0.013, 0.013, 0.32, 10), 'M', [0.075, -0.24, z * 0.045]); k.add(cyl(0.021, 0.021, 0.15, 12), 'D', [0.075, -0.17, z * 0.045]); }
+  } else if (t === 5) { // Sneakers: soft joggers
+    k.add(body([[-0.4, 0.074, 0.08], [-0.3, 0.092, 0.1], [-0.16, 0.104, 0.112], [-0.04, 0.098, 0.106], [0.0, 0.07, 0.075]], (th, y) => 0.005 * Math.sin(th * 5 + y * 30)).skin(30, 16), 'P', [0, 0, 0]); k.add(ext([[-0.02, 0.17], [0.02, 0.17], [0.018, -0.17], [-0.018, -0.17]], 0.02, 0.006), 'S', [0.1, -0.2, 0], [0, H, 0.04]); k.add(rb(0.02, 0.1, 0.085, 0.01), 'S', [0.098, -0.3, 0.0], [0, 0, -0.1]); k.add(rb(0.024, 0.012, 0.06, 0.004), 'G', [0.1, -0.268, 0.0], [0, 0, -0.1]);
+  } else if (t === 3) { k.add(warp(cap(0.078, 0.25), (x, y, z) => [x * (0.86 + y * 0.8), y, z * (0.95 + y * 0.9)]), 'P', [0.005, -0.23, 0.008]); k.add(ext([[-0.02, 0.14], [0.02, 0.14], [0.012, -0.14], [-0.012, -0.14]], 0.02, 0.006), 'S', [0, -0.24, 0.092], [0.09, 0, 0]); }
   else {
     k.add(taper(rb(0.17 * big, 0.33, 0.19 * big, 0.05, 3), 0.33, [1, 1], [0.76, 0.76]), 'P', [0.008, -0.21, 0.01]);
     k.add(wrap(ext([[-0.06, 0.13], [0.06, 0.13], [0.07, 0], [0.04, -0.15], [-0.04, -0.15], [-0.07, 0]], 0.03, 0.01), 0.12), 'S', [0.0, -0.2, 0.115 * big], [0.1, 0, 0]);
@@ -231,7 +284,17 @@ function shin(l, bare) {
   const k = new Kit(), t = l.legs, big = t === 2 ? 1.28 : t === 3 ? 0.82 : 1, b = t === 1 ? -1 : 1;
   k.add(cyl(0.066 * big, 0.066 * big, 0.14 * big, 22), 'D', [0, 0, 0], [0, 0, H]); k.add(cyl(0.038 * big, 0.038 * big, 0.16 * big, 18), 'M', [0, 0, 0], [0, 0, H]);
   k.add(cyl(0.045 * big, 0.036 * big, SH, 18), 'D', [0, -SH / 2, 0]); if (bare) return k;
-  if (t === 1) {
+  if (t === 4) { // Piston
+    k.add(tube(0.1, 0.05, 0.075, 28, 0.014), 'P', [0, -0.07, 0]); k.add(ext([[-0.055, 0.07], [0.055, 0.07], [0.065, 0], [0, -0.075], [-0.065, 0]], 0.045, 0.014), 'S', [0, 0.0, 0.085], [0.08, 0, 0]); k.add(cyl(0.072, 0.062, 0.2, 26), 'P', [0, -0.2, 0]); k.add(cyl(0.05, 0.05, 0.2, 22), 'M', [0, -0.37, 0]); for (const y of [-0.12, -0.285]) k.add(tor(0.07, 0.01), 'S', [0, y, 0], [H, 0, 0]);
+    for (let i = 0; i < 4; i++) { const a = i * H + H / 2; k.add(cyl(0.012, 0.012, 0.36, 10), 'M', [Math.sin(a) * 0.082, -0.26, Math.cos(a) * 0.082]); k.add(cyl(0.02, 0.02, 0.16, 12), 'D', [Math.sin(a) * 0.082, -0.18, Math.cos(a) * 0.082]); } k.add(tube(0.095, 0.045, 0.045, 28, 0.01), 'P', [0, -0.445, 0]); k.add(tor(0.055, 0.007), 'G', [0, -0.315, 0], [H, 0, 0]);
+  } else if (t === 5) { // Sneakers: cuffed joggers and a sock
+    k.add(body([[-0.36, 0.062, 0.066], [-0.33, 0.085, 0.09], [-0.24, 0.092, 0.1], [-0.1, 0.09, 0.096], [0.02, 0.092, 0.098], [0.06, 0.07, 0.07]], (th, y) => 0.005 * Math.sin(th * 4 - y * 34) + (y < -0.25 ? 0.006 * Math.sin(y * 150) : 0)).skin(30, 20), 'P', [0, 0, 0]); k.add(tube(0.07, 0.045, 0.045, 26, 0.012), 'S', [0, -0.37, 0]); k.add(cyl(0.052, 0.056, 0.12, 22), 'M', [0, -0.43, 0]); for (const y of [-0.41, -0.435]) k.add(tor(0.055, 0.005), 'S', [0, y, 0], [H, 0, 0]);
+    k.add(rb(0.14, 0.12, 0.035, 0.03, 3), 'S', [0, 0.0, 0.092]); k.add(ext([[-0.018, 0.14], [0.018, 0.14], [0.018, -0.14], [-0.018, -0.14]], 0.02, 0.006), 'S', [0.09, -0.18, 0], [0, H, 0]);
+  } else if (t === 6) { // Thruster: a jet in each calf
+    k.add(ext([[-0.075, 0.1], [0.075, 0.1], [0.085, 0.02], [0.05, -0.2], [0.03, -0.42], [-0.03, -0.42], [-0.05, -0.2], [-0.085, 0.02]], 0.06, 0.02), 'P', [0, 0.0, 0.055], [0.06, 0, 0]); k.add(ext([[-0.02, 0.06], [0.02, 0.06], [0.012, -0.3], [-0.012, -0.3]], 0.03, 0.006), 'S', [0, 0.0, 0.098], [0.06, 0, 0]);
+    k.add(lathe([[0.03, 0.14], [0.055, 0.15], [0.088, 0.08], [0.09, -0.04], [0.062, -0.12], [0.085, -0.21], [0.075, -0.212], [0.05, -0.12]], 30), 'P', [0, -0.17, -0.085], [0.14, 0, 0]); k.add(tor(0.09, 0.009), 'S', [0, -0.18, -0.086], [H + 0.14, 0, 0]); k.add(cyl(0.05, 0.062, 0.05, 24), 'G', [0, -0.335, -0.112], [0.14, 0, 0]); k.add(cyl(0.032, 0.032, 0.02, 20), 'K', [0, -0.025, -0.062], [0.14, 0, 0]);
+    k.both(ext([[0, 0], [0.09, 0.02], [0.13, -0.16], [0.02, -0.12]], 0.014, 0.004), 'S', [0.07, -0.12, -0.09], [0, 0.4, 0]); k.both(rb(0.008, 0.16, 0.012, 0.003), 'G', [0.068, -0.15, 0.04], [0, 0, -0.07]);
+  } else if (t === 1) {
     k.add(cyl(0.017, 0.017, 0.34, 10), 'M', [0, -0.25, 0.065]); k.add(cyl(0.027, 0.027, 0.17, 12), 'D', [0, -0.17, 0.065]);
     k.add(ext([[-0.02, 0.05], [0.1, 0.04], [0.135, -0.1], [0.075, -0.4], [0.03, -0.42], [0.0, -0.2]], 0.13, 0.025), 'P', [0, 0, 0], [0, H, 0]);
     k.add(ext([[0.09, 0.03], [0.17, 0.09], [0.14, -0.12]], 0.05, 0.012), 'S', [0, 0, 0], [0, H, 0]); k.add(rb(0.012, 0.2, 0.014, 0.004), 'G', [0.072, -0.2, -0.05], [-0.12, 0, 0]);
@@ -254,6 +317,13 @@ function foot(l, bare) {
   if (t === 1) for (const a of [-0.32, 0.32, Math.PI]) {
     const L = a > 1 ? 0.13 : 0.22; k.add(ext([[0, 0], [0, 0.065], [L * 0.45, 0.055], [L, 0.012], [L, 0]], 0.062, 0.014), 'P', [Math.sin(a) * 0.03, y + 0.002, Math.cos(a) * 0.03], [0, a - H, 0]);
     k.add(ext([[0, 0], [0, 0.028], [0.055, 0]], 0.04, 0.006), 'M', [Math.sin(a) * L * 1.08, y, Math.cos(a) * L * 1.08], [0, a - H, 0]);
+  } else if (t === 4) { // Piston: round pads
+    k.add(lathe([[0, 0], [0.12, 0], [0.13, 0.012], [0.125, 0.035], [0.075, 0.05], [0.05, 0.08], [0, 0.085]], 34), 'P', [0, y, 0.03], [0, 0, 0], [1, 1, 1.25]); k.add(tor(0.128, 0.012), 'B', [0, y + 0.014, 0.03], [H, 0, 0], [1, 1.25, 1]); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; k.add(cyl(0.012, 0.012, 0.02, 6), 'M', [Math.sin(a) * 0.098, y + 0.045, 0.03 + Math.cos(a) * 0.122]); }
+  } else if (t === 5) { // Sneakers
+    k.add(warp(rb(0.15, 0.13, 0.33, 0.05, 5), (x, v, z) => { const f = (z + 0.165) / 0.33; return [x * (0.82 + Math.sin(f * Math.PI) * 0.22), v * (v > 0 ? 1.15 - f * f * 0.75 : 1), z]; }), 'P', [0, y + 0.085, 0.04]); k.add(warp(rb(0.166, 0.045, 0.36, 0.018, 4), (x, v, z) => [x * (0.86 + Math.cos(z * 6) * 0.16), v + Math.max(0, z - 0.1) * 0.12, z]), 'M', [0, y + 0.022, 0.042]); k.add(warp(rb(0.155, 0.06, 0.09, 0.025, 4), (x, v, z) => [x * (1 - Math.max(0, z) * 3), v, z]), 'S', [0, y + 0.062, 0.178]);
+    k.add(rb(0.07, 0.03, 0.12, 0.012), 'S', [0, y + 0.158, 0.028], [0.42, 0, 0]); for (let i = 0; i < 4; i++) k.add(rb(0.082, 0.009, 0.012, 0.003), 'M', [0, y + 0.164 - i * 0.015, 0.036 + i * 0.027], [0.42, 0, 0]); k.both(ext([[-0.07, 0], [0.0, -0.012], [0.09, 0.045], [0.0, 0.016]], 0.012, 0.003), 'S', [0.078, y + 0.07, 0.03], [0, -H, 0]); k.add(rb(0.05, 0.05, 0.02, 0.008), 'S', [0, y + 0.12, -0.12]); k.add(rb(0.09, 0.01, 0.014, 0.003), 'G', [0, y + 0.04, -0.137]);
+  } else if (t === 6) { // Thruster: slim boot with a hot sole
+    k.add(ext([[-0.11, 0.03], [-0.1, 0.09], [-0.02, 0.125], [0.08, 0.075], [0.22, 0.03], [0.2, 0.02]], 0.1, 0.022), 'P', [0, y, 0], [0, -H, 0]); k.add(rb(0.075, 0.016, 0.2, 0.006), 'G', [0, y + 0.014, 0.03]); k.add(ext([[-0.02, 0.0], [0.09, -0.02], [0.05, 0.055], [-0.03, 0.05]], 0.03, 0.008), 'S', [0, y + 0.075, 0.03], [0, -H, 0]); k.both(ext([[0, 0], [0.075, 0.075], [0.02, 0.05]], 0.012, 0.003), 'S', [0.05, y + 0.06, -0.06], [0, 0.7, 0]);
   } else if (t === 3) {
     k.add(ext([[-0.09, 0], [-0.07, 0.07], [0.0, 0.1], [0.1, 0.05], [0.25, 0.008], [0.25, 0]], 0.075, 0.018), 'P', [0, y, 0], [0, -H, 0]); k.add(rb(0.082, 0.012, 0.2, 0.004), 'g', [0, y + 0.018, 0.04]);
   } else {
@@ -285,6 +355,24 @@ function back(l) {
     k.add(rb(0.12, 0.16, 0.08, 0.025), 'D', [0, 0.55, z - 0.02]); k.add(cyl(0.012, 0.014, 0.3, 10), 'M', [0, 0.74, z - 0.06], [-0.1, 0, 0]);
     k.add(tor(0.3, 0.012, Math.PI * 2, 72), 'G', [0, 1.0, z - 0.08]); k.add(tube(0.35, 0.325, 0.022, 72, 0.005), 'P', [0, 1.0, z - 0.08], [H, 0, 0]);
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; k.add(ext([[-0.018, 0], [0.018, 0], [0, i % 2 ? 0.07 : 0.13]], 0.012, 0.003), 'S', [Math.sin(a) * 0.35, 1.0 + Math.cos(a) * 0.35, z - 0.08], [0, 0, -a]); }
+  } else if (b === 6) { // Big rocket
+    const Q = z - 0.15; k.add(rb(0.16, 0.3, 0.08, 0.025), 'D', [0, 0.5, z - 0.02]); k.add(lathe([[0, 0.62], [0.03, 0.57], [0.085, 0.4], [0.118, 0.2], [0.12, 0], [0.105, -0.2], [0.075, -0.27], [0, -0.27]], 36), 'P', [0, 0.55, Q]); k.add(lathe([[0, 0.626], [0.032, 0.572], [0.07, 0.46], [0.062, 0.46], [0, 0.5]], 32), 'S', [0, 0.55, Q]); for (const y of [0.42, 0.72]) k.add(tube(0.125, 0.11, 0.03, 36, 0.006), 'S', [0, y, Q]);
+    k.add(cyl(0.042, 0.042, 0.03, 26), 'K', [0, 0.6, Q - 0.112], [H, 0, 0]); k.add(tor(0.044, 0.009), 'M', [0, 0.6, Q - 0.12]); k.add(lathe([[0.05, 0], [0.085, -0.09], [0.075, -0.092], [0.042, 0]], 28), 'M', [0, 0.285, Q]); k.add(cyl(0.05, 0.068, 0.05, 24), 'G', [0, 0.235, Q]);
+    for (let i = 0; i < 3; i++) { const a = Math.PI + (i - 1) * 2.0; k.add(ext([[0.09, 0.12], [0.24, -0.09], [0.24, -0.17], [0.09, -0.08]], 0.02, 0.006), 'S', [0, 0.4, Q], [0, a - H, 0]); }
+  } else if (b === 7) { // Backpack
+    k.add(warp(rb(0.4, 0.46, 0.2, 0.07, 5), (x, y, q) => [x * (1 - Math.max(0, y) * 0.35), y, q * (1 - y * 0.35)]), 'P', [0, 0.47, z - 0.1]); k.add(warp(rb(0.29, 0.19, 0.075, 0.035, 4), (x, y, q) => [x, y, q]), 'S', [0, 0.36, z - 0.225]); k.add(rb(0.3, 0.02, 0.08, 0.008), 'D', [0, 0.44, z - 0.228]); k.add(rb(0.03, 0.05, 0.02, 0.006), 'M', [0, 0.43, z - 0.272]);
+    k.add(warp(rb(0.36, 0.05, 0.19, 0.02, 4), (x, y, q) => [x, y - x * x * 0.6, q]), 'S', [0, 0.69, z - 0.1], [-0.12, 0, 0]); k.both(rb(0.034, 0.24, 0.02, 0.006), 'D', [0.1, 0.58, z - 0.193], [0.07, 0, 0]); k.both(cyl(0.05, 0.05, 0.15, 20), 'M', [0.235, 0.37, z - 0.1]); k.both(cyl(0.028, 0.034, 0.03, 16), 'S', [0.235, 0.458, z - 0.1]);
+    k.add(cyl(0.062, 0.062, 0.42, 26), 'S', [0, 0.775, z - 0.11], [0, 0, H]); for (const x of [-0.2, 0.2]) k.add(tor(0.035, 0.012), 'D', [x * 1.03, 0.775, z - 0.11], [0, H, 0]); k.both(rb(0.022, 0.15, 0.145, 0.008), 'D', [0.12, 0.775, z - 0.11]); k.add(cyl(0.045, 0.045, 0.012, 22), 'G', [0, 0.57, z - 0.208], [H + 0.07, 0, 0]);
+  } else if (b === 8) { // Banner
+    k.add(rb(0.16, 0.24, 0.08, 0.025), 'D', [0, 0.5, z - 0.02]); k.add(cyl(0.013, 0.015, 1.25, 12), 'M', [0, 1.0, z - 0.09], [-0.06, 0, 0]); for (const y of [0.44, 0.58]) k.add(tor(0.024, 0.008), 'S', [0, y, z - 0.065], [H, 0, 0]); k.add(cyl(0.01, 0.01, 0.44, 10), 'M', [0, 1.56, z - 0.125], [0, 0, H]); k.both(sph(0.018, 12, 9), 'S', [0.225, 1.56, z - 0.125]); k.add(cone(0.03, 0.13, 4), 'G', [0, 1.63, z - 0.13]);
+    const f = (u, v, o = 0) => [u * 0.19, 1.55 - v * 0.64 - (v > 0.8 ? (1 - Math.abs(u)) * -0.1 * (v - 0.8) * 5 : 0), z - 0.14 - Math.sin(v * 5 + u) * 0.03 * v - o]; k.add(sheet(f, [-1, 1, 0, 1], 0.014, 14, 18), 'P'); k.add(sheet((u, v) => f(u, v, 0.004), [-0.28, 0.28, 0.02, 0.98], 0.022, 8, 18), 'S'); k.add(sheet((u, v) => f(u, v, -0.008), [-0.28, 0.28, 0.02, 0.98], 0.01, 8, 18), 'S'); k.add(ext([[0, 0.09], [0.075, 0], [0, -0.09], [-0.075, 0]], 0.02, 0.004), 'P', [0, 1.3, z - 0.19]); k.add(ext([[0, 0.045], [0.036, 0], [0, -0.045], [-0.036, 0]], 0.03, 0.003), 'G', [0, 1.3, z - 0.192]);
+  } else if (b === 9) { // Turtle shell
+    const sh = (r, d) => warp(sph(1, 40, 28), (x, y, q) => [x * 0.36 * r, y * 0.42 * r, q < 0 ? q * 0.25 * r : q * d]); k.add(sh(1, 0.03), 'P', [0, 0.45, z - 0.02]); k.add(warp(tor(1, 0.05, Math.PI * 2, 60), (x, y, q) => [x * 0.37, y * 0.43, q * 0.7]), 'S', [0, 0.45, z - 0.025]);
+    const pt = (x, y) => -0.25 * Math.sqrt(Math.max(0, 1 - (x / 0.36) ** 2 - (y / 0.42) ** 2)), hex = r => Array.from({ length: 6 }, (_, i) => [Math.sin(i * Math.PI / 3) * r, Math.cos(i * Math.PI / 3) * r]); for (const [x, y, r] of [[0, 0, 0.1], [0, 0.205, 0.085], [0, -0.205, 0.085], [0.175, 0.1, 0.082], [-0.175, 0.1, 0.082], [0.175, -0.1, 0.082], [-0.175, -0.1, 0.082]]) { const q = [x, 0.45 + y, z - 0.02 + pt(x, y) - 0.004], rot = [y * 1.6, -x * 2.3, 0]; k.add(ext(hex(r), 0.03, 0.012), 'S', q, rot); k.add(ext(hex(r * 0.72), 0.044, 0.01), 'P', q, rot); if (!x && !y) k.add(ext(hex(0.03), 0.06, 0.004), 'G', q, rot); }
+  } else if (b === 10) { // Twin swords, crossed
+    k.add(rb(0.2, 0.2, 0.07, 0.025), 'D', [0, 0.5, z - 0.02]); for (const s of [-1, 1]) { const R = [0, 0, s * 0.62], up = d => [-Math.sin(s * 0.62) * d, 0.52 + Math.cos(s * 0.62) * d, z - 0.075 - (s > 0 ? 0.035 : 0)];
+      k.add(taper(rb(0.062, 0.72, 0.03, 0.012), 0.72, [0.7, 1]), 'P', up(-0.08), R); for (const d of [-0.32, -0.02, 0.24]) k.add(rb(0.076, 0.035, 0.042, 0.008), 'S', up(d), R); k.add(rb(0.17, 0.028, 0.045, 0.01), 'M', up(0.3), R); k.add(cyl(0.017, 0.019, 0.22, 14), 'B', up(0.42), R); for (let i = 0; i < 4; i++) k.add(tor(0.02, 0.004), 'S', up(0.35 + i * 0.045), [H, 0, 0]); k.add(sph(0.027, 14, 10), 'G', up(0.55)); }
+    k.add(cyl(0.05, 0.05, 0.03, 26), 'M', [0, 0.52, z - 0.14], [H, 0, 0]); k.add(cyl(0.026, 0.026, 0.02, 18), 'G', [0, 0.52, z - 0.152], [H, 0, 0]);
   }
   return k;
 }
@@ -343,7 +431,7 @@ export class Robot {
     const dress = (kit, part, ...a) => { sk?.[part]?.(kit, l, ...a); return kit; }, z = BZ[l.frame];
     put(N.hips, dress(hips(l, own.limbs), 'hips')); put(N.chest, dress(chest(l, own.chest), 'chest', z)); if (l.back !== 5) put(N.chest, back(l)); put(N.head, dress(own.head ? new Kit() : head(l), 'head'));
     const L = (k, par, kit, mir) => { const g = this.bones[k] = new THREE.Group(); par.add(g); this.limbs.push([par, g]); put(g, kit, mir); return g; };
-    const pd = dress(own.shoulder ? new Kit() : pauldron(l), 'shoulder'), ua = dress(upperArm(l, own.limbs), 'upper'), fa = dress(foreArm(l, own.limbs), 'arm'), th = dress(thigh(l, own.limbs), 'thigh'), sh = dress(shin(l, own.limbs), 'shin'), ft = dress(foot(l, own.limbs), 'foot');
+    const pd = dress(own.shoulder ? new Kit() : pauldron(l), 'shoulder'), ua = dress(upperArm(l, own.limbs), 'upper'), fa = dress(foreArm(l, own.limbs, sk?.mat.F), 'arm'), th = dress(thigh(l, own.limbs), 'thigh'), sh = dress(shin(l, own.limbs), 'shin'), ft = dress(foot(l, own.limbs), 'foot');
     for (const [s, x, mir] of [['L', 1, false], ['R', -1, true]]) {
       const a = L('ua' + s, N.chest, ua, mir); a.position.set(x * (F.sx + 0.02), F.sy, 0); L('pd' + s, N.chest, pd, mir).position.copy(a.position); L('fa' + s, a, fa, mir).position.y = -UA;
       const t = L('th' + s, N.hips, th, mir); t.position.set(x * (l.frame === 1 ? 0.2 : l.frame === 2 ? 0.145 : 0.165), -0.03, 0); const q = L('sh' + s, t, sh, mir); q.position.y = -TH; L('ft' + s, q, ft, mir).position.y = -SH;

@@ -20,21 +20,26 @@ If you do not see step 5 as a requirement, your account is older or a business o
 **App name:** Volthold
 
 **Short description** (80 max)
-3v3 robot battles in 3 minutes. 40 skins, each with its own power. No ads.
+3v3 robot battles in 3 minutes. 41 skins, each with its own power. No ads.
 
 **Full description**
 Pick a robot, drop in, and fight. Matches take 3 minutes.
 
-THREE WAYS TO PLAY
+EIGHT WAYS TO PLAY
 - Blitz: every weapon from the start. The squad with the most knockouts wins.
 - Hold the Middle: stand in the glowing ring and keep the other squad out.
+- Crystal Rush: grab the crystals before the other squad does.
+- Last One Standing: one life each round.
+- Weapon Ladder: everybody has the same weapon, and it keeps changing.
+- One Shot: one hit is all it takes.
+- Moon Rockets: low gravity, rockets only.
 - Core Battle: the big one. Build bridges, storm their fort, break their power core.
 
-40 SKINS, 40 POWERS
+41 SKINS, 41 POWERS
 Fly like a bee. Set enemies on fire. Vanish. Slash with your dash. Get back up after a knockout. Every skin changes how you play, and all of them are earned by playing.
 
 A STORY TO FINISH
-King Zay rules the city in the sky. The Mechanical Nomad wants the light back for the desert. Seven chapters, each ending in its own animated movie, and something hot is waiting under the ground.
+King Zay rules the city in the sky. The Mechanical Nomad wants the light back for the desert. Aman, a lamplighter, knows the road between them. Eight chapters, each ending in its own animated movie, and something hot is waiting under the ground.
 
 TEN ARENAS
 A stadium at night, city rooftops, a building site, an ice canyon, a volcano and more, all floating high above the clouds.

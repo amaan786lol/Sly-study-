@@ -29,8 +29,8 @@
     <p id="record"></p><button id="career"></button>
     <div id="device" role="group" aria-label="How do you play?"><button data-device="phone"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="13" width="38" height="22" rx="4"/><path class="v" d="M18 18l6 12 6-12h-3.6L24 23.6 21.6 18z"/><circle cx="12" cy="24" r="2.4"/><circle cx="36" cy="24" r="2.4"/></svg><span>Phone</span></button><button data-device="pc"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="26" rx="2"/><path class="v" d="M18 14l6 12 6-12h-3.6L24 19.6 21.6 14z"/><path d="M24 33v7M14 41h20"/></svg><span>PC</span></button></div>
   </section>
-  <section id="p-bots" class="panel" hidden><header><button class="back">Back</button><h2>Play</h2></header>
-    <div class="modes" id="o-rule"></div><h3>Arena</h3><div class="chips" id="o-map"></div><p class="note" id="o-map-note"></p><h3>Squad size</h3><div class="chips" id="o-count"></div><h3>Difficulty</h3><div class="chips" id="o-diff"></div>
+  <section id="p-bots" class="panel wide" hidden><header><button class="back">Back</button><h2>Play</h2></header>
+    <div class="modes" id="o-rule"></div><p class="note" id="o-rule-note" aria-live="polite"></p><h3>Arena</h3><div class="chips" id="o-map"></div><p class="note" id="o-map-note"></p><h3>Squad size</h3><div class="chips" id="o-count"></div><h3>Difficulty</h3><div class="chips" id="o-diff"></div>
     <p class="hint">Bots fill your squad and the other one. No internet needed.</p><button id="go-yard">Training: try everything, no enemies</button><button id="start-bots" class="big hot">Start match</button></section>
   <section id="p-career" class="panel" hidden><header><button class="back">Back</button><h2>Your level</h2></header><div id="career-in" class="stack"></div></section>
   <section id="p-story" class="panel wide" hidden><header><button class="back">Back</button><h2>Zay and the Nomad</h2></header><button id="watch-all" class="big">Watch the whole story, no fighting</button><div id="story-list"></div><p class="hint">Win a chapter and its movie plays. Then the next chapter opens.</p></section>
@@ -42,7 +42,7 @@
     <p id="on-msg" role="status"></p></section>
   <section id="p-robot" class="panel wide" hidden><header><button class="back">Done</button><h2>Your robot</h2><button id="rnd">Surprise me</button></header>
     <label class="namebox">Name <input id="name" maxlength="14" autocomplete="off" spellcheck="false"></label>
-    <div class="tabs"><button data-tab="parts" class="on">Parts</button><button data-tab="paint">Paint</button></div><div id="opts"></div></section>
+    <div class="tabs six"><button data-tab="frame" class="on">Frame</button><button data-tab="head">Head</button><button data-tab="shoulder">Shoulders</button><button data-tab="legs">Legs</button><button data-tab="back">Back</button><button data-tab="paint">Paint</button></div><div id="opts"></div></section>
   <section id="p-skins" class="panel wide" hidden><header><button class="back">Back</button><h2>Skin shop</h2><b id="skin-purse"></b></header>
     <div id="skin-now"></div><div id="skin-list"></div><p class="hint">Volts come from playing: 40 for a match, 60 for a win, 10 for a knockout, 40 for a core. The big money is out in the sky: fly to a golden town for 3,000. Every skin has its own power. Glow makes it 25% stronger, Aura 50%.</p></section>
   <section id="p-help" class="panel wide" hidden><header><button class="back">Back</button><h2>How to play</h2></header><div id="help"></div></section>

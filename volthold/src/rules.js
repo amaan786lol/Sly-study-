@@ -6,11 +6,20 @@ export const CELL = 4, HALF = 14, GRID = 7, LEVELS = 3, STEP = 0.6;
 export const X0 = -92, Z0 = -54, GX = 46, GZ = 27;
 export const SLOTS = 6, MAX_PIECES = 330, CORE_HP = 950;
 export const SETUP_TIME = 8, OVERLOAD_AT = 390, RESPAWN = 5;
-/** Ways to play. The fast ones have a score, a short clock, all weapons and ready-made bridges; cores cannot be hurt. */
+/** Weapon order of the ladder: launcher, scatter, pulse, rail. */
+/** Seconds a round of Last One Standing may take. */
+export const ROUND_TIME = 60;
+export const LADDER = [3, 1, 0, 2], GEMS = 4;
+/** Ways to play. New ones go at the end: matches and saves store a mode by its place. ko: knockouts are points. The fast ones have a score, a short clock, all weapons and ready-made bridges; cores cannot be hurt. */
 export const RULES = [
   { id: 'core', name: 'Core Battle', time: 'About 7 min', note: 'The big one. Buy weapons, break their core, then finish them all.' },
-  { id: 'blitz', name: 'Blitz', time: '3 min', note: 'Every weapon, instant action. The squad with the most knockouts wins.', score: 'knockouts', goal: [10, 18, 25] },
-  { id: 'hold', name: 'Hold the Middle', time: '3 min', note: 'Stand in the ring without enemies in it. Every second is a point.', score: 'points', goal: [45, 60, 60] },
+  { id: 'blitz', name: 'Blitz', time: '3 min', note: 'Every weapon, instant action. The squad with the most knockouts wins.', score: 'knockouts', goal: [10, 18, 25], ko: true, how: n => `First squad to ${n} knockouts` },
+  { id: 'hold', name: 'Hold the Middle', time: '3 min', note: 'Stand in the ring without enemies in it. Every second is a point.', score: 'points', goal: [45, 60, 60], how: n => `Hold the glowing ring. First to ${n} points` },
+  { id: 'crystal', name: 'Crystal Rush', time: '3 min', note: 'Purple crystals pop up in the middle. Run over them before the other squad does.', score: 'crystals', goal: [15, 28, 40], how: n => `Grab the purple crystals. First to ${n}` },
+  { id: 'last', name: 'Last One Standing', time: '4 min', note: 'One life each round. The last squad on its feet wins the round. Three rounds win it all.', score: 'rounds', goal: [3, 3, 3], secs: 240, how: n => `One life each round. First to ${n} rounds` },
+  { id: 'ladder', name: 'Weapon Ladder', time: '3 min', note: 'Everybody has the same weapon. Keep knocking robots out and your squad gets the next one.', score: 'knockouts', goal: [8, 16, 20], ko: true, how: n => `New weapon every ${n / 4} knockouts. First to ${n}` },
+  { id: 'oneshot', name: 'One Shot', time: '3 min', note: 'Rail lances only, and one hit is enough. Do not stand still.', score: 'knockouts', goal: [8, 15, 20], ko: true, how: n => `One hit knocks out. First to ${n}` },
+  { id: 'moon', name: 'Moon Rockets', time: '3 min', note: 'Low gravity, rockets that never run out, and a long way down.', score: 'knockouts', goal: [10, 18, 25], ko: true, how: n => `Float and fire. First to ${n} knockouts` },
 ];
 export const FAST_TIME = 180, FAST_SETUP = 4, FAST_RESPAWN = 2.5, ZONE_R = 12;
 /** Seats 0-2 are team 0, seats 3-5 are team 1. */
