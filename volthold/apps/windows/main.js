@@ -5,6 +5,8 @@ const path = require('path'), fs = require('fs/promises');
 const ROOT = path.join(__dirname, 'game'), HOME = 'app://volthold/index.html';
 /** Where new versions come from. Written into every installed app, so this address has to stay alive. */
 const SOURCE = 'https://raw.githubusercontent.com/amaan786lol/Sly-study-/refs/heads/claude/jolly-ptolemy-8mioxc/volthold/';
+/** The tester app is this same app under another name. */
+const NAME = require('./package.json').productName;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png' };
 
 app.commandLine.appendSwitch('force_high_performance_gpu');
@@ -24,11 +26,12 @@ app.whenReady().then(() => {
   const allowed = new Set(['pointerLock', 'fullscreen', 'clipboard-sanitized-write']);
   session.defaultSession.setPermissionRequestHandler((_, name, done) => done(allowed.has(name)));
   // a hidden host has to keep the match running for everybody else
-  win = new BrowserWindow({ width: 1280, height: 720, minWidth: 800, minHeight: 500, show: false, backgroundColor: '#e2ab87', title: 'Volthold', webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
+  win = new BrowserWindow({ width: 1280, height: 720, minWidth: 800, minHeight: 500, show: false, backgroundColor: '#e2ab87', title: NAME, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://volthold/')) e.preventDefault(); });
   win.webContents.on('before-input-event', (e, key) => { if (key.type === 'keyDown' && key.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
+  if (NAME.endsWith('Tester')) win.webContents.setUserAgent(win.webContents.getUserAgent() + ' VoltholdTester');
   win.loadURL(HOME);
   // look for a new version now and every 10 minutes, and change to it only while the player is on the home screen
   let waiting = null;

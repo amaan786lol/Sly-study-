@@ -7,7 +7,7 @@ You need a **Google Play Console** (developer) account. That is not the normal a
 | # | In Play Console | What to do |
 |---|---|---|
 | 1 | Create app | Name `Volthold`, English, **Game**, **Free** |
-| 2 | Test and release > Internal testing | Create a release and upload `Volthold-GooglePlay.aab`. Keep Play App Signing on. Install it on your own phone from the link it gives you |
+| 2 | Test and release > Internal testing | Create a release and upload `Volthold-GooglePlay.aab`. Keep Play App Signing on. Under Testers, make an email list with your testers' Google accounts (up to 100), then send them the join link |
 | 3 | Dashboard > Set up your app | Use the answers below |
 | 4 | Main store listing | Paste the text below, add the pictures from this folder |
 | 5 | Closed testing | Personal account made after 13 November 2023: at least 12 people must join and stay in for 14 days in a row |

@@ -19,6 +19,7 @@
 | `src/story.js` | The story of Zay, Amaan and MN: chapters, scenes, rewards |
 | `src/skins.js`, `skins2.js`, `skins3.js`, `skins4.js`, `duo.js`, `amaan.js`, `skinshop.js` | The 41 skins (Zay and MN are in `duo.js`, Amaan in `amaan.js`), volts and the skin shop. New skins go at the end of the list |
 | `src/newyear.js` | New Year night, fireworks and gift. Switches itself on from 31 December to 7 January |
+| `src/tester.js` | Report button, frame counter and checklist. Only the tester apps switch these on |
 | `src/shapes.js` | Sculpting helpers for skins |
 | `src/fx.js`, `src/audio.js` | Effects and sound |
 | `src/main.js` | Camera, controls, menus, heads-up display |
@@ -43,4 +44,4 @@ The branch address is inside every installed app (`SOURCE` in `MainActivity.java
 
 ## Apps
 
-`apps/build.sh` packs this same game as a Windows installer (Electron) and an Android APK (one WebView, no Gradle). Its first lines list the tools it needs. Both apps update the game by themselves from `live.txt` (`Live.java` on Android, `apps/windows/live.js` on PC). The Android signing key is not in this repository: every update must be signed with the key used for 1.0.0, and `versionCode` in the manifest has to go up. Fonts are Saira and Saira Condensed (SIL Open Font License, `fonts/OFL.txt`).
+`apps/build.sh` packs this same game as a Windows installer (Electron) and an Android APK (one WebView, no Gradle). Its first lines list the tools it needs. Add `tester` as the last argument for **Volthold Tester**: the same game as a separate app with a yellow icon, its own saves, the report button and the powers without a code. Do not put the tester app in the store. Both apps update the game by themselves from `live.txt` (`Live.java` on Android, `apps/windows/live.js` on PC). The Android signing key is not in this repository: every update must be signed with the key used for 1.0.0, and `versionCode` in the manifest has to go up. Fonts are Saira and Saira Condensed (SIL Open Font License, `fonts/OFL.txt`).

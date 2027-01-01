@@ -2,6 +2,7 @@ package volthold.game;
 
 import android.app.Activity;
 import android.net.Uri;
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -10,6 +11,7 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -57,6 +59,10 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
+        if (getPackageName().endsWith(".tester")) { // the tester app switches on the report button and the powers
+            s.setUserAgentString(s.getUserAgentString() + " VoltholdTester");
+            web.addJavascriptInterface(new Share(), "VoltShare");
+        }
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
@@ -75,6 +81,13 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         hideBars();
         web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    /** Opens the phone's own share screen with a test report. Nothing is sent until the tester picks an app. */
+    private class Share {
+        @JavascriptInterface public void text(String report) {
+            main.post(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "Volthold test report").putExtra(Intent.EXTRA_TEXT, report), "Send report")));
+        }
     }
 
     /** Look for a newer game in the background. With no internet, the version on the phone keeps working. */
