@@ -1,7 +1,7 @@
 // Volts (earned by playing, never bought), the skins a player owns, and the skin shop panel.
 import { powerInfo } from './powers.js';
 import * as THREE from 'three';
-import { SKINS, LEVELS, NOMAD, ZAY, upgradeCost, LAVA, AMAN } from './skins.js';
+import { SKINS, LEVELS, NOMAD, ZAY, upgradeCost, LAVA, AMAAN } from './skins.js';
 import { Robot, DEFAULT_LOOK } from './robot.js';
 
 export const PAY = { match: 40, win: 60, kill: 10, core: 40 };
@@ -56,13 +56,13 @@ export function skinShop(env) {
   }
   function draw() {
     $('skin-purse').replaceChildren(pay(wallet.v)); detail(); const focus = document.activeElement?.dataset?.skin;
-    $('skin-list').replaceChildren(...[ZAY, AMAN, NOMAD, LAVA, ...SKINS.map((s, i) => i + 1).filter(i => !SKINS[i - 1].special), 0].map(card)); if (focus !== undefined) $('skin-list').querySelector(`[data-skin="${focus}"]`)?.focus();
+    $('skin-list').replaceChildren(...[ZAY, AMAAN, NOMAD, LAVA, ...SKINS.map((s, i) => i + 1).filter(i => !SKINS[i - 1].special), 0].map(card)); if (focus !== undefined) $('skin-list').querySelector(`[data-skin="${focus}"]`)?.focus();
   }
   /** Portraits are drawn one per frame, the first time the shop opens. */
   async function portraits() {
     if (drawing) return; drawing = true; const w = 192, h = 176, { renderer } = env, rt = new THREE.WebGLRenderTarget(w, h, { samples: 4 }), s = new THREE.Scene(), c = new THREE.PerspectiveCamera(20, w / h, 0.1, 30), buf = new Uint8Array(w * h * 4), cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = w; cv.height = h;
     s.environment = env.scene.environment; const L = new THREE.DirectionalLight('#fff3e2', 3.2); L.position.set(2, 4, 4); s.add(L); c.position.set(1.25, 2.25, 4.0); c.lookAt(0, 2.04, 0);
-    for (const id of [ZAY, AMAN, NOMAD, LAVA, ...SKINS.keys()].map((v, i) => (i < 4 ? v : v + 1)).filter((v, i, a) => a.indexOf(v) === i).concat(0)) {
+    for (const id of [ZAY, AMAAN, NOMAD, LAVA, ...SKINS.keys()].map((v, i) => (i < 4 ? v : v + 1)).filter((v, i, a) => a.indexOf(v) === i).concat(0)) {
       await new Promise(r => setTimeout(r, 30)); const r = new Robot(id ? { ...DEFAULT_LOOK, skin: id } : { ...env.look(), skin: 0, lvl: 0 }); r.pose({ dt: 0, idle: true }); r.root.traverse(m => { m.frustumCulled = false; }); s.add(r.root);
       const tm = renderer.toneMapping, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(); renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.toneMapping = THREE.NoToneMapping; renderer.render(s, c); renderer.toneMapping = tm; renderer.readRenderTargetPixels(rt, 0, 0, w, h, buf); renderer.setRenderTarget(null); renderer.setClearColor(cc, ca);
       const d = x.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = (j * w + i) * 4, o = ((h - 1 - j) * w + i) * 4; for (let q = 0; q < 3; q++) d.data[o + q] = 255 * Math.pow(buf[a + q] / 255, 1 / 2.2); d.data[o + 3] = buf[a + 3]; } x.putImageData(d, 0, 0); pics[id] = cv.toDataURL(); r.dispose(); const im = $('skin-list').querySelector(`[data-skin="${id}"] img`); if (im) { im.src = pics[id]; im.style.visibility = ''; }

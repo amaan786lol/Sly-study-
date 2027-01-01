@@ -1,4 +1,4 @@
-// Aman, the lamplighter of Dunegrave. Walks beside Zay from the second chapter on.
+// Amaan, the lamplighter of Dunegrave. Walks beside Zay from the second chapter on.
 import * as THREE from 'three';
 import { Kit, rb, sph, dome, tor, cyl, tube, lathe, ext, warp } from './kit.js';
 import { H, BZ, mt, cone, gem, body, path, plate, fur, drape, sheet } from './shapes.js';
@@ -15,8 +15,8 @@ export const lantern = k => {
   k.add(lathe([[0, 0.066], [0.08, 0.066], [0.082, 0.074], [0.05, 0.108], [0.03, 0.118], [0.032, 0.132], [0.014, 0.152], [0, 0.17]], 8, 0.2), 'S'); k.add(tor(0.02, 0.0045, T, 18), 'Y', [0, 0.186, 0]);
 };
 
-export const AMAN_SKIN = {
-  name: 'Aman', full: 'Aman', tag: 'Lamplighter', special: true, price: 1800, glow: '#ffbe55', note: 'Keeps one lamp burning, whatever happens. Zay\'s friend.', look: plain, own: all,
+export const AMAAN_SKIN = {
+  name: 'Amaan', full: 'Amaan', tag: 'Lamplighter', special: true, price: 1800, glow: '#ffbe55', note: 'Keeps one lamp burning, whatever happens. Zay\'s friend.', look: plain, own: all,
   mat: { F: mt('#cfd6dc', 0.35, 0.36), E: mt('#101820', 0.4, 0.12), H: mt('#8d98a3', 0.9, 0.3), P: mt('#f1e9d8', 0, 0.9), S: mt('#24408f', 0, 0.86), X: mt('#1b2f6b', 0, 0.92), W: mt('#fbf6ea', 0, 0.85), Y: mt('#d9a441', 1, 0.24), V: mt('#c9502e', 0, 0.8), Z: mt('#1fb8a6', 0.2, 0.05, 0.4), D: mt('#30343c', 0.8, 0.4), M: mt('#dfe4ea', 1, 0.2), R: mt('#6a4327', 0, 0.62), L: { ...mt('#ffbe55', 0, 0.4, 1.9) } },
   head: k => {
     k.add(cyl(0.055, 0.064, 0.1, 18), 'D', [0, -0.005, -0.012]); k.add(face.skin(34, 26), 'F');

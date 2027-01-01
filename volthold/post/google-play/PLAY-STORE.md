@@ -39,7 +39,7 @@ EIGHT WAYS TO PLAY
 Fly like a bee. Set enemies on fire. Vanish. Slash with your dash. Get back up after a knockout. Every skin changes how you play, and all of them are earned by playing.
 
 A STORY TO FINISH
-King Zay rules the city in the sky. The Mechanical Nomad wants the light back for the desert. Aman, a lamplighter, knows the road between them. Eight chapters, each ending in its own animated movie, and something hot is waiting under the ground.
+King Zay rules the city in the sky. The Mechanical Nomad wants the light back for the desert. Amaan, a lamplighter, knows the road between them. Eight chapters, each ending in its own animated movie, and something hot is waiting under the ground.
 
 TEN ARENAS
 A stadium at night, city rooftops, a building site, an ice canyon, a volcano and more, all floating high above the clouds.

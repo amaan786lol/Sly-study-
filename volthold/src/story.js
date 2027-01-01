@@ -1,12 +1,12 @@
 // The story of Zay and MN: chapters, the scenes before and after each match, and the chapter list.
 import { DEFAULT_LOOK, encodeLook } from './robot.js';
-import { NOMAD, ZAY, LAVA, AMAN, SKINS } from './skins.js';
+import { NOMAD, ZAY, LAVA, AMAAN, SKINS } from './skins.js';
 import { SKILL } from './bots.js';
 import { MAPS } from './rules.js';
 import { Movie, FILMS, opening } from './movie.js';
 
 const GUARD = 14, RAIDER = 19, crew = (a, b, c) => [a, b, c];
-const Z = 'Zay', M = 'MN', N = '', L = 'Master of Lava', A = 'Aman', W = 'Hollow';
+const Z = 'Zay', M = 'MN', N = '', L = 'Master of Lava', A = 'Amaan', W = 'Hollow';
 /** say: [who, line]. foes and mates: [name, skin]. diff: 0 Rookie, 1 Veteran, 2 Elite. pay: volts for the first win. gift: skin for the first win. */
 export const CHAPTERS = [
   { title: 'The wheel at the gate', map: 0, diff: 0, pay: 60, foes: crew(['MN', NOMAD], ['Cogsworth', RAIDER], ['Sprig', RAIDER]),
@@ -16,7 +16,7 @@ export const CHAPTERS = [
   { title: 'Where machines go to stop', map: 1, diff: 0, pay: 80, gift: RAIDER, foes: crew(['Old Ratchet', RAIDER], ['Sprig', RAIDER], ['Cogsworth', RAIDER]),
     before: [[N, 'The trail goes out into Dunegrave, where old machines lie half buried in the sand.'], [A, 'Careful where you step, your majesty. That one used to be a baker.'], [Z, 'They all have the same mark. A wheel with six spokes.'], [N, 'It is the mark inside the crown.'], [M, 'Every one of them was running until the light ran out. Do not dig there. My crew gets upset.']],
     bark: ['Old Ratchet', 'Nobody digs up our family. Nobody.'],
-    after: [[Z, 'These were not weapons. They were pumps. Lamps. A bakery.'], [M, 'A whole country, king. It went dark in one night. Ask yourself which night.'], [A, 'I light one lamp here every night. I hoped somebody would see it in the end.'], [Z, 'I see it. What do they call you?'], [A, 'Aman. It means safe. Come on, king. I know the road north.']] },
+    after: [[Z, 'These were not weapons. They were pumps. Lamps. A bakery.'], [M, 'A whole country, king. It went dark in one night. Ask yourself which night.'], [A, 'I light one lamp here every night. I hoped somebody would see it in the end.'], [Z, 'I see it. What do they call you?'], [A, 'Amaan. It means safe. Come on, king. I know the road north.']] },
   { title: 'The cold road', map: 2, diff: 1, pay: 100, foes: crew(['Frostjaw', 4], ['Sprig', RAIDER], ['Hollow', 8]),
     before: [[N, 'North of the dunes stands the Frostline relay. It used to carry light from Crownfall to the desert.'], [A, 'Walk behind my lamp. The snow hides the holes.'], [Z, 'So this is what you broke.'], [M, 'Look at the cut. Go on. Which side is it on?'], [Z, 'Ours.'], [M, 'Ours, says the king. My crew is behind you, by the way.']],
     bark: ['Frostjaw', 'Relay is ours now. So is the hill.'],
@@ -33,17 +33,17 @@ export const CHAPTERS = [
     before: [[N, 'The wheel drinks the light from both Hearts. In an hour Crownfall falls, and the desert gets one bright day.'], [A, 'The lamps are going out behind us. I can keep one alive. Go and get the rest.'], [M, 'One day. Do you know what they would give for one day?'], [Z, 'I do now. I read your drawings. All of them.'], [M, 'Then you know I cannot stop it. Only somebody who beats me can.'], [Z, 'Then stand up straight, clockmaker. This one is for both of us.']],
     bark: ['MN', 'No guards this time. Just us.'],
     after: [[M, 'Well. Take the wheel off, then. Lefty, twice, and mind the spring.'], [Z, 'One Heart stays here. The other one goes home with you.'], [M, 'And the crown?'], [Z, 'It has your name in it. Somebody should look after it for you.'], [M, 'You really do look smaller than the statues.'], [N, 'The lights came back on over Crownfall. Far out in the dunes, for the first time in thirty years, so did the others.'], [N, 'The end. Unless you count what was listening underneath.']] },
-  { title: 'The Master of Lava', map: 6, diff: 2, pay: 300, gift: LAVA, mates: [['MN', NOMAD], ['Aman', AMAN]], foes: crew(['Master of Lava', LAVA], ['Cinder', 10], ['Frostjaw', 4]),
+  { title: 'The Master of Lava', map: 6, diff: 2, pay: 300, gift: LAVA, mates: [['MN', NOMAD], ['Amaan', AMAAN]], foes: crew(['Master of Lava', LAVA], ['Cinder', 10], ['Frostjaw', 4]),
     before: [[N, 'A month later the ground under the desert starts to glow. Something down there has noticed that the lights are back on.'], [L, 'Two little Hearts, burning on top of my roof. Did nobody think to ask who lives below?'], [A, 'I told you both the well was breathing.'], [Z, 'Friend of yours, clockmaker?'], [M, 'I dug one well too deep when I was young. We do not talk about it.'], [L, 'Bring me both Hearts, or I will come up and get them.'], [M, 'I have an idea, king. You will hate it. We stand on the same side.'], [Z, 'Mind the edge, clockmaker.']],
     bark: ['Master of Lava', 'My house. My fire. My rules.'],
     after: [[L, 'Hm. It has been a thousand years since anybody made me sit down.'], [Z, 'Keep the volcano. Leave the Hearts.'], [L, 'Fine. But I want visitors. It gets quiet down here.'], [M, 'I know a baker who needs a very hot oven.'], [N, 'And that is how the desert got the best bread in the world.']] },
-  { title: 'The last lamp', map: 7, diff: 2, pay: 350, gift: AMAN, mates: [['Aman', AMAN], ['MN', NOMAD]], foes: crew(['Hollow', 8], ['Volt Nine', 15], ['Frostjaw', 4]),
-    before: [[N, 'Winter. All over the city the street lamps go dark, one every night. Somebody is carrying them off across the roofs.'], [A, 'Forty lamps, king. I know every one of them by name.'], [Z, 'Then we go and ask for them back. You lead this time.'], [A, 'Me? I only light the way.'], [Z, 'That is what leading is, Aman.'], [W, 'Go home. They are mine now. All of them.'], [A, 'I know that voice. Hollow, is that you?']],
+  { title: 'The last lamp', map: 7, diff: 2, pay: 350, gift: AMAAN, mates: [['Amaan', AMAAN], ['MN', NOMAD]], foes: crew(['Hollow', 8], ['Volt Nine', 15], ['Frostjaw', 4]),
+    before: [[N, 'Winter. All over the city the street lamps go dark, one every night. Somebody is carrying them off across the roofs.'], [A, 'Forty lamps, king. I know every one of them by name.'], [Z, 'Then we go and ask for them back. You lead this time.'], [A, 'Me? I only light the way.'], [Z, 'That is what leading is, Amaan.'], [W, 'Go home. They are mine now. All of them.'], [A, 'I know that voice. Hollow, is that you?']],
     bark: ['Hollow', 'You have so many. I have none.'],
-    after: [[W, 'My own light is going out. I only wanted to sit next to one.'], [A, 'Then you should have knocked. That is what the lamps are for.'], [Z, 'Aman, that is your lantern. You have carried it all your life.'], [A, 'And now I know the way in the dark. Somebody here does not.'], [M, 'My apprentice. I taught that.'], [A, 'You taught me gears, clockmaker. The rest I learned from the baker.'], [N, 'So the city has a king, a clockmaker and a lamplighter. And if you look up at night, there is always one lamp burning.']] },
+    after: [[W, 'My own light is going out. I only wanted to sit next to one.'], [A, 'Then you should have knocked. That is what the lamps are for.'], [Z, 'Amaan, that is your lantern. You have carried it all your life.'], [A, 'And now I know the way in the dark. Somebody here does not.'], [M, 'My apprentice. I taught that.'], [A, 'You taught me gears, clockmaker. The rest I learned from the baker.'], [N, 'So the city has a king, a clockmaker and a lamplighter. And if you look up at night, there is always one lamp burning.']] },
 ];
-/** Aman joins the squad after the second chapter. */
-const mates = i => CHAPTERS[i].mates || [['Aurel', GUARD], i < 2 ? ['Brant', GUARD] : ['Aman', AMAN]];
+/** Amaan joins the squad after the second chapter. */
+const mates = i => CHAPTERS[i].mates || [['Aurel', GUARD], i < 2 ? ['Brant', GUARD] : ['Amaan', AMAAN]];
 const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 
 /** app: {store, scene, wallet, sound, go(match), show(panel), map(i), look(), hero(on)} */

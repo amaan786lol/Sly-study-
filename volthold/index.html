@@ -19,7 +19,7 @@
 <main id="menu" hidden>
   <section id="home">
     <h1>Volthold</h1>
-    <p class="lead">Guard your core. Bridge the gap. Break theirs.</p>
+    <p class="lead" id="lead">Guard your core. Bridge the gap. Break theirs.</p><button id="newyear" hidden></button>
     <nav>
       <button id="go-bots" class="big hot">Play</button>
       <div class="pair"><button id="go-story" class="big">Story</button><button id="go-online" class="big">Play online</button></div>
@@ -33,7 +33,7 @@
     <div class="modes" id="o-rule"></div><p class="note" id="o-rule-note" aria-live="polite"></p><h3>Arena</h3><div class="chips" id="o-map"></div><p class="note" id="o-map-note"></p><h3>Squad size</h3><div class="chips" id="o-count"></div><h3>Difficulty</h3><div class="chips" id="o-diff"></div>
     <p class="hint">Bots fill your squad and the other one. No internet needed.</p><button id="go-yard">Training: try everything, no enemies</button><button id="start-bots" class="big hot">Start match</button></section>
   <section id="p-career" class="panel" hidden><header><button class="back">Back</button><h2>Your level</h2></header><div id="career-in" class="stack"></div></section>
-  <section id="p-story" class="panel wide" hidden><header><button class="back">Back</button><h2>Zay and the Nomad</h2></header><button id="watch-all" class="big">Watch the whole story, no fighting</button><div id="story-list"></div><p class="hint">Win a chapter and its movie plays. Then the next chapter opens.</p></section>
+  <section id="p-story" class="panel wide" hidden><header><button class="back">Back</button><h2>Zay, Amaan and the Nomad</h2></header><button id="watch-all" class="big">Watch the whole story, no fighting</button><div id="story-list"></div><p class="hint">Win a chapter and its movie plays. Then the next chapter opens.</p></section>
   <section id="p-scene" hidden><i class="bar"></i><i class="bar low"></i><div id="film-title" hidden></div><div id="film-cap" hidden><b id="film-who"></b><p id="film-text" aria-live="polite"></p></div><div id="film-fade"></div><div id="sc-btns"><button id="sc-stop">Stop</button><button id="sc-skip">Skip</button></div></section>
   <section id="p-online" class="panel" hidden><header><button class="back">Back</button><h2>Play online</h2></header>
     <div id="on-pick" class="stack"><button id="on-quick" class="big hot">Quick match</button><p class="hint">Drop into a public 3v3. Bots hold the empty seats. You get a random call sign, so strangers never see your name.</p>
@@ -62,7 +62,7 @@
   <div id="shop" hidden><h2>Shop</h2><div id="shoplist"></div><p class="hint" id="shophint"></p></div>
   <div id="touch" hidden><div id="stick"><i></i></div><div id="tbtn"><button data-t="fire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg><span>Fire</span></button><button data-t="jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l7-7 7 7M5 19l7-7 7 7"/></svg><span>Jump</span></button><button data-t="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></svg><span>Dash</span></button><button data-t="aim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 100 12 6 6 0 000-12zM15 15l5 5M10 8v4M8 10h4"/></svg><span>Aim</span></button><button data-t="build"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 12h16M12 5v7M8 12v7M16 12v7"/></svg><span>Gadgets</span></button><button data-t="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1 13H5zM8 10V7a4 4 0 018 0v3"/></svg><span>Shop</span></button><button data-t="bridge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h20M2 15h20M6 9v6M12 9v6M18 9v6"/></svg><span>Bridge</span></button></div><button data-t="pause" id="tpause">Pause</button></div>
 </div>
-<div id="pause" class="over" hidden><div class="panel"><h2>Paused</h2><button id="resume" class="big hot">Keep playing</button><div class="setbox"></div><button class="go-admin adm" hidden>Admin</button><button id="quit">Leave match</button></div></div>
+<div id="pause" class="over" hidden><div class="panel"><h2>Paused</h2><div class="pair"><button id="resume" class="big hot">Keep playing</button><button id="quit" class="big">Leave match</button></div><div class="setbox"></div><button class="go-admin adm" hidden>Admin</button></div></div>
 <div id="end" class="over" hidden><div class="panel wide"><h2 id="end-h"></h2><p id="end-p"></p><div id="end-xp"></div><table><thead><tr><th>Robot</th><th>Knockouts</th><th>Downs</th><th>Walls broken</th></tr></thead><tbody id="end-t"></tbody></table><p id="end-pay"></p><div class="pair"><button id="again" class="big hot">Play again</button><button id="end-skins" class="big">Skin shop</button><button id="tomenu" class="big">Main menu</button></div></div></div>
 <div id="admin" class="over" hidden role="dialog" aria-label="Admin"><div class="panel wide"><header><button id="ad-close" class="back">Close</button><h2>Admin</h2></header>
   <div id="ad-lock" class="stack"><p class="hint">Enter the owner code. You only do this once on each device.</p><div class="join"><input id="ad-code" placeholder="Owner code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Owner code"><button id="ad-go">Unlock</button></div><p id="ad-msg" role="status"></p></div>

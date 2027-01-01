@@ -16,8 +16,9 @@
 | `src/powers.js` | The power of each skin, by skin name. Bots get a weaker version |
 | `src/career.js` | Player level, daily missions, daily gift and the level report after a match |
 | `src/movie.js` | The film player (actors, gestures, cameras, props) and the movie of every chapter |
-| `src/story.js` | The story of Zay, Aman and MN: chapters, scenes, rewards |
-| `src/skins.js`, `skins2.js`, `skins3.js`, `skins4.js`, `duo.js`, `aman.js`, `skinshop.js` | The 41 skins (Zay and MN are in `duo.js`, Aman in `aman.js`), volts and the skin shop. New skins go at the end of the list |
+| `src/story.js` | The story of Zay, Amaan and MN: chapters, scenes, rewards |
+| `src/skins.js`, `skins2.js`, `skins3.js`, `skins4.js`, `duo.js`, `amaan.js`, `skinshop.js` | The 41 skins (Zay and MN are in `duo.js`, Amaan in `amaan.js`), volts and the skin shop. New skins go at the end of the list |
+| `src/newyear.js` | New Year night, fireworks and gift. Switches itself on from 31 December to 7 January |
 | `src/shapes.js` | Sculpting helpers for skins |
 | `src/fx.js`, `src/audio.js` | Effects and sound |
 | `src/main.js` | Camera, controls, menus, heads-up display |
